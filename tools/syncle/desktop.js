@@ -152,7 +152,7 @@ document.addEventListener("click", (e) => { if (!e.target.closest("#dkMenu")) $(
 $("deskbtn").onclick = () => (R.view === "desktop" ? closeDesktop() : openDesktop());
 $("tDesk").onclick = () => openDesktop();
 $("tCode").onclick = () => { openDesktop(); openCode(CODE.path); };
-setInterval(() => { if (R.view === "desktop") $("dkClock").textContent = clock(); }, 30000);
+setInterval(() => { if (R.view === "desktop" && !document.hidden) $("dkClock").textContent = clock(); }, 30000);
 const CODE = { path: null, saved: "", dirty: false, timer: null, dir: HOME + "/Documents/scripts" };
 const KW = /^(function|param|if|elseif|else|foreach|for|while|do|switch|try|catch|finally|throw|return|break|continue|in|begin|process|end)$/i;
 function hlPS(src) {

@@ -107,6 +107,13 @@ pre.ex { margin: 0; background: var(--term-bg); color: var(--term-text); border-
 .links a, .links button { text-align: center; text-decoration: none; padding: 10px 6px; font-size: 13px; color: var(--text); border-radius: 10px; border: 1px solid var(--line); background: none; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--term-bg); color: var(--term-text); font-size: 13px; padding: 9px 14px; border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; }
 .toast.on { opacity: 1; transform: translateX(-50%); }
+.toast { max-width: calc(100vw - 32px); text-align: center; }
+.jsay { grid-column: 1 / -1; margin: 2px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); font-style: italic; }
+.jsay b { font-style: normal; color: var(--text); }
+.welcome img { animation: bob 5s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+html.hid * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -119,7 +126,7 @@ pre.ex { margin: 0; background: var(--term-bg); color: var(--term-text); border-
   <div class="rail"><span id="rank">Trainee</span><div class="bar"><i id="xpbar"></i></div><span><b id="xp">0</b> xp · <b id="done">0</b>/<b id="total">0</b></span></div>
 
   <section class="screen on" id="home">
-    <div class="welcome"><img src="img/junie/junie-wrench.webp" alt=""><div>Small real jobs that chain your labs together. Each stage opens when you have finished the lessons it needs. You do the work on your <b>Mac</b>; Opsle keeps the plan and the checklist.</div></div>
+    <div class="welcome"><img src="img/junie/junie-wrench.webp" alt=""><div>Small real jobs that chain your labs together. Each stage opens when you have finished the lessons it needs. You do the work on your <b>Mac</b>; Opsle keeps the plan and the checklist.</div><p class="jsay" id="jsay"></p></div>
     <div class="sect"><span>Missions</span><span id="count"></span></div>
     <div class="list" id="list"></div>
     <div class="links">
@@ -155,6 +162,25 @@ let S = { xp: 0, theme: "orbital", ticks: {}, stages: {}, done: {} };
 try { const r = lsGet(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2000); }
+const JL = {
+  first: ["Hi, I'm Junie. Each mission opens once you finish its lab lessons. Tap one to see what it needs."],
+  back: ["Welcome back. Your checklists are where you left them.", "Back again. The tickets did not solve themselves."],
+  morning: ["Morning. Coffee first, then a mission.", "Early shift. Good time for a clean stage."],
+  late: ["Late shift. Finish one stage, then log off.", "It is late. Commit your work before you stop."],
+  locked: ["That stage needs its lessons first. Learn it, then build it.", "Locked for now. The lab lessons above open it."],
+  open: ["Read the whole stage before you type anything.", "Tick a step only after you did it on your Mac.", "Keep a terminal and VS Code side by side."],
+  done: ["Stage done. Did your output match the box? Real ops always check.", "Nice. Check the result, then move on. That is the habit.", "Stage closed. Somebody at Ashvale just got their answer."],
+  mission: ["Mission complete. That is a real tool you built, not a quiz.", "All stages done. Put that in your notes for an interview."]
+};
+let jLast = "";
+const jl = k => { const a = JL[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === jLast); jLast = x; return x; };
+function junie(m) { const t = $("toast"); t.textContent = "Junie: " + m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 4800); }
+function greet() {
+  let last = 0; try { last = +localStorage.getItem(KEY + ".npc") || 0; localStorage.setItem(KEY + ".npc", String(Date.now())); } catch (e) {}
+  const h = new Date().getHours();
+  $("jsay").innerHTML = "<b>Junie:</b> " + esc(jl(!last ? "first" : h < 5 || h >= 23 ? "late" : h < 10 ? "morning" : "back"));
+}
+document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
 function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
 
 const BANK = {}, DONE = {};
@@ -207,6 +233,7 @@ function paintHome() {
 let CUR = null, OPEN = -1;
 function openMission(i) {
   CUR = i; const m = MISSIONS[i];
+  if (missionState(m) === "locked") setTimeout(() => junie(jl("locked")), 300); else if (missionState(m) === "ready") setTimeout(() => junie(jl("open")), 300);
   const first = m.stages.findIndex((_, j) => stageState(m, j) !== "done");
   OPEN = first;
   show("mission"); paintMission();
@@ -243,7 +270,7 @@ function paintMission() {
       S.stages[k] = true; S.xp += 60;
       let msg = "Stage done. +60 xp";
       if (missionState(m) === "done" && !S.done[m.id]) { S.done[m.id] = true; S.xp += 100; msg = "Mission complete. +160 xp"; }
-      save(); toast(msg); OPEN = i + 1 < m.stages.length ? i + 1 : -1; paintMission();
+      save(); toast(msg); setTimeout(() => junie(jl(/^Mission/.test(msg) ? "mission" : "done")), 2300); OPEN = i + 1 < m.stages.length ? i + 1 : -1; paintMission();
     };
   });
 }
@@ -252,6 +279,7 @@ $("resetBtn").onclick = () => { if (confirm("Reset Opsle missions and xp? Lab pr
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { if ($("home").classList.contains("on")) paintHome(); else paintMission(); } });
 setTheme(THEMES.includes(S.theme) ? S.theme : "orbital");
 paintHome();
+greet();
 </script>
 </body>
 </html>

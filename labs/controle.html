@@ -177,6 +177,11 @@ main{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:0}
 .card.just{animation:forged .9s ease-out}
 @keyframes forged{0%{box-shadow:0 0 0 0 rgba(185,133,31,.45)}100%{box-shadow:0 0 0 14px rgba(185,133,31,0)}}
 .opt{transition:border-color .25s,color .25s,background .25s}
+.wick .flame{transform-box:fill-box;transform-origin:50% 60%;animation:flicker 2.8s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1;transform:scale(1)}30%{opacity:.82;transform:scale(.94)}55%{opacity:.95;transform:scale(1.03)}75%{opacity:.86;transform:scale(.97)}}
+.wick p.say{animation:sayin .4s ease-out}
+@keyframes sayin{from{opacity:.2}to{opacity:1}}
+html.hid *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:1100px){.exam span{display:none}}
 @media (max-width:860px){.app{height:auto}main{grid-template-columns:1fr}.rail{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:8px 10px}.rb{min-width:74px;flex:none}.rsep{width:1px;height:auto;margin:8px 4px}.mainc{min-height:75vh}.pane{padding:20px}.roads{padding:14px 20px 0}.wick{padding:12px 20px}}
@@ -201,7 +206,7 @@ main{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:0}
     <div class="roads" id="roads"></div>
     <div class="pane" id="pane" aria-live="polite"></div>
     <div class="wick">
-      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M10 4h10l3 5H7z" fill="#b9851f"/><rect x="7" y="9" width="16" height="18" rx="3" fill="#fffdf8" stroke="#b9851f" stroke-width="1.5"/><circle cx="15" cy="18" r="4.5" fill="#c25a24"/><path d="M11 27h8v4h-8z" fill="#b9851f"/></svg>
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M10 4h10l3 5H7z" fill="#b9851f"/><rect x="7" y="9" width="16" height="18" rx="3" fill="#fffdf8" stroke="#b9851f" stroke-width="1.5"/><circle class="flame" cx="15" cy="18" r="4.5" fill="#c25a24"/><path d="M11 27h8v4h-8z" fill="#b9851f"/></svg>
       <p id="wick"></p><button class="ghost askw" id="askw" type="button">Ask Wick</button>
     </div>
   </section>
@@ -524,7 +529,7 @@ const L5=[
  {t:'The vault',b:'Builds on: Control or data.',f:['<b>Key Vault</b> stores secrets, keys and certificates, so apps don\'t keep them in config files.','Like storage, it has two planes: the <b>control plane</b> manages the vault itself, the <b>data plane</b> reads and writes what\'s inside.','Each plane has its own access control. Managing the vault doesn\'t have to mean reading its secrets.'],
   s:{q:'Which Azure service stores secrets, keys and certificates?',a:['key vault','azure key vault'],show:'Key Vault'},
   c:{q:'Someone can change the vault\'s network settings. Can they read its secrets?',o:['Not by itself: that\'s the control plane, secrets are the data plane','Yes, the two always go together','Only on weekends'],r:0,why:'Two planes, two permissions. Keep them apart.'}},
- {t:'Two permission models',b:'Builds on: The vault.',f:['The older model is <b>vault access policy</b>. The recommended one is <b>Azure role-based access control</b> (Azure RBAC).','With access policies, anyone who can edit the vault can add a policy of their own. A Contributor, for example, can grant themselves access to the secrets.','With Azure RBAC, only Owner and User Access Administrator can hand out access. A Contributor can manage the vault but can\'t read or grant secrets.'],
+ {t:'Two permission models',b:'Builds on: The vault.',f:['The older model is <b>vault access policy</b>. The recommended one is <b>Azure role-based access control</b> (Azure RBAC).','With access policies, anyone who can edit the vault can add a policy of their own. A Contributor, for example, can grant themselves access to the secrets.','With Azure RBAC, only roles that may write role assignments can hand out access, like Owner or User Access Administrator. A Contributor can manage the vault but can\'t read or grant secrets.'],
   s:{q:'Which permission model does Microsoft recommend for Key Vault?',a:['azure rbac','rbac','azure role-based access control','role-based access control','azure role based access control'],show:'Azure RBAC'},
   c:{q:'A vault uses access policies. A developer has Contributor on it. What can they do?',o:['Give themselves access to every secret','Nothing inside the vault, ever','Only read secret names'],r:0,why:'Contributor can write access policies, and an access policy is the key to the data.'}},
  {t:'Key Vault roles',b:'Builds on: Two permission models.',f:['<b>Key Vault Reader</b> sees names and metadata, not secret values. <b>Key Vault Secrets User</b> reads secret values.','<b>Secrets Officer</b> manages secrets. <b>Key Vault Administrator</b> can do everything on the data plane.','Switching a vault to Azure RBAC means its access policies stop counting. Give the roles first, or apps break.'],
@@ -708,8 +713,23 @@ function hintsNow(){
     return [i>=0?`The answer is in the ${ORD[i]} fact above.`:'Read the three facts above again, slowly.',`It starts with "${l.s.show.slice(0,3)}".`,`It's "${l.s.show}". Type it to forge it.`]}
   return ['Two of the options go against the facts above. Which one doesn\'t?',`Think about this: ${l.c.why}`];
 }
+const WL={right:['Good. That one holds.','Clean strike. The anvil rings true.','That\'s it. A real admin would nod at that.','Yes. The raiders hate that answer.','Forged right. That lantern will burn steady.'],
+ typo:['Close isn\'t forged. A real portal won\'t guess what you meant either.','Read the three facts once more. The word is up there.','Not that word. Check it against the facts above.'],
+ wrong:['In a real tenant, that choice leaves a door open.','Raiders would walk straight through that one.','That one sounds fine by day and fails at night.','Easy slip. Real breaches start with exactly that kind of guess.'],
+ streak:['Three clean strikes in a row. The forge is warm.','You\'re on a run. Even the lanterns burn brighter.','Another clean one. The citadel is in good hands.'],
+ idle:['No rush. The raiders don\'t come until dusk.','The forge stays warm. Come back when you\'re ready.','Stuck? Ask Wick. That\'s what the button is for.'],
+ back:['Back again. The lanterns kept burning while you were away.','Welcome back, warden. The walls are where you left them.'],
+ late:['Late watch tonight. One lesson is plenty.','The citadel sleeps. A short lesson, then rest.'],
+ morning:['Morning, warden. The forge is lit.','Early light over Duskhold. Good time to learn something.']};
+const wl=k=>{const a=WL[k];let x;do x=a[Math.floor(Math.random()*a.length)];while(a.length>1&&x===wl.last);wl.last=x;return '<b>Wick:</b> '+x};
+const NPC={at:Date.now(),idle:0,run:0};
+function npcGreet(){let last=0;try{last=+localStorage.getItem(KEY+'.npc')||0;localStorage.setItem(KEY+'.npc',String(Date.now()))}catch(e){}if(!last||Date.now()-last<6*3600000)return '';const h=new Date().getHours();return wl(h<5?'late':h<11?'morning':'back')}
+const GREET=npcGreet();
+setInterval(()=>{if(document.hidden||S.stage!=='lesson'||Date.now()-NPC.at<90000||Date.now()-NPC.idle<600000)return;NPC.idle=NPC.at=Date.now();wick(wl('idle'))},15000);
+['keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{NPC.at=Date.now()},true));
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
 let wickBase='';
-function wick(t){wickBase=t;showWick()}
+function wick(t){const ch=t!==wickBase;wickBase=t;showWick();if(ch){const p=$('wick');p.classList.remove('say');void p.offsetWidth;p.classList.add('say')}}
 function showWick(){const k=hintKey(),n=(S.hints||{})[k]||0,h=hintsNow();
   $('wick').innerHTML=n&&h.length?`<b>Wick, hint ${n} of ${h.length}:</b> ${h[n-1]}`:wickBase;
   const b=$('askw');const open=(S.stage==='console'||(S.stage==='lesson'&&!(S.strike&&S.temper)))&&h.length;b.hidden=!open;
@@ -734,7 +754,7 @@ function renderInner(){
     <p style="color:var(--mute);font-size:15px">So far Controle covers five days and nights. Four are at the Gatehouse: Conditional Access and MFA, Privileged Identity Management, consent, and managed identities. The fifth is at the Vault. Duskhold is a fictional tenant.</p>
     <div class="next"><button class="btn" id="go">Start day 1</button></div>`;
     $('go').onclick=()=>startDay(1);
-    wick('<b>Wick:</b> I light the lanterns. You keep the raiders out. Unlit lanterns are skills you haven\'t met yet.');
+    wick(GREET||'<b>Wick:</b> I light the lanterns. You keep the raiders out. Unlit lanterns are skills you haven\'t met yet.');
     return;
   }
   if(S.stage==='lesson'){
@@ -756,14 +776,14 @@ function renderInner(){
     focus(!S.strike?si:!S.temper?p.querySelector('.opt'):$('nx'));
     $('sf').onsubmit=e=>{e.preventDefault();if(S.strike)return;const v=si.value;
       if(!v.trim()){$('sfb').textContent='Type your answer first.';$('sfb').className='fb bad';return}
-      if(l.s.a.includes(norm(v))){S.strike=true;S.tries=0;S.note=norm(v)!==norm(l.s.show);save();justForged=true;render();justForged=false;return}
+      if(l.s.a.includes(norm(v))){const first=!S.tries;S.strike=true;S.tries=0;S.note=norm(v)!==norm(l.s.show);save();justForged=true;render();justForged=false;NPC.run=first?NPC.run+1:0;wick(wl(NPC.run&&NPC.run%3===0?'streak':'right'));return}
       S.tries++;addOops(`Day ${S.ch}, lesson ${S.li+1}: ${l.t}`,v,l.s.show);save();
       const fb=$('sfb');fb.className='fb bad';
       fb.textContent=S.tries===1?`Not quite. It starts with "${l.s.show.slice(0,3)}".`:`It's "${l.s.show}". Type it once to forge it.`;
-      si.select();};
+      NPC.run=0;wick(wl('typo'));si.select();};
     p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.temper||!S.strike)return;const i=+b.dataset.i;
-      if(i===l.c.r){S.temper=true;S.maxLi=Math.max(S.maxLi||0,S.li);save();render();wick('<b>Wick:</b> '+(S.li===LL.length-1?'That\'s the day done. The scouts are back.':'Good. That one holds.'))}
-      else{b.classList.add('wrong');addOops(`Day ${S.ch}, lesson ${S.li+1}: ${l.t}`,l.c.o[i],l.c.o[l.c.r]);save();$('tfb').className='fb bad';$('tfb').textContent='Not that one. Read the facts above again and try another.'}});
+      if(i===l.c.r){S.temper=true;S.maxLi=Math.max(S.maxLi||0,S.li);save();render();wick(S.li===LL.length-1?'<b>Wick:</b> That\'s the day done. The scouts are back.':wl('right'))}
+      else{b.classList.add('wrong');addOops(`Day ${S.ch}, lesson ${S.li+1}: ${l.t}`,l.c.o[i],l.c.o[l.c.r]);save();$('tfb').className='fb bad';$('tfb').textContent='Not that one. Read the facts above again and try another.';NPC.run=0;wick(wl('wrong'))}});
     $('nx').onclick=()=>{if(S.li<LL.length-1){S.li++;const seen=S.li<=(S.maxLi??-1);S.strike=S.temper=seen;S.note=false;S.tries=0}else{S.stage='brief';S.daysDone=[...new Set([...(S.daysDone||[]),S.ch])];C.studied.forEach(x=>{if(!S.studied.includes(x))S.studied.push(x)})}save();render();$('pane').scrollTop=0};
     if($('back'))$('back').onclick=()=>{S.li--;S.strike=S.temper=true;S.note=false;save();render()};
     if(!S.strike&&!S.temper)wick(WICK[S.ch][S.li]);
@@ -984,12 +1004,13 @@ const CH={
 function renderOops(){$('oopsList').innerHTML=S.oops.length?S.oops.map(o=>`<div class="oops"><small>${esc(o.where)} · ${esc(o.t)}${o.n>1?` · ${o.n} times`:''}</small><div class="was">You: ${esc(o.was)}</div><div class="is">Right: ${esc(o.is)}</div></div>`).join(''):'<p style="color:var(--mute)">No oopsies yet. Wrong answers and breaches land here, ready for practice in Pockle.</p>'}
 $('oopsBtn').onclick=()=>{renderOops();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');setTimeout(()=>$('closeOops').focus(),50)};
 $('closeOops').onclick=()=>{const was=$('drawer').classList.contains('open');$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');if(was)$('oopsBtn').focus()};
-$('resetBtn').onclick=()=>{S=fresh();save();render()};
+$('resetBtn').onclick=()=>{if(!confirm('Reset Controle? Every lit lantern, day and oopsie is wiped.'))return;S=fresh();save();render()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('closeOops').click();closeFly()}});
 if(!S.won)S.won=Object.keys(CH).map(Number).filter(n=>CH[n].lit.every(x=>S.lit.includes(x)));
 if(!S.daysDone)S.daysDone=Object.keys(CH).map(Number).filter(n=>CH[n].studied.every(x=>S.studied.includes(x)));
 if(!S.reached)S.reached=Math.max(S.ch||1,...S.won.map(n=>Math.min(n+1,Object.keys(CH).length)),1);
 render();
+if(GREET&&S.stage!=='intro')wick(GREET);
 }
 </script>
 </body>

@@ -152,6 +152,19 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .sc.solved i{background:var(--good-soft);border-color:var(--good);color:var(--good)}
 .sc.solved small{color:var(--good)}
 
+/* harbor watch: Wenna's bubble and the beacon */
+.watch{position:absolute;right:12px;top:0;bottom:0;display:flex;align-items:center;gap:7px;font-size:11px;color:#8d8d8d;pointer-events:none;max-width:40%}
+.watch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .6s}
+.watch i{flex:none;width:7px;height:7px;border-radius:50%;background:#e9b44c;box-shadow:0 0 6px rgba(233,180,76,.7);animation:beacon 4.2s ease-in-out infinite}
+@keyframes beacon{0%,100%{opacity:.25}12%{opacity:1}24%{opacity:.35}}
+.npc{position:absolute;top:40px;right:12px;max-width:min(330px,calc(100% - 24px));padding:8px 11px 9px;border-radius:8px;background:rgba(38,42,46,.94);border:1px solid #4a4f55;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:var(--sans);font-size:12.5px;line-height:1.4;color:#e6e6e6;pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s;z-index:2}
+.npc.show{opacity:1;transform:none}
+.npc b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#e9b44c;margin-bottom:2px}
+.npc.warn b{color:#f1866a}
+html.hid .watch i{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.watch i{animation:none;opacity:.8}.npc,.watch span{transition:none}}
+@media (max-width:520px){.watch span{display:none}.tbar .ttl{font-size:11px}}
+
 @media (max-width:1180px){
   .shell{grid-template-columns:var(--rail) minmax(0,1fr)}
   .keys{display:none}
@@ -198,7 +211,8 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   <main class="stage">
     <section class="brief" id="brief"></section>
     <section class="term" id="term">
-      <div class="tbar"><div class="lights"><span></span><span></span><span></span></div><div class="ttl">zsh — user@mbp — 120×32</div></div>
+      <div class="tbar"><div class="lights"><span></span><span></span><span></span></div><div class="ttl">zsh — user@mbp — 120×32</div><div class="watch" aria-hidden="true"><i></i><span id="watchTxt">harbor watch</span></div></div>
+      <div class="npc" id="npc" role="status" aria-live="polite"><b>Wenna · harbor watch</b><span id="npcTxt"></span></div>
       <div class="screen" id="screen"><div id="scroll"></div><div class="ln" id="live"></div></div>
       <textarea id="ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     </section>
@@ -435,9 +449,9 @@ const CASES = [
   {id:"perms", t:"ls -l ~/.ssh shows id_ed25519 as -rw-r--r--: everyone on the Mac could read your private key."}
  ],
  map:[
-  {cmd:["ssh admin@203.0.113.20"], out:"admin@203.0.113.20: Permission denied (publickey).\n", err:true, clue:"denied", needs:"!fixed"},
-  {cmd:["ssh admin@203.0.113.20"], out:"Welcome to Ubuntu 24.04.1 LTS\nLast login: Sun Oct 18 21:40:12 2026 from 198.51.100.7\nadmin@station:~$ ", note:"you're in. Type exit to leave a real session.", needs:"fixed"},
-  {cmd:["ssh -v admin@203.0.113.20", "ssh -vv admin@203.0.113.20"], out:"OpenSSH_9.8p1, LibreSSL 3.3.6\ndebug1: Connecting to 203.0.113.20 port 22.\ndebug1: Connection established.\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/Users/user/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\ndebug1: Authentications that can continue: publickey\ndebug1: No more authentication methods to try.\nadmin@203.0.113.20: Permission denied (publickey).\n", clue:["verbose", "ignored"], needs:"!fixed"},
+  {cmd:["ssh admin@203.0.113.20", "ssh station"], out:"admin@203.0.113.20: Permission denied (publickey).\n", err:true, clue:"denied", needs:"!fixed"},
+  {cmd:["ssh admin@203.0.113.20", "ssh station"], out:"Welcome to Ubuntu 24.04.1 LTS\nLast login: Sun Oct 18 21:40:12 2026 from 198.51.100.7\nadmin@station:~$ ", note:"you're in. Type exit to leave a real session.", needs:"fixed"},
+  {cmd:["ssh -v admin@203.0.113.20", "ssh -vv admin@203.0.113.20", "ssh -v station", "ssh -vv station"], out:"OpenSSH_9.8p1, LibreSSL 3.3.6\ndebug1: Connecting to 203.0.113.20 port 22.\ndebug1: Connection established.\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/Users/user/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\ndebug1: Authentications that can continue: publickey\ndebug1: No more authentication methods to try.\nadmin@203.0.113.20: Permission denied (publickey).\n", clue:["verbose", "ignored"], needs:"!fixed"},
   {cmd:["ls -l ~/.ssh", "ls -la ~/.ssh"], out:"total 32\n-rw-r--r--  1 user    staff   419 Oct 19 08:12 config\n-rw-r--r--  1 user    staff   411 Oct 19 08:12 id_ed25519\n-rw-r--r--  1 user    staff    99 Oct 19 08:12 id_ed25519.pub\n-rw-r--r--  1 user    staff  1834 Oct 19 08:12 known_hosts\n", clue:"perms", needs:"!fixed"},
   {cmd:["ls -l ~/.ssh", "ls -la ~/.ssh"], out:"total 32\n-rw-r--r--  1 user    staff   419 Oct 19 08:12 config\n-rw-------  1 user    staff   411 Oct 19 08:12 id_ed25519\n-rw-r--r--  1 user    staff    99 Oct 19 08:12 id_ed25519.pub\n-rw-r--r--  1 user    staff  1834 Oct 19 08:12 known_hosts\n", needs:"fixed"},
   {cmd:["cat ~/.ssh/config"], out:"Host station\n  HostName 203.0.113.20\n  User admin\n  IdentityFile ~/.ssh/id_ed25519\n"},
@@ -476,6 +490,7 @@ const CASES = [
   {cmd:["grep -n DB_HOST docker-compose.yml", "grep DB_HOST docker-compose.yml"], out:"7:      DB_HOST: db\n", needs:"edited"},
   {cmd:["docker compose exec db mariadb -uroot -pexample -e \"select 1\""], out:"1\n1\n", note:"the database itself answers fine."},
   {cmd:["sed -i '' 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"", sets:"edited", note:"changed. Now apply it with docker compose up -d."},
+  {cmd:["sed -i 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"sed: 1: \"docker-compose.yml\": extra characters at the end of d command\n", err:true, note:"a Mac has BSD sed. Its -i wants a backup suffix first, so it took your s/.../ as the suffix and the file name as the script. Give it an empty suffix: sed -i '' 's/.../.../' docker-compose.yml"},
   {cmd:["docker compose up -d"], out:"[+] Running 2/2\n ✔ Container station-site-db-1   Running\n ✔ Container station-site-app-1  Started\n", sets:"fixed", needs:"edited"},
   {cmd:["docker compose up -d"], out:"[+] Running 2/2\n ✔ Container station-site-db-1   Running\n ✔ Container station-site-app-1  Started\n", note:"nothing changed in the config, so the app will crash again."}
  ],
@@ -921,6 +936,7 @@ function caseFind(ids){
     if (!cl) return;
     k.found.add(id);
     coach('<span class="ok">new clue</span> ' + esc(cl.t));
+    if (Math.random() < 0.4) npcSay(npcPick("clue"));
   });
 }
 
@@ -968,7 +984,8 @@ function casePick(i){
     save(KEY_STORE, store);
     coach('<span class="ok">✓ case closed</span> in ' + k.cmds + (k.cmds === 1 ? " command" : " commands") + (k.hints ? ", " + k.hints + (k.hints === 1 ? " hint" : " hints") : "") + ".");
     renderRail();
-  }
+    npcSay(npcPick("solved"), {force: true});
+  } else npcSay(npcPick("wrong"), {force: true});
   renderBrief();
   const v = document.querySelector("#brief .verdict");
   if (v) v.scrollIntoView({block: "nearest"});
@@ -1169,6 +1186,7 @@ function run(line){
   S.hIdx = hist.length;
   const m = t.match(/^\$([\w]+)\s*=/);
   if (!t) return;
+  npcHabit(t);
   if (S.case){ caseRun(t, m); return; }
   if (builtin(t)) return;
   const st = curStep();
@@ -1190,6 +1208,7 @@ function run(line){
       return;
     }
     const bad = unknownCommand(t);
+    npcMiss(!!bad);
     if (bad) notRecognized(bad);
     else {
       const d = firstDiff(t, st.cmd);
@@ -1250,6 +1269,7 @@ function finishStep(){
     coach('<span class="ok">✓ ' + esc(S.scen.name) + " complete.</span> " + c + "/" + n + " steps have a clean run. Press <b>Enter</b> on an empty line or pick the next scenario.");
   }
   stats();
+  npcStep(clean, ss.streak, S.idx >= S.list.length);
   newStep();
   renderRail();
 }
@@ -1590,6 +1610,108 @@ $("railBtn").addEventListener("click", () => $("rail").classList.toggle("open"))
 setTheme(load(KEY_THEME, "day"));
 renderKeys();
 document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === store.mode));
+/* Wenna, the harbor watch: short in-world lines, never more than one at a time. Own key, separate from progress. */
+const NPC_KEY = "shelle.npc";
+const NPC = {st: load(NPC_KEY, {visits: 0, last: 0}), at: 0, prio: 0, t: 0, recent: [], key: Date.now(), idleAt: 0, miss: 0};
+const NPC_LINES = {
+  first: ["I'm Wenna. I keep the harbor watch and the station server. Type, and I'll keep an eye on the quay."],
+  back: ["Back on the quay. The station server kept your seat warm.", "There you are. The beacon has been blinking for you.", "Good to see you again. Your history is still in the up arrow."],
+  long: ["It's been a while. Your fingers remember more than you think, so start with one scenario.", "Long time at sea? Run Start here once to shake off the rust."],
+  morning: ["Morning fog on the water. A good hour for a clean run.", "Early tide. The terminal is quiet, and so is the harbor."],
+  day: ["Afternoon. The ferries are busy, the terminal is all yours.", "Midday sun on the quay. Plenty of light to read error messages."],
+  evening: ["Lamps are lit along the pier. Good time to practise.", "Evening shift. The night boats are loading."],
+  night: ["Night watch. Only the beacon and your cursor are blinking.", "Late on the quay. Short sessions stick best, so stop while it still feels easy."],
+  ok: ["Clean. On the station it would have run exactly the same.", "That's the line. Steady hands are what a live server needs.", "Good. Typing it yourself is what builds the memory.", "Right first time. The harbor log notes it."],
+  nav: ["Check where you are before you act. Sailors read the chart before they leave port.", "Tab completes paths. Fewer typos means fewer wrong folders."],
+  files: ["600 for secrets, 755 for scripts. Never 777.", "There is no Trash in the terminal. rm means gone."],
+  search: ["Pipes chain small tools. Each one does one job well.", "grep first, then act. Read before you change."],
+  procs: ["Find the PID before you kill. Guessing kills the wrong process.", "A plain kill lets the program clean up. Keep -9 for the stubborn ones."],
+  remote: ["Keys beat passwords. The private half never leaves your Mac.", "Try --dry-run first with rsync. It shows the damage before it happens."],
+  net: ["ping proves the host answers. nc -z proves the port is open. Not the same thing.", "Read the HTTP status first. 200, 301 and 500 tell three different stories."],
+  docker: ["Containers are cheap. Throw them away and start fresh.", "docker logs is the first stop when a container dies."],
+  compose: ["compose down keeps your volumes. Add -v only when you mean to lose the data.", "One file describes the whole stack. That's why it lives in git."],
+  ship: ["Small steps, checked each time. That's how you ship without a pager going off.", "curl the endpoint after every change. Proof beats hope."],
+  gym: ["No mouse needed. That's real terminal speed.", "These keys work in your real Terminal too. Try one tonight."],
+  unknown: ["zsh would say command not found too. Check the first word.", "Nothing ran, so nothing broke. Look at the spelling of the command."],
+  miss: ["Close. The caret points at the first wrong character.", "Slow is fine. On a real server one wrong character can hit the wrong file.", "Read it once more. Flags are case-sensitive: -r and -R can mean different things."],
+  assisted: ["The grey text typed that for you. Next time, type it from memory.", "Taking the suggestion is fine at work. Here, your own fingers are the point."],
+  pasted: ["Pasting works. On a real server, read every pasted line before Enter.", "A paste skips the practice. Type it once by hand to make it stick."],
+  revealed: ["You peeked, and that's allowed. Do it again in Recall tomorrow.", "Answer seen. One more run without it moves it into long memory."],
+  streak3: ["Three clean in a row. The watch log notes it."],
+  streak5: ["Five clean in a row. You type like you've done this for years."],
+  streak10: ["Ten clean in a row. The harbor master would hand you the night keys."],
+  scen: ["Scenario logged. Run it in Recall tomorrow and it moves into long memory.", "Done. Come back to it in a day or two, that's when it sticks."],
+  clue: ["Good find. Ask what this clue rules out.", "That's evidence, not a guess. Keep collecting.", "Write it down in your head: what changed, and since when?"],
+  solved: ["Case closed. Evidence first, then the fix. That's how real incidents end.", "Solved. On a real night shift you'd write that cause in the ticket."],
+  wrong: ["Not that one. Which clue does it contradict?", "Check the clues again. One of them rules that answer out."],
+  idle: ["Still there? The cursor is waiting on the quay.", "Take your time. The boats don't leave without you.", "A short break is fine. Click the terminal when you're back."]
+};
+const NPC_STATUS = ["harbor watch · beacon lit", "tide 2.1 m and rising", "night ferry at the north pier", "station · 203.0.113.20 · up", "gulls on the cargo cranes", "fog light on the breakwater", "harbor watch · all quiet"];
+const NPC_HABITS = [
+  [/\bchmod\s+(-R\s+)?777\b/, "Careful. 777 lets every user and process write there. On a server that's an open door. Use 755 or 600."],
+  [/\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/, "rm -rf has no undo and no Trash. On a real Mac, check the path twice before Enter."],
+  [/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b/, "Piping a download into sh runs code you haven't read. Save it, read it, then run it."],
+  [/StrictHostKeyChecking=no/i, "Turning off host key checks hides a swapped server. That warning protects you."],
+  [/\bsudo\s+(chmod|chown)\s+-R\b/, "sudo with -R touches every file below. One wrong path and the whole tree changes owner."]
+];
+function npcPick(pool){
+  const list = NPC_LINES[pool] || [];
+  const fresh = list.filter(x => NPC.recent.indexOf(x) < 0);
+  const l = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
+  NPC.recent.push(l); if (NPC.recent.length > 12) NPC.recent.shift();
+  return l;
+}
+function npcSay(line, opt){
+  opt = opt || {};
+  if (!line) return;
+  const now = Date.now();
+  if (!opt.force && now - NPC.at < 20000) return;
+  if (!opt.prio && now < NPC.prio) return;
+  const el = $("npc");
+  $("npcTxt").textContent = line;
+  el.classList.toggle("warn", !!opt.warn);
+  el.classList.add("show");
+  NPC.at = now;
+  if (opt.prio) NPC.prio = now + 4500;
+  clearTimeout(NPC.t);
+  NPC.t = setTimeout(() => el.classList.remove("show"), Math.min(6500, 3800 + line.length * 22));
+}
+function npcHabit(t){
+  for (const [re, line] of NPC_HABITS) if (re.test(t)){ npcSay(line, {force: true, prio: true, warn: true}); return true; }
+  return false;
+}
+function npcMiss(unknown){
+  NPC.miss++;
+  if (NPC.miss === 1 || NPC.miss % 3 === 0) npcSay(npcPick(unknown ? "unknown" : "miss"), {force: true});
+}
+function npcStep(clean, streak, done){
+  NPC.miss = 0;
+  if (done){ npcSay(npcPick("scen"), {force: true}); return; }
+  if (!clean){ const why = S.revealed ? "revealed" : S.pasted ? "pasted" : S.assisted ? "assisted" : null; if (why) npcSay(npcPick(why), {force: true}); return; }
+  if (streak === 3 || streak === 5 || streak === 10){ npcSay(npcPick("streak" + streak), {force: true}); return; }
+  const topic = S.scen && NPC_LINES[S.scen.id] ? S.scen.id : "ok";
+  if (Math.random() < 0.3) npcSay(npcPick(Math.random() < 0.6 ? topic : "ok"), {force: Date.now() - NPC.at > 8000});
+}
+function npcGreet(){
+  const h = new Date().getHours(), st = NPC.st, gap = st.last ? Date.now() - st.last : 0;
+  let line;
+  if (!st.visits) line = npcPick("first");
+  else if (gap > 5 * 864e5) line = npcPick("long");
+  else if (gap > 4 * 3600e3) line = npcPick(h < 5 || h >= 22 ? "night" : h < 12 ? "morning" : h < 17 ? "day" : "evening");
+  else line = npcPick("back");
+  st.visits = (st.visits || 0) + 1; st.last = Date.now(); save(NPC_KEY, st);
+  setTimeout(() => npcSay(line, {force: true}), 1400);
+}
+function npcTick(){
+  if (document.hidden) return;
+  const now = Date.now();
+  if (now - NPC.key > 150000 && now - NPC.idleAt > 300000 && now - NPC.at > 20000){ NPC.idleAt = now; npcSay(npcPick("idle")); }
+  const w = $("watchTxt");
+  if (w && Math.random() < 0.5){ w.style.opacity = "0"; setTimeout(() => { w.textContent = NPC_STATUS[Math.floor(Math.random() * NPC_STATUS.length)]; w.style.opacity = ""; }, 600); }
+}
+setInterval(npcTick, 30000);
+document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("hid", document.hidden); if (!document.hidden) NPC.key = Date.now(); });
+ta.addEventListener("keydown", () => { NPC.key = Date.now(); });
 const LL = new Date(Date.now() - 3 * 3600e3); printText("Last login: " + LL.toDateString().slice(0, 10) + " " + LL.toTimeString().slice(0, 8) + " on ttys003");
 print('<span class="dim">Shelle — every key behaves like zsh on your Mac. Click the terminal and start typing.</span>');
 print("");
@@ -1597,6 +1719,7 @@ function validScen(id){ return !!id && (SCEN.some(s => s.id === id) || id === "f
 function hashScen(){ try { return decodeURIComponent(location.hash.slice(1)); } catch(e){ return ""; } }
 window.addEventListener("hashchange", () => { const h = hashScen(); if (validScen(h) && (!S.scen || S.scen.id !== h)) openScenario(h); });
 openScenario(validScen(hashScen()) ? hashScen() : validScen(store.scen) ? store.scen : "start");
+npcGreet();
 </script>
 <script src="data/links.js" data-lab="shelle"></script>
 </body>

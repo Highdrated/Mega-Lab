@@ -436,6 +436,12 @@ nav.tabs button .tb{display:inline-grid;place-items:center;min-width:16px;height
 .whead .kl{display:flex;gap:10px;align-items:flex-start;margin-top:10px;max-width:68ch;font-size:13.5px;line-height:1.55;color:var(--ink2)}
 .whead .kl b{color:var(--ink);font-weight:600}
 .wdate{text-align:right;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mute);line-height:1.7;white-space:nowrap;padding-top:2px}
+.wsay{display:block;margin-top:4px;color:var(--mute);font-style:italic;animation:wsay 6s ease forwards}
+@keyframes wsay{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
+.sky{display:block;margin-top:2px;color:var(--mute)}
+.sky i{display:inline-block;width:5px;height:5px;margin-right:6px;vertical-align:1px;border-radius:50%;background:var(--warn);animation:twinkle 3.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+html.hid *{animation-play-state:paused!important}
 .wdate b{display:block;font-family:var(--sans);font-size:13px;letter-spacing:0;color:var(--ink);font-weight:600}
 .wpath{margin:8px 24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background-color:#fbfcfd;background-image:linear-gradient(#eef1f4 1px,transparent 1px),linear-gradient(90deg,#eef1f4 1px,transparent 1px);background-size:20px 20px}
 .wpath svg{display:block;width:100%;height:118px}
@@ -1185,9 +1191,18 @@ function renderSnd() { const b = $("#sndb"); b.classList.toggle("on", !!S.sound)
 const LINES = {
   streak: ["Three right in a row. You are reading the map well.", "Another clean run. These paths are starting to feel like home.", "You are on a roll. Keep this pace and the stars will follow."],
   wrong: ["That one goes to your oopsies. It will come back when you are ready for it.", "Not this time. Read the why once more, then try the next one.", "A wrong turn is still a step. It is saved, so nothing is lost."],
-  step: ["Step finished. Its stars glow orange on the orrery now.", "That step is done. Mirethil will want to see the new stars."]
+  step: ["Step finished. Its stars glow orange on the orrery now.", "That step is done. Mirethil will want to see the new stars."],
+  right: ["Right. That is how a careful admin would do it.", "Yes. That one is yours now.", "Correct. My wings agree with you.", "Right first time. Keep reading the why anyway.", "Good. You went to the right place, not the nearest one."],
+  wrong2: ["In a real tenant, a guess like that costs an hour in the wrong admin center.", "On the exam this one costs points. Here it only costs a moment.", "Real admins check before they change. A miss here is the cheap way to learn it.", "Not quite. A setting in the wrong place can reach the wrong people."],
+  idle: ["Take your time. A lesson read slowly sticks better than three read fast.", "Stuck on a word? Tap one in my box. Each one is short.", "The lamp is still lit. The lesson waits for you.", "No hurry. The stars will still be here when you are ready."],
+  mright: ["Good. The household can sleep on that one.", "Well answered. I will mark it in the watch log.", "That is right. The orrery turns a little brighter.", "Correct. You answered like someone who has done it for real.", "Yes. Quillon would trust you with that."],
+  mwrong: ["A slip. Better here than on a live tenant at midnight.", "Not this time. In a real tenant that change would have reached the wrong people.", "Wrong this time. We will see it again, and you will know it then.", "No matter. Every keeper keeps a log of misses. Yours is the oopsies."],
+  first: ["Welcome to the Vigil. I keep the orrery. You keep the tenant."],
+  back: ["Welcome back. Your notes are where you left them.", "Welcome back. The orrery kept turning while you were away.", "There you are. The dome is open and the watch is ready."],
+  late: ["It is late. One station is enough if you are tired.", "Past midnight. Short and steady tonight, keeper."],
+  morning: ["A morning watch. The sky is pale, but the stars are still here.", "Early start. The orrery hums best before the household wakes."]
 };
-const pick = a => a[Math.floor(Math.random() * a.length)];
+const pick = a => { if (a.length < 2) return a[0]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (x === pick.last); pick.last = x; return x; };
 const SK = Object.fromEntries(SKILLS.map(([id, g, t]) => [id, { id, g, t, d: GROUPS.find(x => x.id === g).d }]));
 const REV = [3, 10, 30, 60];
 const revG = k => k.replace(/\d+$/, ""), revL = k => { const m = /\d+$/.exec(k); return m ? +m[0] : -1; };
@@ -1370,7 +1385,10 @@ function recallHTML(L) {
   return `<div class="blk recall"><div class="hd"><span class="eyebrow">Before we go on · from memory</span><span class="eyebrow" style="font-weight:400">+10 starlight</span></div><div class="qc"><div class="rsrc">From ${esc(src)}: ${esc(LESSONS[g][l][0])}. That page is out of sight now.</div><p class="q">${esc(T.q)}</p><form class="tyf" data-tyf="1"><input id="tyin" class="${T.code ? "mono " : ""}${R.res || ""}" autocomplete="off" spellcheck="false" placeholder="${T.code ? "PS> type the command" : "Type your answer"}" value="${esc(R.v)}" ${R.res ? "disabled" : ""}><button class="btn solid" ${R.res ? "disabled" : ""}>Check</button></form>${res}</div></div>${R.res ? "" : `<div class="rfold"><b>Lesson ${school.l + 1} · ${esc(L.t)}</b><span>Opens after you answer. Recall first, then the new lesson.</span></div>`}`;
 }
 function say(t) { school.say = t; const G = GROUPS.find(g => g.id === school.g); if (cur === "school") renderLumen(G); }
-function react(ok) { if (ok) { snd("tick"); school.streak = (school.streak || 0) + 1; if (school.streak % 3 === 0) say(pick(LINES.streak)); } else { snd("thud"); school.streak = 0; say(pick(LINES.wrong)); } }
+function react(ok) { NPC.at = Date.now(); if (ok) { snd("tick"); school.streak = (school.streak || 0) + 1; if (school.streak % 3 === 0) say(pick(LINES.streak)); else if (Math.random() < .5) say(pick(LINES.right)); } else { snd("thud"); school.streak = 0; say(pick(Math.random() < .5 ? LINES.wrong : LINES.wrong2)); } if (cur === "tonight") W.say = pick(ok ? LINES.mright : LINES.mwrong); }
+const NPC = { at: Date.now(), idle: 0 };
+function npcIdle() { if (document.hidden || cur !== "school" || Date.now() - NPC.at < 120000 || Date.now() - NPC.idle < 600000) return; NPC.idle = NPC.at = Date.now(); say(pick(LINES.idle)); }
+function npcGreet() { let last = 0; try { last = +localStorage.getItem(KEY + ".npc") || 0; localStorage.setItem(KEY + ".npc", String(Date.now())); } catch (e) {} const h = new Date().getHours(); if (!last) return pick(LINES.first); if (Date.now() - last > 6 * 3600000) return pick(h < 5 ? LINES.late : h < 11 ? LINES.morning : LINES.back); return ""; }
 function renderLumen(G) {
   $("#lumen").innerHTML = `<div class="lm"><svg width="22" height="16" viewBox="0 0 18 14" fill="none"><path d="M9 7C6 1 1 1 1.5 5S6 9 9 7zM9 7c3-6 8-6 7.5-2S12 9 9 7z" fill="#fdf3e4" stroke="#e0701a" stroke-width=".9"/><path d="M9 7c-2 2-3.5 4-3 6M9 7c2 2 3.5 4 3 6" stroke="#e0701a" stroke-width=".7"/></svg><b>Lumen</b><span>New words in this step. Tap one.</span></div><div class="gl">${G.gloss.map((w, i) => `<button class="gw${school.gw === i ? " on" : ""}" data-gw="${i}">${esc(w[0])}</button>`).join("")}</div>${school.gw != null && G.gloss[school.gw] ? `<div class="gdef"><b>${esc(G.gloss[school.gw][0])}</b>${esc(G.gloss[school.gw][1])}</div>` : ""}${school.say ? `<div class="lsay"><b>Lumen:</b> ${esc(school.say)}</div>` : ""}`;
 }
@@ -3528,7 +3546,7 @@ function itemInfo(it, i) {
   if (it.k === "case") { const b = bookOf(it.id || "ledger"); return { short: "CASE", t: "Case " + b.no + ": " + b.t, s: "Builds on " + stepsTxt(b.needs) }; }
   return { short: "TRIAL", t: "Trial round", s: "5 questions, " + TRIAL_MIN + " minutes, no hints" };
 }
-const W = { val: "", last: null };
+const W = { val: "", last: null, say: "" };
 function ago(ms) { const d = dayNo() - dayNo(ms); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; }
 function pathSVG(w, curI) {
   const VW = Math.max(560, Math.round(($("#wpath") || {}).clientWidth || 760)), n = w.items.length, x0 = 70, x1 = VW - 70, xs = w.items.map((_, i) => n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1)), y = i => 62 - Math.sin((n === 1 ? .5 : i / (n - 1)) * Math.PI) * 10;
@@ -3578,17 +3596,19 @@ function keeperLine(w, curI) {
   if (w.items.some(it => it.k === "rev" && !stDone(it))) return "No oopsies tonight. The old stars first, then something new.";
   return "No oopsies are due tonight. Straight on to something new.";
 }
+function skyLine(d) { const h = d.getHours(); return h < 5 ? "DEEP NIGHT · DOME OPEN" : h < 8 ? "FIRST LIGHT · STARS FADING" : h < 17 ? "DAY WATCH · SHUTTERS UP" : h < 21 ? "DUSK · LAMPS LIT" : "CLEAR SKY · DOME OPEN"; }
 function renderTonight() {
   if (W.last && W.last.day !== dayNo()) W.last = null;
   const w0 = ensureWatch(); if (!w0.awarded && w0.items.every(stDone)) watchCheck(true);
   const w = S.watch, curI = w.items.findIndex(it => !stDone(it)), t = dayNo(), d = new Date(nowMs()), k = streakOf();
   const left = w.items.filter(it => !stDone(it)).length;
-  $("#whead").innerHTML = `<div><div class="eyebrow">Tonight's watch · ${w.items.length - left} of ${w.items.length} done</div><h1>${w.awarded ? "Watch complete" : "Good evening, Veyra"}</h1><div class="kl"><img class="medal" src="img/vigil/mirethil.webp" alt="Keeper Mirethil" style="width:30px;height:30px"><div><b>Keeper Mirethil:</b> <span id="wkl">${esc(keeperLine(w, curI))}</span></div></div></div><div class="wdate"><b>${esc(d.toLocaleDateString("en-GB", { weekday: "long" }))}</b>${esc(d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase())}<br>EXAM ${EXAM.code}</div>`;
+  $("#whead").innerHTML = `<div><div class="eyebrow">Tonight's watch · ${w.items.length - left} of ${w.items.length} done</div><h1>${w.awarded ? "Watch complete" : "Good evening, Veyra"}</h1><div class="kl"><img class="medal" src="img/vigil/mirethil.webp" alt="Keeper Mirethil" style="width:30px;height:30px"><div><b>Keeper Mirethil:</b> <span id="wkl">${esc(keeperLine(w, curI))}</span>${W.say ? `<span class="wsay">${esc(W.say)}</span>` : ""}</div></div></div><div class="wdate"><b>${esc(d.toLocaleDateString("en-GB", { weekday: "long" }))}</b>${esc(d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase())}<br>EXAM ${EXAM.code}<span class="sky"><i></i>${esc(skyLine(d))}</span></div>`;
   $("#wpath").innerHTML = pathSVG(w, W.last ? -1 : curI);
   const nk = k.today ? k.n : k.n + 1, nr = REWARDS.find(r => !S.unlocks.includes(r.id) && nk >= r.n);
   const prize = `<div class="prize"><div class="eyebrow">Finish the watch</div><div class="pz"><div><b>+30</b><span>starlight</span></div><div><b>${nk}</b><span>${nk === 1 ? "night" : "nights"} in a row</span></div><div><b>${left}</b><span>${left === 1 ? "station" : "stations"} to go</span></div></div>${nr ? `<p>Tonight unlocks the <b>${esc(nr.t)}</b>.</p>` : ""}</div>`;
   const main = (W.last ? resultHTML() : curI < 0 ? "" : stationHTML(w.items[curI], curI)) + (w.awarded || W.last ? "" : prize);
   const list = `<div class="wlist"><div class="eyebrow">The stations</div>${w.items.map((it, i) => { const inf = itemInfo(it, i), dn = stDone(it), on = i === curI && !W.last; return `<div class="wrow${dn ? " ok" : on ? " now" : ""}"><div class="n">${dn ? '<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5l2.6 2.5L10 3"/></svg>' : i + 1}</div><div style="min-width:0"><b>${esc(inf.t)}</b><span>${esc(inf.s)}</span></div><div class="st">${dn ? "Done" : on ? "Now" : "Later"}</div></div>`; }).join("")}<p class="m" style="font-size:12px;color:var(--mute);line-height:1.55;margin-top:8px">${(x => x.charAt(0).toUpperCase() + x.slice(1))((w.items.some(it => it.k === "oops") ? "oopsies first, then " : "") + (w.items.some(it => it.k === "rev") ? "old stars, then " : "") + (w.items.some(it => it.k === "lesson") ? "one new lesson, then " : "") + (w.items.some(it => it.k === "errand") ? "an errand, then " : "") + (w.items.some(it => it.k === "case") ? "a case" : "a trial round"))}. Each station unlocks the next.</p><button class="bookb" data-book="1">${avatar("ysolde")}<span><b>The errand book</b><em>${Object.keys(S.err || {}).length} of ${ERRANDS.length} errands answered · read and practise them again</em></span></button></div>`;
+  W.say = "";
   const nn = W.night ? `<div class="lsay" style="margin-top:0">A new night has begun. Your answer was not counted. Here is tonight's watch.</div>` : ""; W.night = false;
   $("#wbody").innerHTML = `<div class="wmain">${nn}${curI < 0 && !W.last ? doneHTML(w) : main}</div>` + list;
   renderWside(k); renderBadge();
@@ -3618,7 +3638,7 @@ function bookHTML() {
 function renderBook() { let el = $("#ebook"); if (!el) { el = document.createElement("div"); el.id = "ebook"; el.className = "closed ebook"; document.body.appendChild(el); snd("page"); } const y = el.querySelector(".bkl") ? el.querySelector(".bkl").scrollTop : 0; el.innerHTML = bookHTML(); el.querySelector(".bkl").scrollTop = y; const i = $("#ebin"); if (i) i.focus(); else if (!el.contains(document.activeElement) || document.activeElement === document.body) { const f = el.querySelector(".bkr.on") || el.querySelector("[data-bsel]") || el.querySelector("[data-bclose]"); if (f) f.focus(); } }
 function bookSubmit() {
   const e = ERR(BK.sel), v = $("#ebin").value; BK.val = v; if (!e || !v.trim()) return;
-  const ok = errandRight(e, v); react(ok); if (ok) { snd("stamp"); S.err[e.id].ok = true; } else miss("errand", e.g, e.msg, { id: e.id });
+  const ok = errandRight(e, v); react(ok); W.say = ""; if (ok) { snd("stamp"); S.err[e.id].ok = true; } else miss("errand", e.g, e.msg, { id: e.id });
   save(); BK.res = { e, ok, v }; BK.val = ""; renderBook();
 }
 function formItem(inp, kind) {
@@ -3741,6 +3761,9 @@ function init() {
   migrate(); C.mode = S.mode === "exam" ? "exam" : "guided"; renderSkins(); applySkin(); renderSnd(); { const w = ensureWatch(); if (!w.awarded && w.items.every(stDone)) watchCheck(true); } renderObs(); renderBadge();
   const h = location.hash.slice(1); go(["tonight", "obs", "school", "case", "trial", "chart"].includes(h) ? h : "tonight");
   booted = true; startLoop();
+  if (!W.say) W.say = npcGreet(); if (W.say && cur === "tonight") renderTonight();
+  setInterval(npcIdle, 15000); ["keydown", "pointerdown"].forEach(t => document.addEventListener(t, () => { NPC.at = Date.now(); }, true));
+  document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
 }
 init();
 </script>

@@ -79,6 +79,16 @@ body>header,body>main{position:relative;z-index:1}
 @keyframes rain{0%{opacity:0;transform:translate(0,0) rotate(12deg)}10%{opacity:.6}100%{opacity:0;transform:translate(-18vw,108vh) rotate(12deg)}}
 @keyframes snowfall{0%{opacity:0;transform:translate(0,0)}10%{opacity:.7}50%{transform:translate(3vw,54vh)}100%{opacity:0;transform:translate(-2vw,108vh)}}
 @keyframes petal{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.55}90%{opacity:.4}100%{opacity:0;transform:translate(-14vw,108vh) rotate(540deg)}}
+body[data-theme=grove] #ambient{display:block}
+body[data-theme=grove][data-stage="village"] #ambient{z-index:5}
+body[data-theme=grove] #ambient .wash{display:none}
+body[data-theme=grove] #ambient .petal{top:34%;width:4px;height:4px;border-radius:50%;clip-path:none;background:#f0c36a!important;box-shadow:0 0 8px 2px rgba(226,166,75,.55);animation-name:firefly!important;animation-timing-function:ease-in-out}
+body[data-theme=grove] #ambient.summer .petal{animation-duration:19s!important}
+body[data-theme=grove] #ambient .petal:nth-child(3n){top:62%}
+body[data-theme=grove] #ambient .petal:nth-child(4n){top:84%}
+body[data-theme=grove] #ambient .petal:nth-child(5n){top:14%}
+@keyframes firefly{0%{opacity:0;transform:translate(0,0)}20%{opacity:.8;transform:translate(2vw,-3vh)}45%{opacity:.15;transform:translate(-1vw,-6vh)}70%{opacity:.9;transform:translate(3vw,-2vh)}100%{opacity:0;transform:translate(0,-9vh)}}
+body.tab-hidden #ambient .petal,body.tab-hidden #junie{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#ambient .petal{display:none}}
 .spark{position:fixed;z-index:60;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none;background:#0f8fa8;animation:spark .7s ease-out forwards}
 body[data-theme=grove] .spark{background:#e2a64b;box-shadow:0 0 6px 1px rgba(226,166,75,.75)}
@@ -455,7 +465,7 @@ body[data-theme=grove] .tab{font-family:var(--mono);font-weight:400;letter-spaci
 @media (max-width:900px){
   body{overflow:auto;grid-template-rows:auto auto}
   #bar{grid-template-columns:1fr 1fr;padding:8px 12px}
-  #comms{grid-column:1/3}
+  #comms{grid-column:1/3;white-space:normal;height:auto;min-height:26px;line-height:1.45;padding:4px 10px}
   main{height:auto}
   .view.on{height:auto}
   #v-school,#v-target,#v-village,#v-grimoire,#v-rules{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:minmax(320px,auto)}
@@ -2719,8 +2729,28 @@ function checkDrill(d){
   const ok=d.k==='gap'?d.a.includes(v.toLowerCase()):(d.test.test(v.replace(/\s+/g,' '))||hxTag(v.replace(/\s+/g,' ').replace(/^<[^]*$/,m=>m.replace(/=\s*'([^'"<>]*)'/g,'="$1"'))).some(x=>d.test.test(hxBorder(x))));
   ok?passDrill():failDrill(d);
 }
+/* Village voices: short lines in the comms bar after a drill. Reactions only; a plain pass speaks at most every 20 s. */
+const HXN={
+ pass:['Mother Brindle waves from the bakery door. Neat work.','The lamplighter nods. One more lantern lit on the path.','Junie hums a little tune over the rooftops.','The well-keeper taps the stone twice. Approved.','A cat on the fence blinks slowly at you. High praise, for a cat.','The smith stops hammering for a moment to listen. Then nods.'],
+ streak:['The village bell rings once for you.','The children are copying your tags in chalk on the square.','The old scribe has started taking notes from you.','Junie is doing loops around the chimney.'],
+ html:['Browsers never warn you about HTML. A wrong tag just shows the wrong thing, so check the result with your own eyes.','A missing closing tag can swallow the rest of the page, and the browser will not warn you.','Screen readers read the tags, not the looks. The right tag matters even when it looks the same.'],
+ css:['CSS skips a line it cannot read and carries on. No error, just a style that never shows.','One missing brace and the rules after it can vanish too.','A typo in a property name is ignored without a word. Check the spelling first.'],
+ js:['One typo stops the whole script. A real browser only tells you in the console.','JavaScript is case-sensitive. getElementById is not getElementByID.','Read the error message slowly. It names the line and the thing it could not find.'],
+ gen:['Read the hint under your answer. It names the rule.','Close. Say the rule out loud once, then try again.']
+};
+const HX_CSS=['Colour and font','Box','CSS placement','States','Layout','Advanced CSS','Motion','Positioning'];
+let hxnAt=0,hxnRun=0;const hxnSeen={};
+function hxnPick(k){const L=HXN[k],seen=hxnSeen[k]=hxnSeen[k]||[];let o=L.map((_,i)=>i).filter(i=>!seen.includes(i));if(!o.length)o=L.map((_,i)=>i);const i=o[Math.floor(Math.random()*o.length)];seen.push(i);while(seen.length>Math.floor(L.length/2))seen.shift();return L[i]}
+function hxNpc(ok,d){
+  if(ok){if(dState.tries>0){hxnRun=0;return}hxnRun++;
+    if(hxnRun>=3&&hxnRun%3===0){hxnAt=Date.now();comms(hxnRun+' clean answers in a row. '+hxnPick('streak'));return}
+    if(Date.now()-hxnAt<20000||Math.random()<.5)return;hxnAt=Date.now();comms(hxnPick('pass'));return}
+  hxnRun=0;if(dState.tries!==1)return;
+  const c=d&&RULES[d.r]?RULES[d.r].cat:'',k=c==='JavaScript'?'js':HX_CSS.includes(c)?'css':c?'html':'gen';
+  hxnAt=Date.now();comms(hxnPick(Math.random()<.25?'gen':k));
+}
 function passDrill(){
-  if(dState.locked)return;dState.locked=true;
+  if(dState.locked)return;dState.locked=true;hxNpc(true,dState.d);
   if(dState.tries===0&&dState.d)srsMark(dState.d,true);
   if(dState.tries===0){S.ft++;if(S.stage==='practice'&&dState.d&&S.miss&&S.miss[dState.d.r])S.miss[dState.d.r]--}
   const fb=$('fb');fb.className='fb ok';fb.textContent=['Locked in.','Correct. Nice.','Clean. Next one.','Spot on.'][Math.floor(Math.random()*4)];
@@ -2728,7 +2758,7 @@ function passDrill(){
   if(S.stage==='practice'||S.stage==='trial'){if(dState.tries===0)PR.ft++;PR.i++}else S.drill++;
   sfx.ok();save();setTimeout(()=>{if(S.stage==='school'||S.stage==='practice'||S.stage==='trial')renderSchool()},slow?2600:650);
 }
-function failDrill(d){if(dState.locked)return;dState.tries++;if(dState.tries===1)srsMark(d,false);if(S.stage==='trial'&&PR&&PR.trial){dState.locked=true;PR.wrong.push(d.r);if(S.miss){}S.miss=S.miss||{};S.miss[d.r]=(S.miss[d.r]||0)+1;save();const fb=$('fb');fb.className='fb err';fb.innerHTML='Wrong. '+fmt(d.h);sfx.bad();PR.i++;setTimeout(()=>{if(S.stage==='trial')renderSchool()},1600);return}if(dState.tries===1){S.miss=S.miss||{};S.miss[d.r]=(S.miss[d.r]||0)+1;save()}const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h);sfx.bad()}
+function failDrill(d){if(dState.locked)return;dState.tries++;hxNpc(false,d);if(dState.tries===1)srsMark(d,false);if(S.stage==='trial'&&PR&&PR.trial){dState.locked=true;PR.wrong.push(d.r);if(S.miss){}S.miss=S.miss||{};S.miss[d.r]=(S.miss[d.r]||0)+1;save();const fb=$('fb');fb.className='fb err';fb.innerHTML='Wrong. '+fmt(d.h);sfx.bad();PR.i++;setTimeout(()=>{if(S.stage==='trial')renderSchool()},1600);return}if(dState.tries===1){S.miss=S.miss||{};S.miss[d.r]=(S.miss[d.r]||0)+1;save()}const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h);sfx.bad()}
 function schoolComplete(list){
   const tg=T();const fresh=tg.rules.filter(r=>!S.learned.includes(r));
   if(fresh.length){S.learned=S.learned.concat(fresh);save();sfx.rule();setTimeout(sfx.blip,500);comms('New rules added to the Rulebook and the Codex.');render();return}
@@ -2900,6 +2930,7 @@ function witchSet(p){const w=$('hwitch');if(!w||S.theme!=='ink')return;if(w.data
 function witchPose(p,ms){if(S.theme!=='ink')return;clearTimeout(wT);witchSet(p);if(ms)wT=setTimeout(()=>witchSet('calm'),ms)}
 function wake(){clearTimeout(sleepT);if(wPose==='sleep'){witchSet('calm');hush2()}sleepT=setTimeout(()=>{if(S.stage!=='target')return;witchSet('sleep');say('Resting her eyes. Any key wakes her.')},90000)}
 ['keydown','pointerdown','input'].forEach(ev=>document.addEventListener(ev,wake,true));wake();
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('tab-hidden',document.hidden));
 function hxFinale(tg){
   const old=document.querySelector('.finale');if(old)old.remove();
   const im=String(tg.solution||'').match(/img\/([a-z0-9-]+)\.(?:png|webp|jpg)/i),key=tg.art||(im&&ART[im[1]]?im[1]:null)||(IMGS[tg.plot]&&ART[IMGS[tg.plot]]?IMGS[tg.plot]:null)||'hut',f=document.createElement('div');f.className='finale';f.setAttribute('role','status');

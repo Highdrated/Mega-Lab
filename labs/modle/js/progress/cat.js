@@ -120,24 +120,60 @@ export function feel(next, line, ms, action) {
 }
 
 const NUDGE = {
-  correct: ["nice one.", "that's it.", "yep, exactly.", "clean.", "you had that one."],
-  wrong: ["happens. read the working below.", "worth a second look.", "that one's sneaky.", "no shame, it comes back later."],
-  streak: ["three in a row.", "you're on a run.", "don't stop now."],
+  correct: ["nice one.", "that's it.", "yep, exactly.", "clean.", "you had that one.", "purr. that's the one.", "right, and quick too."],
+  wrong: ["happens. read the working below.", "worth a second look.", "that one's sneaky.", "no shame, it comes back later.", "in real code that bug would run without a word. good you caught it here."],
+  streak: ["five in a row.", "you're on a run.", "don't stop now.", "five clean. my tail approves."],
+  idle: ["still here. no rush.", "take a breath. the puzzle waits.", "*yawn*. tap me if you want your stats."],
+  back: ["you're back. i kept your seat warm.", "welcome back. the lamp is still lit."],
+  first: ["hi. i'm the cat. i watch, i purr, i give hints."],
+  night: ["late one. a few puzzles, then sleep.", "night owl. me too."],
+  morn: ["morning. let's wake the brain up.", "early start. good."],
   level: ["level up!", "new level. tidy."],
   welcome: ["ready when you are.", "let's do a few.", "morning."],
   due: ["you've got reviews waiting.", "some bits are due back."],
   ahead: ["nothing due. you're ahead.", "all caught up."]
 };
 
-const one = (k) => NUDGE[k][Math.floor(Math.random() * NUDGE[k].length)];
+const TIP = {
+  basics: "tip: * and / go before + and -.",
+  powers: "tip: ** binds tighter than a minus sign. -2 ** 2 is -4.",
+  binary: "tip: each place is worth double the one to its right.",
+  strings: "tip: a slice stops just before its end index.",
+  webmath: "tip: page counts round up. 41 items at 10 a page is 5 pages.",
+  modulo: "tip: % keeps only the remainder. 17 % 5 is 2.",
+  ranges: "tip: range stops before the end. range(1, 5) is 1 to 4.",
+  indexing: "tip: indexes start at 0, so the last one is len - 1.",
+  stats: "tip: the median is the middle value once the list is sorted.",
+  coordinates: "tip: x is across, y is up. change one at a time.",
+  cycles: "tip: % wraps around. (i + 1) % n goes back to 0.",
+  rounding: "tip: round() sends a half to the even side. round(2.5) is 2.",
+  subnets: "tip: usable hosts is 2 ** host bits - 2."
+};
+let lastLine = "", lastIdle = 0, lastInput = Date.now();
+const one = (k) => { const a = NUDGE[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === lastLine); lastLine = x; return x; };
 
-export function onAnswer(correct) {
+export function onAnswer(correct, cat) {
+  lastInput = Date.now();
   if (correct) {
     if (P.streak > 0 && P.streak % 5 === 0) feel("proud", one("streak"));
     else feel("happy", one("correct"), 2200);
   } else {
-    feel("sad", one("wrong"), 3200);
+    feel("sad", TIP[cat] && Math.random() < 0.6 ? TIP[cat] : one("wrong"), 4200);
   }
+}
+
+function greetVisit() {
+  let last = 0;
+  try { last = Number(localStorage.getItem("modle.cat.seen")) || 0; localStorage.setItem("modle.cat.seen", String(Date.now())); } catch (e) {}
+  if (last && Date.now() - last < 6 * 3600000) return;
+  const h = new Date().getHours();
+  setTimeout(() => feel("happy", one(!last ? "first" : h < 5 || h >= 23 ? "night" : h < 11 ? "morn" : "back"), 4600), 1200);
+}
+
+function idleCheck() {
+  if (document.hidden || P.prefs.catOff || Date.now() - lastInput < 120000 || Date.now() - lastIdle < 600000) return;
+  lastIdle = lastInput = Date.now();
+  feel("sleep", one("idle"), 4200);
 }
 
 export function onLevel() { feel("proud", one("level"), 3600); }
@@ -174,4 +210,8 @@ export function wire() {
   };
   el("catHide").onclick = (e) => { e.stopPropagation(); toggle(); };
   render();
+  ["keydown", "pointerdown"].forEach(t => document.addEventListener(t, () => { lastInput = Date.now(); }, true));
+  document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
+  setInterval(idleCheck, 15000);
+  greetVisit();
 }

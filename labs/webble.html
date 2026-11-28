@@ -77,6 +77,10 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .jn p{margin:0;font-size:13px;line-height:1.55;color:var(--ink2);padding:10px 12px;border-radius:12px;background:var(--soft2)}
 @keyframes jnbob{50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.jn img,.jnhero{animation:none!important}}
+.tab-hidden .jn img,.tab-hidden .jnhero{animation-play-state:paused}
+.jnsay{margin:16px 0 0;max-width:520px;font-size:13px;line-height:1.55;color:var(--ink2);padding:9px 13px;border-radius:12px;background:var(--soft2)}
+.jnsay b{color:var(--ink)}
+@media (max-width:560px){.sh .act{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.playbar{flex-wrap:wrap}}
 .hero>div:first-child{position:relative}
 .jnhero{position:absolute;right:2%;top:-6px;width:clamp(110px,11vw,160px);height:auto;pointer-events:none;animation:jnswim 7s ease-in-out infinite}
 @keyframes jnswim{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(-14px,8px) rotate(2deg)}}
@@ -4559,6 +4563,8 @@ function cssCheck(test, U){
 function craftTips(){
   const tips = [], css = userCss();
   if (/[^;{}\s]\s*\n\s*\}/.test(css) || /[^;{}\s]\s*\}/.test(css.replace(/\{[^{}]*\{/g, '{'))) tips.push('A declaration is missing its last <code>;</code>. CSS forgives the last one, but always adding it saves you bugs when you add a line later.');
+  const kfLayout = (css.match(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/gi) || []).some((k) => /[{;\s](left|top|right|bottom|margin(-[a-z]+)?)\s*:/i.test(k));
+  if (kfLayout || /transition(-property)?\s*:\s*(?:[^;{}]*?[\s,])?(left|top|right|bottom|margin(-[a-z]+)?)(?=[\s,;}]|$)/i.test(css)) tips.push('You animate <code>left</code>, <code>top</code>, <code>right</code>, <code>bottom</code> or <code>margin</code>. That makes the browser redo the whole layout every frame, and it stutters on phones. Move it with <code>transform: translate()</code> instead.');
   if (/transition\s*:\s*all\b/i.test(css)) tips.push('<code>transition: all</code> works, but naming the property (<code>transform</code>, <code>opacity</code>) is faster and avoids surprise animations.');
   if (/(^|[;{\s])[A-Z][A-Za-z-]*\s*:/.test(css) || /:\s*[A-Z][A-Za-z-]*\(/.test(css)) tips.push('Capitals in CSS are fine (the browser doesn\'t care), but lowercase is the convention.');
   return tips;
@@ -4610,6 +4616,7 @@ async function check(){
   $('#actT').textContent = t.act.label; $('#actU').textContent = 'try it yourself here';
   const ok = res.every((r) => r.ok);
   const tips = craftTips();
+  if (!S.bug) { jnFirst = ok && failCount === 0; jnRun = ok ? (jnFirst ? jnRun + 1 : 0) : 0; }
   if (ok) { if (S.bug) squash(); else seal(); sound('seal'); } else { failCount++; sound('miss'); }
   renderBrief({res, tips, ok, graph});
   drawGraph();
@@ -4797,6 +4804,57 @@ const MODE_NOTE = {
   expert:'<b>Expert</b> · A real project folder. Link <code>css/kit.css</code>, <code>css/style.css</code> and <code>js/main.js</code> yourself in <code>index.html</code>. Use <code>defer</code>!'
 };
 const JN = 'img/junie/';
+/* Junie's lines: a pool per moment, one pick kept per state so a re-render does not change it. */
+const JN_LINES = {
+  start:['Watch the target first, then rebuild the motion in your files.','Play the target twice. Once for the shape of the motion, once for the timing.','Start with the end state. Then add the transition that gets you there.','Look at the spec first. It names the duration and the easing.'],
+  sealN:['Sealed! Try it in Hard mode later to make it stick.','Sealed on the first check. Clean.','Sealed. Hard mode will ask for the HTML too, when you are ready.'],
+  sealH:['Sealed. That one is yours now.','Sealed without the HTML handed to you. That is how real projects start.','Sealed. You could ship that on a real site today.'],
+  sealRetry:['Sealed. The failed checks before it were the lesson.','There it is. Check, read the red line, fix one thing: that is the whole job.','Sealed after a retry. Every studio dev checks twice.'],
+  streak:['Three first-try seals in a row. The water is getting warm.','Another one on the first check. You are reading motion well now.','On a roll. Junie is doing loops in the tank.'],
+  miss:['Play both side by side. Where does yours move differently?','Read the first red line. It names the property that is off.','Change one thing, then check again. Changing five at once hides which one worked.','Same start and same end can still feel different. Look at the duration and the easing.'],
+  missJs:['The console below shows JavaScript errors. One typo stops the whole script, so nothing after it runs.','JavaScript is case-sensitive. querySelector is not queryselector.'],
+  missFile:['Is the file linked? A real browser ignores a stylesheet or script that index.html never loads.','Check the link and script tags first. An unlinked file does nothing at all.'],
+  bugHunt:['Something is off. Play both and spot the moment they stop matching.','One small thing is broken. Read the bug report, then the code, slowly.','Bugs hide in one character more often than you think. A dot, a dash, a capital.'],
+  bugWin:['Squashed! That is exactly how bugs hide in real projects.','Fixed. You read code like a detective now.','Squashed. Real bug reports look just like that one.']
+};
+const jnSeen = {}, jnKeep = {};
+let jnRun = 0, jnFirst = false;
+function jnPick(key, pool){
+  const k = key + '|' + pool; if (jnKeep[k]) return jnKeep[k];
+  const L = JN_LINES[pool], seen = jnSeen[pool] = jnSeen[pool] || [];
+  let o = L.map((_, i) => i).filter((i) => !seen.includes(i)); if (!o.length) o = L.map((_, i) => i);
+  const i = o[Math.floor(Math.random() * o.length)]; seen.push(i); while (seen.length > Math.floor(L.length / 2)) seen.shift();
+  return (jnKeep[k] = L[i]);
+}
+/* Home greeting: first visit, return visit, time of day. Own key, the progress save is untouched. */
+let jnHi = null;
+function jnHello(sealed){
+  if (jnHi) return jnHi;
+  let m = {}; try { m = JSON.parse(localStorage.getItem('webble-npc')) || {}; } catch (x) {}
+  const hr = new Date().getHours(), gap = m.last ? (Date.now() - m.last) / 864e5 : 0;
+  const tod = hr < 5 ? 'Up late? Short sessions stick better than long tired ones.' : hr < 12 ? 'Morning. Fresh eyes are good for timing curves.' : hr < 18 ? 'Afternoon. A good time to make something move.' : hr < 23 ? 'Evening. One target, then a seal, then rest.' : 'Late. One small target is enough tonight.';
+  const line = !m.visits ? 'Hi, I am Junie. I live in this tank and I watch every motion you build. Start with step 1.'
+    : gap > 6 ? 'You are back! It has been a while. Replay one sealed target first to warm up.'
+    : sealed === 0 ? 'Welcome back. ' + tod
+    : ['Welcome back. ' + tod, 'Back again. ' + sealed + ' seals so far. Every one moves.', tod][m.visits % 3];
+  m.visits = (m.visits || 0) + 1; m.last = Date.now();
+  try { localStorage.setItem('webble-npc', JSON.stringify(m)); } catch (x) {}
+  return (jnHi = '<p class="jnsay"><b>Junie</b> · ' + esc(line) + '</p>');
+}
+/* Idle: after 3 quiet minutes on a target Junie dozes off; any key or tap wakes her. */
+let jnIdleT = null, jnAsleep = false;
+function jnIdle(){
+  if (jnAsleep && S.view === 'work' && document.getElementById('jnB')) setJn('jnB', 'wave', ['Oh! You are back. Where were we?', 'Awake again. Play the target once to remember the motion.'][Math.floor(Math.random() * 2)]);
+  jnAsleep = false; clearTimeout(jnIdleT);
+  jnIdleT = setTimeout(() => { if (S.view !== 'work' || document.hidden || !document.getElementById('jnB')) return; jnAsleep = true; setJn('jnB', 'sleep', ['Zzz. Junie fell asleep. Any key wakes her.', 'Dozing in the tank. Stuck? The Hint button is right below.'][Math.floor(Math.random() * 2)]); }, 180000);
+}
+['keydown', 'pointerdown'].forEach((ev) => document.addEventListener(ev, jnIdle, true));
+jnIdle();
+document.addEventListener('visibilitychange', () => document.body.classList.toggle('tab-hidden', document.hidden));
+function jnMiss(result){
+  const bad = (result.res || []).filter((r) => !r.ok).map((r) => (r.label || '') + ' ' + (r.why || '')).join(' ');
+  return /is linked|never loads/.test(bad) ? 'missFile' : /JavaScript|console|case-sensitive/.test(bad) ? 'missJs' : 'miss';
+}
 function junie(pose, line, id) { return '<div class="jn"' + (id ? ' id="' + id + '"' : '') + '><img src="' + JN + 'junie-' + pose + '.webp" alt="Junie"><p>' + line + '</p></div>'; }
 function setJn(id, pose, line) { const el = document.getElementById(id); if (el) el.outerHTML = junie(pose, line, id); }
 function renderBrief(result){
@@ -4819,7 +4877,8 @@ function renderBrief(result){
   const nxs = !bug && (sl[S.mode] || (result && result.ok)) ? afterHere() : undefined;
   if (nxs !== undefined) h += nxs ? `<button class="btn acc big nextbig" id="nextBtn">Next step · ${esc(nxs.kind === 'school' ? CH[nxs.ci].name + ' School' : CH[nxs.ci].targets[nxs.ti].title)} →</button>` : `<button class="btn acc big nextbig" id="nextBtn">Path complete ✦ Back home</button>`;
   h += `<h4>Help</h4><div class="hints" id="hints"></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="hintBtn">Hint</button>${chap().nokit ? '' : '<button class="btn ghost sm" id="skelBtn">🦴 Skeleton</button>'}<button class="btn ghost sm" id="solBtn"${failCount >= 2 || sl[S.mode] ? '' : ' disabled title="Unlocks after 2 checks"'}>Solution</button></div>${noteHtml(t)}`;
-  const jnl = bug ? (result && result.ok ? junie('cheer', 'Squashed! That is exactly how bugs hide in real projects.') : junie('confused', 'Something is off. Play both and spot the moment they stop matching.')) : result && result.ok ? junie('cheer', S.mode === 'normal' ? 'Sealed! Try it in Hard mode later to make it stick.' : 'Sealed. That one is yours now.') : result ? junie('think', 'Play both side by side. Where does yours move differently?') : junie('point', 'Watch the target first, then rebuild the motion in your files.');
+  const jk = t.id + '|' + S.mode + '|' + (bug ? 'b' : '') + (result ? (result.ok ? 'ok' : 'no' + failCount) : 'new');
+  const jnl = bug ? (result && result.ok ? junie('cheer', jnPick(jk, 'bugWin')) : junie('confused', jnPick(jk, 'bugHunt'), 'jnB')) : result && result.ok ? junie('cheer', jnFirst && jnRun >= 3 ? jnPick(jk, 'streak') : jnFirst ? jnPick(jk, S.mode === 'normal' ? 'sealN' : 'sealH') : jnPick(jk, 'sealRetry'), 'jnB') : result ? junie('think', jnPick(jk, jnMiss(result)), 'jnB') : junie('point', jnPick(jk, 'start'), 'jnB');
   h = /<\/h1>[\s\S]*?<\/p>/.test(h) ? h.replace(/(<\/h1>[\s\S]*?<\/p>)/, (m) => m + jnl) : jnl + h;
   $('#brief').innerHTML = h;
   $('#brief').querySelectorAll('.chip').forEach((c) => c.onclick = showToolbox);
@@ -5062,7 +5121,7 @@ function goHome(){
   const warm = CH.filter((c) => S.school[c.id]).length, cs = curStep();
   const C = 2 * Math.PI * 54;
   const label = cs ? (cs.i === 0 ? 'Start here · step 1' : `Continue · step ${cs.i + 1}`) : 'Replay in Hard or Expert';
-  let h2 = `<div class="home"><section class="hero"><div><img class="jnhero" src="img/junie/junie-swim@2x.webp" alt="Junie"><div class="eyebrow">Mega Lab · Volume VI · Motion</div><h1><span class="ln"><span>Make the web</span></span><span class="ln"><span><em>move.</em></span></span></h1><p>Learn the CSS and JavaScript behind cinematic, movement-heavy websites. Every target is a real effect from studio sites: watch it, rebuild it, seal it.</p><div class="row"><button class="btn acc big" id="hGo">${esc(label)} →</button><button class="btn ghost big" id="hTools">🧰 Toolbox</button></div></div>
+  let h2 = `<div class="home"><section class="hero"><div><img class="jnhero" src="img/junie/junie-swim@2x.webp" alt="Junie"><div class="eyebrow">Mega Lab · Volume VI · Motion</div><h1><span class="ln"><span>Make the web</span></span><span class="ln"><span><em>move.</em></span></span></h1><p>Learn the CSS and JavaScript behind cinematic, movement-heavy websites. Every target is a real effect from studio sites: watch it, rebuild it, seal it.</p><div class="row"><button class="btn acc big" id="hGo">${esc(label)} →</button><button class="btn ghost big" id="hTools">🧰 Toolbox</button></div>${jnHello(n + h + x)}</div>
   <div class="stats"><div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="bgc" cx="64" cy="64" r="54"/><circle class="fg" id="ringFg" cx="64" cy="64" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="lbl"><b>${Math.round(pct * 100)}%</b><small>sealed</small></div></div>
   <div class="statl"><div><span>Normal</span><b>${n} / ${tot}</b></div><div><span>Hard</span><b>${h} / ${tot}</b></div><div><span>Expert</span><b>${x} / ${tot}</b></div><div><span>Warm-ups</span><b>${warm} / ${CH.length}</b></div></div></div></section>
   ${pathHtml()}

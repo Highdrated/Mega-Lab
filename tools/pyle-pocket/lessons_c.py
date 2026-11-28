@@ -179,7 +179,7 @@ def l13(b):
               why="a prints, then the crash. b is skipped, except prints c.")
     b.predict('try:\n    print(1 / 0)\nexcept ValueError:\n    print("caught")', ['print("caught")', "print(0)"],
               why="except ValueError does not catch a ZeroDivisionError. It still crashes.")
-    b.predict('try:\n    x = 5\nexcept:\n    print("bad")\nelse:\n    print("fine")\nfinally:\n    print("end")',
+    b.predict('try:\n    x = 5\nexcept ValueError:\n    print("bad")\nelse:\n    print("fine")\nfinally:\n    print("end")',
               ['print("bad")\nprint("end")', 'print("fine")', 'print("end")'],
               why="No error: else runs. finally ALWAYS runs.")
     for code, err in [("x = int('a')", "ValueError"), ("x = 1 / 0", "ZeroDivisionError"), ("x = [0][3]", "IndexError")]:
@@ -188,7 +188,7 @@ def l13(b):
     b.order(["try:", '    n = int("x")', "except ValueError:", '    print("bad input")'], why="try block, then the except that catches it.")
     b.bug(["try:", "    print(1 / 0)", "except ValueError:", '    print("caught")'], 2, "except ZeroDivisionError:",
           why="Catch the error that actually happens: ZeroDivisionError.")
-    b.bug(["try", "    x = 1", "except:", "    pass", "print(x)"], 0, "try:", why="try needs a colon too.")
+    b.bug(["try", '    x = int("1")', "except ValueError:", "    x = 0", "print(x)"], 0, "try:", why="try needs a colon too.")
     return [
         card("Errors have names",
              ["The last line of a crash names the problem.", "That name tells you where to look."],

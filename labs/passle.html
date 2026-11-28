@@ -729,7 +729,19 @@ body[data-phase="4"] #v-kitchen::before,body[data-phase="5"] #v-kitchen::before{
   .edp .ph{flex-wrap:wrap;height:auto;min-height:44px;padding:8px 10px;row-gap:6px}
   .edp .ph .sp{margin-left:auto}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#rbub{position:fixed;left:16px;bottom:16px;z-index:58;display:flex;gap:10px;align-items:center;max-width:min(360px,calc(100vw - 32px));padding:7px 14px 7px 7px;background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--brass);border-radius:6px;box-shadow:0 12px 30px -16px rgba(40,25,10,.5);font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.4;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+#rbub.on{opacity:1;transform:none}#rbub.top{top:12px;bottom:auto}
+#rbub img{width:34px;height:34px;object-fit:contain;flex:none}
+.kamb{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.kamb .st{position:absolute;width:3%;height:10%;border-radius:50%;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.85));filter:blur(3px);opacity:0;animation:ksteam 6s ease-out infinite}
+.kamb .st:nth-child(3){animation-delay:-2s}.kamb .st:nth-child(4){animation-delay:-4s}
+.kamb .lmp{position:absolute;left:33%;top:35%;width:16%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.38),rgba(255,214,140,0));opacity:.8;animation:klamp 4.2s ease-in-out infinite}
+@keyframes ksteam{0%{opacity:0;transform:translateY(0) scale(.8,1)}30%{opacity:.7}100%{opacity:0;transform:translateY(-110%) scale(1.7,1.3)}}
+@keyframes klamp{0%,100%{opacity:.7}40%{opacity:1}65%{opacity:.78}}
+#rmini{transform-origin:50% 100%;animation:rbreath 5.5s ease-in-out infinite}
+@keyframes rbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04,1.03)}}
+body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.kamb{display:none}}
 </style>
 </head>
 <body>
@@ -753,6 +765,7 @@ body[data-phase="4"] #v-kitchen::before,body[data-phase="5"] #v-kitchen::before{
   <button class="home" id="home" title="Download this plate as a real PHP project folder">Take it home</button>
 </header>
 <div id="toast" role="status"></div>
+<div id="rbub" role="status" aria-live="polite"></div>
 <main>
   <section class="view" id="v-school">
     <div class="panel"><div class="ph"><b id="dtitle">Lesson</b><span class="sp pips" id="pips"></span></div><div id="dbox" class="drill"></div></div>
@@ -11738,7 +11751,7 @@ function guestSrc(w,pct){const k=guestKey(w);if(k==='roux')return ROUX+(pct>=100
 function updateGuest(pct){const tg=T(),s=storyOf(tg),g=$('sguest'),pl=$('splate');if(!s||!g)return;const src=guestSrc(s.w,pct);if(g.getAttribute('src')!==src){g.setAttribute('src',src);g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump')}if(pl){const st=pct>=100?3:pct>=50?2:pct>0?1:0,ps=GU+'plate-'+st+'.webp';if(pl.getAttribute('src')!==ps)pl.setAttribute('src',ps)}}
 function kitchenScene(){
   const n=servedCount(),list=[['lucien',1,24,0],['odile',3,47,1],['bastien',6,69,0],['blogger',10,88,1]].filter(x=>n>=x[1]);
-  return '<div class="kscene"><div class="kin"><div class="kwin" aria-hidden="true">'+list.map(x=>'<img'+(x[3]?' class="fl"':'')+' src="'+GU+x[0]+'-seat.webp" alt="" style="left:'+x[2]+'%">').join('')+'</div><img class="kfg" src="'+GU+'kitchen-fg.webp" alt=""></div>'+kitchenSpots(list.length)+'</div>';
+  return '<div class="kscene"><div class="kin"><div class="kwin" aria-hidden="true">'+list.map(x=>'<img'+(x[3]?' class="fl"':'')+' src="'+GU+x[0]+'-seat.webp" alt="" style="left:'+x[2]+'%">').join('')+'</div><img class="kfg" src="'+GU+'kitchen-fg.webp" alt=""><div class="kamb" aria-hidden="true"><i class="lmp"></i><i class="st" style="left:43.6%;top:56%"></i><i class="st" style="left:52%;top:53%"></i><i class="st" style="left:62%;top:60%"></i></div></div>'+kitchenSpots(list.length)+'</div>';
 }
 
 const KSPOTS=[
@@ -11794,6 +11807,55 @@ function rouxSay(text){
   const b=$('say');if(!b)return;b.textContent=text;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
   clearTimeout(sayT);sayT=setTimeout(()=>b.classList.remove('on'),2600);
 }
+const ROUXNPC=(()=>{
+  const K='passle.npc';let N={};try{N=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+  const keep=()=>{try{localStorage.setItem(K,JSON.stringify(N))}catch(e){}};
+  const L={
+    wrong:['Not quite. Read the hint, then try once more.','Every chef burns a sauce. Read what went wrong.','Close. Compare it with the lesson line by line.'],
+    'Running PHP':['On a live server a parse error means a blank page for every guest.','PHP runs top to bottom. Anything before <?php is sent as it is.'],
+    Types:["With loose == PHP says '1' and '01' are equal. Real bugs hide there.",'strict_types turns a quiet wrong type into a loud TypeError. That is a gift.'],
+    Security:['Security slips do not crash. They wait until a stranger finds them.','Treat every value from a form, a URL or a cookie as hostile.'],
+    Strings:["Strings are bytes in PHP. strlen('é') is 2, mb_strlen('é') is 1.",'One missing dot between strings is a parse error on a real server too.'],
+    Arrays:['Reading a missing key gives a warning and null. Check it with isset or ??.','foreach works on a copy unless you ask for a reference.'],
+    'Control flow':['A loop that never ends ties up a server worker until the time limit kills it.','match compares with ===, switch with ==. Pick match.'],
+    Functions:['With strict types a wrong argument type fails loudly. That is the point.','A function that does one job is easy to test at two in the morning.'],
+    Objects:['Keep properties private. Then only one place can break them.','new creates the object. Without it you only have a class name.'],
+    Files:['Two requests writing one file at once can mangle it. That is why LOCK_EX exists.','A path from the user can walk out of your folder. Check it first.'],
+    Databases:['Glue user input into SQL and a stranger can rewrite your query. Prepare and bind.','Write the WHERE before you run an UPDATE. A real database has no undo.'],
+    Web:['The browser only sees what PHP printed. View the page source to check.','A form that changes data uses POST. GET links get prefetched and shared.'],
+    Data:['json_decode gives null on broken JSON. Use JSON_THROW_ON_ERROR to hear about it.','Check data from outside before you trust its shape.'],
+    Errors:['Show errors on your laptop, log them on the server. Guests never see a stack trace.','Catch what you can handle. Let the rest reach the log.'],
+    Dates:['Store times in UTC and convert for display. Daylight saving bites everyone else.','DateTimeImmutable never changes behind your back.'],
+    Testing:['A test that never fails proves nothing. Watch it go red once.'],
+    Namespaces:['Two classes with one name clash without namespaces.'],
+    idle:['Roux sharpens a knife and waits.','The stockpot bubbles. No rush.','Roux licks a paw and glances at your screen.','Stuck? The Lesson button sits above the question.','A pan clatters in the scullery. Back to it when you are ready.']
+  };
+  const DAY=['Late service. Roux keeps one eye open for you.','Bonjour. The bread is still warm from the oven.','Bon après-midi. Prep for tonight starts now.','Bonsoir. The first tickets are coming in.'];
+  const tod=()=>{const h=new Date().getHours();return DAY[h<5||h>=23?0:h<12?1:h<18?2:3]};
+  let last=0,lastLine='',hideT,idleT;
+  const pick=a=>{let x=a[Math.floor(Math.random()*a.length)];if(a.length>1&&x===lastLine)x=a[(a.indexOf(x)+1)%a.length];lastLine=x;return x};
+  function show(text,p){
+    comms(text);
+    const m=$('cmsg');if(m&&m.offsetParent)return;
+    const b=$('rbub');if(!b)return;b.innerHTML='<img src="'+ROUX+(p||'idle')+'.png" alt=""><span></span>';b.lastChild.textContent=text;
+    b.classList.remove('top');b.classList.add('on');
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.top&&r.top<q.bottom)b.classList.add('top')}
+    clearTimeout(hideT);hideT=setTimeout(()=>b.classList.remove('on'),5000);
+  }
+  function say(text,p,force){const now=Date.now();if(!force&&now-last<20000)return;last=now;show(text,p)}
+  const poke=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(!document.hidden)say(pick(L.idle),'rest')},90000)};
+  ['keydown','pointerdown'].forEach(e=>document.addEventListener(e,poke,{passive:true}));poke();
+  document.addEventListener('visibilitychange',()=>document.body.classList.toggle('hid',document.hidden));
+  return{
+    greet(){
+      const now=Date.now(),gap=N.last?Math.floor((now-N.last)/864e5):0;
+      const m=!N.visits?'':gap>=2?'Ah, you are back after '+gap+' days. Practice has your weak spots warm.':tod();
+      N.visits=(N.visits||0)+1;N.last=now;keep();if(m){last=now;setTimeout(()=>show(m,gap>=2?'cheer':'happy'),1200)}
+    },
+    miss(d){const cat=RULES[d.r]&&RULES[d.r].cat;const t=pick(L[cat]&&Math.random()<.75?L[cat]:L.wrong);const r=$('droux');last=Date.now();if(r&&r.offsetParent){rouxSayAt('droux',t);comms(t)}else show(t,'stern')},
+    habit(h){say(/injection/.test(h)?"Glued SQL! A guest could type ' OR 1=1 -- and read every row. Prepare and bind.":'No WHERE on that statement. On a real database every row just changed.','stern',true)}
+  };
+})();
 function kitchenAmbience(){
   const ph=PHASES[phaseIdx()],b=document.querySelector('#v-kitchen .board p');
   if(b)b.innerHTML='<span class="clock">'+ph[0]+'</span> <b>'+ph[1]+'.</b> '+esc(ph[2]);
@@ -12914,7 +12976,7 @@ function passDrill(d){
   if(S.stage==='practice'){if(dState.tries===0)PR.ft++;PR.i++}else S.drill++;
   sfx.ok();save();setTimeout(()=>{if(S.stage==='school'||S.stage==='practice')renderSchool()},800);
 }
-function failDrill(d){if(dState.tries===0){markRule(d.r,false);comboHit(false);noteMiss(d)}dState.tries++;const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h)+(d.code&&dState.tries>=2&&d.k==='pick'?'<span class="reveal">'+(d.err?'PHP says':'PHP prints')+': <code>'+esc(d.o[d.a])+'</code></span>':'')+(d.k==='multi'&&dState.tries>=2?'<span class="reveal">The two: '+d.a.map(i=>fmt(d.o[i])).join(' and ')+'</span>':'');pose($('droux'),'stern',1400);sfx.bad()}
+function failDrill(d){if(dState.tries===0){markRule(d.r,false);comboHit(false);noteMiss(d)}dState.tries++;const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h)+(d.code&&dState.tries>=2&&d.k==='pick'?'<span class="reveal">'+(d.err?'PHP says':'PHP prints')+': <code>'+esc(d.o[d.a])+'</code></span>':'')+(d.k==='multi'&&dState.tries>=2?'<span class="reveal">The two: '+d.a.map(i=>fmt(d.o[i])).join(' and ')+'</span>':'');pose($('droux'),'stern',1400);sfx.bad();if(dState.tries===1)ROUXNPC.miss(d)}
 function schoolComplete(){
   const tg=T();const fresh=tg.rules.filter(r=>!S.learned.includes(r));
   if(fresh.length){S.learned=S.learned.concat(fresh);save();sfx.rule();comms('New rules in the Rulebook and the Codex.');render();return}
@@ -12993,9 +13055,12 @@ function habits(files){
     if(/[^=!<>]==[^=]|!=[^=]/.test(code))out.push(p+': use === and !== for comparisons');
     const outside=s.replace(/<\?(php|=)[\s\S]*?(\?>|$)/g,'');
     if(/\?>\s*$/.test(s)&&!outside.trim())out.push(p+': pure PHP file, drop the closing ?>');
+    if(/->\s*(?:query|exec|prepare)\s*\(\s*(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\s*\.|"(?:\\.|[^"\\])*\$[A-Za-z_{])/.test(c))out.push(p+': SQL glued to a variable invites SQL injection, use prepare() with :placeholders');
+    c.replace(/->\s*(?:query|exec|prepare)\s*\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g,(m,q,sql)=>{if(sql.split(';').some(x=>/^\s*(UPDATE|DELETE)\b/i.test(x)&&!/\bWHERE\b/i.test(x)))out.push(p+': UPDATE or DELETE without WHERE changes every row');return m});
   });
   return out;
 }
+let lastSqlHabit='';
 function evaluate(k,files){
   const tg=T(),r=k.r,res=k.res,steps=k.st;
   const newPass=lastPass&&res.some((x,i)=>x&&!lastPass[i]);if(newPass){const nn=res.filter((x,i)=>x&&!lastPass[i]).length;earn(nn);questEvent('step',nn);pay(2*nn*cashMult(),'step',$('meter'))}if(newPass){sfx.ok();pose($('hroux'),'happy',1300);pose($('rmini'),'happy',1300)}
@@ -13008,6 +13073,7 @@ function evaluate(k,files){
   const ol=$('steps');ol.innerHTML='';ol.classList.toggle('compact',now===-1);
   steps.forEach((s,i)=>{const li=document.createElement('li');li.className=(res[i]?'ok':(i===now?'now':''))+(res[i]&&prevPass&&!prevPass[i]?' justok':'');li.innerHTML='<span class="n">'+(res[i]?'✓':i+1)+'</span><span>'+fmt(s.t)+'</span>';ol.appendChild(li)});
   const hb=habits(files);
+  const sqlH=hb.find(h=>/injection|without WHERE/.test(h))||'';if(sqlH&&sqlH!==lastSqlHabit&&S.mode!=='hunt')ROUXNPC.habit(sqlH);lastSqlHabit=sqlH;
   const sc=$('scan');
   if(r.bad){sc.className='bad';sc.textContent=r.errs[0]||'PHP reported a problem.'}
   else if(hb.length){sc.className='warn';sc.textContent='Habit: '+hb.join(' · ')}
@@ -13198,6 +13264,7 @@ let resetArm=false;$('reset').onclick=e=>{if(!resetArm){resetArm=true;e.target.t
 if(S.t>=TARGETS.length)S.t=0;
 render();
 Engine.boot().then(()=>{comms('Stove is hot. Bon appétit.');setTimeout(habitBoot,400)}).catch(()=>setTimeout(habitBoot,400));
+ROUXNPC.greet();
 
 const NOTES_KEY='megalab-claude-notes',NOTES_LAB='Passle';
 const NOTE_KINDS=[['bug','Bug','Something behaves wrongly or breaks'],['real','Not real PHP','Passle accepts or shows something a real server would not'],['learn','Learning gap','Something explained badly, or not at all'],['idea','Idea','A feature, target or drill you want'],['question','Question','Something to ask Claude next session']];

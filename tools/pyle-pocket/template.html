@@ -49,6 +49,11 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .sect { display: flex; justify-content: space-between; align-items: baseline; margin: 20px 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
 .welcome { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--muted); margin-bottom: 10px; }
 .welcome b { color: var(--text); }
+.welcome .junie { animation: junieBob 4.5s ease-in-out infinite; }
+@keyframes junieBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+html.hid .welcome .junie { animation-play-state: paused; }
+.fb .junie-say { margin-top: 6px; font-size: 13px; color: var(--muted); font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .welcome .junie { animation: none; } }
 .junie { width: 64px; height: 64px; object-fit: contain; }
 .nextup { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; text-align: left; width: 100%; background: var(--term-bg); color: var(--term-text); border: 0; border-radius: 14px; padding: 14px 16px; min-height: 78px; }
 .nextup small { display: block; font-family: var(--mono); font-size: 11px; color: var(--term-muted); letter-spacing: .1em; text-transform: uppercase; }
@@ -233,7 +238,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   <div class="rail"><span id="rank">Cadet</span><div class="bar"><i id="xpbar"></i></div><span><b id="xp">0</b> xp · <b id="streak">0</b>d</span></div>
 
   <section class="screen on" id="home">
-    <div class="welcome" id="welcome"><img class="junie" src="img/junie/junie-wave.webp" alt=""><div>No typing needed. Just tap <b>Continue</b>. Each lesson is a few short cards, then 5 tap questions. Get <b>4 of 5</b> right and the next lesson opens.</div></div>
+    <div class="welcome" id="welcome"><img class="junie" src="img/junie/junie-wave.webp" alt=""><div id="welcomeTxt">No typing needed. Just tap <b>Continue</b>. Each lesson is a few short cards, then 5 tap questions. Get <b>4 of 5</b> right and the next lesson opens.</div></div>
     <button class="nextup" id="nextUp"></button>
     <div class="sect"><span>Quick</span></div>
     <div class="quick">
@@ -443,7 +448,8 @@ function openMission(i) {
 
 function paintPath() {
   paintRail();
-  $("welcome").style.display = S.welcomed && Object.keys(S.passed).length ? "none" : "";
+  paintRail.w0 = paintRail.w0 || $("welcomeTxt").innerHTML;
+  $("welcomeTxt").innerHTML = S.welcomed && Object.keys(S.passed).length ? junieHello() : paintRail.w0;
   const cur = currentStep();
   const nu = $("nextUp");
   if (cur < 0) {
@@ -584,12 +590,12 @@ function pickDaily() {
 let R = null;
 function startPractice(i) {
   const L = DATA[i];
-  R = { mode: "practice", li: i, items: pickPractice(L), at: 0, ok: 0, res: [], misses: [] };
+  R = { mode: "practice", li: i, items: pickPractice(L), at: 0, ok: 0, res: [], misses: [], run: 0 };
   runRound();
 }
 function startDaily() {
   if (!knownIds().length) return;
-  R = { mode: "daily", items: pickDaily(), at: 0, ok: 0, res: [], misses: [] };
+  R = { mode: "daily", items: pickDaily(), at: 0, ok: 0, res: [], misses: [], run: 0 };
   runRound();
 }
 $("dailyBtn").onclick = startDaily;
@@ -723,13 +729,44 @@ function answer(good, why, extra) {
   else if (s && !slow) { const b = Math.min(s.box + 1, 4); s.box = b; s.due = t + [1, 3, 7, 14, 30][b] * DAY; if (b >= 4) delete S.srs[it.k]; }
   save();
   const fb = $("fb");
-  fb.innerHTML = `<div class="fbrow"><div><span class="verdict ${good ? "good" : "bad"}">${good ? "Correct." : "Not this time."}</span> ${inline(why)}${extra ? `<div class="fix">${extra}</div>` : ""}</div><img src="img/junie/${good ? "junie-cheer" : "junie-think"}.webp" alt=""></div>`;
+  const js = junieReact(good, it.q.t);
+  fb.innerHTML = `<div class="fbrow"><div><span class="verdict ${good ? "good" : "bad"}">${good ? "Correct." : "Not this time."}</span> ${inline(why)}${extra ? `<div class="fix">${extra}</div>` : ""}${js ? `<div class="junie-say">${esc(js)}</div>` : ""}</div><img src="img/junie/${good ? "junie-cheer" : "junie-think"}.webp" alt=""></div>`;
   fb.classList.add("on");
   $("nextBtn").textContent = R.at === R.items.length - 1 ? "See result ›" : "Next ›";
   $("nextBtn").classList.add("on");
   setTimeout(() => fb.scrollIntoView({ behavior: "smooth", block: "nearest" }), 30);
 }
 $("nextBtn").onclick = () => { if (R.at < R.items.length - 1) { R.at++; renderQ(); } else finish(); };
+
+// Junie, the pocket companion: a short line now and then. Kept small, never more than one per answer.
+const JUNIE_SAY = {
+  miss: {
+    predict: ["Junie: walk through it line by line. Python never skips ahead.", "Junie: say each value out loud as the line runs. It helps."],
+    fill: ["Junie: one wrong word and Python refuses the whole file.", "Junie: check what the line around the gap needs."],
+    bug: ["Junie: real tracebacks point at a line. Start there.", "Junie: find the line that breaks first. Fix one thing at a time."],
+    order: ["Junie: Python runs top to bottom. The order is the meaning.", "Junie: a name has to exist before a line can use it."],
+    build: ["Junie: count the brackets. Every one that opens must close.", "Junie: build it left to right, the way Python reads it."]
+  },
+  run: {
+    3: ["Junie does a little spin: three in a row.", "Junie: three right. You are reading like Python now."],
+    5: ["Junie: five in a row. That is the habit forming.", "Junie claps: five clean answers."]
+  }
+};
+let junieAt = 0;
+function junieLine(L) { return L[Math.floor(Math.random() * L.length)]; }
+function junieReact(good, t) {
+  R.run = good ? (R.run || 0) + 1 : 0;
+  if (good) { const L = JUNIE_SAY.run[R.run]; if (L) { junieAt = Date.now(); return junieLine(L); } return ""; }
+  if (Date.now() - junieAt < 20000) return "";
+  const L = JUNIE_SAY.miss[t]; if (!L) return "";
+  junieAt = Date.now(); return junieLine(L);
+}
+function junieHello() {
+  const h = new Date().getHours(), due = dueList().length;
+  const tod = h < 5 ? "Junie yawns. Late one tonight; keep it short." : h < 12 ? "Junie stretches. Good morning." : h < 18 ? "Junie waves. Good afternoon." : "Junie curls up beside you. Good evening.";
+  return tod + " " + (due ? `<b>${due}</b> ${due === 1 ? "card is" : "cards are"} due in Daily 10.` : "Nothing is due. A new lesson, then?");
+}
+document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
 
 function finish() {
   const n = R.at + (R.done ? 1 : 0), ok = R.ok;

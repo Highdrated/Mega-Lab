@@ -243,7 +243,7 @@ export function submit() {
     fb.className = "feedback no";
     fb.innerHTML = '<span class="verdict">not quite — answer was <code>' + esc(String(item.pz.answer)) + '</code></span><span class="explain">' + item.pz.explain + "</span>";
     updateHud(false);
-    cat.onAnswer(false);
+    cat.onAnswer(false, item.cat);
   }
   save();
   renderViz(item.pz.viz);

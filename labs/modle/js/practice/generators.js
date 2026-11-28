@@ -547,7 +547,7 @@ export const generators = {
       const need = rand(2, 7), n = rand(Math.max(1, Math.pow(2, need - 1) - 1), Math.pow(2, need) - 2);
       const lines = [];
       for (let b = 1; b <= need; b++) lines.push("2 ** " + b + " − 2 = " + String(Math.pow(2, b) - 2).padEnd(4) + (Math.pow(2, b) - 2 >= n ? "enough ✓  → /" + (32 - b) : "too small"));
-      return { code: "# need " + n + " hosts on one subnet\n>>> smallest prefix?", answer: 32 - need, placeholder: "prefix, e.g. 26", inputmode: "numeric",
+      return { code: "# need " + n + " hosts on one subnet\n>>> longest prefix that fits?", answer: 32 - need, placeholder: "prefix, e.g. 26", inputmode: "numeric",
         explain: "Keep adding host bits until the usable count reaches " + n + ". Usable is always <code>2 ** bits − 2</code>." + box(lines.join("\n")) + "Then flip it round: 32 − " + need + " host bits = <b>/" + (32 - need) + "</b>. The smallest subnet that fits wastes the fewest addresses.",
         viz: { t: "bits", bin: "1".repeat(8 - need) + "0".repeat(need) } };
     }

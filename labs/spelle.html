@@ -358,6 +358,51 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: var(--hair); }
 
+  /* ---- Junie, the familiar: a short line over the dungeon, then it fades ---- */
+  #junie-say {
+    position: absolute;
+    left: 24px; top: 12px;
+    max-width: min(300px, calc(100% - 150px));
+    background: rgba(248,241,222,0.95);
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.4s, transform 0.4s;
+    pointer-events: none;
+    z-index: 6;
+  }
+  #junie-say.on { opacity: 1; transform: none; }
+  #junie-say b { font-style: normal; font-weight: normal; color: var(--wax); letter-spacing: 1px; }
+  /* torchlight: a warm glow over the dungeon that flickers (opacity only) */
+  #ember {
+    position: absolute;
+    left: 12px; right: 24px; top: 0; bottom: 16px;
+    pointer-events: none;
+    z-index: 4;
+    background: radial-gradient(ellipse at 50% 108%, rgba(255,150,60,0.2) 0, rgba(255,150,60,0) 58%),
+                radial-gradient(ellipse at 0% 0%, rgba(255,170,80,0.08) 0, rgba(255,170,80,0) 40%);
+    animation: ember 3.7s ease-in-out infinite alternate;
+  }
+  @keyframes ember {
+    0% { opacity: 0.55; }
+    23% { opacity: 0.9; }
+    31% { opacity: 0.7; }
+    58% { opacity: 1; }
+    72% { opacity: 0.62; }
+    100% { opacity: 0.85; }
+  }
+  body.tab-hidden #ember { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    #ember { animation: none; opacity: 0.8; }
+    #junie-say { transition: none; transform: none; }
+  }
   @media (max-width: 940px) {
     main { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); }
     .pane:first-child { grid-column: 1 / -1; border-right: none; border-bottom: 1px solid var(--hair); }
@@ -372,6 +417,8 @@
     .pane { border-right: none; border-bottom: 1px solid var(--hair); }
     #editor { margin: 0 24px 16px; }
     #dungeon-wrap { padding: 0 24px 16px; }
+    #ember { left: 24px; }
+    #junie-say { left: 24px; right: 24px; top: -38px; max-width: none; font-size: 11px; padding: 6px 10px; }
   }
 </style>
 </head>
@@ -430,6 +477,8 @@
       <div id="dungeon-sheet"><div id="grid"></div></div>
       <div id="satchel"></div>
       <div class="stamp" id="stamp">SEALED</div>
+      <div id="ember" aria-hidden="true"></div>
+      <div id="junie-say" role="status" aria-live="polite"></div>
     </div>
   </section>
 </main>
@@ -544,9 +593,11 @@ function simulate(levelRows, code) {
     const fn = new Function("move", "look", "grab", "say", "here", '"use strict";\n' + code);
     fn(api.move, api.look, api.grab, api.say, api.here);
   } catch (e) {
-    error = e.message;
+    /* a real console names the error: "ReferenceError: mvoe is not defined". The lab's own fizzles stay plain. */
+    error = e && e.name && e.name !== "Error" ? e.name + ": " + e.message : (e && e.message) || String(e);
     const frames = [...(e.stack || "").matchAll(/<anonymous>:(\d+):\d+/g)].map(m => parseInt(m[1])).filter(n => n > 3);
-    if (frames.length) error += " — spell line " + (Math.min(...frames) - 3);
+    /* a SyntaxError has no spell frame (the stack points into this page), so no line number for it */
+    if (frames.length && !(e && e.name === "SyntaxError")) error += " — spell line " + (Math.min(...frames) - 3);
   }
 
   return { actions, held, reachedExit, error, endX: hx, endY: hy, ops };
@@ -1313,6 +1364,7 @@ function neighbors(x, y) {
 
 function renderDrill() {
   clearInterval(animTimer);
+  JUNIE.drillStart();
   stepCtx = null;
   const cur = currentDrill();
   const { m, d, drill } = cur;
@@ -1467,6 +1519,11 @@ function stepCast() {
 }
 
 function finishCast(code, res) {
+  finishCastInner(code, res);
+  const ok = [...document.querySelectorAll("#reqs li")].every(li => li.className === "pass");
+  JUNIE.cast(res, ok && !res.error);
+}
+function finishCastInner(code, res) {
   const cur = currentDrill();
   if (cur.custom) {
     const items = document.querySelectorAll("#reqs li");
@@ -1535,6 +1592,7 @@ function resetDrill() {
 function openGrimoire() {
   $("cover").style.display = "none";
   log(`<em>THE GRIMOIRE OPENS</em> — apprentice kaatje takes the quill. Write a spell, cast it, watch the hero obey.`);
+  JUNIE.greet();
   editor.focus();
 }
 
@@ -1580,6 +1638,151 @@ function saveCode() {
   }
 }
 
+/* ================= JUNIE, THE FAMILIAR =================
+   Short lines over the dungeon: reactions to a cast, a streak, idle time, a return visit.
+   Own key "spelle-npc"; the progress save is untouched. */
+const JUNIE = (() => {
+  const K = "spelle-npc";
+  let mem = {};
+  try { mem = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  const keep = () => { try { localStorage.setItem(K, JSON.stringify(mem)); } catch (e) {} };
+  const recent = {};
+  let lastAt = 0, hideT = null, idleT = null, streak = 0, fails = 0;
+  const P = {
+    first: [
+      "First time down here? Write a spell, press cast, and I will scout ahead.",
+      "A new apprentice. Read the brief, write one line, then cast it."
+    ],
+    back: [
+      "Welcome back. The torches are still lit from last time.",
+      "You came back. The hero has been polishing the same sword all week.",
+      "Back again. The stairs have not moved, I checked."
+    ],
+    morning: ["Morning. The dungeon is cold, but the ink is fresh."],
+    day: ["Afternoon. Even down here you can hear the market above."],
+    evening: ["Evening. The best spells are written by torchlight."],
+    night: ["Late. The bats are out. Short spells tonight, then sleep."],
+    pass: [
+      "Sealed. The hero did exactly what you wrote. That is all a computer ever does.",
+      "Clean. The checklist is all gold.",
+      "The hero bows. Next quest whenever you are ready.",
+      "Exactly right. Read your spell once more out loud. It should make sense in words.",
+      "Neat work. Short spells are easier to fix later.",
+      "Done. I will tell the other familiars."
+    ],
+    streak: [
+      "Three seals in a row. The dungeon is starting to fear you.",
+      "Another first-try seal. Your spells are getting sharp.",
+      "That is a streak. The hero is humming while walking."
+    ],
+    after: [
+      "Sealed after a retry. Every real programmer casts twice.",
+      "There it is. The mistakes before it were the lesson.",
+      "Got it. Run, read, fix, run again: that loop is the whole job."
+    ],
+    notYet: [
+      "The spell ran without errors. It just did the wrong thing. Code that runs is not code that is right.",
+      "No error, no seal. Look at the checklist under the brief: the red line is what is missing.",
+      "The hero obeyed you perfectly. Compare what you wrote with the quest.",
+      "Try step mode. One action at a time shows where the route goes wrong."
+    ],
+    bump: [
+      "The hero walked into a wall. Count the floor tiles before you pick a number.",
+      "Bonk. Walls do not move, so the number of steps must be smaller.",
+      "Into the wall again. JavaScript did not complain: the code was fine, the plan was not."
+    ],
+    ref: [
+      "A name the dungeon does not know. Real JavaScript throws a ReferenceError and stops at that line.",
+      "ReferenceError: check the spelling. Capitals count, so Move is not move."
+    ],
+    syntax: [
+      "A SyntaxError means not one line ran. A real browser rejects the whole script, so look for a missing bracket or quote.",
+      "The grimoire cannot even read that. Count your ( ) and { } pairs, and close every quote."
+    ],
+    constant: [
+      "That jar is a const. Real JavaScript throws a TypeError when you refill it. Use let if it must change."
+    ],
+    type: [
+      "A TypeError: the value is not the kind the spell expected. Often it is undefined. Say it out loud with say() to see.",
+      "TypeError. Something is undefined. Check the name and the index you used."
+    ],
+    loop: [
+      "An endless loop. In a real tab the page freezes until the browser offers to stop the script.",
+      "Over 600 steps. Check that your while condition can become false."
+    ],
+    dir: [
+      "Only four directions exist down here. JavaScript does not check the text inside quotes, so a typo only shows when it runs."
+    ],
+    steps: [
+      "The step count must be a number, without quotes. \"5\" in quotes is text."
+    ],
+    idle: [
+      "Stuck? The hint button pins an answer to the brief. Reading it is allowed.",
+      "Quiet down here. Write one line and cast it. Small steps are fine.",
+      "Tip: cast after every two lines. Then you know which line broke.",
+      "I scouted ahead. The stairs are still there, waiting."
+    ]
+  };
+  function pick(name) {
+    const pool = P[name], seen = recent[name] = recent[name] || [];
+    let opts = pool.map((_, i) => i).filter(i => !seen.includes(i));
+    if (!opts.length) opts = pool.map((_, i) => i);
+    const i = opts[Math.floor(Math.random() * opts.length)];
+    seen.push(i);
+    while (seen.length > Math.floor(pool.length / 2)) seen.shift();
+    return pool[i];
+  }
+  function say(line, react) {
+    const el = $("junie-say");
+    if (!el || document.hidden || $("cover").style.display !== "none") return;
+    const now = Date.now();
+    if (!react && now - lastAt < 20000) return;
+    lastAt = now;
+    el.innerHTML = "<b>JUNIE</b> · " + escapeHtml(line);
+    el.classList.add("on");
+    clearTimeout(hideT);
+    hideT = setTimeout(() => el.classList.remove("on"), 5500);
+  }
+  function idle() {
+    clearTimeout(idleT);
+    idleT = setTimeout(() => { say(pick("idle")); idle(); }, 150000);
+  }
+  function greet() {
+    const h = new Date().getHours();
+    const tod = h < 5 ? "night" : h < 12 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night";
+    const line = !mem.visits ? pick("first") : Math.random() < 0.5 ? pick(tod) : pick("back");
+    mem.visits = (mem.visits || 0) + 1;
+    mem.last = Date.now();
+    keep();
+    setTimeout(() => say(line, true), 900);
+    idle();
+  }
+  function drillStart() { fails = 0; }
+  function cast(res, allPass) {
+    idle();
+    const err = res.error || "";
+    if (allPass) {
+      if (fails === 0) { streak++; say(streak >= 3 && streak % 3 === 0 ? pick("streak") : pick("pass"), true); }
+      else { streak = 0; say(pick("after"), true); }
+      return;
+    }
+    fails++;
+    streak = 0;
+    let kind = "notYet";
+    if (/^ReferenceError/.test(err)) kind = "ref";
+    else if (/^SyntaxError/.test(err)) kind = "syntax";
+    else if (/constant/.test(err)) kind = "constant";
+    else if (/^TypeError/.test(err)) kind = "type";
+    else if (/600 steps/.test(err)) kind = "loop";
+    else if (/unknown direction/.test(err)) kind = "dir";
+    else if (/second argument/.test(err)) kind = "steps";
+    else if (!err && res.actions.some(a => a.type === "bump" && !a.locked)) kind = "bump";
+    say(pick(kind), true);
+  }
+  return { greet, cast, drillStart, say, poke: idle };
+})();
+document.addEventListener("visibilitychange", () => document.body.classList.toggle("tab-hidden", document.hidden));
+
 /* ================= WIRING ================= */
 $("chapsel").addEventListener("change", e => {
   state.custom = null;
@@ -1587,6 +1790,7 @@ $("chapsel").addEventListener("change", e => {
   state.drill = 0;
   renderDrill();
 });
+editor.addEventListener("input", () => JUNIE.poke());
 editor.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();

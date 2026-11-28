@@ -81,7 +81,7 @@
   body.tb-narrow #tbStage { filter: blur(7px) brightness(.5) saturate(.9); }
   body.tb-narrow[data-theme="train"] .console { background: rgba(18,10,6,.72); }
   body.tb-narrow[data-theme="train"] .panel, body.tb-narrow[data-theme="train"] .topbar { background: rgba(18,10,6,.7); }
-  #tbCtl { display: none; position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); gap: 22px; z-index: 3; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; }
+  #tbCtl { display: none; position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; gap: 22px; z-index: 3; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; }
   #tbCtl button { background: none; border: 0; border-bottom: 1px solid transparent; color: rgba(217,181,106,.55); padding: 2px 0; font: inherit; cursor: pointer; letter-spacing: 3px; text-shadow: 0 1px 2px #000; } #tbCtl button:hover { color: #f0d48a; }
   #tbCtl button.on { color: #f0d48a; border-bottom-color: rgba(217,181,106,.6); }
 
@@ -142,6 +142,11 @@
   #npcToast { position: fixed; left: 50%; bottom: 40px; transform: translate(-50%, 10px); z-index: 6000; max-width: min(560px, 90vw); padding: 10px 18px; background: rgba(20,11,6,.88); border: 1px solid rgba(217,181,106,.55); color: #f6ecd8; font: 14px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; opacity: 0; transition: opacity .6s, transform .6s; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
   #npcToast b { color: #e2bd6e; font-weight: 600; }
   #npcToast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 700px) { #npcToast { top: 58px; bottom: auto; font-size: 13px; padding: 8px 14px; } }
+  @media (max-width: 1100px) { body.tb-narrow[data-theme="train"] .deck { padding-bottom: 30px; } }
+  @media (max-width: 700px) { .topbar { overflow-x: auto; scrollbar-width: none; } .topbar::-webkit-scrollbar { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #tbWorld, #tbScene, body[data-theme="train"] .deck { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #npcToast { transition: opacity .3s; transform: translate(-50%, 0); } }
   @media (prefers-reduced-motion: reduce) { .wx-rain, .wx-snow, .npc img, .wx-scene { animation: none !important; } }
   .deck {
     position: relative; z-index: 1;
@@ -10204,14 +10209,14 @@ carRender();
   const CAST=[
     {id:"nox",face:1,w:.49},{id:"porter",face:1,w:.66},{id:"lady",face:-1,w:.49},{id:"waiter",face:-1,w:.54}
   ];
-  function toast(html){const t=$("npcToast");t.innerHTML=html;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),6500)}
+  function toast(html){window.npcToastAt=Date.now();const t=$("npcToast");t.innerHTML=html;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),6500)}
   let walking=false;
   function walk(){
     if(walking||document.hidden)return;walking=true;
     const who=CAST[Math.floor(Math.random()*CAST.length)],dir=Math.random()<.5?1:-1,dur=(30+Math.random()*12)*1000;
     const span=who.w*63*(768/1376);
     const from=dir>0?-span-2:102,to=dir>0?102:-span-2;
-    L.forEach(l=>{
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)L.forEach(l=>{
       const n=document.createElement("div");n.className="npc"+(dir!==who.face?" flip":"");
       n.innerHTML='<img src="img/pyle/npc/'+who.id+'.webp" alt="">';
       l.npc.appendChild(n);
@@ -10230,7 +10235,7 @@ carRender();
   }
   (function npcLoop(){setTimeout(()=>{walk();npcLoop()},25000+Math.random()*35000)})();
   setTimeout(walk,9000);
-  window.trainWeather=apply;window.trainWalk=walk;
+  window.trainWeather=apply;window.trainWalk=walk;window.trainToast=toast;
 })();
 
 (function(){
@@ -10256,6 +10261,52 @@ carRender();
   },420);
 })();
 
+// Passengers react to how the drills go. Lines appear in the existing toast, at most one every 20 s unless it is a streak.
+(function () {
+  const T = window.trainToast; if (!T) return;
+  const ago = () => Date.now() - (window.npcToastAt || 0);
+  const pick = (k, L) => { const st = pick.s || (pick.s = {}); let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === st[k]) i = (i + 1) % L.length; st[k] = i; return L[i]; };
+  const MISS = [
+    "<b>Nox</b>, over his paper: in a real script, one wrong mark stops the whole run.",
+    "<b>The porter</b>: Python reads exactly what you type. Close is not the same as right.",
+    "<b>The waiter</b>: read the red line first. It names the problem.",
+    "<b>Nox</b>: capitals, quotes, colons. Python checks every one of them.",
+    "<b>The porter</b>: a slip here costs nothing. On a live server it would have stopped the job.",
+    "<b>A passenger</b> looks up: compare your line with the shape, one mark at a time."
+  ];
+  const BROKE = [
+    "<b>The waiter</b> refills your glass: a streak breaks. The habit stays.",
+    "<b>Nox</b>: everyone drops one. Read the error, then go again."
+  ];
+  const STREAK = {
+    3: ["<b>Nox</b> nods: three clean lines in a row.", "<b>The porter</b> whistles: three in a row."],
+    5: ["<b>A passenger</b> folds her paper: five without a slip.", "<b>Nox</b>: five in a row. Your hands know the shapes now."],
+    10: ["<b>Nox</b> raises his cup: ten. That is how muscle memory forms.", "<b>The waiter</b>: ten in a row. The whole car noticed."],
+    20: ["<b>Nox</b>: twenty. Take a short break soon; it makes the forms stick."]
+  };
+  const IDLE = [
+    "<b>The porter</b> passes with a trolley: stuck on a line? Type <b>hint</b> for its shape.",
+    "<b>Nox</b>: no rush. Type one line and see what Python says.",
+    "<b>The waiter</b>: the tea is still warm. Back when you are ready."
+  ];
+  const up = chiUp, brk = chiBreak;
+  chiUp = function () { up(); const L = STREAK[chi]; if (L) T(pick("s" + chi, L)); };
+  chiBreak = function () { const was = chi; brk(); if (ago() < 20000) return; T(was >= 4 ? pick("broke", BROKE) : pick("miss", MISS)); };
+  let last = Date.now(), idleAt = 0;
+  ["keydown", "pointerdown"].forEach(ev => addEventListener(ev, () => { last = Date.now(); }, true));
+  setInterval(() => {
+    if (document.hidden || Date.now() - last < 180000 || Date.now() - idleAt < 600000 || ago() < 20000) return;
+    idleAt = Date.now(); T(pick("idle", IDLE));
+  }, 30000);
+  let n = 0; try { n = +localStorage.getItem("pyle-npc-visits") || 0; localStorage.setItem("pyle-npc-visits", n + 1); } catch (e) {}
+  const h = new Date().getHours();
+  const hello = !n ? "<b>Nox</b> tips his cap: welcome aboard. Type the line on the screen, then press Enter."
+    : h < 5 || h >= 23 ? "<b>The waiter</b>, quietly: late service tonight. A short session sticks better than a long one."
+    : h < 12 ? "<b>Nox</b>: good morning. A fresh head learns fastest."
+    : h < 18 ? "<b>The porter</b>: afternoon. Your seat by the window is free."
+    : "<b>The waiter</b> lights the lamp: good evening. Your desk is ready.";
+  setTimeout(() => { if (!document.hidden && ago() > 20000) T(hello); }, 4000);
+})();
 if (restored) logEvent("progress restored from local save", "ok");
 if ($("flight").hidden) cmd.focus();
 (function () {

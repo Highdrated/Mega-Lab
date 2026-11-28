@@ -379,8 +379,34 @@ body.det #casebrief{display:flex;flex:0 1 auto;max-height:60%;}
 body.day .citem,body.day .c-clue,body.day .c-opt,body.day .verdict{background:#f7f9fc;}
 body.day .c-acts button.prime{color:#fff;}
 
+/* deck crew: Chief Varro's comms bubble, hangar beacons and a slow searchlight */
+#right{position:relative;}
+body.det #comms{top:auto;bottom:56px;}
+#comms{position:absolute;top:38px;right:12px;max-width:min(340px,calc(100% - 24px));z-index:3;
+  background:var(--panel-2);border:1px solid var(--line-hot);border-left:3px solid var(--amber);border-radius:6px;
+  padding:7px 11px 8px;font-size:11.5px;line-height:1.5;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.35);
+  pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s;}
+#comms.show{opacity:1;transform:none;}
+#comms b{display:block;font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:1.2px;color:var(--amber);font-weight:500;margin-bottom:2px;}
+#comms.warn{border-left-color:var(--red);}
+#comms.warn b{color:var(--red);}
+#canvas{position:relative;}
+#canvas::before{content:'';position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,214,150,.05) 45%,rgba(255,214,150,.08) 50%,transparent);
+  transform:translateX(-110%);animation:sweep 19s linear infinite;}
+.beacons{position:absolute;top:10px;right:12px;display:flex;gap:6px;pointer-events:none;}
+.beacons i{width:5px;height:5px;border-radius:50%;background:#e0a458;animation:beacon 2.6s ease-in-out infinite;}
+.beacons i:nth-child(2){animation-delay:.35s;}
+.beacons i:nth-child(3){animation-delay:.7s;}
+@keyframes beacon{0%,100%{opacity:.15}10%{opacity:1}30%{opacity:.3}}
+@keyframes sweep{to{transform:translateX(320%)}}
+body.day #canvas::before{display:none;}
+html.hid #canvas::before,html.hid .beacons i{animation-play-state:paused;}
+@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}}
+
 @media(max-width:860px){
-  #stage{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}
+  #left,#right{min-width:0;}
   body.det #cases{flex:0 0 auto;max-height:190px;}
   body.det #casebrief{max-height:none;flex:1 1 auto;}
   body.det #term{flex:1 1 320px;}
@@ -438,6 +464,7 @@ body.day .c-acts button.prime{color:#fff;}
   </div>
 
   <div id="right">
+    <div id="comms" role="status" aria-live="polite"><b>VARRO · DECK CHIEF</b><span id="comms-txt"></span></div>
     <div class="panel" id="casebrief">
       <div class="phead"><span id="cb-title">CASE</span><span class="val" id="cb-meta"></span></div>
       <div id="cb-body"></div>
@@ -455,7 +482,7 @@ body.day .c-acts button.prime{color:#fff;}
           </span>
         </span>
       </div>
-      <div id="canvas"><svg id="svg" preserveAspectRatio="xMinYMid meet"></svg></div>
+      <div id="canvas"><svg id="svg" preserveAspectRatio="xMinYMid meet"></svg><div class="beacons" aria-hidden="true"><i></i><i></i><i></i></div></div>
     </div>
 
     <div class="panel" id="term">
@@ -613,6 +640,7 @@ function sameMap(a,b){
 }
 
 function w(html,cls){
+  if(cls==='err') NPCG.err=true;
   const d=document.createElement('div');
   if(cls)d.className=cls;
   d.innerHTML=html; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
@@ -1113,8 +1141,8 @@ const MISSIONS=[
      c:'write roster.txt captain: nova, pilot: you', m:''},
     {t:'Stage it.', c:'git add .', m:''},
     {t:'Commit it.', c:'git commit -m "added myself to roster"', m:''},
-    {t:'And send it up. Same workflow as always, on a project you did not start.',
-     c:'git push', m:'Course complete. Clone, commit, push — this is what joining an existing project looks like every single time.'}
+    {t:'And send it up. This practice handbook lets you push straight to main. Most team repos do not: there you branch and open a pull request, like in M-10.',
+     c:'git push', m:'Course complete. Clone, commit, push. On a shared repo, add the branch and the pull request from M-10.'}
   ]}
 ];
 
@@ -1665,7 +1693,7 @@ function doComplete(){
 cmdEl.addEventListener('keydown',e=>{
   if(e.key==='Tab'){ e.preventDefault(); doComplete(); return; }
 
-  if(e.key==='Enter'){ run(cmdEl.value); cmdEl.value=''; persist(); return; }
+  if(e.key==='Enter'){ const v=cmdEl.value; npcgBefore(); run(v); npcgAfter(v); cmdEl.value=''; persist(); return; }
 
   if(e.key==='ArrowUp'){ e.preventDefault(); if(histPos>0){histPos--;cmdEl.value=history[histPos];} return; }
   if(e.key==='ArrowDown'){ e.preventDefault();
@@ -2414,7 +2442,8 @@ function casePick(i){
     r.solved++; r.last=K.cmds; r.best=r.best?Math.min(r.best,K.cmds):K.cmds; r.at=Date.now();
     w('&#9733; CASE CLOSED in '+K.cmds+(K.cmds===1?' command':' commands')+(K.hints?', '+K.hints+(K.hints===1?' hint':' hints'):''),'ok');
     renderCaseList();
-  }
+    npcgSay(npcgPick('solved'),{force:true});
+  } else npcgSay(npcgPick('wrong'),{force:true});
   renderCase(); persist();
   const v=document.querySelector('#cb-body .verdict'); if(v) v.scrollIntoView({block:'nearest'});
 }
@@ -2469,6 +2498,91 @@ function applyHash(raw){
   else if(h==='guided') setMode('guided');
 }
 
+/* Chief Varro, deck crew: short in-world lines in the console corner. Own key, never touches the save. */
+var NPCG={at:0,prio:0,t:0,recent:[],key:Date.now(),idleAt:0,err:false,errs:0,streak:0,before:null,st:(()=>{ try{ return JSON.parse(localStorage.getItem('gitlab.npc'))||{visits:0,last:0}; }catch(e){ return {visits:0,last:0}; } })()};
+const NPCG_LINES={
+  first:["Chief Varro, deck crew. Everything you type goes in the flight log, so read the output."],
+  back:["Welcome back aboard. Your flight log is where you left it.","Hangar doors open. git status first, like always.","Good to have you on deck again. The graph remembers your last flight."],
+  long:["Been a while. Run git status and git log to see where you landed.","Long leave? Start with one short mission to warm up."],
+  morning:["Morning shift. Fresh coffee and a clean working tree.","Early launch window. The hangar is quiet."],
+  day:["Midday on the deck. Busy hangar, calm console.","Afternoon run. The crew is loading cargo, the console is yours."],
+  evening:["Evening shift. Landing lights are on.","Dusk over the hangar. Good hour for one more mission."],
+  night:["Night shift. Only the beacons and your cursor are blinking.","Late on deck. Stop while it still feels easy, it sticks better."],
+  ok:["Logged. That's how the ground crew does it.","Clean. Watch the flight path, it just moved.","Good. One small step, then check. That keeps surprises off the deck.","Right call. A real repo would answer the same."],
+  mission:["Mission logged. Next briefing is on the board.","That's a mission. The crew noticed.","Briefing complete. Take the next one while it's fresh."],
+  err:["Read the red line slowly. Git usually says exactly what it needs.","Nothing broke. Git refused before it changed anything.","Check the spelling and the folder you're in. Git won't guess.","Run git status. It tells you where you are and what git expects."],
+  streak5:["Five clean commands in a row. You run a tidy deck."],
+  streak10:["Ten clean in a row. I'd let you sign off a launch."],
+  solved:["Case closed. Evidence first, then the fix. That's how real outages end.","Solved. On a real team you'd write that cause in the ticket."],
+  wrong:["Not that one. Which clue rules it out?","Check the clues again. One of them contradicts that answer."],
+  idle:["Quiet on deck. The console is waiting when you are.","Take a breather. The ship doesn't launch without you."]
+};
+const NPCG_HABITS=[
+  [/^git push\b.*(\s-f\b|\s--force\b)/i,"Force-push rewrites the shared branch and can wipe a teammate's commits. Pull and merge instead."],
+  [/^git reset\b.*--hard\b/i,"--hard throws away uncommitted work for good. Check git status before you reach for it."],
+  [/^git commit\b.*-m\s*["']\s*(wip|fix|fixes|stuff|asdf|test|update|changes|misc|\.|x|-)?\s*["']\s*$/i,"A message like that helps nobody next month. Say what changed, in a few words."],
+  [/^git add\b.*\.env\b/i,"Careful. .env files usually hold secrets. Put them in .gitignore, never in a commit."]
+];
+function npcgPick(pool){
+  const list=NPCG_LINES[pool]||[]; const fresh=list.filter(x=>NPCG.recent.indexOf(x)<0);
+  const l=(fresh.length?fresh:list)[Math.floor(Math.random()*(fresh.length||list.length))];
+  NPCG.recent.push(l); if(NPCG.recent.length>12) NPCG.recent.shift(); return l;
+}
+function npcgSay(line,opt){
+  opt=opt||{}; if(!line) return;
+  const now=Date.now();
+  if(!opt.force&&now-NPCG.at<20000) return;
+  if(!opt.prio&&now<NPCG.prio) return;
+  const el=document.getElementById('comms');
+  document.getElementById('comms-txt').textContent=line;
+  el.classList.toggle('warn',!!opt.warn); el.classList.add('show');
+  NPCG.at=now; if(opt.prio) NPCG.prio=now+4500;
+  clearTimeout(NPCG.t); NPCG.t=setTimeout(()=>el.classList.remove('show'),Math.min(6500,3800+line.length*22));
+}
+function npcgBefore(){
+  NPCG.err=false;
+  NPCG.before={mi:missionIdx,si:stepIdx,main:S&&S.pushedBranches?S.pushedBranches.main:undefined};
+}
+function npcgAfter(raw){
+  const c=String(raw||'').trim(), b=NPCG.before||{}; if(!c) return;
+  NPCG.key=Date.now();
+  if(!detective){
+    for(const [re,line] of NPCG_HABITS) if(re.test(c)){ npcgSay(line,{force:true,prio:true,warn:true}); return; }
+    if(!guided&&/^git push\b/i.test(c)&&!NPCG.err&&S.head==='main'&&b.main&&S.pushedBranches.main!==b.main){
+      npcgSay("Straight to main. On a real team main is protected: push a branch and open a pull request.",{force:true,prio:true,warn:true}); return;
+    }
+  }
+  if(NPCG.err){
+    NPCG.streak=0; NPCG.errs++;
+    if(NPCG.errs===1||NPCG.errs%3===0) npcgSay(npcgPick('err'),{force:true});
+    return;
+  }
+  if(detective) return;
+  const moved=guided&&(missionIdx!==b.mi||stepIdx!==b.si);
+  if(!moved) return;
+  NPCG.errs=0; NPCG.streak++;
+  if(missionIdx!==b.mi){ npcgSay(npcgPick('mission'),{force:true}); return; }
+  if(NPCG.streak===5||NPCG.streak===10){ npcgSay(npcgPick('streak'+NPCG.streak),{force:true}); return; }
+  if(Math.random()<0.25) npcgSay(npcgPick('ok'),{force:Date.now()-NPCG.at>8000});
+}
+function npcgGreet(){
+  const h=new Date().getHours(), st=NPCG.st, gap=st.last?Date.now()-st.last:0;
+  let line;
+  if(!st.visits) line=npcgPick('first');
+  else if(gap>5*864e5) line=npcgPick('long');
+  else if(gap>4*3600e3) line=npcgPick(h<5||h>=22?'night':h<12?'morning':h<17?'day':'evening');
+  else line=npcgPick('back');
+  st.visits=(st.visits||0)+1; st.last=Date.now();
+  try{ localStorage.setItem('gitlab.npc',JSON.stringify(st)); }catch(e){}
+  setTimeout(()=>npcgSay(line,{force:true}),1400);
+}
+setInterval(()=>{
+  if(document.hidden) return;
+  const now=Date.now();
+  if(now-NPCG.key>150000&&now-NPCG.idleAt>300000&&now-NPCG.at>20000){ NPCG.idleAt=now; npcgSay(npcgPick('idle')); }
+},30000);
+document.addEventListener('visibilitychange',()=>{ document.documentElement.classList.toggle('hid',document.hidden); if(!document.hidden) NPCG.key=Date.now(); });
+
 function boot(){
   S=fresh(); missionIdx=0; stepIdx=0; history=[]; histPos=-1;
   logEl.innerHTML='';
@@ -2487,6 +2601,7 @@ window.addEventListener('hashchange',()=>applyHash());
 if(!restore()) boot();
 renderCaseList();
 applyHash(START_HASH);
+npcgGreet();
 </script>
 <script src="data/links.js" data-lab="gitlab"></script>
 </body>

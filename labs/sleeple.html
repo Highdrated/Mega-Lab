@@ -84,6 +84,10 @@ main{min-height:0;min-width:0;padding:var(--gap)}
 .ans{width:100%;font-family:var(--mono);font-size:15px;line-height:1.6;background:var(--field);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;outline:0;tab-size:4}
 textarea.ans{min-height:110px;resize:vertical}
 .fb{min-height:22px;font-size:15px;line-height:1.5}
+.fb .noxline{display:block;margin-top:6px;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--ink2)}
+.yard::before{content:"";position:absolute;inset:0 0 120px;background:radial-gradient(1.5px 1.5px at 12% 22%,var(--ticket),transparent),radial-gradient(1px 1px at 31% 12%,var(--ink2),transparent),radial-gradient(1.5px 1.5px at 47% 30%,var(--ink2),transparent),radial-gradient(1px 1px at 63% 9%,var(--ticket),transparent),radial-gradient(1.5px 1.5px at 86% 26%,var(--ink2),transparent),radial-gradient(1px 1px at 92% 8%,var(--ink2),transparent);opacity:.35;animation:twinkle 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes twinkle{from{opacity:.2}to{opacity:.55}}
+html.hid .yard::before,html.hid .rail{animation-play-state:paused}
 .fb.err{color:var(--bad)}.fb.ok{color:var(--ok)}
 .drow{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
 .drow .pri{flex:1}
@@ -1073,6 +1077,22 @@ function renderSchool(){
 }
 
 const KIND={pick:'Pick one',type:'Write it',predict:'Predict the output',fix:'Fix the bug'};
+// Nox reacts to drill answers, in the feedback line itself, so it never covers the input.
+const NOXSAY={
+ err:{NameError:'A NameError means Python met a name it never saw. Check spelling and capitals.',SyntaxError:'A SyntaxError stops the whole file before a single line runs.',IndentationError:'Python reads the spaces. A block that drifts is a block that breaks.',TypeError:'Text and numbers do not mix. Convert one first, the way a ticket clerk would.',ValueError:'Right type, wrong value. int() cannot read words as a number.',ZeroDivisionError:'Dividing by zero. No timetable in the world can do that.',IndexError:'That position is past the end of the list. Counting starts at 0.',KeyError:'That key is not in the dict. Look it up before you use it.'},
+ pick:['Read every option before you choose. The close ones are the traps.','Picture the line running. Which option would Python accept?'],
+ type:['Python is strict about every bracket and quote. So is the timetable.','Compare your line with the lesson, one mark at a time.'],
+ predict:['Run it in your head, line by line. Python never skips ahead.','print shows exactly what it gets. Spaces and capitals too.'],
+ fix:['Read the last line of the error first. It names the problem.','Change one thing, then check again. That is how real bugs get found.'],
+ run:{3:['Three in a row. The lamps burn brighter.','Three clean answers. Steady hands.'],5:['Five in a row. The whole carriage is quiet and working.','Five. That is the habit forming.'],10:['Ten without a slip. I will tell the driver.']}};
+let noxRun=0,noxAt=0,noxIdx={};
+function noxPick(k,L){let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===noxIdx[k])i=(i+1)%L.length;noxIdx[k]=i;return L[i]}
+function noxReact(ok,d,kind){
+ noxRun=ok?noxRun+1:0;let m='';
+ if(ok){const L=NOXSAY.run[noxRun];if(L)m=noxPick('r'+noxRun,L)}
+ else if(Date.now()-noxAt>20000)m=(kind&&NOXSAY.err[kind])||(NOXSAY[d.k]&&noxPick(d.k,NOXSAY[d.k]))||'';
+ if(!m)return'';noxAt=Date.now();try{comms(m,ok?'happy':'think')}catch(e){}
+ return'<span class="noxline">Nox: '+esc(m)+'</span>'}
 function drillUI(box,con,stat,d,done,onRight){
  ['dbox','rbox','jbox'].forEach(k=>{const b=$(k);if(b&&b!==box)b.innerHTML=''});
  curDrill=d;let tries=0,firstOk=true;
@@ -1090,8 +1110,8 @@ function drillUI(box,con,stat,d,done,onRight){
  con.innerHTML='';stat.textContent=d.k==='pick'?'Pick an answer.':'Your answer runs here when you check it.';
  const fb=$('fb'),nxt=$('nxt');
  const finish=ok=>{nxt.hidden=false;const c=$('chk');if(c)c.hidden=true;$('reveal').hidden=true;nxt.focus();nxt.onclick=()=>done(firstOk)};
- const wrong=msg=>{tries++;firstOk=false;sfx.bad();fb.className='fb err';fb.innerHTML=md(msg||'Not yet.')+(d.h?' '+md(d.h):'');if(tries>=2)$('reveal').hidden=false};
- const right=()=>{sfx.ok();fb.className='fb ok';fb.textContent=firstOk?'Correct.':'Correct now. This one comes back in Review soon.';if(onRight)onRight(firstOk);finish(true)};
+ const wrong=(msg,kind)=>{tries++;firstOk=false;sfx.bad();fb.className='fb err';fb.innerHTML=md(msg||'Not yet.')+(d.h?' '+md(d.h):'')+noxReact(false,d,kind);if(tries>=2)$('reveal').hidden=false};
+ const right=()=>{sfx.ok();fb.className='fb ok';fb.textContent=firstOk?'Correct.':'Correct now. This one comes back in Review soon.';if(firstOk)fb.insertAdjacentHTML('beforeend',noxReact(true,d));else noxRun=0;if(onRight)onRight(firstOk);finish(true)};
  $('reveal').onclick=()=>{firstOk=false;const a=$('ans');if(d.k==='pick'){const g=box.querySelector('.opts button[data-k="'+d.a+'"]');if(g)g.classList.add('good');fb.className='fb';fb.innerHTML='The right option is marked. Read it, then pick it.';$('reveal').hidden=true;return}if(a){a.value=d.k==='predict'?d.a:d.ans}fb.className='fb';fb.innerHTML='The answer is filled in. Read it, then check it.';$('reveal').hidden=true};
  if(d.k==='pick'){
   box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(!nxt.hidden)return;const k=+b.dataset.k;if(k===d.a){b.classList.add('good');right()}else{b.classList.add('bad');b.disabled=true;wrong('Not that one.')}});
@@ -1109,7 +1129,7 @@ function drillUI(box,con,stat,d,done,onRight){
   if(want!=null){
    const r=await runTo(con,stat,code,'answer.py');
    if(r.offline||r.timeout){if(normCode(code)===normCode(d.k==='fix'?d.ans:[d.pre,d.ans,d.post].filter(Boolean).join('\n')))right();else wrong(r.timeout?'Your code never finished.':'');return}
-   if(!parseErr(r.err)&&normOut(r.out)===normOut(want))right();else wrong(parseErr(r.err)?'Python stopped with an error.':'The output does not match yet.');return}
+   const pe=parseErr(r.err);if(!pe&&normOut(r.out)===normOut(want))right();else wrong(pe?'Python stopped with an error.':'The output does not match yet.',pe&&pe.kind);return}
   if(normCode(v)===normCode(d.ans))right();else wrong();
  };
  $('chk').onclick=check;
@@ -1300,7 +1320,11 @@ function applyHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)re
 window.addEventListener('hashchange',applyHash);
 window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
 if(!TARGETS[S.t]||(S.t>maxT()&&!S.done[TARGETS[S.t].id]))S.t=maxT();
-comms(S.learned.length?'Welcome back. The lamps are lit.':'Good evening. I am Nox, your conductor. Journeys come in, you write the Python, carriages join your train.');
+comms(S.learned.length?(()=>{const h=new Date().getHours();return h<5?'Welcome back. The night shift is quiet; a short run is plenty.':h<12?'Welcome back. Morning light on the rails, and the lamps still warm.':h<18?'Welcome back. An afternoon run. The lamps are lit anyway.':'Welcome back. The lamps are lit.'})():(new Date().getHours()<18&&new Date().getHours()>=5?'Hello. ':'Good evening. ')+'I am Nox, your conductor. Journeys come in, you write the Python, carriages join your train.');
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
+(()=>{let last=Date.now(),said=0;['keydown','pointerdown'].forEach(e=>addEventListener(e,()=>{last=Date.now()},true));
+ const L=['Nox polishes his lantern. No hurry; the train waits for you.','Nox checks the timetable. One small exercise is enough to keep the habit.','Nox hums by the window. When you are ready, the next line is yours.'];
+ setInterval(()=>{if(document.hidden||Date.now()-last<180000||Date.now()-said<600000||Date.now()-noxAt<20000)return;said=Date.now();comms(L[Math.floor(Math.random()*L.length)],'lantern')},30000)})();
 PY.boot();
 render();
 applyHash();

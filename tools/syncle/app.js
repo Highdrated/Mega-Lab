@@ -460,6 +460,7 @@ function checkPractice(res) {
     $("term").classList.remove("flash"); void $("term").offsetWidth; $("term").classList.add("flash");
     const help = errHelp(res.error.text ? res.error.text() : "");
     R.jlineOverride = help ? help : "Read the red text slowly: the first line usually names the problem."; R.jstate = "desync"; junie();
+    jwPractice(false);
   }
   const ok = GRADER.verdict(GRADER.drillCheck(d), setup, R.ctx, res, R.sessHist, d.pre);
   const cmp = ok ? "" : cmpHTML(GRADER.drillCheck(d), setup, d.pre, R.sessHist[R.sessHist.length - 1], res);
@@ -467,15 +468,16 @@ function checkPractice(res) {
     showCompare('<p class="cmpnote">' + (res.out.length ? "It ran without errors, but this output isn't what the ticket asks for." : "It ran without errors, but nothing came back and the tenant didn't change the way the ticket asks.") + " Read the ticket once more. Hint is there if you need it.</p>");
     $("term").classList.remove("soft"); void $("term").offsetWidth; $("term").classList.add("soft");
     R.jlineOverride = "Ran clean, not synced yet. Compare what you got with what the ticket asks."; R.jstate = "hint"; junie();
+    jwPractice(false);
     return;
   }
   showCompare(cmp);
-  if (!ok) return;
+  if (!ok) { jwPractice(false); return; }
   const k = drillKey(m, i), first = !S.drills[k];
   S.drills[k] = true; if (R.mix) R.mixScore++;
   save();
   if (first) earn(R.hint ? 4 : 8, "practice: " + m.name); else toast("Solved again");
-  R.jlineOverride = "Synchronized. Next ticket in a moment."; R.jstate = "ok"; junie();
+  R.jlineOverride = jwPractice(true); R.jstate = "ok"; junie();
   clearTimeout(R.advT); R.advT = setTimeout(() => { if (R.view === "memory" && R.phase === "practice") advanceDrill(); }, 1400);
 }
 function sidecard(m) {
@@ -656,9 +658,66 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && document.activeElement === document.body) enterSelected();
   }
 });
+/* Junie in the corridor: one short line on arrival, on review days and after a long idle. Own key, separate from progress. */
+const JW = { at: 0, t: 0, key: Date.now(), idleAt: 0, greeted: false, recent: [], st: (() => { try { return JSON.parse(localStorage.getItem("syncle.npc")) || { visits: 0, last: 0 }; } catch (e) { return { visits: 0, last: 0 }; } })() };
+const JW_LINES = {
+  first: ["I'm Junie. Pick the glowing crystal and step into your first memory.", "Welcome to the corridor. Each crystal is one command you will own."],
+  back: ["Welcome back. Your memories kept their glow.", "The corridor remembers you. Carry on where the path stops glowing.", "Back again. Halvard's tickets missed you."],
+  long: ["It's been a while. One recall now keeps the old memories from fading.", "Long time away. Start with something you already synced, then move on."],
+  due: ["Some crystals say REVIEW. Recall them before they fade.", "A memory is due for review. One clean recall pushes it further out."],
+  morning: ["Morning. The helpdesk opens soon, and tickets don't wait.", "Early start. A fresh console and a quiet tenant."],
+  day: ["Midday in the corridor. Good time for one memory, start to finish.", "Afternoon. One memory, then a break. That's how it sticks."],
+  evening: ["Evening. One recall before you stop keeps today's memory.", "Lights are low in the corridor. A short session is enough."],
+  night: ["Late in the corridor. Short sessions sync best.", "Night shift. Stop while it still feels easy."],
+  idle: ["The crystals wait. Double-click one to step in.", "Every memory starts with a Get-. Look before you change.", "No rush. The tenant isn't going anywhere."],
+  ok: ["Synchronized. Next ticket in a moment.", "Clean. In a real tenant that ticket would be closed now.", "Synced. Read the output once more before you move on.", "That's the one. Next ticket coming."],
+  streak3: ["Three tickets in a row. The memory is holding."],
+  streak5: ["Five in a row. Halvard's helpdesk would be quiet tonight."],
+  streak10: ["Ten in a row. This one is yours now."]
+};
+function jwPick(pool) {
+  const list = JW_LINES[pool] || [], fresh = list.filter((x) => JW.recent.indexOf(x) < 0);
+  const l = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
+  JW.recent.push(l); if (JW.recent.length > 10) JW.recent.shift(); return l;
+}
+function jwSay(line) {
+  const el = $("cwhisper"); if (!el || !line || R.view !== "corridor" || !$("breakAlert").classList.contains("hide")) return;
+  if (!$("cwj").firstChild) $("cwj").innerHTML = JUNIE;
+  $("cwtxt").textContent = line; el.classList.add("show"); JW.at = Date.now();
+  clearTimeout(JW.t); JW.t = setTimeout(() => el.classList.remove("show"), Math.min(6500, 3800 + line.length * 22));
+}
+function jwHide() { clearTimeout(JW.t); const el = $("cwhisper"); if (el) el.classList.remove("show"); }
+function jwGreet() {
+  if (JW.greeted) return; JW.greeted = true;
+  const h = new Date().getHours(), st = JW.st, gap = st.last ? Date.now() - st.last : 0;
+  const anyDue = MEMORIES.some((m) => synced(m.id) && dueReview(m.id));
+  let line;
+  if (!st.visits && !Object.keys(S.done).length) line = jwPick("first");
+  else if (anyDue) line = jwPick("due");
+  else if (gap > 5 * DAYMS) line = jwPick("long");
+  else if (gap > 4 * 3600e3) line = jwPick(h < 5 || h >= 22 ? "night" : h < 12 ? "morning" : h < 17 ? "day" : "evening");
+  else line = jwPick("back");
+  st.visits = (st.visits || 0) + 1; st.last = Date.now();
+  try { localStorage.setItem("syncle.npc", JSON.stringify(st)); } catch (e) {}
+  setTimeout(() => jwSay(line), $("splash") ? 3400 : 1200);
+}
+function jwPractice(ok) {
+  R.pstreak = ok ? (R.pstreak || 0) + 1 : 0;
+  if (!ok) return null;
+  const n = R.pstreak;
+  return n === 3 || n === 5 || n === 10 ? jwPick("streak" + n) : jwPick("ok");
+}
+setInterval(() => {
+  if (document.hidden || R.view !== "corridor") return;
+  const now = Date.now();
+  if (now - JW.key > 150000 && now - JW.idleAt > 300000 && now - JW.at > 20000) { JW.idleAt = now; jwSay(jwPick("idle")); }
+}, 30000);
+["keydown", "pointerdown"].forEach((ev) => document.addEventListener(ev, () => { JW.key = Date.now(); }, true));
+document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("hid", document.hidden); if (!document.hidden) JW.key = Date.now(); });
 (function motes() { let h = ""; for (let i = 0; i < 12; i++) h += '<div class="mote" style="left:' + (8 + (i * 37) % 84) + "%;top:" + (40 + (i * 23) % 50) + "%;animation-delay:" + (i * 1.3).toFixed(1) + 's"></div>'; $("motes").innerHTML = h; })();
 window.SYNCLE = { S, R, openMemory, openGate, renderCorridor, setPhase, maybeBreak };
 renderCorridor();
+jwGreet();
 
 (function splash() {
   let seen = false; try { seen = sessionStorage.getItem("syncle-splash") === "1"; sessionStorage.setItem("syncle-splash", "1"); } catch (e) {}
