@@ -433,7 +433,8 @@ kbd{font-family:var(--mono);font-size:10px;opacity:.7}
 .atfade.f-fading b,.atfade.f-faded b{color:var(--tip)}
 
 #jbub{position:fixed;left:16px;bottom:72px;z-index:85;display:flex;gap:10px;align-items:center;max-width:min(360px,calc(100vw - 32px));padding:7px 14px 7px 7px;background:var(--card);border:1px solid var(--line2);border-radius:14px 14px 14px 4px;box-shadow:0 12px 30px -16px rgba(0,0,0,.45);font-size:13px;line-height:1.45;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none}
-#jbub.on{opacity:1;transform:none}#jbub.top{top:12px;bottom:auto}
+#jbub.on{opacity:1;transform:none}#jbub.alt{top:12px;bottom:auto}
+@media (max-width:700px){#jbub{top:8px;bottom:auto}#jbub.alt{top:auto;bottom:16px}}
 #jbub img{width:38px;height:auto;flex:none}
 .logo i{display:inline-block;animation:ldot 4s ease-in-out infinite}
 @keyframes ldot{0%,100%{opacity:1}50%{opacity:.35}}
@@ -613,8 +614,8 @@ const JNPC = (() => {
   function show(text, pose) {
     const b = $('#jbub'); if (!b) return;
     b.innerHTML = '<img src="' + JN + 'junie-' + (pose || 'idle') + '.webp" alt=""><span></span>'; b.lastChild.textContent = text;
-    b.classList.remove('top'); b.classList.add('on');
-    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.top && r.top < q.bottom) b.classList.add('top'); }
+    b.classList.remove('alt'); b.classList.add('on');
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.top && r.top < q.bottom) b.classList.add('alt'); }
     clearTimeout(hideT); hideT = setTimeout(() => b.classList.remove('on'), 5000);
   }
   function say(text, pose, force) { const now = Date.now(); if (!force && now - last < 20000) return; last = now; show(text, pose); }

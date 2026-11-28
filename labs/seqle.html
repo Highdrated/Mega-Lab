@@ -317,7 +317,8 @@ button.deeper{height:30px;border:1px solid var(--line);background:transparent;pa
 @media (max-width:1100px){.schemarow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.schemarow{grid-template-columns:minmax(0,1fr)}.bays{grid-template-columns:minmax(0,1fr)}.lgrid{grid-template-columns:minmax(0,1fr)}.rcard .rex{grid-template-columns:minmax(0,1fr)}.parts{grid-template-columns:minmax(0,1fr)}}
 #npcb{position:fixed;left:16px;bottom:72px;z-index:55;display:flex;gap:8px;align-items:center;max-width:min(360px,calc(100vw - 32px));padding:6px 12px 6px 6px;background:var(--panel);border:1px solid var(--cyan);border-radius:var(--r);font-family:var(--mono);font-size:13.5px;line-height:1.4;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none}
-#npcb.on{opacity:1;transform:none}#npcb.top{top:8px;bottom:auto}
+#npcb.on{opacity:1;transform:none}#npcb.alt{top:8px;bottom:auto}
+@media (max-width:700px){#npcb{top:8px;bottom:auto}#npcb.alt{top:auto;bottom:16px}}
 #npcb img{width:30px;height:30px;object-fit:contain;flex:none}
 .amb{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .amb .cdl{position:absolute;top:-10%;width:34%;height:120%;margin-left:-17%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,180,100,.22),rgba(255,160,80,0));animation:flick 3.1s ease-in-out infinite}
@@ -902,8 +903,8 @@ const NPC=(()=>{
   comms(text,mood);
   const c=$('comms');if(c&&getComputedStyle(c).display!=='none')return;
   const b=$('npcb');if(!b)return;b.innerHTML=bixSvg(mood)+'<span></span>';b.lastChild.textContent=text;
-  b.classList.remove('top');b.classList.add('on');
-  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.top&&r.top<q.bottom)b.classList.add('top')}
+  b.classList.remove('alt');b.classList.add('on');
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.top&&r.top<q.bottom)b.classList.add('alt')}
   clearTimeout(hideT);hideT=setTimeout(()=>b.classList.remove('on'),5000);
  }
  function say(text,mood,force){const now=Date.now();if(!force&&now-last<20000)return;last=now;show(text,mood)}

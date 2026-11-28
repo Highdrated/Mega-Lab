@@ -730,7 +730,8 @@ body[data-phase="4"] #v-kitchen::before,body[data-phase="5"] #v-kitchen::before{
   .edp .ph .sp{margin-left:auto}
 }
 #rbub{position:fixed;left:16px;bottom:16px;z-index:58;display:flex;gap:10px;align-items:center;max-width:min(360px,calc(100vw - 32px));padding:7px 14px 7px 7px;background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--brass);border-radius:6px;box-shadow:0 12px 30px -16px rgba(40,25,10,.5);font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.4;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
-#rbub.on{opacity:1;transform:none}#rbub.top{top:12px;bottom:auto}
+#rbub.on{opacity:1;transform:none}#rbub.alt{top:12px;bottom:auto}
+@media (max-width:700px){#rbub{top:8px;bottom:auto}#rbub.alt{top:auto;bottom:16px}}
 #rbub img{width:34px;height:34px;object-fit:contain;flex:none}
 .kamb{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .kamb .st{position:absolute;width:3%;height:10%;border-radius:50%;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.85));filter:blur(3px);opacity:0;animation:ksteam 6s ease-out infinite}
@@ -11838,8 +11839,8 @@ const ROUXNPC=(()=>{
     comms(text);
     const m=$('cmsg');if(m&&m.offsetParent)return;
     const b=$('rbub');if(!b)return;b.innerHTML='<img src="'+ROUX+(p||'idle')+'.png" alt=""><span></span>';b.lastChild.textContent=text;
-    b.classList.remove('top');b.classList.add('on');
-    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.top&&r.top<q.bottom)b.classList.add('top')}
+    b.classList.remove('alt');b.classList.add('on');
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.top&&r.top<q.bottom)b.classList.add('alt')}
     clearTimeout(hideT);hideT=setTimeout(()=>b.classList.remove('on'),5000);
   }
   function say(text,p,force){const now=Date.now();if(!force&&now-last<20000)return;last=now;show(text,p)}
