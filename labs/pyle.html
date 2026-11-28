@@ -3655,10 +3655,14 @@ function boxCmd(raw) {
     }
     case "touch": a.slice(1).forEach(n => { const p = norm2(n); if (!exists(p)) FS[p] = ""; }); fsSave(); return true;
     case "rm": {
-      const recursive = a.includes("-r") || a.includes("-rf");
-      a.slice(1).filter(x => !x.startsWith("-")).forEach(n => {
+      const flags = a.slice(1).filter(x => /^-[a-zA-Z]+$/.test(x)).join("");
+      const recursive = /[rR]/.test(flags), force = /f/.test(flags);
+      const ops = a.slice(1).filter(x => !x.startsWith("-"));
+      if (!ops.length) { line("rm: missing operand", "c-red"); return true; }
+      ops.forEach(n => {
         const p = norm2(n);
-        if (!exists(p)) { line("rm: cannot remove '" + n + "': No such file or directory", "c-red"); return; }
+        if (recursive && p === "/") { line("rm: it is dangerous to operate recursively on '/'", "c-red"); line("rm: use --no-preserve-root to override this failsafe", "c-red"); say("on a real server, never run rm -r on /. Check the path twice before any rm -r."); return; }
+        if (!exists(p)) { if (!force) line("rm: cannot remove '" + n + "': No such file or directory", "c-red"); return; }
         if (isDir(p) && !recursive) { line("rm: cannot remove '" + n + "': Is a directory", "c-red"); return; }
         Object.keys(FS).forEach(k => { if (k === p || k.startsWith(p + "/")) delete FS[k]; });
       });
@@ -4966,18 +4970,24 @@ function gitCmd(a, raw) {
     if (mi < 0 || !a[mi + 1]) { line('error: a commit message is required: git commit -m "message"', "c-red"); return true; }
     const msg = a[mi + 1];
     const n = Object.keys(GIT.staged).length;
-    if (!n) { line("nothing to commit, working tree clean", "c-dim"); return true; }
+    if (!n) {
+      const s = gitStatusSets();
+      if (s.modified.length) line('no changes added to commit (use "git add" and/or "git commit -a")', "c-red");
+      else if (s.untracked.length) line('nothing added to commit but untracked files present (use "git add" to track)', "c-red");
+      else line("nothing to commit, working tree clean", "c-dim");
+      return true;
+    }
     Object.entries(GIT.staged).forEach(([f, content]) => { GIT.committed[f] = content; });
     GIT.staged = {};
-    const hash = Math.random().toString(16).slice(2, 9);
+    const hash = Math.random().toString(16).slice(2, 9), root = !GIT.log.length;
     GIT.log.unshift({ hash, msg, when: new Date().toISOString().slice(0, 16).replace("T", " ") });
     gitSave();
-    line("[" + GIT.branch + " " + hash + "] " + msg, "c-green");
+    line("[" + GIT.branch + (root ? " (root-commit) " : " ") + hash + "] " + msg, "c-green");
     line(" " + n + " file(s) changed", "c-dim");
     return true;
   }
   if (sub === "log") {
-    if (!GIT.log.length) { line("fatal: your current branch 'main' does not have any commits yet", "c-red"); return true; }
+    if (!GIT.log.length) { line("fatal: your current branch '" + GIT.branch + "' does not have any commits yet", "c-red"); return true; }
     GIT.log.forEach(c => {
       line("commit " + c.hash + "...", "c-amber");
       line("Date:   " + c.when, "c-dim");

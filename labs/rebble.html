@@ -577,6 +577,65 @@ const sfx = {
 
 let toastT = null;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+const JNPC = (() => {
+  const K = 'rebble.npc'; let N = {}; try { N = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  const keep = () => { try { localStorage.setItem(K, JSON.stringify(N)); } catch (e) {} };
+  const WHY = {
+    'The shell': 'Without the viewport meta, a phone draws the page at desktop width and shrinks it.',
+    'Theme tokens': 'Hard-coded colours mean dark mode hunts through every rule. Tokens change in one place.',
+    'Sidebar': 'Use buttons, not divs. A keyboard and a screen reader can reach a button.',
+    'Pages + router': 'A script in the head without defer runs before the page exists and finds nothing.',
+    'Theme switch + settings': 'Saved data can be broken. Without try/catch one bad value blanks the whole page.',
+    'Metric cards': 'Divide by zero in JavaScript gives Infinity or NaN, and the bar shows nonsense.',
+    'Your first API': 'If PHP prints a warning before the JSON, res.json() fails on the very first byte.',
+    'The table page': 'Filter first, then cut into pages. Otherwise page 1 shows rows that do not match.',
+    'Notes API': 'Without flock, two saves at the same moment can wipe each other out.',
+    'Notes UI': 'Text put in with innerHTML can carry a script. escapeHtml keeps it text.',
+    'Recent activity': 'Sort newest first before you cut to 8, or you keep the oldest posts.',
+    'Site map': 'In SVG, y grows downward. Forget that and north ends up south.',
+    'Config, secrets + cache': 'A secret that reached git is leaked. Rotate it, do not just delete the line.',
+    'Alerts + bell': 'One listener on the parent catches clicks from every child. That is event bubbling.',
+    'CSV export': 'A comma inside a field splits the column unless the field is quoted.',
+    'CSV import': 'Half an import is worse than none. Refuse the file and name the line.',
+    'Login': 'Store only password_hash output. A copied users.json must not give away one password.'
+  };
+  const L = {
+    right: ['Junie stamps the drawing: approved.', 'Clean line. On to the next.', 'That one holds weight.', 'Junie\'s tail gives a happy flick.', 'Measured twice, cut once.'],
+    wrong: ['Not quite. The hint under the question is the shortcut.', 'Junie looks puzzled. Try once more.', 'Close. Read the question one more time.'],
+    streak: { 3: 'Three in a row. Junie fetches a fresh pencil for you.', 5: 'Five in a row. The blueprint is filling up.', 8: 'Eight in a row. Junie is doing a little victory swim.' },
+    fails: ['Red checks are free here. On a real server they would be angry users.', 'Read the first red check only. Fix it, then check again.', 'Every builder breaks a stage. The small line under the check says what is missing.'],
+    idle: ['Junie rolls up a blueprint and waits.', 'The drafting lamp hums. Take your time.', 'Junie sharpens a pencil to a perfect point.', 'Stuck? The hints in the brief go one step at a time.', 'Somewhere a server fan spins up, then settles.']
+  };
+  const DAY = ['Late shift. Junie keeps the lamp on for you.', 'Morning. Fresh paper on the drafting table.', 'Afternoon. Good light for careful work.', 'Evening. The workshop is quiet, a good time to build.'];
+  const tod = () => { const h = new Date().getHours(); return DAY[h < 5 || h >= 23 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]; };
+  let last = 0, lastLine = '', hideT, idleT, streak = 0;
+  const pick = (a) => { let x = a[Math.floor(Math.random() * a.length)]; if (a.length > 1 && x === lastLine) x = a[(a.indexOf(x) + 1) % a.length]; lastLine = x; return x; };
+  function show(text, pose) {
+    const b = $('#jbub'); if (!b) return;
+    b.innerHTML = '<img src="' + JN + 'junie-' + (pose || 'idle') + '.webp" alt=""><span></span>'; b.lastChild.textContent = text;
+    b.classList.remove('top'); b.classList.add('on');
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.top && r.top < q.bottom) b.classList.add('top'); }
+    clearTimeout(hideT); hideT = setTimeout(() => b.classList.remove('on'), 5000);
+  }
+  function say(text, pose, force) { const now = Date.now(); if (!force && now - last < 20000) return; last = now; show(text, pose); }
+  const poke = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (!document.hidden) say(pick(L.idle), 'sleep'); }, 90000); };
+  ['keydown', 'pointerdown'].forEach((e) => document.addEventListener(e, poke, { passive: true })); poke();
+  document.addEventListener('visibilitychange', () => document.body.classList.toggle('hid', document.hidden));
+  return {
+    greet() {
+      const now = Date.now(), gap = N.last ? Math.floor((now - N.last) / 864e5) : 0;
+      const m = !N.visits ? '' : gap >= 2 ? 'You were away ' + gap + ' days. A Recall round (↻) brings it back fast.' : tod();
+      N.visits = (N.visits || 0) + 1; N.last = now; keep(); if (m) { last = now; setTimeout(() => show(m, gap >= 2 ? 'wave' : 'idle'), 1500); }
+    },
+    drill(d, ok, first) {
+      if (ok && !first) { streak = 0; return; }
+      if (ok) { streak++; const s = L.streak[streak]; say(s || pick(L.right), 'cheer', !!s); return; }
+      streak = 0; const st = BP().stages.find((x) => (x.drills || []).includes(d)), why = st && WHY[st.title];
+      say(why && Math.random() < .7 ? why : pick(L.wrong), 'think', true);
+    },
+    fails() { say(pick(L.fails), 'worry'); }
+  };
+})();
 
 const BP = () => BLUEPRINTS.find((b) => b.id === S.bp) || BLUEPRINTS[0];
 const NST = () => BP().stages.length;
@@ -1196,7 +1255,7 @@ async function check() {
   $('#checkBtn').disabled = false;
   box.innerHTML = checksHtml(tests, res);
   const fails = res.filter((r) => !r.ok).length;
-  if (fails) { sfx.bad(); setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
+  if (fails) { sfx.bad(); JNPC.fails(); setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
   sfx.pass();
   if (S.mode === 'grand') { for (let g = 1; g <= (BP().grandStage || 13); g++) touch(g); } else touch(n);
   if (S.mode === 'hunt') { S.hunt[key(n)] = Date.now(); save(); renderBrief(); bugsFoundModal(n, st.bugs || []); return; }
@@ -1363,8 +1422,9 @@ function drillHtml(d, id) {
 const norm = (s) => String(s).trim().replace(/\s+/g, ' ').replace(/;$/, '').toLowerCase();
 function wireDrill(card, d, onOk) {
   const fb = card.querySelector('.dfb');
-  const win = (msg) => { card.classList.add('ok'); fb.className = 'dfb ok'; fb.innerHTML = '✓ ' + (msg || d.why || 'Right.'); sfx.ok(); onOk && onOk(); };
-  const lose = (msg) => { card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 400); fb.className = 'dfb no'; fb.innerHTML = msg; sfx.bad(); };
+  let missed = false;
+  const win = (msg) => { card.classList.add('ok'); fb.className = 'dfb ok'; fb.innerHTML = '✓ ' + (msg || d.why || 'Right.'); sfx.ok(); JNPC.drill(d, true, !missed); onOk && onOk(); };
+  const lose = (msg) => { card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 400); fb.className = 'dfb no'; fb.innerHTML = msg; sfx.bad(); if (!missed) JNPC.drill(d, false, true); missed = true; };
   if (d.k === 'pick') {
     card.querySelectorAll('.opt').forEach((b) => (b.onclick = () => {
       if (card.classList.contains('ok')) return;
@@ -2414,6 +2474,7 @@ const DASH_GRAND = [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,1],[2,2],[2,3],
 Object.assign(BLUEPRINTS.find((b) => b.id === 'dash'), { grand: DASH_GRAND, grandStage: 13 });
 
 init();
+JNPC.greet();
 
 </script>
 </body>
