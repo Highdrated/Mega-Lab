@@ -23,7 +23,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
-body { overflow: hidden; background: #050607; color: var(--ink); font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+body { position: relative; overflow: hidden; overflow: clip; background: #050607; color: var(--ink); font-family: var(--mono); -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 .stage { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100vh * 1408 / 768)); aspect-ratio: 1408 / 768; transform: translate(-50%, -50%); }
@@ -44,7 +44,7 @@ body.v-focus #left, body.v-focus #right, body.v-focus #small { opacity: .22; }
 #motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .mote { position: absolute; width: .18%; aspect-ratio: 1; border-radius: 50%; background: rgba(225, 215, 190, .55); pointer-events: none; opacity: 0; will-change: transform, opacity; animation: drift linear infinite; }
 @keyframes drift { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: var(--o, .6); } 85% { opacity: var(--o, .6); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
-@media (prefers-reduced-motion: reduce) { .flame, .mote { animation: none; } .mote { display: none; } }
+@media (prefers-reduced-motion: reduce) { .flame, .mote { animation: none; } .mote { display: none; } #wx-mist, #junie img, .tflame, .cl, .moondim { animation: none; } }
 .shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s; background: radial-gradient(ellipse 46% 30% at 50% 62%, transparent 60%, rgba(3, 4, 5, .55) 100%); }
 body.v-sit .shade, body.v-focus .shade, body.v-manual .shade { opacity: 1; }
 
@@ -481,6 +481,7 @@ body.cur, body.cur * { cursor: none !important; }
   .cable small { display: none; }
   .tray { gap: 8px; }
   .cu-status { bottom: 96px; font-size: 12px; }
+  .hint { white-space: normal; width: calc(100vw - 32px); bottom: 64px; text-align: center; line-height: 1.6; }
 }
 .flame { animation-name: flickcalm; animation-duration: 7s; filter: none; transition: none; opacity: .5; }
 .flame.f2 { animation-duration: 8.5s; }
@@ -3847,6 +3848,11 @@ function stuckHelp(manual) {
 }
 function errTip(raw, fresh) {
   const r = raw.trim();
+  if (!/error|unknown command|missing argument|is ambiguous/.test(fresh)) {
+    if (/^set system services telnet\b/.test(r)) return "Junos accepts this, but telnet sends your password in clear text. Real networks use SSH only: <b>delete system services telnet</b>.";
+    if (/^set system services ftp\b/.test(r)) return "FTP also sends passwords in clear text. Copy files with scp over SSH instead: <b>delete system services ftp</b>.";
+    if (/^set system services ssh root-login allow\b/.test(r)) return "Root over SSH is a classic audit finding. Keep <b>root-login deny</b> and log in with your own account.";
+  }
   if (/port-mode/.test(r)) return "<b>port-mode</b> is the legacy, pre-ELS syntax. On an EX4300 it is <b>interface-mode access</b> or <b>interface-mode trunk</b>.";
   if (/\bvlan\.\d+/.test(r)) return "<b>vlan.N</b> is legacy. On ELS the layer 3 interface is <b>irb.N</b>, linked with <b>set vlans NAME l3-interface irb.N</b>.";
   if (/Command not found/.test(fresh)) return "You are in the FreeBSD shell (the <b>%</b> prompt). Type <b>cli</b> to reach Junos.";
@@ -4326,7 +4332,7 @@ function rnd(a, b) { return a + Math.random() * (b - a); }
 function scheduleFly(ms) { clearTimeout(flyTimer); flyTimer = setTimeout(tryFly, ms); }
 function quietNow() { return Date.now() - lastKey > 8000 && view !== "focus" && !$("#cu").classList.contains("on") && !document.hidden && !$("#visitor").classList.contains("on"); }
 function tryFly() {
-  if (!flyOn) return;
+  if (!flyOn || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!flying && quietNow()) {
     const now = Date.now();
     const due = Object.keys(CREATURES).filter((k) => now >= nextAt[k] && !(wxOn && wx.w === "storm" && k !== "dragon") && !(wxOn && wx.w === "rain" && k === "bird")).sort((a, b) => nextAt[a] - nextAt[b]);
@@ -4416,9 +4422,32 @@ setInterval(junieTick, 1000);
 function junieReact(before) {
   jIdleSince = Date.now();
   const fresh = st.log.slice(before).join("\n");
-  if (/commit complete/.test(fresh)) junie("cheer", 3500);
-  else if (/syntax error|unknown command|error:|is ambiguous|missing argument|Command not found|Login incorrect/.test(fresh)) junie(/is ambiguous|missing argument/.test(fresh) ? "confused" : "worry", 3000);
+  if (/commit complete/.test(fresh)) { junie("cheer", 3500); jStreak++; junieQuip(jStreak === 3 ? "streak" : "ok"); }
+  else if (/syntax error|unknown command|error:|is ambiguous|missing argument|Command not found|Login incorrect/.test(fresh)) {
+    junie(/is ambiguous|missing argument/.test(fresh) ? "confused" : "worry", 3000);
+    jStreak = 0;
+    if (/commit failed/.test(fresh)) junieQuip("fail");
+  }
   else if (jMood === "sleep" || jMood === "think") junie("idle");
+}
+let jStreak = 0, jQuipAt = 0;
+const JQUIPS = {
+  ok: ["Committed. The switch took it without a murmur.", "Clean commit. Veylin will like that ledger line.", "Live now. Real traffic would feel that change already.",
+    "A commit is all or nothing. All of it went in.", "That is rollback 0 now. The old config waits as rollback 1.", "Committed. On a remote box, commit confirmed is your safety net.",
+    "Good. Next time try commit check first. It costs nothing."],
+  fail: ["Refused. The old config is still the live one.", "Nothing changed on the wire. A failed commit touches nothing.", "Read the line above the error. It names the exact statement."],
+  streak: ["Three clean commits in a row. The rack hums along.", "Three in a row. You commit like a tower engineer now."]
+};
+function junieQuip(kind) {
+  const now = Date.now();
+  if (now - jQuipAt < 12000 || $("#bubble").classList.contains("on") || $("#vdlg").classList.contains("on") || $("#cu").classList.contains("on")) return;
+  const pool = JQUIPS[kind];
+  let t = pool[Math.floor(Math.random() * pool.length)];
+  if (t === junieQuip.last && pool.length > 1) t = pool[(pool.indexOf(t) + 1) % pool.length];
+  junieQuip.last = t;
+  jQuipAt = now;
+  $("#bubble").classList.remove("live");
+  junieSay("<b>Junie</b> " + esc(t), 5000);
 }
 function junieSay(html, ms) {
   const b = $("#bubble"), a = $("#stuck").getBoundingClientRect();
