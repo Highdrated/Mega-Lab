@@ -156,6 +156,16 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/probe.py` stops at "waiting for #back" (a 30 s timeout), also on the file that was live before tonight. `test.py` is the suite that plays every night and is clean apart from fonts the sandbox cannot reach.
 ## Entries
 
+### 2026-11-28, immersion and habits pass (scheduled, all labs)
+
+- Every lab loaded at 1440x900 and 390x844: no page errors, no sideways scroll (Junle room and classic, Git Lab, Webble Work screen fixed; on a phone the Junle room's fixed UI was off-screen and the console black).
+- Habits ("not allowed in real life, not allowed in the lab"): Seqle refuses UPDATE/DELETE without WHERE in drills; Passle warns on SQL glued to a variable; Rebble stage 16 printed CSV labels unescaped (XSS), now escapeHtml with a new last check; Pyle Pocket bare except now ValueError; Pyle Box git commit, rm -rf / and rm flags behave like the real tools; Spelle shows real error names; Junle flags telnet, ftp and root-login allow; Shelle flags chmod 777, rm -rf, curl | sh, StrictHostKeyChecking=no; Git Lab M-11 no longer teaches pushing to main every time, and flags force-push, reset --hard, add .env; Webble suggests transform over animating left/top; Controle Reset asks first, role-assignment fact corrected; Opsle says php -S is a dev server; Modle "longest prefix that fits".
+- Shelle open findings closed: ssh station alias works, GNU sed -i gives the real Mac error.
+- Bugs: Subnle Cheat row timer stopped, Private drill no longer calls 192.0.2.x public; Meridian hero loaded once; Pyle phone toast, top bar and settings row; Lounge car interpreter closer to Python; Proxle hidden scenes stop animating; "Synology" became NAS.
+- Soul: every lab's characters now react to right and wrong answers, streaks, idle time, return visits and time of day, with a real-world consequence on mistakes (Junie, Nox, Wick, Lumen and Mirethil, Bix, Roux, Maelis, Vessa, the Meridian crew, villagers; new NPCs Wenna in Shelle and Varro in Git Lab). Ambient movement per world (beacons, candle and lamp flicker, steam, stars, fireflies, searchlight). All of it pauses in a hidden tab, is off under reduced motion, and uses new *.npc keys only; saved progress unchanged.
+- Tests: junos-lab 6472 passed, no-emoji clean; proxle, controle, hexle, opsle ALL OK; syncle test2-5 clean, test.js 1 known failure; vigil 4 known failures (Syncle console tables). CACHE workshop-v145.
+- Left: Git Lab missions use Star Citizen place names (game places, like Rebble's movie places: her call); Vigil has no phone layout.
+
 ### 2026-11-28
 
 Checked
