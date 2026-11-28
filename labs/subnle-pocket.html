@@ -535,6 +535,18 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
 .fingers b { display: block; font-size: 12px; }
 .fingers span { font-size: 9px; color: var(--muted); }
 .fingers .hit { background: var(--term-bg); color: var(--term-accent); border-color: var(--term-bg); }
+/* NOC ambience: shift lead bubble, status LEDs, orbit */
+.noc { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.noc i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); animation: nocled 2.6s ease-in-out infinite; }
+.noc i + i { background: var(--accent); animation-duration: 3.9s; animation-delay: -1.3s; }
+@keyframes nocled { 0%, 100% { opacity: 1; } 45% { opacity: .25; } 55% { opacity: 1; } }
+.orbit .moon { transform-box: view-box; transform-origin: 19px 19px; animation: orbitspin 28s linear infinite; }
+@keyframes orbitspin { to { transform: rotate(360deg); } }
+#npcb { position: fixed; left: 50%; top: 10px; z-index: 50; width: max-content; max-width: min(380px, calc(100vw - 32px)); box-sizing: border-box; transform: translate(-50%, -6px); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; background: var(--term-bg); color: var(--term-text); border-radius: 12px; padding: 9px 13px; font-size: 13px; line-height: 1.4; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+#npcb.on { opacity: 1; transform: translate(-50%, 0); }
+#npcb b { display: block; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--term-accent); margin-bottom: 2px; }
+.hid .noc i, .hid .orbit .moon { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .noc i, .orbit .moon { animation: none; } #npcb { transition: none; } }
 </style>
 </head>
 <body>
@@ -542,6 +554,7 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
   <div class="top">
     <span class="logo">Subnle<i>pocket</i></span>
     <span class="spacer"></span>
+    <span class="noc" aria-hidden="true" title="NOC status"><i></i><i></i><span id="nocClock"></span></span>
     <button class="chipbtn" id="themeBtn">orbital</button>
   </div>
   <div class="rail">
@@ -569,7 +582,7 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
     <div class="modes">
       <button class="mode feature" data-mode="daily">
         <span><strong>Daily shift</strong><br><small id="dailySub">10 fixed tickets · same for everyone today</small></span>
-        <svg class="orbit" viewBox="0 0 38 38" fill="none"><circle cx="19" cy="19" r="12" stroke="currentColor" stroke-opacity=".35"/><circle cx="19" cy="19" r="4" fill="var(--term-accent)"/><circle cx="29.4" cy="13" r="2.4" fill="var(--term-accent)"/></svg>
+        <svg class="orbit" viewBox="0 0 38 38" fill="none"><circle cx="19" cy="19" r="12" stroke="currentColor" stroke-opacity=".35"/><circle cx="19" cy="19" r="4" fill="var(--term-accent)"/><circle class="moon" cx="29.4" cy="13" r="2.4" fill="var(--term-accent)"/></svg>
       </button>
       <button class="mode" data-mode="pocket"><strong>Pocket</strong><small>10 tickets · weak spots first</small></button>
       <button class="mode" data-mode="sprint"><strong>Sprint</strong><small>60 seconds · best <b id="bestSprint">0</b></small></button>
@@ -953,7 +966,7 @@ const GEN = {
       () => [172, rnd(16, 31)],
       () => [172, pick([15, 32, 33, 1])],
       () => [192, 168],
-      () => [192, pick([167, 169, 0])],
+      () => [192, pick([167, 169, 170])],
       () => [100, rnd(64, 127)],
       () => [pick([8, 1, 85, 91, 212, 81]), rnd(0, 255)]
     ]);
@@ -1189,6 +1202,7 @@ function check() {
   const asked = G.buf === "?";
   $("fb").innerHTML = `<span class="verdict ${good ? "good" : asked ? "" : "bad"}">${good ? "✓ Correct" + (G.run > 2 ? ` · ${G.run} in a row` : "") : asked ? "Here's how. The answer is " + shown : "✕ It's " + shown}</span><div class="how">${G.q.how}</div>`;
   $("fb").className = "fb on";
+  NPC.answer(good, G.q.cat, asked, G.run);
   if (G.mode === "sprint" && good) {
     return setTimeout(() => { if (G.done && G.mode === "sprint" && $("drill").classList.contains("on")) nextQ(); }, 450);
   }
@@ -1227,6 +1241,7 @@ function finish() {
   $("againBtn").textContent = isPath ? (G.pathPass ? "Continue" : "Try again") : "Again";
   $("homeBtn").textContent = isPath ? "Back to path" : "Back to free play";
   if (isPath && !G.pathPass) $("homeBtn").textContent = "Review the lesson";
+  NPC.done(isPath, G.pathPass, answered);
   $("misses").innerHTML = G.misses.length ? '<div class="sect"><span>Review</span></div>' + G.misses.slice(-6).map((m) => `<div>${m}</div>`).join("") : "";
   show("result");
 }
@@ -1539,7 +1554,7 @@ function paintTask() {
 }
 function renderDone() {
   const first = !lessonDone(L);
-  if (first) { S.read.push(L); S.xp += 25; save(); paintRail(); }
+  if (first) { S.read.push(L); S.xp += 25; save(); paintRail(); NPC.lesson(); }
   $("lessonBody").innerHTML = `<div class="kicker">${LESSONS[L].t}</div><h3>Lesson complete</h3><p>${first ? "+25 xp. " : ""}Now 5 practice tickets on exactly this, while it's fresh. Get 4 right to open the next lesson.</p>
     <div class="donebtns"><button class="btn main" id="lessonDrill">Continue: practice</button><button class="btn" id="lessonHome">Back to path</button></div>`;
   $("lessonTask").className = "task none";
@@ -1691,6 +1706,7 @@ function crStart(mode) {
   crRender();
 }
 function crTick() {
+  if (!$("crgame").classList.contains("on")) { clearInterval(CR.timer); return; }
   if (CR.phase !== "fill") return;
   $("crTime").textContent = ((Date.now() - CR.t0) / 1000).toFixed(1) + "s";
 }
@@ -1883,6 +1899,87 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Backspace") crPress("⌫");
   else if (e.key === "Enter") crPress("ok");
 });
+
+// Vessa, the NOC shift lead: short in-world lines. Uses Math.random, never R, so the daily shift stays the same for everyone.
+const NPC = (() => {
+  const KEY2 = "subnle-pocket.npc";
+  let ns = { v: 0, last: 0 };
+  try { ns = Object.assign(ns, JSON.parse(localStorage.getItem(KEY2) || "{}")); } catch (e) {}
+  const el = document.createElement("div");
+  el.id = "npcb"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+  document.body.appendChild(el);
+  let shownAt = 0, chatAt = 0, hideT = 0, idleT = 0;
+  const recent = [];
+  const rand = (a) => { const f = a.filter((x) => !recent.includes(x)), p = f.length ? f : a, l = p[Math.floor(Math.random() * p.length)]; recent.push(l); if (recent.length > 14) recent.shift(); return l; };
+  function say(lines, react) {
+    if (document.hidden) return;
+    const now = Date.now();
+    if (!react && now - shownAt < 20000) return;
+    shownAt = now;
+    el.innerHTML = "<b>Vessa · shift lead</b>" + (Array.isArray(lines) ? rand(lines) : lines);
+    el.classList.add("on");
+    clearTimeout(hideT);
+    hideT = setTimeout(() => el.classList.remove("on"), 5200);
+  }
+  const GOOD = ["Clean. That one goes straight into the IP register.", "Right. The router agrees with you.", "Correct. No outage tonight.", "Good. That is how a senior answers it.", "Yes. And no calculator needed.", "Spot on. Ticket closed."];
+  const ASK = ["Asking is fine. Guessing on a live network is not.", "Good call. Read it once, then the next one is yours.", "Smart. A wrong guess here would end up in production."];
+  const WRONG = ["Not quite. Read the how, it is two lines.", "Close. Find the block size first. It fixes most of these.", "No harm done. This is the lab, not the core."];
+  const WHY = {
+    bin: "One bit off and the mask covers a different range. Add the place values again.",
+    dec2bin: "Wrong bits in a mask means the switch reads a different subnet.",
+    mask: "A wrong mask on a server is the classic. It reaches some hosts but not others.",
+    cidr: "Type the wrong prefix on a router and the route covers the wrong addresses.",
+    hostbits: "Host bits are 32 minus the prefix. Get them wrong and every size after is wrong too.",
+    hosts: "Count too many hosts and the last devices in the cage get no address.",
+    block: "The block size is 256 minus the mask octet. Almost every answer starts there.",
+    fit: "Too small a subnet and the last devices on that VLAN get no address.",
+    subnets: "Promise the wrong number of subnets and the plan runs out halfway.",
+    net: "A route to the wrong network address points at nothing. The traffic just vanishes.",
+    bc: "Get the broadcast wrong and your host range is wrong too.",
+    first: "Point the servers at a gateway outside their subnet and nothing leaves the VLAN.",
+    last: "The last host is broadcast minus one. The broadcast itself never goes on a device.",
+    valid: "The network and broadcast addresses are reserved. A server on one of them will not work properly.",
+    same: "Get this wrong and the traffic goes the wrong way: to a router it never needed, or nowhere at all.",
+    nth: "Subnet #1 starts at the base address. Off by one and two VLANs share addresses.",
+    next: "Start the next block too early and it overlaps the one already in use.",
+    summ: "Too wide a summary pulls in networks that are not yours. Too narrow drops some.",
+    wild: "A wrong wildcard in an ACL matches the wrong hosts. That is how a firewall rule leaks.",
+    priv: "Private ranges never route on the internet. Mix them up and you chase the wrong fault.",
+    special: "169.254 means DHCP failed. 100.64 is the ISP's CGNAT. Each one points to a different fix."
+  };
+  const IDLE = ["Still there? The next ticket is waiting.", "Quiet moment. Write the cheat row on paper if it helps.", "Take your time. Slow and right beats fast and wrong.", "Stuck? Tap Not sure. That is what it is for."];
+  const tod = () => {
+    const h = new Date().getHours();
+    return h < 5 ? "Night shift. Only the pagers and us are awake." : h < 12 ? "Morning shift. Coffee first, then subnets." : h < 18 ? "Afternoon shift. The change window opens at four." : "Evening shift. Quiet hours are good for practice.";
+  };
+  function poke() { clearTimeout(idleT); idleT = setTimeout(() => say(IDLE), 90000); }
+  ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, poke, { passive: true }));
+  document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
+  const clock = () => { if (!document.hidden) $("nocClock").textContent = "noc " + new Date().toTimeString().slice(0, 5); };
+  clock(); setInterval(clock, 30000);
+  const now = Date.now(), first = !ns.v, away = ns.last && now - ns.last > 20 * 3600e3;
+  ns.v++; ns.last = now;
+  try { localStorage.setItem(KEY2, JSON.stringify(ns)); } catch (e) {}
+  setTimeout(() => say(first ? "Welcome to the NOC. I'm Vessa, the shift lead. Tap Continue, I will keep an eye on you." : away ? rand(["Back on shift. The queue kept itself warm for you.", "Welcome back. Six sites, and all of them want addresses.", "You're back. Good, OOST1 has been noisy."]) : tod()), 1400);
+  poke();
+  return {
+    answer(good, cat, asked, run) {
+      if (G.mode === "sprint") return;
+      if (asked) return say(ASK, true);
+      if (!good) return say(Math.random() < 0.8 && WHY[cat] ? WHY[cat] : WRONG, true);
+      if (run === 3 || run === 5 || run === 10 || (run > 10 && run % 5 === 0)) return say(run === 3 ? "Three in a row. The queue is getting shorter." : run === 5 ? "Five clean tickets. I am moving you off the easy queue." : run === 10 ? "Ten in a row. I would let you near the core switch." : run + " in a row. Keep that rhythm.", true);
+      if (Date.now() - chatAt > 15000 && Math.random() < 0.35) { chatAt = Date.now(); say(GOOD, true); }
+    },
+    done(isPath, pass, answered) {
+      if (!answered) return;
+      if (isPath) return say(pass ? ["Passed. The next step is open.", "That is a pass. I signed the next step off for you."] : "Not yet. Read the lesson once more, then try again. Everyone learns it that way.", true);
+      if (G.mode === "sprint") return say(G.ok + " in sixty seconds. " + (G.ok && G.ok === S.bestSprint ? "That is a new record on the board." : "Speed comes from the cheat row."), true);
+      const r = G.ok / answered;
+      say(r >= 0.9 ? "Excellent shift. That goes on the board." : r >= 0.6 ? "Solid shift. Look at the review list before you go." : "Rough shift. The review list shows what to practise next.", true);
+    },
+    lesson() { say(["Lesson done. Now five tickets while it is fresh.", "Good. Theory is done, the tickets are next."], true); }
+  };
+})();
 paintGames();
 
 applyTheme();

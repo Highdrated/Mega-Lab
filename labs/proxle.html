@@ -229,6 +229,18 @@ svg text{font-family:var(--mono)}
 .scene:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,18,0) 55%,rgba(10,14,18,.55));pointer-events:none}
 .scap{z-index:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* the archivist's voice and the scriptorium's candlelight */
+#arch{z-index:3;display:block;width:max-content;max-width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:rgba(22,28,34,.86);color:#f1ece2;border-left:3px solid var(--warn);padding:8px 12px;font-size:12.5px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none}
+#arch.on{opacity:1;transform:none}
+#arch b{display:block;font:600 9.5px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#e9c27a;margin-bottom:2px}
+#arch.in{position:absolute;top:10px;right:10px;max-width:min(360px,calc(100% - 20px))}
+#arch.fx{position:fixed;top:10px;left:16px;right:16px;margin:0 auto}
+#arch.fx.low{top:auto;bottom:10px}
+.scene:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(60% 70% at 30% 75%,rgba(255,170,80,.16),transparent 70%);animation:candle 3.4s ease-in-out infinite}
+@keyframes candle{0%,100%{opacity:.55}22%{opacity:.85}41%{opacity:.6}63%{opacity:1}80%{opacity:.7}}
+.scene i:not(.on),.scene.off i,.scene.off:before{animation:none}
+.hid .scene i,.hid .scene:before{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.scene:before{animation:none}#arch{transition:none}}
 </style>
 </head>
 <body>
@@ -254,7 +266,7 @@ svg text{font-family:var(--mono)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IPS={pve1:'192.168.0.201',pve2:'192.168.0.202',pve3:'192.168.0.203',pve4:'192.168.0.204'};
-const NAS={'192.168.0.50':{name:'Synology NAS, site west',site:'west',exports:['/volume1/pve','/volume1/backup']},'192.168.9.50':{name:'Synology NAS, site north',site:'north',exports:['/volume1/backup']}};
+const NAS={'192.168.0.50':{name:'NAS, site west',site:'west',exports:['/volume1/pve','/volume1/backup']},'192.168.9.50':{name:'NAS, site north',site:'north',exports:['/volume1/backup']}};
 const VER='pve-manager/9.2-1/3a1f9c2e (running kernel: 6.14.8-2-pve)';
 const CA_CLUSTER='7c1e4a52-9b0d-4f6e-a1c3-5d2b8e0f4a91';
 const pad=n=>String(n).padStart(2,'0');
@@ -561,7 +573,7 @@ const SC=[
   {t:'Confirm all three nodes are members',why:'Three members means three votes. From now on the cluster survives the loss of one node.',done:W=>sn(W)['nodes:3']||sn(W)['status:3:q'],h:['Ask any member for the list.','pvecm nodes']},
   {t:'Look at the certificates of two different nodes',why:'Each node has its own certificate, but both are signed by the same cluster authority. Compare the issuer lines.',done:W=>Object.keys(W.seen).filter(k=>k.startsWith('cert:')).length>=2,h:['The certificates live in /etc/pve/nodes/, one folder per node.','openssl x509 -in /etc/pve/nodes/pve1/pve-ssl.pem -noout -subject -issuer   then   openssl x509 -in /etc/pve/nodes/pve2/pve-ssl.pem -noout -subject -issuer']}],
  take:['pvecm add runs on the new node, never on the cluster.','A joining node must be empty.','One certificate authority per cluster, one certificate per node.']},
-{id:'move',g:'Run',t:'Shared storage and a live move',story:'pve1 needs a memory upgrade tonight. VM 101 (web-01) runs on it and may not go down. Its disk sits inside pve1. A Synology NAS at <b>192.168.0.50</b> exports <b>/volume1/pve</b> for VM disks.',
+{id:'move',g:'Run',t:'Shared storage and a live move',story:'pve1 needs a memory upgrade tonight. VM 101 (web-01) runs on it and may not go down. Its disk sits inside pve1. A NAS at <b>192.168.0.50</b> exports <b>/volume1/pve</b> for VM disks.',
  learn:['Start by logging in to pve1: <code>ssh root@192.168.0.201</code>.','A VM can only move quickly if the target node can reach its <b>disk</b>.','Storage on a NAS is added <b>once</b> and every node gets it.','A disk can be moved to other storage while the VM runs.'],
  cmds:[['qm config &lt;vmid&gt;','settings of a VM, including where its disk is'],['pvesm status','storage this node can use'],['pvesm add nfs &lt;id&gt; --server &lt;ip&gt; --export &lt;path&gt; --content images','add a NAS share for VM disks'],['qm disk move &lt;vmid&gt; &lt;disk&gt; &lt;storage&gt;','move a VM disk to other storage'],['qm migrate &lt;vmid&gt; &lt;node&gt; --online','move a running VM to another node']],
  setup:()=>world({cluster:'west',vms:[{id:101,name:'web-01',node:'pve1',storage:'local-lvm'}]}),
@@ -643,6 +655,7 @@ function run(raw){
  if(W.prompt){line('in',esc(/pw$/.test(W.prompt.k)?'':l));res=answerPrompt(W,l,raw)}
  else{line('in',`<span class="ok">${ps1()}</span> ${esc(l)}`);if(!l){ $('ps1').textContent=ps1();return}if(hist[hist.length-1]!==l)hist.push(l);res=exec(W,l);hooks(l.split(' ')[0],res,l);W.t+=2}
  if(res.clear)$('term').innerHTML='';
+ ARCH.cmd(l,res);
  if(res.out)line('',esc(res.out));
  if(res.err)line('err',esc(res.err));
  if(res.note&&explain)line('note',res.note);
@@ -650,6 +663,7 @@ function run(raw){
 }
 function after(before){
  const now=objIndex();
+ if(before>=0&&now!==before)ARCH.obj(now<0);
  if(before>=0&&now!==before)for(let i=before;i<(now<0?cur.obj.length:now);i++)line('ok','Objective done: '+esc(cur.obj[i].t));
  if(now<0&&!doneSet[cur.id]){doneSet[cur.id]=1;saveDone()}
  if(now!==before)hints=0;
@@ -688,7 +702,7 @@ function renderRight(){
   s+=`</g>${N.reach===false?`<text x="${x+nw/2}" y="62" text-anchor="middle" font-size="10.5" fill="${B}">unreachable</text>`:''}${me?`<text x="${x+nw/2}" y="280" text-anchor="middle" font-size="11.5" fill="${A}">you are here</text>`:''}`});
  const st=Object.values(W.storages),west=st.filter(x=>x.server==='192.168.0.50'),north=st.filter(x=>x.server==='192.168.9.50');
  const nas=(x,title,sub,list)=>{let o=`<rect x="${x}" y="330" width="240" height="${56+Math.max(1,list.length)*20}" fill="var(--panel)" stroke="${list.length?A:L}" ${list.length?'':'stroke-dasharray="6 5"'}/><text x="${x+10}" y="351" font-size="14" fill="${I}">${title}</text><text x="${x+10}" y="368" font-size="11" fill="${M}">${sub}</text>`;if(!list.length)o+=`<text x="${x+10}" y="390" font-size="11.5" fill="${M}">not used by the cluster yet</text>`;list.forEach((t,k)=>{const nb=(W.backups[t.id]||[]).length;o+=`<text x="${x+10}" y="${390+k*20}" font-size="12" fill="${I}">${esc(t.id)}<tspan fill="${M}"> ${t.content.includes('backup')?nb+' backup'+(nb===1?'':'s'):'VM disks'}</tspan></text>`});return o};
- s+=`<text x="14" y="318" font-size="11.5" fill="${M}">SITE WEST</text><text x="276" y="318" font-size="11.5" fill="${M}">SITE NORTH</text>${nas(10,'Synology NAS','192.168.0.50',west)}${nas(270,'Synology NAS','192.168.9.50',north)}`;
+ s+=`<text x="14" y="318" font-size="11.5" fill="${M}">SITE WEST</text><text x="276" y="318" font-size="11.5" fill="${M}">SITE NORTH</text>${nas(10,'NAS','192.168.0.50',west)}${nas(270,'NAS','192.168.9.50',north)}`;
  if(west.length)s+=`<path d="M130 290V330" stroke="${A}" fill="none"/>`;if(north.length)s+=`<path d="M390 290V330" stroke="${A}" fill="none" stroke-dasharray="5 4"/>`;
  s+='</svg>';
  $('right').innerHTML=s+`<p class="foot">${W.host==='laptop'?'You are on your laptop, not on a server yet.':'Green outline: the server you are logged in to.'} Dashed outline: not part of a cluster.</p>`;
@@ -722,7 +736,7 @@ function rackHtml(I){
  s+=`<g class="hit" data-act="rk:pick:switch" tabindex="0" role="button" aria-label="Juniper switch sw-west-01">${dev(38,20,214,38,'EX2300-C-12T','',pk('switch'),false)}<text x="112" y="31" font-size="8" fill="${K}">sw-west-01</text></g>`;
  s+=port('mgt','MGT','me0: management port, in use by the management network',{under:1})+port('con','CON','CON: serial console port',{under:1,dash:1})+`<circle cx="228" cy="27.5" r="4.5" fill="var(--acc-soft)" stroke="${A}" pointer-events="none"/><text x="228" y="39" text-anchor="middle" font-size="6.5" fill="${M}" pointer-events="none">PWR</text>`;
  for(let n=1;n<=12;n++)s+=port('P'+n,n-1,GE('P'+n)+(USED['P'+n]?', in use by the '+USED['P'+n]:''),{});
- s+=`<g class="hit" data-act="rk:pick:nas" tabindex="0" role="button" aria-label="Synology NAS">${dev(38,62,214,38,'NAS','nas-west',pk('nas'),false)}${[0,1,2,3].map(i=>`<rect x="${150+i*24}" y="80" width="20" height="14" rx="2" fill="${G}" stroke="${L}"/>`).join('')}</g>`;
+ s+=`<g class="hit" data-act="rk:pick:nas" tabindex="0" role="button" aria-label="NAS">${dev(38,62,214,38,'NAS','nas-west',pk('nas'),false)}${[0,1,2,3].map(i=>`<rect x="${150+i*24}" y="80" width="20" height="14" rx="2" fill="${G}" stroke="${L}"/>`).join('')}</g>`;
  [2,3].forEach(n=>{const y=20+n*42,rl=R.rails&&R.railSlot===n;if((R.mounted&&R.slot===n)||R.devs.some(z=>z.slot===n))return;s+=`<g data-drop="${n}"><rect x="38" y="${y}" width="214" height="38" rx="5" fill="${G}" stroke="${A}" stroke-dasharray="5 4"/>${rl?`<path d="M42 ${y+31}H248M42 ${y+34.5}H248" stroke="${K}" stroke-width="1.4"/>`:''}<text x="145" y="${y+20}" text-anchor="middle" font-size="7.5" fill="${rl?A:M}">${rl?'rails fitted':'free space'}</text></g>`});
  s+=cable([70,98],c('P2'),L,1.4)+cable([50,98],c('A2'),L,1.4)+cable([246,98],c('B2'),L,1.4)+cable([44,40],c('A1'),L,1.4)+cable([248,40],c('B1'),L,1.4)+`<path d="M${c('P1')[0]} 43V14M${c('mgt')[0]} 23V14" stroke="${L}" stroke-width="1.4" pointer-events="none"/>`;
  const tp=R.tpos;
@@ -750,7 +764,7 @@ function rackHtml(I){
  if(R.pick==='server'&&R.box==='open'){const ls=Object.entries(R.link).filter(x=>x[0]!=='scr'&&x[0]!=='con');card=`<h3>Selected: ${esc(name)}</h3><table class="cmds reg">${row('Where',R.mounted?'in the rack, on its rails':'on the floor')}${row('Power',I.power?'on':'off')+row('Disks',I.installed?'Proxmox installed':'empty')+row('Address',I.node?esc(W.nodes[I.node].ip):'none yet')+row('USB port',I.usbLoc==='server'?'stick in':'empty')+row('Pull-out tag','BMC MAC bc:24:11:3a:20:0f<br>user admin · password '+I.bmc.pw)}${ls.map(([k,d])=>`<tr><td>${PORTNAME[k]}</td><td>${d[0]==='P'?GE(d)+(lit(k)?' · link up':' · no link'):'outlet '+d} <button class="btn sm" data-act="rk:pull:${k}">Pull</button></td></tr>`).join('')}</table><p class="foot">Drawn as a diagram: every port faces you. On a real 1U server the power button, USB and screen port are at the front. The power supplies, network ports and MGT are at the rear.</p>`}
  else if(R.pick==='switch')card=`<h3>Selected: sw-west-01 · Juniper EX2300-C-12T</h3><table class="cmds">${row('CON',R.link.con==='lap'?'your laptop, serial console open':'serial console, empty')+row('MGT (me0)','management network, in production')+row('ge-0/0/0 and 1','cabled, in production')}${[3,4,5,6,7,8,9,10,11,12].map(n=>row(GE('P'+n),taken('P'+n)?'your cable'+(lit('P'+n)?' · link up':' · no link'):'empty')).join('')}</table><p class="foot">Juniper counts ports from 0. The switch does not say what each port is for. Look it up in the IP register, or ask the switch over its CON port.</p>`;
  else if(R.devs.find(z=>z.id===R.pick)){const d=R.devs.find(z=>z.id===R.pick),on=dOn(d.id),cs=R.xl.filter(l=>l.a.split('.')[0]===d.id||l.b.split('.')[0]===d.id);card=`<h3>Selected: Juniper ${d.model}</h3><table class="cmds reg">${row('What it is',d.desc)+row('Ports',d.ports+', counted from 0')+row('Where',d.slot!=null?'in the rack':'on the floor')+row('Power',on?'on, it starts by itself when it gets power':'no power cord')+row('Configuration',d.j&&Object.keys(d.j.act).length?'committed: '+(jhost(d.j.act)||'no name')+(jaddrs(d.j.act,'me0').length?', me0 '+jaddrs(d.j.act,'me0').join(' and '):', no address'):'factory default: no name, no VLANs, not part of this network')+row('Cables',cs.length?cs.length+' plugged in':'none')}</table><div class="row"><button class="btn sm" data-act="rk:deldev:${d.id}">Take it back to the storeroom</button></div><p class="foot">A Juniper switch has no power button. It boots as soon as its power cord is in.</p>`}
- else if(R.pick==='nas')card=`<h3>Selected: Synology NAS</h3><table class="cmds">${row('Address','192.168.0.50')+row('State','in production, leave its cables alone')}</table>`;
+ else if(R.pick==='nas')card=`<h3>Selected: NAS</h3><table class="cmds">${row('Address','192.168.0.50')+row('State','in production, leave its cables alone')}</table>`;
  else if(R.pick==='trol'&&R.trol)card=`<h3>Selected: console trolley</h3><table class="cmds">${row('Screen lead',conOK(I)?'plugged into the server':'not connected')}</table>`;
  else if(R.pick==='lap'&&R.lap)card=`<h3>Selected: your laptop</h3><table class="cmds">${row('Serial adapter',R.link.con==='lap'?'console cable to the switch CON port':'empty')}</table>`;
  return `<div class="row rkbar"><details class="addm"><summary class="chip">Add</summary><div class="addp"><p class="addh">Networking · Juniper switch</p>${ADDC.sw.map((m,i)=>`<button class="btn" data-act="rk:adddev:sw:${i}">${m[0]} · ${m[1]} ports<small>${m[2]}</small></button>`).join('')}<p class="addh">Networking · Juniper router or gateway</p>${ADDC.rt.map((m,i)=>`<button class="btn" data-act="rk:adddev:rt:${i}">${m[0]} · ${m[1]} ports<small>${m[2]}</small></button>`).join('')}<p class="addh">For the install</p><button class="btn" data-act="rk:add:trol" ${R.trol?'disabled':''}>Console trolley<small>screen and keyboard, from the storeroom</small></button><button class="btn" data-act="rk:add:lap" ${R.lap?'disabled':''}>Your laptop<small>for a console cable to a CON port</small></button></div></details><span class="sep"></span>${kinds.map(k=>`<button class="chip ${R.kind===k[0]?'on':''}" data-act="rk:kind:${k[0]}">${k[1]}</button>`).join('')}<span class="sep"></span><button class="chip" data-act="rk:zoom:out" aria-label="Zoom out">-</button><button class="chip" data-act="rk:zoom:in" aria-label="Zoom in">+</button><button class="chip" data-act="rk:zoom:fit">Fit</button></div><div class="rkwrap ${away?'rkaway':''} k-${R.kind}">${s}</div><p class="foot">${away?'The rack is in the server room. You cannot touch it from your desk.':hand+' Scroll to zoom, drag the floor to look around.'}</p>${card}${cur.id==='switch'?'':`<h3>In your hands</h3><table class="cmds"><tr><td>USB stick</td><td>${usbWhere(I)}, ${I.usbImg?'holds the '+PROD[I.usbImg].title+' installer':'empty'}</td></tr><tr><td>Power</td><td>${dualOK(I)?'two feeds':powerOK(I)?(R.link.psu1&&R.link.psu2?'two cables, one feed':'one cable'):'not connected'}</td></tr><tr><td>Virtualization</td><td>${I.vt?'enabled in BIOS':'disabled in BIOS'}</td></tr></table>`}`;
@@ -1212,7 +1226,7 @@ function deskHtml(I){
  if(I.app==='usb')win=`<div class="win"><div class="wintitle">USB Writer</div><div class="page"><label class="row2">1. Image<select data-ik="selImg"><option value="">${I.files.length?'Select an image':'No image files in Downloads'}</option>${I.files.map(f=>`<option ${I.selImg===f?'selected':''}>${f}</option>`).join('')}</select></label><label class="row2">2. Target<select disabled><option>${I.usbLoc==='laptop'?'USB stick, 32 GB':'No removable drive found. Plug one in.'}</option></select></label><p class="wnote">Your laptop's own disk is hidden here on purpose, so you cannot erase it by mistake. Flashing erases the stick.</p><div class="row"><button class="btn pri" data-act="flash" ${I.selImg&&I.usbLoc==='laptop'?'':'disabled'}>3. Flash</button></div><p class="wnote">Stick contents now: <b>${I.usbImg?PROD[I.usbImg].title+' installer':'empty'}</b></p></div></div>`;
  if(I.app==='ipam'){
   const fr=n=>`<tr><td>192.168.0.${n}</td><td>${I.reserved===String(n)?'<b>reserved by you</b>':'free'} · kept for Proxmox node ${n-200}</td><td><button class="btn sm" data-act="reserve:${n}">${I.reserved===String(n)?'Release':'Reserve'}</button></td></tr>`;
-  win=`<div class="win"><div class="wintitle">IP register</div><div class="page"><p class="simtag">Company intranet · site west</p><h2>Network 192.168.0.0/24</h2><table class="cmds reg"><tr><td>192.168.0.1</td><td>router</td><td></td></tr><tr><td>192.168.0.2</td><td>sw-west-01, switch management</td><td></td></tr><tr><td>192.168.0.3</td><td>free · kept for switch sw-west-02</td><td></td></tr><tr><td>192.168.0.9</td><td>kaatje-laptop, fixed</td><td></td></tr><tr><td>192.168.0.10</td><td>dc01, domain controller</td><td></td></tr><tr><td>192.168.0.50</td><td>Synology NAS</td><td></td></tr><tr><td>.100 to .199</td><td>DHCP range, handed out automatically</td><td></td></tr>${[201,202,203].map(fr).join('')}</table><p class="wnote">Naming rule: Proxmox nodes are called pveN.lab.local. Node N gets the address ending in 20N. Switches are called sw-west-NN. Their management address goes on the management port, me0.</p><h2>DHCP leases</h2><table class="cmds reg">${bmcOK(I)?`<tr><td>${I.bmc.ip}</td><td>unknown device · bc:24:11:3a:20:0f</td></tr>`:'<tr><td>none</td><td>no new devices on the network</td></tr>'}</table><h2>Switch sw-west-01 · Juniper EX2300-C-12T</h2><table class="cmds reg"><tr><td>ge-0/0/0</td><td>uplink to the router</td></tr><tr><td>ge-0/0/1</td><td>Synology NAS</td></tr><tr><td>ge-0/0/2 to 4</td><td>server network, free</td></tr><tr><td>ge-0/0/5 and 7</td><td>guest wifi network</td></tr><tr><td>ge-0/0/6</td><td>switched off</td></tr><tr><td>ge-0/0/8 to 10</td><td>not configured</td></tr><tr><td>ge-0/0/11</td><td>trunk, servers VLAN, for sw-west-02</td></tr></table><p class="wnote">Uplink: ge-0/0/11 here to ge-0/0/11 on sw-west-02. The port is prepared. The cable is not in yet.</p><p class="wnote">Power: every device takes one outlet on feed A and one on feed B.</p></div></div>`;
+  win=`<div class="win"><div class="wintitle">IP register</div><div class="page"><p class="simtag">Company intranet · site west</p><h2>Network 192.168.0.0/24</h2><table class="cmds reg"><tr><td>192.168.0.1</td><td>router</td><td></td></tr><tr><td>192.168.0.2</td><td>sw-west-01, switch management</td><td></td></tr><tr><td>192.168.0.3</td><td>free · kept for switch sw-west-02</td><td></td></tr><tr><td>192.168.0.9</td><td>kaatje-laptop, fixed</td><td></td></tr><tr><td>192.168.0.10</td><td>dc01, domain controller</td><td></td></tr><tr><td>192.168.0.50</td><td>NAS</td><td></td></tr><tr><td>.100 to .199</td><td>DHCP range, handed out automatically</td><td></td></tr>${[201,202,203].map(fr).join('')}</table><p class="wnote">Naming rule: Proxmox nodes are called pveN.lab.local. Node N gets the address ending in 20N. Switches are called sw-west-NN. Their management address goes on the management port, me0.</p><h2>DHCP leases</h2><table class="cmds reg">${bmcOK(I)?`<tr><td>${I.bmc.ip}</td><td>unknown device · bc:24:11:3a:20:0f</td></tr>`:'<tr><td>none</td><td>no new devices on the network</td></tr>'}</table><h2>Switch sw-west-01 · Juniper EX2300-C-12T</h2><table class="cmds reg"><tr><td>ge-0/0/0</td><td>uplink to the router</td></tr><tr><td>ge-0/0/1</td><td>NAS</td></tr><tr><td>ge-0/0/2 to 4</td><td>server network, free</td></tr><tr><td>ge-0/0/5 and 7</td><td>guest wifi network</td></tr><tr><td>ge-0/0/6</td><td>switched off</td></tr><tr><td>ge-0/0/8 to 10</td><td>not configured</td></tr><tr><td>ge-0/0/11</td><td>trunk, servers VLAN, for sw-west-02</td></tr></table><p class="wnote">Uplink: ge-0/0/11 here to ge-0/0/11 on sw-west-02. The port is prepared. The cable is not in yet.</p><p class="wnote">Power: every device takes one outlet on feed A and one on feed B.</p></div></div>`;
  }
  if(I.app==='plan'){
   const p=I.plan,f=(l,k,ph)=>`<label class="row2 wide">${l}<input id="p-${k}" data-pk="${k}" value="${esc(p[k]).replace(/"/g,'&quot;')}" placeholder="${ph}" autocomplete="off" spellcheck="false"></label>`;
@@ -1298,7 +1312,7 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-g]');if(g){load(SC.find(s=>s.g===g.dataset.g).id);return}
  const s=e.target.closest('[data-s]');if(s){load(s.dataset.s);return}
  const ev=e.target.closest('[data-ev]');if(ev){const before=objIndex(),E=cur.ev[+ev.dataset.ev];const msgs=E.go(W)||[];line('sys','--- '+esc(E.l)+' ---');msgs.forEach(m=>line('sys',esc(m)));after(before);$('cmd').focus();return}
- if(e.target.id==='b-hint'){const k=objIndex();if(k>=0&&hints<cur.obj[k].h.length){hints++;renderLeft()}return}
+ if(e.target.id==='b-hint'){const k=objIndex();if(k>=0&&hints<cur.obj[k].h.length){hints++;renderLeft();ARCH.hint()}return}
  if(e.target.id==='b-explain'){explain=!explain;e.target.classList.toggle('on',explain);e.target.textContent=explain?'Explain on':'Explain off';return}
  if(e.target.id==='b-scene'){sceneOn=!sceneOn;try{localStorage.setItem('pvelab.scene',sceneOn?'on':'off')}catch(x){}renderBanner();return}
  if(e.target.id==='b-reset'){load(cur.id);return}
@@ -1308,6 +1322,52 @@ document.addEventListener('click',e=>{
 let skin='orbital';try{skin=localStorage.getItem('pvelab.skin')||'orbital'}catch(e){}
 function setSkin(v){skin=v;if(v==='orbital')document.body.dataset.skin='orbital';else delete document.body.dataset.skin;$('b-skin').textContent='Theme: '+(v==='orbital'?'Orbital':'Console');try{localStorage.setItem('pvelab.skin',v)}catch(e){}}
 setSkin(skin);
+// Maelis, the archivist of the scriptorium: short lines in the scene banner (or a fixed bubble when the scene is off or out of view). Own key.
+const ARCH=(()=>{
+ const NK='pvelab.npc';let ns={v:0,last:0};try{ns=Object.assign(ns,JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){}
+ const el=document.createElement('div');el.id='arch';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);
+ let shownAt=0,errAt=0,hideT=0,idleT=0;const recent=[];
+ const rand=a=>{const f=a.filter(x=>!recent.includes(x)),p=f.length?f:a,l=p[Math.floor(Math.random()*p.length)];recent.push(l);if(recent.length>16)recent.shift();return l};
+ function say(lines,react){
+  if(document.hidden)return;const now=Date.now();if(!react&&now-shownAt<20000)return;shownAt=now;
+  const sc=$('scene'),r=sc&&sc.getBoundingClientRect(),inScene=sceneOn&&r&&r.height>80&&r.top>-20&&r.bottom<innerHeight+20;
+  if(inScene){if(el.parentNode!==sc)sc.appendChild(el);el.className='in'}
+  else{if(el.parentNode!==document.body)document.body.appendChild(el);const a=document.activeElement,ar=a&&/INPUT|TEXTAREA/.test(a.tagName)?a.getBoundingClientRect():null;el.className='fx'+(ar&&ar.top<140?' low':'')}
+  el.innerHTML='<b>Maelis · archivist</b>'+esc(Array.isArray(lines)?rand(lines):lines);
+  void el.offsetWidth;el.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>el.classList.remove('on'),5400);
+ }
+ const OBJ=['Written in the ledger. On to the next.','Good. The old admins did it in that order too.','Done, and done in the right order.','The stones took it. Next step.','Neatly done. I will copy that into the archive.'];
+ const DONE=['Scenario complete. Another page for the archive.','That is the whole page. Read the summary once. It is worth keeping.','Finished. The stones hum a little steadier now.'];
+ const IDLE=['Stuck? The Learn first book holds the commands you need.','Take your time. Read the last line of output again.','A hint costs nothing here. Ask for one.','The candles burn low, but the cluster waits patiently.'];
+ const ERR=[
+  [/no quorum/,'No quorum, so the stones refuse every change. That stops one VM from running twice.'],
+  [/Permission denied \(publickey/,'Without root@ in front, ssh uses your laptop name. The server does not know that one.'],
+  [/Could not resolve hostname|Name or service not known/,'No name is written for that here. Use the address from the register.'],
+  [/is running - destroy failed/,'Proxmox will not destroy a running VM. Good. Stop it first, and be very sure.'],
+  [/already exists on cluster node/,'That VM number is taken. A restore never overwrites a living VM.'],
+  [/does not support backups/,'That storage was not added for backups. Its content types decide what it may hold.'],
+  [/Configuration file .* does not exist/,'That VM is not on this node. Commands go to the node that holds it.']
+ ];
+ const NOTE=[[/typed the prompt/,'Type only what comes after the $ or #. The prompt is the machine speaking.'],[/still on your own laptop/,'You are still at your own desk. Log in to a server first.'],[/capitals and small letters/,'Linux reads Pve and pve as two different words. Keep it lowercase.']];
+ function poke(){clearTimeout(idleT);idleT=setTimeout(()=>say(IDLE),100000)}
+ ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,poke,{passive:true}));
+ document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
+ const now=Date.now(),first=!ns.v,away=ns.last&&now-ns.last>20*3600e3,h=new Date().getHours();
+ ns.v++;ns.last=now;try{localStorage.setItem(NK,JSON.stringify(ns))}catch(e){}
+ setTimeout(()=>say(first?'Welcome to the scriptorium. I am Maelis, keeper of the archive. The settings are in the books. The building is yours.':away?['You are back. The stones kept humming while you were away.','Welcome back. Your laptop is where you left it.']:h<5?'The candles are low. Night work suits a quiet cluster.':h<12?'Morning light in the scriptorium. A good hour to build.':h<18?'Afternoon. The archive is quiet. The rack is not.':'Evening. Lamps lit, terminal open. Shall we?'),1500);
+ poke();
+ return{
+  obj(done){say(done?DONE:OBJ,true)},
+  hint(){if(Math.random()<.5)say(['Asking is wise. Guessing on a cluster is not.','The archive is there to be read. Take the hint.'],true)},
+  cmd(l,res){
+   if(/^qm (stop|shutdown) /.test(l)&&!res.err&&/^qm stop/.test(l))return say('qm stop pulls the plug, like a power cut. qm shutdown asks the guest first.',true);
+   if(!res.err)return;const t=Date.now();if(t-errAt<8000)return;
+   const n=NOTE.find(x=>x[0].test(res.note||'')),e=ERR.find(x=>x[0].test(res.err));
+   if(n||e){errAt=t;say((n||e)[1],true)}
+  }
+ };
+})();
+
 load(location.hash.slice(1)||'install',true);
 window.LAB={tick:n=>jtick(n),j:l=>doAct('j',l),jq:l=>doAct('jq',l),jtab:l=>{const d=jconOf(W.inst);return d&&d.j?jtab(d.j,l):null},plan:c=>{Object.assign(W.inst.plan,c);renderAll()},act:(n,a)=>doAct(n,a),cfg:c=>{Object.assign(W.inst.cfg,c);renderScene();renderLeft()},run,load,W:()=>W,cur:()=>cur,objIndex,ev:i=>{const b=objIndex();cur.ev[i].go(W);after(b)}};
 </script>
