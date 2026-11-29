@@ -517,7 +517,7 @@ nav.tabs button .tb{display:inline-grid;place-items:center;min-width:16px;height
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 4px 7px 5px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
 .cbook button i{font-style:normal;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -1225,7 +1225,8 @@ const BOOK = [
   { id: "preset", no: CASEX.preset.no, t: CASEX.preset.t, who: "varenne", needs: CASEX.preset.needs },
   { id: "seal", no: CASEX.seal.no, t: CASEX.seal.t, who: "thessaly", needs: CASEX.seal.needs },
   { id: "keep", no: CASEX.keep.no, t: CASEX.keep.t, who: "ysolde", needs: CASEX.keep.needs },
-  { id: "web", no: CASEX.web.no, t: CASEX.web.t, who: "varenne", needs: CASEX.web.needs }
+  { id: "web", no: CASEX.web.no, t: CASEX.web.t, who: "varenne", needs: CASEX.web.needs },
+  { id: "purse", no: CASEX.purse.no, t: CASEX.purse.t, who: "thessaly", needs: CASEX.purse.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -2891,6 +2892,126 @@ NC.web = {
       kSave(() => { K.cfgs.push({ id: "council", name: "Council no web search", scope: "Council", set: "Allow web search in Copilot: Disabled in Microsoft Copilot and Microsoft Copilot Chat" }); K.wz = null; K.panel = null; nComplete("make"); nSay("varenne", "Good. The shutters are closed for the council.", 1000); nSay("thessaly", "Keeper, I sit on the council and in the Treasury, and the Treasury's configuration keeps web search on. Which one do I get? Make the council's rule win for me, and tell me which priority number wins.", 2600); });
       return false;
     }
+    return false;
+  }
+};
+const PPROD = [["cop", "Microsoft Copilot"], ["pbi", "Power BI Pro"], ["vis", "Visio Plan 2"], ["prj", "Project Plan 1"]];
+const PSET = [["allow", "Allow"], ["trial", "Allow for trials only"], ["no", "Do not allow"]];
+const PSUBS = [["e5", "Microsoft 365 E5", 25, 0], ["cop", "Microsoft 365 Copilot", 10, 5], ["ss", "Microsoft 365 Copilot", 3, 0]];
+const PUSERS = ["Pell Ambrevale", "Wren Thistlewyn", "Tobrin Reedmere"];
+NC.purse = {
+  gid: "copilot",
+  letter: "Keeper, the coin ledger shows a card payment for Copilot that I never approved. Someone in the household bought it on their own, in the store. From tonight nobody buys Copilot or starts a trial of it by themselves. Whoever uses that one now may keep Copilot, but on the household's own Microsoft 365 Copilot licences, which I already pay for. The private subscription must end.",
+  first: "Look before you change: the Copilot settings page is open, on User access.",
+  nothingT: "No purse here", nothingP: "This page is real, but it holds neither the self-service setting nor the purchase.",
+  kline: "Nobody in the household can buy Copilot on their own any more, and the three who had it keep it on the household's licences.",
+  closedH: "The stray purchase", closedP: "You set Microsoft Copilot to Do not allow under Self-service trials and purchases, found the self-service subscription and its purchaser in Your products, took control of it and moved its three users to the household's Microsoft 365 Copilot. The old subscription was canceled and Pell was told by email.",
+  goals: [
+    { id: "stop", t: "Stop everyone in the household from buying Copilot or starting a trial of it on their own.", w: "Settings > Org settings > Services > Self-service trials and purchases > Microsoft Copilot: Do not allow, then Save changes. It counts from now on; what was bought before stays.", s: ["s39"] },
+    { id: "who", t: "Find the purchase in the billing pages and tell Thessaly who bought it.", w: "Billing > Your products > Products, filter Self-service. The details show the purchaser name, apart from the assigned users.", s: ["s39"] },
+    { id: "move", t: "Keep Copilot for its three users on the household's own licences, end the private subscription, and tell Thessaly who is told about it by email.", w: "Take control of this subscription > Move users > Microsoft 365 Copilot > Move users. The old subscription is canceled by itself, and the purchaser receives an email.", s: ["s39"] }
+  ],
+  hints: {
+    stop: ["The Copilot page sends you to the place where every product's self-service setting lives.", "Settings > Org settings > Services > Self-service trials and purchases, then select Microsoft Copilot.", "Do not allow stops purchases and trials. Allow for trials only still lets trials through. Then Save changes."],
+    who: ["Two rows have the same product name. A filter tells them apart.", "Billing > Your products, Products tab, filter Self-service, then open the subscription.", "Read the purchaser name, not the assigned users, and type it to Thessaly."],
+    move: ["Cancelling would take Copilot away from all three. There is a way to move them instead.", "Open the subscription, select Take control of this subscription, then Move users.", "Move them to Microsoft 365 Copilot, which has free licences. Then tell Thessaly: the purchaser gets the email."]
+  },
+  init() { return { pid: "m365", item: "cop.settings", org: "svc", ss: false, prod: null, pv: { cop: "allow" }, cfg: { cop: "allow" }, ptab: "prod", filt: null, fm: false, det: null, seenSS: false, ctl: false, mv: null, cx: false, moved: false, nm: "", tl: "" }; },
+  form: {
+    who: () => `<form class="tform" data-kf="nm"><label for="kpnm">Reply to Thessaly · who bought it</label><div><input id="kpnm" data-kv="nm" autocomplete="off" spellcheck="false" placeholder="a name" value="${esc(K.nm)}"><button class="btn solid">Send</button></div></form>`,
+    move: () => K.moved ? `<form class="tform" data-kf="tl"><label for="kptl">Reply to Thessaly · who gets the email</label><div><input id="kptl" data-kv="tl" autocomplete="off" spellcheck="false" placeholder="who is told" value="${esc(K.tl)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "nm") {
+      const v = norm(K.nm); if (!v) return;
+      if (!K.done.includes("stop")) { nLog("info", "Vigil: close the door first, or someone buys again while you look."); return; }
+      if (!K.seenSS) { nLog("info", "Vigil: open the subscription's details first. Thessaly wants it from the billing page, not a guess."); return; }
+      if (/^pell( ambrevale)?$/.test(v)) { nLog("info", "Sent to Thessaly: " + K.nm.trim()); nComplete("who"); nSay("thessaly", "Pell, our new courier. Well, he meant well. Keep Copilot for all three of them, but on our licences, and end his private one.", 1200); return; }
+      const u = PUSERS.slice(1).find(n => v === norm(n) || v === norm(n.split(" ")[0]));
+      nBad(u ? u + " is an assigned user. That person uses a licence but did not buy it." : "That name is not the purchaser.", "Read the purchaser name in the subscription's details.", "s_who");
+      return;
+    }
+    if (f === "tl") {
+      const v = norm(K.tl); if (!v) return;
+      if (/^(pell( ambrevale)?|the purchaser|purchaser|the buyer|buyer|whoever bought it|the person who bought it)$/.test(v)) { nLog("info", "Sent to Thessaly: " + K.tl.trim()); nComplete("move"); nSay("pell", "Keeper, I got an email: my Copilot subscription was canceled. And Copilot still works for us. Sorry for the trouble.", 1200); return; }
+      nBad(/wren|tobrin|users|everyone|all/.test(v) ? "The assigned users are not told. Only the purchaser receives the email." : /admin|thessaly|me|keeper|veyra/.test(v) ? "The admins are not the ones told. The purchaser receives the email." : /nobody|no one|none/.test(v) ? "Someone is told: the purchaser receives an email that the subscription was canceled." : "That is not who receives the email.", "The purchaser receives an email that says the subscription was canceled.", "s_tell");
+    }
+  },
+  page(k) {
+    if (k === "m365.cop.settings") return `<div class="crumb">Copilot  ›  Settings</div><h4>Copilot settings</h4><div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de"><button class="on">User access</button><button data-k="sct">Data access</button><button data-k="sct">Copilot actions</button><button data-k="sct">Other settings</button></div><table class="t">${[["sfr", "Copilot Frontier"], ["sadm", "Microsoft Copilot in admin centers"], ["sss", "Microsoft Copilot self-service purchases"], ["spin", "Pin Microsoft Copilot Chat"]].map(r => `<tr class="click" data-k="${r[0]}"><td style="color:#0f5ea8">${r[1]}</td></tr>`).join("")}</table><p class="note">The other settings on this tab are real, but not simulated in this case.</p>`;
+    if (k === "m365.org") return this.org();
+    if (k === "m365.products") return this.prods();
+    return null;
+  },
+  org() {
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de"><button class="${K.ss ? "" : "on"}" data-k="sorg">Services</button><button data-k="sotab">Security & privacy</button><button data-k="sotab">Organization profile</button></div>`;
+    if (!K.ss) return `<div class="crumb">Settings  ›  Org settings</div><h4>Org settings</h4>${tabs}<table class="t"><tr><th>Name</th></tr>${[["svc:book", "Bookings"], ["svc:cal", "Calendar"], ["svc:forms", "Microsoft Forms"], ["svc:rep", "Reports"], ["ssopen", "Self-service trials and purchases"]].map(r => `<tr class="click" data-k="${r[0]}"><td style="color:#0f5ea8">${r[1]}</td></tr>`).join("")}</table><p class="note">The other services on this tab are real, but not simulated here.</p>`;
+    const po = K.prod && PPROD.find(p => p[0] === K.prod);
+    if (po) K.panel = "pprod"; else if (K.panel === "pprod") K.panel = null;
+    const panel = po ? `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${esc(po[1])}</h5><div class="u">Self-service trials and purchases</div></div><div class="pb"><div class="setting"><b>Current setting</b>${kRadios("kpss", PSET, K.pv[po[0]] || "allow", "psv")}</div><p class="note">Changing the setting only counts from now on. Trials and purchases made before stay as they are.</p><p class="note">Only a Global Administrator can change this here.</p>${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}</div><div class="pf"><button class="pbtn pri" data-k="psave" ${K.saving === "busy" ? "disabled" : ""}>Save changes</button><button class="pbtn" data-k="pclose">Close</button></div></div>` : "";
+    return `<div class="crumb">Settings  ›  Org settings  ›  Self-service trials and purchases</div><h4>Self-service trials and purchases</h4><p class="sub">Choose for each product whether people may buy it or start a trial of it themselves.</p><table class="t"><tr><th>Product</th></tr>${PPROD.map(p => `<tr class="click" data-k="pp:${p[0]}"><td style="color:#0f5ea8">${esc(p[1])}</td></tr>`).join("")}</table><p class="note">By default, every new product allows self-service purchases. Back to <button class="lnk" data-k="sorg">Services</button>.</p>` + panel;
+  },
+  prods() {
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de"><button class="${K.ptab === "prod" ? "on" : ""}" data-k="ptab:prod">Products</button><button class="${K.ptab === "trial" ? "on" : ""}" data-k="ptab:trial">Self-service trials</button></div>`;
+    if (K.ptab === "trial") { K.panel = null; return `<div class="crumb">Billing  ›  Your products</div><h4>Your products</h4>${tabs}<p class="note">No self-service trials in this organisation.</p>`; }
+    const rows = PSUBS.filter(s => !K.filt || (K.filt === "ss") === (s[0] === "ss"));
+    const fm = K.fm ? `<div class="fmenu"><button data-k="pf:all">All</button><button data-k="pf:ss">Self-service</button></div>` : "";
+    const st = s => s[0] === "ss" ? (K.moved ? "Deleted" : "Active") : "Active";
+    const bar = `<div class="tool" style="flex-wrap:wrap"><div style="position:relative"><button class="pbtn" data-k="pfm" aria-label="Filter"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" style="vertical-align:-1px;margin-right:6px"><path d="M1 2h10L7 6.5V10L5 11V6.5z"/></svg>Filter${K.filt === "ss" ? ": Self-service" : ""}</button>${fm}</div></div>`;
+    const tb = `<table class="t"><tr><th>Product name</th><th>Available quantity</th><th>Status</th></tr>${rows.map(s => `<tr class="click${s[0] === "ss" && K.moved ? " fresh" : ""}" data-k="pd:${s[0]}"><td style="color:#0f5ea8">${esc(s[1])}${s[0] === "ss" && K.filt === "ss" ? ` <span class="pill">Self-service</span>` : ""}</td><td>${s[2]}</td><td>${st(s)}</td></tr>`).join("")}</table>`;
+    let panel = "";
+    const d = K.det && PSUBS.find(s => s[0] === K.det);
+    if (d) {
+      K.panel = "pdet:" + K.det;
+      let body;
+      if (d[0] !== "ss") body = `<dl class="kv"><dt>Product name</dt><dd>${esc(d[1])}</dd><dt>Licences</dt><dd>${d[2]} total, ${d[0] === "cop" ? (K.moved ? 2 : 5) : d[3]} available</dd><dt>Bought by</dt><dd>The household's billing account</dd></dl><p class="note">The household's own subscription. Its billing pages are real, but not simulated here.</p>`;
+      else body = `<dl class="kv"><dt>Product name</dt><dd>${esc(d[1])}</dd><dt>Purchaser name</dt><dd>Pell Ambrevale</dd><dt>Subscriptions purchased</dt><dd>3</dd><dt>Expiration date</dt><dd>${new Date(nowMs() + 26 * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd><dt>Assigned users</dt><dd>${K.moved ? "None" : PUSERS.join("<br>")}</dd><dt>Status</dt><dd>${K.moved ? "Deleted" : "Active"}</dd></dl><p class="note">The purchase price and order history are real, but not shown here.</p>${K.moved ? "" : K.ctl ? `<div class="setting"><b>Subscriptions and settings</b><p>You control this subscription now.</p><div class="tool" style="flex-wrap:wrap;margin:0"><button class="pbtn" data-k="pmv">Move users</button><button class="pbtn" data-k="pcx">Cancel subscription</button></div></div>` : `<div class="setting"><b>Subscriptions and settings</b><p>Admins cannot assign or remove these licences until they take control.</p><button class="pbtn" data-k="pctl">Take control of this subscription</button></div>`}${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}`;
+      panel = `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${esc(d[1])}</h5><div class="u">${d[0] === "ss" ? "Self-service purchase" : "Subscription"}</div></div><div class="pb">${body}</div><div class="pf"><button class="pbtn" data-k="pdclose">Close</button></div></div>`;
+    } else if (K.panel && String(K.panel).startsWith("pdet")) K.panel = null;
+    return `<div class="crumb">Billing  ›  Your products</div><h4>Your products</h4>${tabs}${bar}${tb}<p class="note">Available quantity is the total of every subscription bought for that product.</p>` + panel;
+  },
+  dlg() {
+    if (K.mv) return `<div class="dlg"><div class="pickd wide"><h6>Move users to</h6><p class="note" style="margin:0 0 8px">Pick the product to move all 3 users to. It needs an available licence for each user.</p>${kRadios("kpmv", [["cop", "Microsoft 365 Copilot · 5 licences available"], ["e5", "Microsoft 365 E5 · 0 licences available"]], K.mv.to, "pmt")}<div class="row"><button class="pbtn" data-k="pmvcancel">Cancel</button><button class="pbtn pri" data-k="pmvok" ${K.mv.to ? "" : "disabled"}>Move users</button></div></div></div>`;
+    if (K.cx) return `<div class="dlg"><div class="pickd"><h6>Are you sure you want to cancel?</h6><p class="note" style="margin:0 0 8px">Users with licences lose access to the product. The reason list is real, but not simulated here.</p><div class="row"><button class="pbtn" data-k="pcxno">Keep the subscription</button><button class="pbtn pri" data-k="pcxok">Cancel subscription</button></div></div></div>`;
+    return "";
+  },
+  act(a, el) {
+    if (a === "sss") { nLog("info", "That entry is real, but its panel is not simulated in this case. The same product setting lives in Settings > Org settings > Services > Self-service trials and purchases, where Microsoft documents it for every product."); K.pid = "m365"; K.item = "org"; K.ss = true; K.panel = null; return true; }
+    if (a === "sfr" || a === "sadm" || a === "spin") { nLog("info", "That setting is real, but it has nothing to do with buying Copilot."); return false; }
+    if (a === "sct") { nLog("info", "That tab is real, but the self-service setting is under User access."); return false; }
+    if (a === "sorg") { K.ss = false; K.prod = null; K.panel = null; return true; }
+    if (a === "sotab") { nLog("info", "That tab is real, but not simulated here. Self-service trials and purchases is on the Services tab."); return false; }
+    if (a.startsWith("svc:")) { nLog("info", "That service is real, but not simulated here."); return false; }
+    if (a === "ssopen") { K.ss = true; return true; }
+    if (a.startsWith("pp:")) { K.prod = a.slice(3); K.pv[K.prod] = K.cfg[K.prod] || "allow"; K.saving = null; return true; }
+    if (a.startsWith("psv:")) { K.pv[K.prod] = a.slice(4); return true; }
+    if (a === "pclose") { K.prod = null; K.panel = null; K.saving = null; return true; }
+    if (a === "psave") {
+      const p = K.prod, v = K.pv[p];
+      if (p !== "cop") { nLog("info", "Vigil: Thessaly asked about Copilot only. Leave " + PPROD.find(x => x[0] === p)[1] + " as it is."); return false; }
+      if (v === (K.cfg.cop || "allow")) { nLog("info", "Saved. Nothing changed."); return false; }
+      if (v === "allow") { kSave(() => { K.cfg.cop = "allow"; nLog("info", "Microsoft Copilot is set to Allow again."); }); return false; }
+      if (v === "trial") return nBad("Allow for trials only stops purchases, but people can still start free trials that need no payment method.", "Thessaly said no trials either: Do not allow. Nothing was saved.", "s_trial"), true;
+      kSave(() => { K.cfg.cop = "no"; if (!K.done.includes("stop")) { nLog("info", "Do not allow counts from now on. Trials and purchases made before stay as they are."); nComplete("stop"); nSay("thessaly", "Good, the door is shut. But my ledger still shows that payment, so it is still running. Find it in the billing pages and tell me who bought it.", 1800); } });
+      return false;
+    }
+    if (a.startsWith("ptab:")) { K.ptab = a.slice(5); K.det = null; K.fm = false; return true; }
+    if (a === "pfm") { K.fm = !K.fm; return true; }
+    if (a.startsWith("pf:")) { K.filt = a.slice(3) === "ss" ? "ss" : null; K.fm = false; K.det = null; return true; }
+    if (a.startsWith("pd:")) { K.det = a.slice(3); K.ctl = K.ctl && K.det === "ss"; K.fm = false; K.saving = null; if (K.det === "ss") K.seenSS = true; return true; }
+    if (a === "pdclose") { K.det = null; K.panel = null; K.saving = null; return true; }
+    if (a === "pctl") { if (!K.done.includes("stop")) { nLog("info", "Vigil: close the door first, or someone buys again while you tidy up."); return false; } if (!K.done.includes("who")) { nLog("info", "Vigil: Thessaly asked who bought it first. Tell her before you change anything."); return false; } K.ctl = true; nLog("info", "You took control of this subscription. You can move its users or cancel it."); return true; }
+    if (a === "pmv") { K.mv = { to: null }; return true; }
+    if (a.startsWith("pmt:")) { K.mv.to = a.slice(4); return true; }
+    if (a === "pmvcancel") { K.mv = null; return true; }
+    if (a === "pmvok") {
+      if (K.mv.to === "e5") { K.mv = null; return nBad("Microsoft 365 E5 has 0 licences available, and the product you move to needs an available licence for each user. It does not hold Copilot either.", "Move them to Microsoft 365 Copilot, which has 5 available. Nobody was moved.", "s_seat"), true; }
+      K.mv = null; kSave(() => { K.moved = true; nLog("info", "Moved 3 users to Microsoft 365 Copilot. The self-service subscription was canceled by itself, and its status is Deleted."); nSay("thessaly", "Well done. And who hears that it was canceled? I would rather nobody is surprised.", 1600); });
+      return true;
+    }
+    if (a === "pcx") { K.cx = true; return true; }
+    if (a === "pcxno") { K.cx = false; return true; }
+    if (a === "pcxok") { K.cx = false; return nBad("Cancel subscription would take Copilot from Pell, Wren and Tobrin. Thessaly said they keep it.", "Use Move users: it moves them to your licences and cancels the old subscription by itself. Nothing was canceled.", "s_cancel"), true; }
     return false;
   }
 };
