@@ -2,7 +2,7 @@ const BGP_L1 = "BGP step by step: Level 1, bring a session up";
 const BGP_L2 = "BGP step by step: Level 2, what a session gives you";
 const BGP_L3 = "BGP step by step: Level 3, two providers";
 const BGP_L4 = "BGP step by step: Level 4, announce your own network";
-const BGP_INTRO = "BGP in one sentence: two routers that know each other's AS number open a session and swap lists of networks they can reach. Here edge-r1 is your edge router, in your own AS 65010. Provider A is AS 65001 and sits at 203.0.113.1 on the other end of ge-0/0/0. Once the session is Established, the provider tells you about the default route 0.0.0.0/0. Then office-pc (10.0.50.20, NAT already set up) gets internet without you typing a route. show bgp summary on edge-r1 is your main tool: Established is good, and for every other state the last column says why. ";
+const BGP_INTRO = "BGP in short: two routers that know each other's AS number open a session. Then they swap lists of the networks they can reach. Here edge-r1 is your edge router, in your own AS 65010. Provider A is AS 65001 and sits at 203.0.113.1 on the other end of ge-0/0/0. Once the session is Established, the provider tells you about the default route 0.0.0.0/0. Then office-pc (10.0.50.20, NAT already set up) gets internet without you typing a route. show bgp summary on edge-r1 is your main tool: Established is good, and for every other state the last column says why. ";
 const BGP_INTRO_2 = BGP_INTRO + "This site also has Provider B: AS 65002 at 198.51.100.1 on ge-0/0/2, with addresses and NAT already in place. ";
 const BGP_INTRO_PUB = "Your company also owns a block of public addresses, 192.0.2.0/24. It lives on edge-r1 ge-0/0/3, and web-server-1 has 192.0.2.10 with no NAT in front of it. A public address only works if the internet knows where it lives. The only way to tell the internet is to announce the network to your provider over BGP. By default Junos announces nothing of your own: you choose what to announce with an export policy. ";
 
@@ -257,7 +257,7 @@ const BGP_SCENARIOS = [
     hints: [
       "Record the starting point first. Run show route on edge-r1 and note which provider the default goes to. Then run tracert 8.8.8.8 on office-pc to see the path.",
       "Take the primary line down: in configure mode, set interfaces ge-0/0/0 disable, then commit.",
-      "Now watch it heal: show bgp summary shows one session down and one Established, and show route shows the default pointing at 198.51.100.1. Nobody typed that change.",
+      "Now watch it heal. show bgp summary shows one session down and one Established. show route shows the default route pointing at 198.51.100.1. Nobody typed that change.",
       "Prove it from the user's side: ping 8.8.8.8 and tracert 8.8.8.8 on office-pc. The path now goes through Provider B.",
     ],
   },
@@ -267,7 +267,7 @@ const BGP_SCENARIOS = [
     title: "66. BGP 8: Tell the Internet Where You Live",
     intro: BGP_INTRO + BGP_INTRO_PUB,
     tour: { touch: ["edge-r1", "web-server-1"] },
-    desc: "TICKET: the BGP session is Established and the office is online, but web-server-1 (192.0.2.10) cannot reach the internet and nobody outside can reach it. You are receiving routes and announcing none. Write an export policy called ANNOUNCE that accepts exactly your network 192.0.2.0/24, attach it to the BGP group, and check what you are announcing.",
+    desc: "TICKET: the BGP session is Established and the office is online. But web-server-1 (192.0.2.10) cannot reach the internet, and nobody outside can reach it. You are receiving routes and announcing none. Write an export policy called ANNOUNCE that accepts exactly your network, 192.0.2.0/24. Attach it to the BGP group. Then check what you are announcing.",
     setup(){ bgpBase({ pub: true }); },
     checks: [
       { desc: "edge-r1 announces 192.0.2.0/24 to Provider A",

@@ -702,7 +702,6 @@ function run(){
   }else react(t,err,res,{runs,out,names,calc});
 }
 $("run").onclick=e=>{e.stopPropagation();run()};
-// Callers react to a run that does not serve the order. Lines name the real-world reason.
 const REACT={
  TypeError:["Text and numbers do not mix. Python stops rather than guess.","A real till would refuse that too. Check which value sits in quotes.","One of those is text, not a number. Look for the quotes."],
  NameError:["Python has never heard that name. Check the spelling against the line that made it.","A name must exist before you use it. Python reads from the top down.","Capitals count. Total and total are two different names."],
@@ -722,7 +721,6 @@ function react(t,err,res,c){
   const k=$("code").value!==saved?"stale":err?(err.kind==="IndentationError"?"SyntaxError":REACT[err.kind]?err.kind:"out"):!c.out?"out":res.literalPrint?"literal":!c.names&&[...new Set(res.assigned)].some(n=>n.length<3)?"names":!c.calc||!c.names?"few":"out";
   say(t.who,pickLine(missN>=3&&missN%3===0&&k!=="stale"?"again":k));
 }
-// A caller who has waited a while says so, once per order. Never while a hint or answer is on show.
 let lastAct=Date.now(),idleSaid=-1;
 ["keydown","pointerdown"].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},true));
 setInterval(()=>{if(document.hidden||busy||ti<0||ti>=tasks.length||idleSaid===ti||mode!=="work")return;if(Date.now()-lastAct<150000)return;idleSaid=ti;say(tasks[ti].who,["Still on the line. No rush; the train is not going anywhere fast.","Take your time. If you are stuck, press H for a hint.","I will wait. Write one line, save, run, and see what Python says."][ti%3])},20000);

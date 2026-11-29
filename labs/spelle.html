@@ -358,7 +358,6 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: var(--hair); }
 
-  /* ---- Junie, the familiar: a short line over the dungeon, then it fades ---- */
   #junie-say {
     position: absolute;
     left: 24px; top: 12px;
@@ -380,7 +379,6 @@
   }
   #junie-say.on { opacity: 1; transform: none; }
   #junie-say b { font-style: normal; font-weight: normal; color: var(--wax); letter-spacing: 1px; }
-  /* torchlight: a warm glow over the dungeon that flickers (opacity only) */
   #ember {
     position: absolute;
     left: 12px; right: 24px; top: 0; bottom: 16px;
@@ -593,10 +591,8 @@ function simulate(levelRows, code) {
     const fn = new Function("move", "look", "grab", "say", "here", '"use strict";\n' + code);
     fn(api.move, api.look, api.grab, api.say, api.here);
   } catch (e) {
-    /* a real console names the error: "ReferenceError: mvoe is not defined". The lab's own fizzles stay plain. */
     error = e && e.name && e.name !== "Error" ? e.name + ": " + e.message : (e && e.message) || String(e);
     const frames = [...(e.stack || "").matchAll(/<anonymous>:(\d+):\d+/g)].map(m => parseInt(m[1])).filter(n => n > 3);
-    /* a SyntaxError has no spell frame (the stack points into this page), so no line number for it */
     if (frames.length && !(e && e.name === "SyntaxError")) error += " — spell line " + (Math.min(...frames) - 3);
   }
 
@@ -1638,9 +1634,6 @@ function saveCode() {
   }
 }
 
-/* ================= JUNIE, THE FAMILIAR =================
-   Short lines over the dungeon: reactions to a cast, a streak, idle time, a return visit.
-   Own key "spelle-npc"; the progress save is untouched. */
 const JUNIE = (() => {
   const K = "spelle-npc";
   let mem = {};

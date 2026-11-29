@@ -4804,7 +4804,6 @@ const MODE_NOTE = {
   expert:'<b>Expert</b> · A real project folder. Link <code>css/kit.css</code>, <code>css/style.css</code> and <code>js/main.js</code> yourself in <code>index.html</code>. Use <code>defer</code>!'
 };
 const JN = 'img/junie/';
-/* Junie's lines: a pool per moment, one pick kept per state so a re-render does not change it. */
 const JN_LINES = {
   start:['Watch the target first, then rebuild the motion in your files.','Play the target twice. Once for the shape of the motion, once for the timing.','Start with the end state. Then add the transition that gets you there.','Look at the spec first. It names the duration and the easing.'],
   sealN:['Sealed! Try it in Hard mode later to make it stick.','Sealed on the first check. Clean.','Sealed. Hard mode will ask for the HTML too, when you are ready.'],
@@ -4826,7 +4825,6 @@ function jnPick(key, pool){
   const i = o[Math.floor(Math.random() * o.length)]; seen.push(i); while (seen.length > Math.floor(L.length / 2)) seen.shift();
   return (jnKeep[k] = L[i]);
 }
-/* Home greeting: first visit, return visit, time of day. Own key, the progress save is untouched. */
 let jnHi = null;
 function jnHello(sealed){
   if (jnHi) return jnHi;
@@ -4841,7 +4839,6 @@ function jnHello(sealed){
   try { localStorage.setItem('webble-npc', JSON.stringify(m)); } catch (x) {}
   return (jnHi = '<p class="jnsay"><b>Junie</b> · ' + esc(line) + '</p>');
 }
-/* Idle: after 3 quiet minutes on a target Junie dozes off; any key or tap wakes her. */
 let jnIdleT = null, jnAsleep = false;
 function jnIdle(){
   if (jnAsleep && S.view === 'work' && document.getElementById('jnB')) setJn('jnB', 'wave', ['Oh! You are back. Where were we?', 'Awake again. Play the target once to remember the motion.'][Math.floor(Math.random() * 2)]);

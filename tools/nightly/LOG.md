@@ -11,26 +11,26 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 3. passle (needs the CDN)
 4. seqle (needs the CDN)
 5. rebble (needs the CDN)
-6. shelle (24 Nov, third run; lessons and tasks read and split, weak-spots label checked)
-7. junos-lab (24 Nov, third run; long lesson, ticket and quiz explanations split)
-8. proxle (24 Nov, third run; scenario texts read, long sentences split, the 10 scenarios checked by test.py)
-9. meridian (24 Nov, third run; School lessons read, every tab at both sizes)
-10. hexle (24 Nov, third run; lesson texts read, every tab clicked at 1440)
-11. webble (25 Nov, fourth run; briefs and hints read, theme and save checked, School opened)
-12. syncle (25 Nov, fourth run; lesson texts read and split, every suite after the rebuild)
-13. git-lab (25 Nov, fifth run; all 12 guided missions autoplayed to the end, lessons and Desktop tours read)
-14. modle (26 Nov, fifth run; Learn pages and hints read, practice played right and wrong)
-15. opsle (26 Nov, fifth run; every mission text read for long sentences)
-16. vigil (26 Nov, first run; every tab at 1440, the first lesson opened, School and case texts read)
-17. codex (27 Nov, sixth run; search at both sizes, every volume opened)
-18. controle (27 Nov, first run; new lab added; day 1 played right and wrong at both sizes, all 25 lesson checks read, test.py plays every night)
-19. pyle-car (27 Nov, first run; new lab added, the Lounge car; both orders played right and wrong, the interpreter compared with python3 on 29 programs)
-20. mscodex (28 Nov, sixth run; 24 long notes split, every volume opened, search at both sizes; one real-sounding name renamed)
-21. junle (28 Nov, seventh run; every room app opened at both sizes, story and ticket texts read)
-22. spelle (28 Nov, seventh run; all 33 quests played with the hint and with an empty spell, briefs read)
+6. meridian (24 Nov, third run; School lessons read, every tab at both sizes)
+7. hexle (24 Nov, third run; lesson texts read, every tab clicked at 1440)
+8. webble (25 Nov, fourth run; briefs and hints read, theme and save checked, School opened)
+9. syncle (25 Nov, fourth run; lesson texts read and split, every suite after the rebuild)
+10. git-lab (25 Nov, fifth run; all 12 guided missions autoplayed to the end, lessons and Desktop tours read)
+11. modle (26 Nov, fifth run; Learn pages and hints read, practice played right and wrong)
+12. opsle (26 Nov, fifth run; every mission text read for long sentences)
+13. vigil (26 Nov, first run; every tab at 1440, the first lesson opened, School and case texts read)
+14. codex (27 Nov, sixth run; search at both sizes, every volume opened)
+15. controle (27 Nov, first run; new lab added; day 1 played right and wrong at both sizes, all 25 lesson checks read, test.py plays every night)
+16. pyle-car (27 Nov, first run; new lab added, the Lounge car; both orders played right and wrong, the interpreter compared with python3 on 29 programs)
+17. mscodex (28 Nov, sixth run; 24 long notes split, every volume opened, search at both sizes; one real-sounding name renamed)
+18. junle (28 Nov, seventh run; every room app opened at both sizes, story and ticket texts read)
+19. spelle (28 Nov, seventh run; all 33 quests played with the hint and with an empty spell, briefs read)
+20. shelle (29 Nov, fourth run; 9 real-world command forms added, new Wenna lines read)
+21. junos-lab (29 Nov, fourth run; BGP and bridge lab texts split, 6472 checks)
+22. proxle (29 Nov, fourth run; new Maelis lines checked against real Proxmox, two fixed)
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 25 Nov: still blocked). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
-## Pockle numbers (28 Nov, 390x844, touch)
+## Pockle numbers (29 Nov, 390x844, touch)
 
 | Group | Cards | First visit can reach | With sample progress |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Controle | 30 (new 27 Nov) | 0 | 12 |
 | Junle | 112 | 112 | 112 |
 | Junos Lab | 155 | 155 | 155 |
-| Proxle | 103 | 0 | 35 |
+| Proxle | 112 (9 added 29 Nov) | 0 | 37 |
 | Meridian | 109 | 0 | 33 |
 | Subnle Pocket | 112 | 0 | 38 |
 | Pyle | 151 (8 added 26 Nov) | 0 | 29 |
@@ -52,10 +52,11 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Spelle | 113 (4 added 26 Nov) | 0 | 24 |
 | Rebble | 116 | 0 | 26 |
 | Git Lab | 115 | 0 | 39 |
-| Shelle | 108 | 0 | 24 |
+| Shelle | 121 (13 added 29 Nov) | 0 | 24 |
 | Syncle | 126 | 0 | 24 |
 | Modle | 106 | 0 | 33 |
 
+- 29 Nov: total 2988 cards in 21 groups. A first visit on a phone still reaches 306 (all Juniper); with sample progress in every lab 1015 are open. Today's reviews 0/3 on a first visit (three 5-card Juniper warm-ups, about three minutes). No errors, no typing fields, no sideways scroll. Proxle got 9 cards (move: the disk stays put until qm disk move, scsi0, vMotion, datastore; ready: read-only commands, same version; dies: why a lone node refuses; bka: what one vzdump file holds; bkb: restore from A or B). Shelle got 13 (private key, the rsync trailing slash, ssh-copy-id's last password, HTTP 200, ping versus nc, 127.0.0.1, up -d after a compose edit, the (1) in Restarting (1), DB_HOST: db, php -S is a dev server, Ctrl+E, Option+B, Option+D). One Proxle card was wrong in real life (see the entry). Fewest cards now: Controle 30 (one unit per day; it mirrors its lessons), then Modle 106, Meridian 109 and Seqle 110. Still no set: the Lounge car and the two Codex references.
 - 28 Nov: total 2966 cards in 21 groups. Juniper Oopsies got 17 classic slips (see the entry), so a first visit on a phone now reaches 306 cards instead of 289, all Juniper and all open without lab progress. With sample progress in every lab 1013 are open. Today's reviews 0/3 on a first visit (three 5-card Juniper warm-ups, about three minutes); after that she has Pocket mix and Sprint, still Juniper only, unless she flips "every lab" on. Nothing to do anywhere else until a lab has progress on that phone: that is still the main reason it feels empty. No errors, no typing fields, no sideways scroll. Still no set: the Lounge car and the two Codex references.
 - 27 Nov: total 2949 cards in 21 groups. Controle had no Pockle set at all; it now has 30 cards in five units, one per day (see the entry). A first visit on a phone still reaches 289, all Juniper; with sample progress in every lab 996 are open; Today's reviews 0/3 on a first visit. With the every-lab switch on, all 2949 open. No errors, no typing fields, no sideways scroll; a 10-card mix played to the result screen in 35 taps. Still no set: the Lounge car (a two-order Python demo; Pyle and Pyle Pocket cover the same ground) and the two Codex references.
 - 26 Nov: total 2919 cards in 20 groups. A first visit on a phone still reaches 289, all Juniper; with sample progress in every lab 984 are open; Today's reviews 0/3 on a first visit, 0/20 with samples (10 due). Vigil is a new row: greyed out on a first visit, like the other labs that need progress on this device. No errors, no typing fields, no sideways scroll; a 10-card mix played to the result screen in 31 taps.
@@ -154,7 +155,42 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Lounge car, still refused although real Python (simulator scope, her call): `x += 1`, comparisons and True/False in an expression, print with sep= or end=, and two strings side by side (`'it' 's'`). Fixed tonight: see the 27 Nov entry.
 - Controle: "With Azure RBAC, only Owner and User Access Administrator can hand out access." Newer built-in roles can too (Role Based Access Control Administrator, Key Vault Data Access Administrator). Not verified against Microsoft Learn from here, so not changed.
 - Controle: `tools/controle/probe.py` stops at "waiting for #back" (a 30 s timeout), also on the file that was live before tonight. `test.py` is the suite that plays every night and is clean apart from fonts the sandbox cannot reach.
+- Shelle and Proxle on a phone (new since 28 Nov): the character bubble covers text for about five seconds. Wenna sits on the terminal's welcome lines (the "Click the terminal" tip), Maelis sits on the Proxle title. Both fade by themselves. Moving them changes yesterday's design: her call.
+- Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-11-29
+
+Checked
+- Setup: push access works (dry run accepted); remote set to Highdrated/Mega-Lab. LOG first line not HOLD. CDN still blocked (jsdelivr 403), so pyle, sleeple, passle, seqle and rebble stay skipped; shelle, junos-lab and proxle taken. Main had the big daytime "immersion and habits" pass (CACHE workshop-v145); this run starts from it and reads its new character lines.
+- Pockle: first visit and seeded visit at 390x844 with touch, home and the three tabs. No errors, no typing fields, no sideways scroll. Numbers above. The 22 new cards and about 20 Junos Lab and Junle cards read.
+- Quick pass: 28 pages at 1440x900 and 390x844, before and after the changes. No page errors, no failed local requests, no sideways scroll. Service worker: every precache entry exists (12 and 27). Launcher reaches all labs.
+- Suites (after the changes): proxle ALL OK, pockle ALL OK, sync and typed clean, hexle assist ALL OK, opsle clean, vigil ALL OK, controle test.py clean apart from fonts the sandbox cannot reach (run it from tools/controle, it looks for its page in the current folder), junos-lab 6472 passed, no-emoji and soak 8000 clean, syncle test2 to test5, t_teams, t_clock and t_ab650 FAIL 0, test.js its 1 known failure.
+- Deep pass: shelle (every step's accepted answers compared with real zsh and Docker forms, the new Wenna lines read, both sizes), junos-lab (home at both sizes, BGP and bridge lab texts read, 6472 checks), proxle (the new Maelis lines checked against real Proxmox behaviour, scenario texts read, both sizes).
+- CACHE now workshop-v146; Junos Lab 3.30.9 (junoslab-v59).
+
+Fixed
+- Code comments: yesterday's pass added 26 comment lines (`/* harbor watch ... */`, `// Crew voices ...`) to 15 labs and two sources. Her rule is no comments, so they are gone. Syncle and Pyle Pocket changed in their sources (Syncle rebuilt; Pyle Pocket's built file only lost the same line, because a rebuild reorders equal answers).
+- Proxle: Maelis said "Without root@ in front, ssh uses your laptop name". ssh really uses your laptop user name. She now says that, and that the server has no such user.
+- Proxle: Maelis said "A restore never overwrites a living VM". `qmrestore --force` does overwrite an existing VM. She now says it only does so with --force.
+- Pockle (Proxle): "What does a VM need before it can move live to another node? a disk the target node can reach" is wrong in real life: `qm migrate --online --with-local-disks` moves a VM with a local disk too (qm manual on pve.proxmox.com). The card now asks what lets a running VM move in seconds, and the explanation names --with-local-disks. Its review history starts again.
+- Shelle and Pockle: "Restart only the app after a config change" taught `docker compose restart app`, but restart keeps the old Compose settings; an edit to docker-compose.yml needs `docker compose up -d`. The step now says so (the command it wants is the same), and the Pockle card says the same.
+- Shelle: real commands that do the same job were refused: `head -n5`, `tail -n3`, `kill -15 4312`, `kill -TERM 4312`, `ssh-copy-id -i ~/.ssh/id_ed25519.pub ...`, `docker container ls`, `docker logs web --tail 5`, `docker compose logs app --tail 20`, `nc -z -v`. They count now.
+- Pockle: 9 Proxle and 13 Shelle cards (see Pockle numbers). Opsle rebuilt because it carries the banks.
+
+Readability: 21 rewrites
+- Shelle 6 (the rsync step, the disk space lesson, four Wenna lines), Proxle 2 (the power cord step, the two-switches line) plus the two Maelis fixes, Junos Lab 8 (BGP lab: BGP in short, watch it heal, the web-server ticket, the ANNOUNCE task; bridges: the console task, the default route task, the GUEST-IN task, the office-rtr cabling), Pockle 3 (two explanations and the restart card). No test or check matches any of them; every suite green after.
+- Junos Lab, before: "Run a console cable from the laptop to the switch's CON port, power the switch on, log in as root, type cli, then run show version and show interfaces terse." After: "Run a console cable from the laptop to the switch's CON port and power the switch on. Log in as root and type cli. Then run show version and show interfaces terse."
+- Shelle, before: "Find the space with df -h (which disk) and du -sh (which folder), then ask Docker itself with docker system df." After: "Find the space in three steps. df -h shows which disk is full. du -sh shows which folder. Then ask Docker itself with docker system df."
+- Proxle, before: "With two switches in one rack, the name on the prompt is the only thing that tells you which one you are about to change." After: "Two switches now sit in one rack. Only the name on the prompt tells you which one you are about to change."
+
+Listed
+- No new art items. Shelle and Proxle look complete in their own styles (Shelle's backdrop is night only by her choice; Proxle's rack is a line drawing on purpose), and Junos Lab's corridor backdrop fits. The ComfyUI queue stays at 0.
+- The character bubbles covering text on a phone, and the older code comments (see Open findings).
+
+Needs her decision
+- Pockle ideas 1 and 2 (dragons that grow, train ride run), and idea 4 (exam sprint).
+- Whether the character bubbles may move on a phone so they never cover text.
 
 ### 2026-11-28, immersion and habits pass (scheduled, all labs)
 
@@ -453,41 +489,10 @@ Listed
 Needs her decision
 - Pockle ideas 1 and 5 (try any lab, bring my progress).
 
-### 2026-11-23, daytime (asked by Kaatje)
-
-- Names (her rule, 23 Nov: nothing in any lab resembles a real name; fantasy or movie names only): every real-sounding person and company was renamed, keeping first letters so aliases, initials and sort orders still work. Syncle: 33 staff (Tom Jacobs is Tamlin Jaspermoor, Hollis Reed is Hesper Reedmire, Rowan Hart is Rowenna Harthorn, Thea Gallow is Theodwyn Gallow, Garrick Penhale is Garrion Penhale, and so on), the 20 + 12 contractor first and last names, Brightline is Wyrmlight, Polder Freight is Fenmarsh Freight, Project Northwind is Project Northwyrm. Seqle: all 17 guests and staff (Oskar Vale is Osric Valewind; the portrait files keep their old keys). Passle: Madame Ondelle, Monsieur Pettibone, Bastrel, Arvellon, Dellawyn, the Mossbrook family, the Lanternwicks, Miravel, Lucenne, Amaryllis, Jessamine, Lumiel, Hélisande, Corvelle, Thessan, Lirelle, Grimbold. Sleeple: Guard Isolwen Mossbrook, Stationmaster Orrowyn, Driver Saltwick, Baggage master Varrowick, Steward Brix. Meridian: Lunelle Morrow, Morwyn. Junle room: Marrowen, Ondelle, Garrion, Captain Ilsemar, Mirawen. Pyle Pocket, the missions and Opsle: Aeris, Bryndel, Lyriel, Nyxa, Tamlin, Jorin (regenerated by running the Python, so every expected output is real; the strings and comprehension missions got new positions and lengths). Pyle: Ada Lovelace is Aeli Lumewyn (same length and initials). Webble: Marcelo is Moonwright. Junos Lab contract companies all fantasy. contoso.com is ashvale.com in every lab. Kept on purpose: Kaatje, the pets Roux, Kai and Junie, movie places in Rebble, PHP's soundex('Robert') example, Saint-Nicolas and Saint-Valentin, Proust. Every suite green; Junos Lab 3.30.7 (junoslab-v56); CACHE workshop-v111.
-- Hexle chapter II, the Harbour (her choice): four new plots in a fourth village row (Lighthouse, Ferry office, Salt Lantern tavern, Fishmonger stall), open once target 13 (the notice boards) is done, also from the target picker. Targets 44 to 47, appended so old saves load unchanged. Eight new rules with lessons, drills and a review each: r89 strong and em, r90 blockquote and pre, r91 radios with fieldset and legend, r92 checkboxes and :checked, r93 details and summary, r94 max-height and overflow, r95 box-sizing: border-box, r96 text-transform and letter-spacing. Every starter is red on every step and every solution green on every step (checked in the browser). The Codex Hexle rulebook has the eight new entries.
-- Hexle good-habit training (her choice: both): each harbour target starts with one bad habit (inline style, a field with only a placeholder, two h1, !important) and ends with the step 'the code review shows no Fix notes'. 31 habit drills joined the Review practice, one or two per habit the code review checks, each tied to the rule it belongs to so it appears once that rule is learned.
-- Pockle: Hexle bank has two harbour units (targets 44-45 and 46-47) and 14 cards for the new rules (124 Hexle cards).
-- ComfyUI: four harbour plot pictures queued (2026-11-23-h1 to h4); until then the harbour plots show the empty fog pool. 33 open. CACHE workshop-v110.
-- Hexle review: the page scrolled sideways between 1561 and 1786 px and at 1366 and about 1000 px wide (the top bar was wider than the screen); the compact bar now starts at 1800 px, the small-font step at 1400 and the tightest at 1030. Checked every 17 px from 360 to 2600: no sideways scroll. Plot and Grimoire titles no longer end in an ellipsis: below 1560 px the 'Plot 04 ·' prefix hides (the plate numeral already says it) and titles may take two lines in equal-height headers. The target picker shows the target name first, with the full name as a tooltip. Target 1 step 9 'Close every tag' was green on the empty starter; it now needs a p and an h2 first. CACHE workshop-v109.
-- Codex Microsoft: `datacenterunited.com` and `contoso.com` became the fantasy domain `ashvale.com`, and every real-looking person (Jan Peeters, Stijn Raes, Geoffrey Vanderhaegen, Inge Collet, Pascal Paquay, Adelheid Vermeyen, Noor Haddad, Sara Jacobs, Van Laer, johan.security) got a fantasy name with the same initials, so every address formula still gives the same alias. CACHE workshop-v107.
-- Still open: Syncle uses Belgian-looking names in its drills (Noor Claes, Tom Jacobs, Sara Wouters, Lien Maes, Jonas Peeters); other labs use `contoso.com`. Her call.
-
-### 2026-11-23
-
-Checked
-- Setup: push access works (dry run accepted); remote set to Highdrated/Mega-Lab. Catch-up already done. LOG first line not HOLD. CDN still blocked (403), so pyle, sleeple, passle, seqle and rebble stay skipped; junle, spelle and shelle taken.
-- Pockle: first visit and seeded visit at 390x844 with touch, every tab, a 10-card mix, no errors, no typing fields, no sideways scroll. Numbers above. `tools/pockle/test.py` ALL OK.
-- Quick pass: 25 pages at 1440x900 and 390x844. No page errors, no sideways scroll. Only the two known Meridian 404s and fonts or CDN the sandbox cannot reach.
-- Service worker: precache entries exist. CACHE now workshop-v106 (lab files and Pockle, no js/ or css/ change).
-- Suites (after the fixes): proxle ALL OK, pockle test, sync and typed clean, opsle clean, junos-lab 6472 passed, no-emoji clean, soak 8000 clean, syncle test2 to test5, t_teams and t_clock clean, syncle test.js 1 known failure.
-- Deep pass: spelle (all 40 quest hints replayed through the lab's own engine in seven forms: as given, single quotes, no semicolons, i += 1, const, spaces inside brackets, one line), shelle (the shortcut panel against zsh's emacs keymap, Esc as Meta, multi-line input), junle (tickets 001 to 007 read against ELS syntax; console, me0, rollback, rescue, show vlans).
-
-Fixed
-- Spelle: Writing Spells 1 only counted `stride();` with a semicolon, so `stride()` on its own line (valid JavaScript) never passed "calls it at least twice". It now counts calls with or without `;`, skips the definition and ignores calls in comments.
-- Spelle: the first for loop refused `i += 1` and `++i` as "uses a for loop". Both count now; `i += 2` still fails.
-- Spelle: `Math.random( )` and `here( )` with a space inside the brackets failed the d20 and sentinel checks. Both pass now.
-- Shelle: the panel taught Shift+Enter as "new line without running". In Terminal and zsh, Shift+Return sends a plain Return and runs the line. zsh's real key is Esc then Enter (or Option+Enter with Option as Meta): `self-insert-unmeta`, bound to ESC-^M in emacs mode (zsh manual, Zsh Line Editor). The panel now shows ⌥ Enter, Option or Esc then Enter adds a new line, and Shift+Enter runs the line like the real thing.
-- Pockle: 15 Spelle cards and 7 Proxle cards (see Pockle numbers).
-
-Listed
-- One art item added to the ComfyUI queue: Spelle's dungeon panel backdrop (the map floats in a flat black box). 29 open.
-
-Needs her decision
-- Pockle ideas 1 and 5 (try any lab, bring my progress).
 ### Older (folded)
 
+- 2026-11-23, daytime (asked by Kaatje): every real-sounding name in every lab renamed to a fantasy name with the same first letters (contoso.com is ashvale.com); Hexle chapter II, the Harbour, with eight new rules and habit drills; Hexle review bar no longer scrolls sideways.
+- 2026-11-23: Spelle counts stride() without ;, i += 1 and ++i, and spaces inside brackets; Shelle teaches Option or Esc then Enter for a new line (Shift+Enter runs the line, like real zsh); 15 Spelle and 7 Proxle Pockle cards; one Spelle art item queued.
 - 2026-11-22, fourth run: no lab bugs; 15 Junle and 15 Meridian Pockle cards; Codex SQL got two drawn diagrams after the run.
 - 2026-11-22, third run: Syncle checks ignore case for start-transcript and friends; Git Lab splits on any run of spaces and says "No commits yet" in a new repo; Modle home demo only runs while on show; 15 Subnle Pocket and 17 Seqle Pockle cards.
 - 2026-11-22, second run: Meridian Get-Datastore and Get-VM follow the pipe and Get-VM -Datastore works; Webble cursor dot only with a mouse; Hexle ::before and ::after wording; 19 Syncle and 9 Sleeple Pockle cards.

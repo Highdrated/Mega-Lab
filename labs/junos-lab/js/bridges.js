@@ -21,7 +21,7 @@ const BRIDGE_SCENARIOS = [
     id: "meet-the-switch",
     group: BASICS_GROUP, kind: "empty",
     title: "1b. Meet the Switch",
-    desc: "Before you configure anything, learn to get in and look around. Place one switch and one Linux PC (the engineer's laptop). Run a console cable from the laptop to the switch's CON port, power the switch on, log in as root, type cli, then run show version and show interfaces terse. You change nothing in this scenario.",
+    desc: "Before you configure anything, learn to get in and look around. Place one switch and one Linux PC (the engineer's laptop). Run a console cable from the laptop to the switch's CON port and power the switch on. Log in as root and type cli. Then run show version and show interfaces terse. You change nothing in this scenario.",
     checks: [
       { desc: "1 switch and 1 Linux PC (the engineer's laptop) placed",
         why: "An engineer brings their own laptop to a new switch. Without it there is nothing to type on, because a factory-fresh switch has no network address to reach.",
@@ -91,7 +91,7 @@ const BRIDGE_SCENARIOS = [
     group: BASICS_GROUP, kind: "starter",
     title: "4b. Your First Router",
     tour: { touch: ["office-rtr", "pc-sales", "pc-design"] },
-    desc: "TICKET: Sales and Design are two separate networks, 10.0.1.0/24 and 10.0.2.0/24. A switch cannot connect two different networks: that is a router's job. office-rtr is cabled to pc-sales (Windows, 10.0.1.10) on ge-0/0/0 and to pc-design (a Mac, 10.0.2.10) on ge-0/0/1, but it has no addresses yet. Give the router .1 in each network, then tell each PC that the router is its gateway.",
+    desc: "TICKET: Sales and Design are two separate networks, 10.0.1.0/24 and 10.0.2.0/24. A switch cannot connect two different networks: that is a router's job. office-rtr is cabled to pc-sales (Windows, 10.0.1.10) on ge-0/0/0 and to pc-design (a Mac, 10.0.2.10) on ge-0/0/1. It has no addresses yet. Give the router .1 in each network, then tell each PC that the router is its gateway.",
     setup(){
       siteZone("Office", 60, 100, 700, 400, "building", 4);
       makeCrac(90, 420, "AC-Office", 3500);
@@ -126,7 +126,7 @@ const BRIDGE_SCENARIOS = [
     group: BASICS_GROUP, kind: "starter",
     title: "4c. A Way Out: the Default Route",
     tour: { touch: ["edge-rtr", "client-pc", "ISP"] },
-    desc: "TICKET: the office network already works: client-pc (Windows, 192.168.10.20) reaches its gateway edge-rtr at 192.168.10.1. The internet line is cabled from edge-rtr ge-0/0/0 to the ISP, and that is all. The provider gave you 203.0.113.2/30 for your side, and their side is 203.0.113.1. Put the address on the line, then give the router a default route: one line that says send everything I do not know to the provider. Prove that client-pc can ping the provider.",
+    desc: "TICKET: the office network already works: client-pc (Windows, 192.168.10.20) reaches its gateway edge-rtr at 192.168.10.1. The internet line is cabled from edge-rtr ge-0/0/0 to the ISP, and that is all. The provider gave you 203.0.113.2/30 for your side, and their side is 203.0.113.1. Put the address on the line. Then give the router a default route: one line that sends everything the router does not know to the provider. Prove that client-pc can ping the provider.",
     setup(){
       siteZone("Office", 60, 140, 700, 380, "building", 4);
       makeCrac(90, 440, "AC-Office", 3500);
@@ -162,7 +162,7 @@ const BRIDGE_SCENARIOS = [
     group: BASICS_GROUP, kind: "starter",
     title: "7b. Your First Firewall Filter",
     tour: { touch: ["office-rtr", "pc-guest"] },
-    desc: "TICKET: office-rtr routes between Staff (10.0.1.0/24, pc-staff, Windows) and Guests (10.0.2.0/24, pc-guest, a Mac), and right now a guest can reach staff machines. A router passes everything it has a route for unless a filter says otherwise. Write a filter called GUEST-IN that drops traffic to the staff network and accepts the rest, and apply it where guest traffic enters the router: ge-0/0/1.",
+    desc: "TICKET: office-rtr routes between Staff (10.0.1.0/24, pc-staff, Windows) and Guests (10.0.2.0/24, pc-guest, a Mac), and right now a guest can reach staff machines. A router passes everything it has a route for unless a filter says otherwise. Write a filter called GUEST-IN that drops traffic to the staff network and accepts the rest. Apply it where guest traffic enters the router: ge-0/0/1.",
     setup(){
       siteZone("Office", 60, 100, 700, 400, "building", 4);
       makeCrac(90, 420, "AC-Office", 3500);

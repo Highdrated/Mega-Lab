@@ -152,7 +152,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .sc.solved i{background:var(--good-soft);border-color:var(--good);color:var(--good)}
 .sc.solved small{color:var(--good)}
 
-/* harbor watch: Wenna's bubble and the beacon */
 .watch{position:absolute;right:12px;top:0;bottom:0;display:flex;align-items:center;gap:7px;font-size:11px;color:#8d8d8d;pointer-events:none;max-width:40%}
 .watch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .6s}
 .watch i{flex:none;width:7px;height:7px;border-radius:50%;background:#e9b44c;box-shadow:0 0 6px rgba(233,180,76,.7);animation:beacon 4.2s ease-in-out infinite}
@@ -241,8 +240,8 @@ const SCEN = [
  {task:"Step into station-site.", cmd:"cd station-site", alt:["cd station-site/"]},
  {task:"List everything, including hidden files (the ones starting with a dot), in the long format. <b>-l</b> long, <b>-a</b> all.", cmd:"ls -la", alt:["ls -al","ls -a -l","ls -l -a"], out:LS_LA},
  {task:"Read the README in one go.", cmd:"cat README.md", out:"# Station site\n\nStatic site plus a small PHP API.\n\nRun locally:  docker compose up -d\nLogs:         docker compose logs -f app\nDeploy:       ./deploy.sh\n"},
- {task:"Show only the first 5 lines of the app log.", cmd:"head -n 5 logs/app.log", alt:["head -5 logs/app.log"], out:"2026-10-19 18:02:11 INFO  boot ok\n2026-10-19 18:02:12 INFO  db connected\n2026-10-19 18:10:47 WARN  slow query 812ms\n2026-10-19 18:14:03 ERROR upstream timeout\n2026-10-19 18:14:09 INFO  retry ok\n"},
- {task:"And the last 3 lines, where the newest entries are.", cmd:"tail -n 3 logs/app.log", alt:["tail -3 logs/app.log"], out:"2026-10-19 18:39:58 INFO  request /api/menu 200\n2026-10-19 18:40:02 ERROR upstream timeout\n2026-10-19 18:40:05 INFO  request /api/menu 200\n"},
+ {task:"Show only the first 5 lines of the app log.", cmd:"head -n 5 logs/app.log", alt:["head -5 logs/app.log","head -n5 logs/app.log"], out:"2026-10-19 18:02:11 INFO  boot ok\n2026-10-19 18:02:12 INFO  db connected\n2026-10-19 18:10:47 WARN  slow query 812ms\n2026-10-19 18:14:03 ERROR upstream timeout\n2026-10-19 18:14:09 INFO  retry ok\n"},
+ {task:"And the last 3 lines, where the newest entries are.", cmd:"tail -n 3 logs/app.log", alt:["tail -3 logs/app.log","tail -n3 logs/app.log"], out:"2026-10-19 18:39:58 INFO  request /api/menu 200\n2026-10-19 18:40:02 ERROR upstream timeout\n2026-10-19 18:40:05 INFO  request /api/menu 200\n"},
  {task:"Go back up one folder. <b>..</b> means the parent folder.", cmd:"cd ..", alt:["cd ../"]}
 ]},
 {id:"files", name:"Files & permissions", sub:"mkdir, cp, mv, chmod", steps:[
@@ -269,14 +268,14 @@ const SCEN = [
  {task:"List running jobs started from this terminal.", cmd:"jobs", out:"[1]  + running    php -S localhost:8000 -t public\n"},
  {task:"Find every process with php in its name. The grep line itself also shows up, that's normal.", cmd:"ps aux | grep php", out:"user    4312   0.0  0.1 34120312   9284 s003  S     6:41PM   0:00.04 php -S localhost:8000 -t public\nuser    4340   0.0  0.0 34122148    828 s003  S+    6:41PM   0:00.00 grep php\n"},
  {task:"Which process is listening on port 8000?", cmd:"lsof -i :8000", alt:["lsof -i tcp:8000","lsof -nP -i :8000"], out:"COMMAND  PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nphp     4312 user      4u  IPv4 0x8f3c2b1e7d0a4c11      0t0  TCP localhost:irdmi (LISTEN)\n"},
- {task:"Stop it politely. <b>kill</b> sends the stop signal to the PID.", cmd:"kill 4312", alt:["kill %1"], out:"[1]  + terminated  php -S localhost:8000 -t public\n"},
+ {task:"Stop it politely. <b>kill</b> sends the stop signal to the PID.", cmd:"kill 4312", alt:["kill %1","kill -15 4312","kill -TERM 4312"], out:"[1]  + terminated  php -S localhost:8000 -t public\n"},
  {task:"Check nothing is on 8000 any more. No output means free.", cmd:"lsof -i :8000", alt:["lsof -i tcp:8000","lsof -nP -i :8000"]}
 ]},
 {id:"remote", name:"SSH & copying", sub:"ssh-keygen, ssh, scp, rsync", steps:[
  {task:"Make a modern SSH key pair. <b>-t ed25519</b> is the key type, <b>-C</b> a label so you know whose key it is.", cmd:"ssh-keygen -t ed25519 -C \"user@ashvale.com\"", alt:["ssh-keygen -t ed25519 -C user@ashvale.com","ssh-keygen -t ed25519 -C 'user@ashvale.com'"], out:"Generating public/private ed25519 key pair.\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\nThe key fingerprint is:\nSHA256:q2Kx7fD9Ln4tR1vZ0cW8eYb3mPj6sHa5uGi2oNk7XyE user@ashvale.com\n"},
- {task:"Put your public key on the server, so it lets you in without a password.", cmd:"ssh-copy-id admin@203.0.113.20", out:"/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed\nadmin@203.0.113.20's password:\n\nNumber of key(s) added:        1\n\nNow try logging into the machine, with:   \"ssh 'admin@203.0.113.20'\"\n"},
+ {task:"Put your public key on the server, so it lets you in without a password.", cmd:"ssh-copy-id admin@203.0.113.20", alt:["ssh-copy-id -i ~/.ssh/id_ed25519.pub admin@203.0.113.20"], out:"/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed\nadmin@203.0.113.20's password:\n\nNumber of key(s) added:        1\n\nNow try logging into the machine, with:   \"ssh 'admin@203.0.113.20'\"\n"},
  {task:"Copy the backup archive to the server's /tmp folder. <b>scp</b> is cp over SSH: <b>user@host:path</b> is the remote side.", cmd:"scp backup.tar.gz admin@203.0.113.20:/tmp/", alt:["scp backup.tar.gz admin@203.0.113.20:/tmp"], out:"backup.tar.gz                              100%   18MB  21.4MB/s   00:00\n"},
- {task:"Preview a sync of the site folder to the server: <b>-a</b> keep everything, <b>-v</b> show files, <b>-z</b> compress, <b>--dry-run</b> change nothing.", cmd:"rsync -avz --dry-run src/ admin@203.0.113.20:/var/www/station/", alt:["rsync -avzn src/ admin@203.0.113.20:/var/www/station/","rsync -anvz src/ admin@203.0.113.20:/var/www/station/","rsync -avz src/ admin@203.0.113.20:/var/www/station/ --dry-run","rsync -avz -n src/ admin@203.0.113.20:/var/www/station/"], out:"sending incremental file list\napi/menu.php\napi/order.php\njs/app.js\n\nsent 412 bytes  received 38 bytes  900.00 bytes/sec\ntotal size is 1,843,210  speedup is 4,096.02 (DRY RUN)\n"},
+ {task:"Preview a sync of the site folder to the server. <b>-a</b> keeps everything, <b>-v</b> shows the files, <b>-z</b> compresses, and <b>--dry-run</b> changes nothing.", cmd:"rsync -avz --dry-run src/ admin@203.0.113.20:/var/www/station/", alt:["rsync -avzn src/ admin@203.0.113.20:/var/www/station/","rsync -anvz src/ admin@203.0.113.20:/var/www/station/","rsync -avz src/ admin@203.0.113.20:/var/www/station/ --dry-run","rsync -avz -n src/ admin@203.0.113.20:/var/www/station/"], out:"sending incremental file list\napi/menu.php\napi/order.php\njs/app.js\n\nsent 412 bytes  received 38 bytes  900.00 bytes/sec\ntotal size is 1,843,210  speedup is 4,096.02 (DRY RUN)\n"},
  {task:"Run one command on the server without opening a session: how long has it been up?", cmd:"ssh admin@203.0.113.20 \"uptime\"", alt:["ssh admin@203.0.113.20 uptime","ssh admin@203.0.113.20 'uptime'"], out:" 18:44:02 up 23 days,  4:11,  0 users,  load average: 0.08, 0.05, 0.01\n"}
 ]},
 {id:"net", name:"Network checks", sub:"ping, curl, dig, nc", steps:[
@@ -284,15 +283,15 @@ const SCEN = [
  {task:"Ask the website for its headers only. <b>-I</b> shows the response status without downloading the page.", cmd:"curl -I https://ashvale.com", alt:["curl --head https://ashvale.com"], out:"HTTP/2 200\ncontent-type: text/html; charset=utf-8\nserver: nginx\nstrict-transport-security: max-age=31536000\ncache-control: max-age=600\n"},
  {task:"Call the health API quietly (<b>-s</b> hides the progress bar).", cmd:"curl -s https://ashvale.com/api/health", out:"{\"status\":\"ok\",\"db\":\"up\",\"version\":\"1.8.2\"}\n"},
  {task:"Which IP does the name point to? <b>+short</b> gives just the answer.", cmd:"dig ashvale.com +short", alt:["dig +short ashvale.com"], out:"203.0.113.20\n"},
- {task:"Is port 443 open on the server? <b>nc -zv</b> tests a TCP port without sending data.", cmd:"nc -zv 203.0.113.20 443", alt:["nc -vz 203.0.113.20 443"], out:"Connection to 203.0.113.20 port 443 [tcp/https] succeeded!\n"},
+ {task:"Is port 443 open on the server? <b>nc -zv</b> tests a TCP port without sending data.", cmd:"nc -zv 203.0.113.20 443", alt:["nc -vz 203.0.113.20 443","nc -z -v 203.0.113.20 443"], out:"Connection to 203.0.113.20 port 443 [tcp/https] succeeded!\n"},
  {task:"Which network interfaces have an IPv4 address? Filter the long output with grep.", cmd:"ifconfig | grep \"inet \"", alt:["ifconfig | grep 'inet '"], out:"\tinet 127.0.0.1 netmask 0xff000000\n\tinet 192.168.1.42 netmask 0xffffff00 broadcast 192.168.1.255\n"}
 ]},
 {id:"docker", name:"Docker basics", sub:"images, run, logs, exec", steps:[
- {task:"Which containers are running?", cmd:"docker ps", out:"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"},
+ {task:"Which containers are running?", cmd:"docker ps", alt:["docker container ls"], out:"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"},
  {task:"Download a specific nginx version. Always pin a version tag instead of latest.", cmd:"docker pull nginx:1.27", out:"1.27: Pulling from library/nginx\nDigest: sha256:5f0b9d1e7c3a8b2f4e6d9a1c0b7e3f5a2d8c4b6e9f1a3c5e7b9d2f4a6c8e0b1d\nStatus: Downloaded newer image for nginx:1.27\ndocker.io/library/nginx:1.27\n"},
  {task:"Run it in the background (<b>-d</b>) and name it web. Publish port 8080 on your Mac to port 80 in the container. Long line: end with <b>\\</b> and press <kbd>Enter</kbd> to continue on the next line.", cmd:"docker run -d --name web \\\n  -p 8080:80 nginx:1.27", use:["cont"], out:"3f9c2a7d1e04b8a6c5d2e9f1a7b3c0d4e8f2a6b1c9d3e7f0a5b8c2d6e4f1a9b3\n"},
- {task:"Check it's up, and see the port mapping.", cmd:"docker ps", out:DOCKER_PS},
- {task:"Read the last 5 log lines of the web container.", cmd:"docker logs --tail 5 web", alt:["docker logs -n 5 web","docker logs --tail=5 web"], out:"/docker-entrypoint.sh: Configuration complete; ready for start up\n2026/10/19 16:45:10 [notice] 1#1: nginx/1.27.2\n2026/10/19 16:45:10 [notice] 1#1: start worker processes\n192.168.65.1 - - [19/Oct/2026:16:45:31 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"curl/8.7.1\" \"-\"\n192.168.65.1 - - [19/Oct/2026:16:45:40 +0000] \"GET /favicon.ico HTTP/1.1\" 404 153 \"-\" \"Mozilla/5.0\" \"-\"\n"},
+ {task:"Check it's up, and see the port mapping.", cmd:"docker ps", alt:["docker container ls"], out:DOCKER_PS},
+ {task:"Read the last 5 log lines of the web container.", cmd:"docker logs --tail 5 web", alt:["docker logs -n 5 web","docker logs --tail=5 web","docker logs web --tail 5"], out:"/docker-entrypoint.sh: Configuration complete; ready for start up\n2026/10/19 16:45:10 [notice] 1#1: nginx/1.27.2\n2026/10/19 16:45:10 [notice] 1#1: start worker processes\n192.168.65.1 - - [19/Oct/2026:16:45:31 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"curl/8.7.1\" \"-\"\n192.168.65.1 - - [19/Oct/2026:16:45:40 +0000] \"GET /favicon.ico HTTP/1.1\" 404 153 \"-\" \"Mozilla/5.0\" \"-\"\n"},
  {task:"Run one command inside the running container: which nginx version is it?", cmd:"docker exec web nginx -v", out:"nginx version: nginx/1.27.2\n"},
  {task:"Stop the container.", cmd:"docker stop web", out:"web\n"},
  {task:"Remove it. A stopped container still exists until you rm it.", cmd:"docker rm web", out:"web\n"}
@@ -300,8 +299,8 @@ const SCEN = [
 {id:"compose", name:"Docker Compose", sub:"up, ps, logs, down, prune", steps:[
  {task:"Start every service in docker-compose.yml in the background.", cmd:"docker compose up -d", out:"[+] Running 3/3\n ✔ Network station-site_default  Created\n ✔ Container station-site-db-1   Started\n ✔ Container station-site-app-1  Started\n"},
  {task:"Show the services and their state.", cmd:"docker compose ps", out:"NAME                 IMAGE           SERVICE   STATUS          PORTS\nstation-site-app-1   station-app     app       Up 12 seconds   0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4    db        Up 13 seconds   3306/tcp\n"},
- {task:"Last 20 log lines of the app service only.", cmd:"docker compose logs --tail 20 app", alt:["docker compose logs -n 20 app","docker compose logs --tail=20 app"], out:"app-1  | [19-Oct-2026 16:47:02] NOTICE: fpm is running, pid 1\napp-1  | [19-Oct-2026 16:47:02] NOTICE: ready to handle connections\napp-1  | 172.18.0.1 -  19/Oct/2026:16:47:15 +0000 \"GET /index.php\" 200\n"},
- {task:"Restart only the app after a config change.", cmd:"docker compose restart app", out:"[+] Restarting 1/1\n ✔ Container station-site-app-1  Started\n"},
+ {task:"Last 20 log lines of the app service only.", cmd:"docker compose logs --tail 20 app", alt:["docker compose logs -n 20 app","docker compose logs --tail=20 app","docker compose logs app --tail 20"], out:"app-1  | [19-Oct-2026 16:47:02] NOTICE: fpm is running, pid 1\napp-1  | [19-Oct-2026 16:47:02] NOTICE: ready to handle connections\napp-1  | 172.18.0.1 -  19/Oct/2026:16:47:15 +0000 \"GET /index.php\" 200\n"},
+ {task:"Restart only the app. The db keeps running. Note: restart keeps the old Compose settings. After you edit docker-compose.yml, use up -d instead.", cmd:"docker compose restart app", out:"[+] Restarting 1/1\n ✔ Container station-site-app-1  Started\n"},
  {task:"How much space do images, containers and volumes use?", cmd:"docker system df", out:"TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          14        3         6.12GB    4.87GB (79%)\nContainers      3         2         2.4MB     0B (0%)\nLocal Volumes   4         2         1.03GB    412MB (39%)\nBuild Cache     61        0         2.31GB    2.31GB\n"},
  {task:"Remove only dangling images (the untagged leftovers). <b>-f</b> skips the yes/no question.", cmd:"docker image prune -f", out:"Deleted Images:\ndeleted: sha256:9c1e4f7a2b8d3c6e0f5a1b9d7c2e4f8a6b3d1c5e9f7a2b4c8d6e0f1a3b5c7d9e\n\nTotal reclaimed space: 1.42GB\n"},
  {task:"Stop and remove the services and their network. Volumes (your database data) stay unless you add -v.", cmd:"docker compose down", out:"[+] Running 3/3\n ✔ Container station-site-app-1  Removed\n ✔ Container station-site-db-1   Removed\n ✔ Network station-site_default  Removed\n"}
@@ -404,7 +403,7 @@ const CASES = [
   {t:"The database volume is full. Delete the volumes.", why:"Volumes are only 1.8GB, and deleting them deletes your data."},
   {t:"The disk is failing and shows the wrong size.", why:"df and du agree: Docker's folder really holds 38G."}
  ],
- lesson:"Each docker build makes a new image. When the tag moves to the new one, the old image stays on disk as <none>:<none>, a dangling image. Over weeks of rebuilds they fill the disk. Find the space with df -h (which disk) and du -sh (which folder), then ask Docker itself with docker system df. Safe cleanup: docker image prune -f and docker builder prune -f. Be careful with docker system prune -a --volumes: unused volumes can be a stopped database's data."},
+ lesson:"Each docker build makes a new image. When the tag moves to the new one, the old image stays on disk as <none>:<none>, a dangling image. Over weeks of rebuilds they fill the disk. Find the space in three steps. df -h shows which disk is full. du -sh shows which folder. Then ask Docker itself with docker system df. Safe cleanup: docker image prune -f and docker builder prune -f. Be careful with docker system prune -a --volumes: unused volumes can be a stopped database's data."},
 {id:"exec", name:"Permission denied on my own script", sub:"./deploy.sh refuses",
  problem:"You cloned the station-site repo on a new Mac and ran <b>./deploy.sh</b>. zsh says <b>permission denied</b>. You own the file. Even sudo doesn't work. Why?",
  clues:[
@@ -1610,7 +1609,6 @@ $("railBtn").addEventListener("click", () => $("rail").classList.toggle("open"))
 setTheme(load(KEY_THEME, "day"));
 renderKeys();
 document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === store.mode));
-/* Wenna, the harbor watch: short in-world lines, never more than one at a time. Own key, separate from progress. */
 const NPC_KEY = "shelle.npc";
 const NPC = {st: load(NPC_KEY, {visits: 0, last: 0}), at: 0, prio: 0, t: 0, recent: [], key: Date.now(), idleAt: 0, miss: 0};
 const NPC_LINES = {
@@ -1618,7 +1616,7 @@ const NPC_LINES = {
   back: ["Back on the quay. The station server kept your seat warm.", "There you are. The beacon has been blinking for you.", "Good to see you again. Your history is still in the up arrow."],
   long: ["It's been a while. Your fingers remember more than you think, so start with one scenario.", "Long time at sea? Run Start here once to shake off the rust."],
   morning: ["Morning fog on the water. A good hour for a clean run.", "Early tide. The terminal is quiet, and so is the harbor."],
-  day: ["Afternoon. The ferries are busy, the terminal is all yours.", "Midday sun on the quay. Plenty of light to read error messages."],
+  day: ["Afternoon. The ferries are busy, but the terminal is all yours.", "Midday sun on the quay. Plenty of light to read error messages."],
   evening: ["Lamps are lit along the pier. Good time to practise.", "Evening shift. The night boats are loading."],
   night: ["Night watch. Only the beacon and your cursor are blinking.", "Late on the quay. Short sessions stick best, so stop while it still feels easy."],
   ok: ["Clean. On the station it would have run exactly the same.", "That's the line. Steady hands are what a live server needs.", "Good. Typing it yourself is what builds the memory.", "Right first time. The harbor log notes it."],
@@ -1640,8 +1638,8 @@ const NPC_LINES = {
   streak3: ["Three clean in a row. The watch log notes it."],
   streak5: ["Five clean in a row. You type like you've done this for years."],
   streak10: ["Ten clean in a row. The harbor master would hand you the night keys."],
-  scen: ["Scenario logged. Run it in Recall tomorrow and it moves into long memory.", "Done. Come back to it in a day or two, that's when it sticks."],
-  clue: ["Good find. Ask what this clue rules out.", "That's evidence, not a guess. Keep collecting.", "Write it down in your head: what changed, and since when?"],
+  scen: ["Scenario logged. Run it in Recall tomorrow and it moves into long memory.", "Done. Come back to it in a day or two. That's when it sticks."],
+  clue: ["Good find. Ask what this clue rules out.", "That's evidence, not a guess. Keep collecting.", "Ask yourself two things: what changed, and since when?"],
   solved: ["Case closed. Evidence first, then the fix. That's how real incidents end.", "Solved. On a real night shift you'd write that cause in the ticket."],
   wrong: ["Not that one. Which clue does it contradict?", "Check the clues again. One of them rules that answer out."],
   idle: ["Still there? The cursor is waiting on the quay.", "Take your time. The boats don't leave without you.", "A short break is fine. Click the terminal when you're back."]
@@ -1652,7 +1650,7 @@ const NPC_HABITS = [
   [/\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/, "rm -rf has no undo and no Trash. On a real Mac, check the path twice before Enter."],
   [/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b/, "Piping a download into sh runs code you haven't read. Save it, read it, then run it."],
   [/StrictHostKeyChecking=no/i, "Turning off host key checks hides a swapped server. That warning protects you."],
-  [/\bsudo\s+(chmod|chown)\s+-R\b/, "sudo with -R touches every file below. One wrong path and the whole tree changes owner."]
+  [/\bsudo\s+(chmod|chown)\s+-R\b/, "sudo with -R touches every file inside that folder. One wrong path, and the whole tree changes owner."]
 ];
 function npcPick(pool){
   const list = NPC_LINES[pool] || [];
