@@ -523,7 +523,7 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 4px 7px 5px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
 .cbook button i{font-style:normal;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -1153,6 +1153,14 @@ const CASEX = {
     s_cancel: { q: "The people on a self-service subscription must keep Copilot on your own licences. Which action do you take after Take control of this subscription?", a: ["move users", "move the users"], show: "Move users", why: "Move users puts them on your product and cancels the old subscription by itself. Cancel subscription makes them lose access.", no: ["Cancel subscription", "Remove licences", "Wait for it to expire"] },
     s_seat: { q: "You move users from a self-service subscription. What must the product you move them to have?", a: ["an available licence for each user", "available licences", "a free licence for each user", "a licence for each user", "enough licences", "enough free licences", "free licences", "an available license for each user", "available licenses", "enough licenses"], show: "An available licence for each user", why: "The product you move to needs an available licence for each user you move.", no: ["The same purchaser", "A billing policy", "A Copilot Credits pack"] },
     s_tell: { q: "You moved the users off a self-service subscription, so it was canceled. Who receives an email about it?", a: ["the purchaser", "purchaser", "the buyer", "buyer", "whoever bought it", "the person who bought it"], show: "The purchaser", why: "The purchaser receives an email that says the subscription was canceled.", no: ["Every assigned user", "Every Global Administrator", "Nobody"] }
+  } },
+  gate: { no: "16", t: "Agents at the gate", who: "quillon", needs: ["agents"], redo: {
+    a_aud: { q: "An agent is only for the Couriers group. Who may install it when you publish it to the store?", a: ["specific users or groups", "specific users or groups can install", "the couriers", "couriers", "the couriers group", "couriers group", "only the couriers"], show: "Specific users or groups: the Couriers", why: "Publishing makes the agent available for installation to the audience you pick. Pick only the group that asked.", no: ["All users in the organization can install", "No users in the organization can install", "Every Global Administrator"] },
+    a_over: { q: "A requested agent wants to read every SharePoint site, the treasury too. What do you do with its request?", a: ["reject submission", "reject it", "reject", "reject the submission"], show: "Reject submission", why: "Read the request's data and tools before you decide. An agent that reads far more than its job needs is rejected, not published.", no: ["Publish to store", "Update in store", "Pin for users"] },
+    a_tab: { q: "Which tab of an agent's details pane shows the knowledge sources it can read?", a: ["data & tools", "data and tools", "data & tools tab", "data and tools tab"], show: "Data & tools", why: "Data & tools lists the agent's capabilities, its knowledge sources and its tools.", no: ["Permissions", "Users", "Activity"] },
+    a_uninst: { q: "One agent must stop for everyone in the organisation, including those who installed it. Which action do you use?", a: ["block", "block agent", "block the agent"], show: "Block", why: "Block stops everyone from installing or using it, and removes it from those who already installed it. Uninstall only removes it from the users you pick.", no: ["Uninstall", "Assign new owner", "Pin for users"] },
+    a_del: { q: "An agent must stop now, but stay in the registry in case its publisher fixes it. Block or Delete agent?", a: ["block", "block agent", "block it"], show: "Block", why: "Block can be undone with Unblock, and the agent stays in the registry. Delete agent takes it out of the list.", no: ["Delete agent", "Uninstall", "Permanently delete"] },
+    a_left: { q: "You block an agent. What happens to the people who already installed it?", a: ["it is removed", "it is removed from them", "removed", "it gets removed", "they lose it", "it is uninstalled", "it is taken away", "they can't use it", "they cannot use it"], show: "It is removed from them", why: "Block stops everyone from installing or using the agent, and removes it from every member who already installed it.", no: ["They keep it until they remove it", "They keep it for 30 days", "Nothing, block only stops new installs"] }
   } }
 };
 
@@ -1699,7 +1707,8 @@ const BOOK = [
   { id: "seal", no: CASEX.seal.no, t: CASEX.seal.t, who: "thessaly", needs: CASEX.seal.needs },
   { id: "keep", no: CASEX.keep.no, t: CASEX.keep.t, who: "ysolde", needs: CASEX.keep.needs },
   { id: "web", no: CASEX.web.no, t: CASEX.web.t, who: "varenne", needs: CASEX.web.needs },
-  { id: "purse", no: CASEX.purse.no, t: CASEX.purse.t, who: "thessaly", needs: CASEX.purse.needs }
+  { id: "purse", no: CASEX.purse.no, t: CASEX.purse.t, who: "thessaly", needs: CASEX.purse.needs },
+  { id: "gate", no: CASEX.gate.no, t: CASEX.gate.t, who: "quillon", needs: CASEX.gate.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -3485,6 +3494,170 @@ NC.purse = {
     if (a === "pcx") { K.cx = true; return true; }
     if (a === "pcxno") { K.cx = false; return true; }
     if (a === "pcxok") { K.cx = false; return nBad("Cancel subscription would take Copilot from Pell, Wren and Tobrin. Thessaly said they keep it.", "Use Move users: it moves them to your licences and cancels the old subscription by itself. Nothing was canceled.", "s_cancel"), true; }
+    return false;
+  }
+};
+const AGREQ = {
+  courier: { n: "Courier Ledger", own: "Pell Ambrevale", desc: "Tracks parcels and letters for the couriers, from the post room's own list.", plat: "Agent Builder in Microsoft 365 Copilot", ch: "Copilot", can: "Items in one SharePoint site", know: ["Post room (SharePoint site)"], tools: ["Read items in the Parcels list"], perms: ["Read items in the Post room site", "Read the signed-in user's basic profile"] },
+  sieve: { n: "Coin Sieve", own: "Tobrin Reedmere", desc: "Answers questions about coin, costs and wages.", plat: "Agent Builder in Microsoft 365 Copilot", ch: "Copilot", can: "Items in every SharePoint site of the household", know: ["Treasury wages ledger (SharePoint site)", "Council chamber (SharePoint site)", "Post room (SharePoint site)", "Library archive (SharePoint site)", "Stables (SharePoint site)"], tools: ["Read items in all site collections"], perms: ["Read items in all site collections", "Read the signed-in user's basic profile"] }
+};
+const AGREG = [["res", "Researcher", "Microsoft"], ["ana", "Analyst", "Microsoft"], ["help", "Halcyon Help Desk", "Halcyon"], ["alm", "Weatherwise Almanac", "Stormglass Guild"]];
+const AGRP = [["couriers", "Couriers", "Security group · 4 members"], ["council", "Council", "Microsoft 365 group · 7 members"], ["treasury", "Treasury", "Microsoft 365 group · 5 members"], ["library", "Library staff", "Microsoft 365 group · 23 members"], ["stables", "Stables", "Security group · 6 members"]];
+const AGAV = [["some", "Specific users or groups can install"], ["all", "All users in the organization can install"], ["none", "No users in the organization can install"]];
+const AGTPL = [["def", "The default template"], ["ex", "An existing template: Halcyon agent baseline"], ["cus", "A custom template"]];
+const AGST = [["aud", "Users"], ["tpl", "Policy template"], ["perm", "Permissions"], ["fin", "Finish"]];
+NC.gate = {
+  gid: "agents",
+  letter: "Keeper, two agents wait at the gate for your word. Pell built Courier Ledger for the couriers: only the Couriers group should be able to install it. Tobrin built Coin Sieve, and something about it worries me, so read it closely before you decide. And one more thing may come up tonight. Brannoc has been grumbling about an almanac.",
+  first: "Look before you change: Agents > All agents is open, on the Registry.",
+  nothingT: "No gate here", nothingP: "This page is real, but the agent requests and the registry are under Agents > All agents.",
+  kline: "The couriers have their agent, Coin Sieve stayed outside, and the Almanac is blocked for the whole household.",
+  closedH: "Agents at the gate", closedP: "You published Courier Ledger to the store for the Couriers group only, rejected Coin Sieve after its Data & tools tab showed it reading every site, and blocked the Weatherwise Almanac for the whole organisation, so it was removed from the grooms who had installed it.",
+  goals: [
+    { id: "pub", t: "Publish Pell's Courier Ledger so that only the Couriers group can install it.", w: "Agents > All agents > Requests > Courier Ledger > Publish to store: Specific users or groups can install, the Couriers, a policy template, review the permissions, then Publish.", s: ["s49"] },
+    { id: "rej", t: "Decide on Tobrin's Coin Sieve, then tell Quillon which tab of its details showed you why.", w: "Its Data & tools tab lists every SharePoint site of the household, the treasury too. Reject submission.", s: ["s49"] },
+    { id: "blk", t: "Brannoc's Almanac must stop for everyone in the household, but stay in the registry. Then tell Quillon what happens to the grooms who already installed it.", w: "Registry > Weatherwise Almanac > Block > Block agent > Save. It is removed from everyone who already installed it, and Unblock can undo it.", s: ["s48", "s50"] }
+  ],
+  hints: {
+    pub: ["Agents that wait for an admin's word are not in the registry yet. Look at the other tab of All agents.", "Requests > Courier Ledger > Publish to store. On the first page, choose who can install it.", "Specific users or groups can install, then add the Couriers. Any policy template you already have will do."],
+    rej: ["Its description sounds harmless. Read the other tabs of its details.", "One tab lists what the agent can read: its knowledge sources and tools.", "Data & tools shows every site of the household. Reject submission, then tell Quillon: Data & tools."],
+    blk: ["The Almanac is already published, so look for it in the Registry.", "Open the Weatherwise Almanac. One action stops it for the whole organisation and can be undone later.", "Block > Block agent > Save. Block also removes it from those who installed it."]
+  },
+  init() { return { pid: "m365", item: "ag.all", atab: "reg", ag: null, dtab: "det", menu: null, reqs: ["courier", "sieve"], looked: {}, wz: null, pub: false, rej: false, blk: false, blkd: false, bp: null, cx: false, tb: "", lf: "" }; },
+  form: {
+    rej: () => K.rej ? `<form class="tform" data-kf="tb"><label for="kgtb">Reply to Quillon · the tab that showed it</label><div><input id="kgtb" data-kv="tb" autocomplete="off" spellcheck="false" placeholder="a tab name" value="${esc(K.tb)}"><button class="btn solid">Send</button></div></form>` : "",
+    blk: () => K.blk ? `<form class="tform" data-kf="lf"><label for="kglf">Reply to Quillon · the grooms' copy</label><div><input id="kglf" data-kv="lf" autocomplete="off" spellcheck="false" placeholder="what happens to it" value="${esc(K.lf)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "tb") {
+      const v = norm(K.tb); if (!v) return;
+      if (!K.done.includes("pub")) { nLog("info", "Vigil: Quillon asked for Pell's agent first."); return; }
+      if (/^(the )?data\s*(&|and)\s*tools( tab)?$/.test(v)) { nLog("info", "Sent to Quillon: " + K.tb.trim()); nComplete("rej"); nSay("quillon", "Every site, the wages ledger too. Good catch. I will ask Tobrin to point it at the treasury's price list only.", 1200); nSay("brannoc", "Keeper, that Weatherwise Almanac told my grooms to ride out into a storm. Twice. Nobody here should use it any more. Quillon says the guild may fix it, so keep it in the list.", 2800); return; }
+      nBad(/perm/.test(v) ? "Permissions shows what it is allowed to do, but not which sites it reads as its knowledge." : /detail/.test(v) ? "The Details tab only has its description, and that sounds harmless." : /user|activ/.test(v) ? "That tab is not on a request's details." : "That is not the tab that showed it.", "Data & tools lists an agent's capabilities, knowledge sources and tools.", "a_tab");
+      return;
+    }
+    if (f === "lf") {
+      const v = norm(K.lf); if (!v) return;
+      if (!K.done.includes("rej")) { nLog("info", "Vigil: Quillon has not asked this yet."); return; }
+      if (/remov|uninstall|lose|lost|gone|taken|can.?t use|cannot use|no longer|disappear/.test(v) && !/keep|still/.test(v)) { nLog("info", "Sent to Quillon: " + K.lf.trim()); nComplete("blk"); nSay("brannoc", "The Almanac is gone from the grooms' Copilot. Good. The horses stay in the stable tonight.", 1200); return; }
+      nBad(/keep|still|stay/.test(v) ? "They do not keep it, not even for a while." : /30|day|week/.test(v) ? "There is no grace period. Block removes it from them now." : /nothing/.test(v) ? "Block does more than stop new installs. It removes the agent from those who already have it." : "That is not what Block does to their copy.", "Block stops everyone from installing or using it, and removes it from those who already installed it.", "a_left");
+    }
+  },
+  page(k) {
+    if (k !== "m365.ag.all") return null;
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de"><button class="${K.atab === "reg" ? "on" : ""}" data-k="gat:reg">Registry</button><button class="${K.atab === "req" ? "on" : ""}" data-k="gat:req">Requests</button><button data-k="gat:del">Deleted</button></div>`;
+    if (K.wz) return this.wizard();
+    const head = `<div class="crumb">Agents  ›  All agents</div><h4>All agents</h4>${tabs}`;
+    let body;
+    if (K.atab === "req") {
+      body = K.reqs.length ? `<p class="sub">Agents that wait for an admin to publish or reject them.</p><table class="t"><tr><th>Name</th><th>Owner</th><th>State</th><th></th></tr>${K.reqs.map(id => { const r = AGREQ[id]; return `<tr class="click${K.ag === id ? " sel" : ""}" data-k="gr:${id}"><td style="color:#0f5ea8">${esc(r.n)}</td><td>${esc(r.own)}</td><td>Pending review</td><td style="width:40px;text-align:right;position:relative"><button class="pbtn" data-k="gmenu:${id}" aria-label="More actions for ${esc(r.n)}">···</button>${K.menu === id ? `<div class="fmenu" style="left:auto;right:0;text-align:left"><button data-k="grej:${id}">Reject submission</button></div>` : ""}</td></tr>`; }).join("")}</table>` : `<p class="note">No requests are waiting.</p>`;
+      body += `<p class="note">The State and Channel filters are real, but not simulated here.</p>`;
+    } else {
+      const list = AGREG.concat(K.pub ? [["courier", "Courier Ledger", "Halcyon"]] : []);
+      body = `<p class="sub">Every agent in the organisation. Select one to see its details.</p><table class="t"><tr><th>Name</th><th>Publisher</th><th>Status</th></tr>${list.map(r => `<tr class="click${K.ag === r[0] ? " sel" : ""}${r[0] === "courier" ? " fresh" : ""}" data-k="gg:${r[0]}"><td style="color:#0f5ea8">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${r[0] === "alm" && K.blkd ? "Blocked" : "Available"}</td></tr>`).join("")}</table><p class="note">The Status, Platform and Tags filters are real, but not simulated here.</p>`;
+    }
+    return head + body + this.pane();
+  },
+  pane() {
+    const id = K.ag;
+    if (!id) { if (K.panel && String(K.panel).startsWith("gag")) K.panel = null; return ""; }
+    K.panel = "gag:" + id;
+    if (K.bp) return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Block agent</h5><div class="u">Weatherwise Almanac</div></div><div class="pb"><div class="setting">${kRadios("kgbp", [["block", "Block agent"], ["unblock", "Unblock agent"]], K.bp, "gbv")}</div>${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}</div><div class="pf"><button class="pbtn pri" data-k="gbsave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="gbcancel">Cancel</button></div></div>`;
+    const req = AGREQ[id] && K.reqs.includes(id);
+    if (req) {
+      const r = AGREQ[id], T = [["det", "Details"], ["data", "Data & tools"], ["perm", "Permissions"]];
+      let b = "";
+      if (K.dtab === "det") b = `<dl class="kv"><dt>Description</dt><dd>${esc(r.desc)}</dd><dt>Owner</dt><dd>${esc(r.own)}</dd><dt>State</dt><dd>Pending review</dd><dt>Platform</dt><dd>${esc(r.plat)}</dd><dt>Channel</dt><dd>${esc(r.ch)}</dd></dl>`;
+      if (K.dtab === "data") b = `<dl class="kv"><dt>Capabilities</dt><dd>Can read: ${esc(r.can)}</dd><dt>Knowledge sources</dt><dd>${r.know.map(esc).join("<br>")}</dd><dt>Tools</dt><dd>${r.tools.map(esc).join("<br>")}</dd></dl>`;
+      if (K.dtab === "perm") b = `<table class="t"><tr><th>Permission it asks for</th></tr>${r.perms.map(p => `<tr><td>${esc(p)}</td></tr>`).join("")}</table>`;
+      return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${esc(r.n)}</h5><div class="u">Request · ${esc(r.own)}</div><div class="ptabs">${T.map(t => `<button class="${t[0] === K.dtab ? "on" : ""}" data-k="gdt:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${b}</div><div class="pf"><button class="pbtn pri" data-k="gpub">Publish to store</button><button class="pbtn" data-k="grej:${id}">Reject submission</button><button class="pbtn" data-k="gclose">Close</button></div></div>`;
+    }
+    const g = AGREG.find(x => x[0] === id) || (id === "courier" && K.pub ? ["courier", "Courier Ledger", "Halcyon"] : null);
+    if (!g) { K.ag = null; K.panel = null; return ""; }
+    const T = [["det", "Details"], ["users", "Users"], ["act", "Activity"]], tab = T.some(t => t[0] === K.dtab) ? K.dtab : "det";
+    const alm = id === "alm", st = alm && K.blkd ? "Blocked" : "Available";
+    let b = "";
+    if (tab === "det") b = `<dl class="kv"><dt>Description</dt><dd>${esc(alm ? "Weather, tides and the best days to travel, from the Stormglass Guild." : id === "courier" ? AGREQ.courier.desc : id === "help" ? "Answers the household's questions about their accounts." : "A Microsoft agent that comes with Microsoft 365 Copilot.")}</dd><dt>Publisher</dt><dd>${esc(g[2])}</dd><dt>Status</dt><dd>${st}</dd></dl>`;
+    if (tab === "users") b = `<dl class="kv"><dt>Available to</dt><dd>${id === "courier" ? "Specific users or groups can install: Couriers" : "All users in the organization can install"}</dd><dt>Installed to</dt><dd>${alm ? (K.blkd ? "Nobody" : "Specific users or groups: Stables") : id === "courier" ? "Nobody yet" : "Entire organization"}</dd></dl>`;
+    if (tab === "act") b = `<dl class="kv"><dt>Active users</dt><dd>${alm ? (K.blkd ? 0 : 6) : id === "courier" ? 0 : 41}</dd><dt>Sessions</dt><dd>${alm ? 52 : id === "courier" ? 0 : 310}</dd><dt>Exceptions</dt><dd>${alm ? 14 : 0}</dd></dl>`;
+    const acts = alm && !K.blkd ? `<button class="pbtn pri" data-k="gblock">Block</button><button class="pbtn" data-k="guninst">Uninstall</button><button class="pbtn" data-k="gdel">Delete agent</button>` : alm ? `<button class="pbtn" data-k="gunb">Unblock</button>` : `<button class="pbtn" data-k="gother">Block</button>`;
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${esc(g[1])}</h5><div class="u">${esc(g[2])} · ${st}</div><div class="ptabs">${T.map(t => `<button class="${t[0] === tab ? "on" : ""}" data-k="gdt:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${b}${K.saving === "ok" && alm ? kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar') : ""}</div><div class="pf">${acts}<button class="pbtn" data-k="gclose">Close</button></div></div>`;
+  },
+  wizard() {
+    const W = K.wz; let body = "";
+    if (W.step === "aud") body = `<div class="setting"><b>Who can install Courier Ledger</b><p>Publishing makes the agent available for installation to the people you choose.</p>${kRadios("kgav", AGAV, W.av, "gav")}${W.av === "some" ? `<div style="margin:8px 0 0 24px"><button class="pbtn" data-k="gpk">Add users or groups</button>${W.grps.length ? `<div class="pchips">${W.grps.map(g => `<span class="fchip">${esc(AGRP.find(d => d[0] === g)[1])}<button class="xrm" data-k="ggrm:${g}" title="Remove">×</button></span>`).join("")}</div>` : `<p class="note" style="margin:8px 0 0">No users or groups added.</p>`}</div>` : ""}</div><p class="note">Installing it for users or groups straight away is optional. It is real, but not simulated here.</p>`;
+    if (W.step === "tpl") body = `<div class="setting"><b>Policy template</b><p>The security policies the agent gets when it is published.</p>${kRadios("kgtp", AGTPL, W.tpl, "gtp")}</div>${W.tpl === "cus" ? `<p class="note">Building a custom template is real, but not simulated here. Pick the default or the existing one.</p>` : ""}`;
+    if (W.step === "perm") body = `<div class="setting"><b>Review permissions</b><p>What Courier Ledger asks for. Grant admin consent only if it fits the agent's job.</p></div><table class="t"><tr><th>Permission</th></tr>${AGREQ.courier.perms.map(p => `<tr><td>${esc(p)}</td></tr>`).join("")}</table><p class="note">Granting admin consent is real, but not simulated here. These two read permissions match what the agent is for.</p>`;
+    if (W.step === "fin") body = `<dl class="kv"><dt>Agent</dt><dd>Courier Ledger</dd><dt>Who can install</dt><dd>${esc(AGAV.find(a => a[0] === W.av)[1])}${W.av === "some" ? ": " + esc(W.grps.map(g => AGRP.find(d => d[0] === g)[1]).join(", ")) : ""}</dd><dt>Policy template</dt><dd>${esc(AGTPL.find(t => t[0] === W.tpl)[1])}</dd></dl><p class="note">Select Back or a page on the left to change something.</p>${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}`;
+    const si = AGST.findIndex(s => s[0] === W.step);
+    K.panel = null;
+    return `<div class="crumb">Agents  ›  All agents  ›  Requests  ›  Publish to store</div><h4>Publish Courier Ledger</h4><div class="wz">${NC.seal.nav(AGST, W, "gst")}<div class="wzb">${body}<div class="tool" style="margin-top:14px;flex-wrap:wrap">${W.step === "fin" ? `<button class="pbtn pri" data-k="gpubok" ${K.saving === "busy" ? "disabled" : ""}>Publish</button>` : `<button class="pbtn pri" data-k="gnext">Next</button>`}${si ? `<button class="pbtn" data-k="gback">Back</button>` : ""}<button class="pbtn" data-k="gwcancel">Cancel</button></div></div></div>`;
+  },
+  dlg() {
+    if (K.pk === "gg") { const n = norm(K.pkq), hits = n ? AGRP.filter(d => norm(d[1] + " " + d[2]).includes(n)) : []; return `<div class="dlg"><div class="pickd"><h6>Add users or groups</h6><input id="kpkq" class="psearch" style="width:100%" placeholder="Search for a user or group" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"><div class="picks">${!n ? `<p class="note">Type a name to search.</p>` : hits.length ? hits.map(d => `<label class="pk"><input type="checkbox" data-k="ggx:${d[0]}" ${K.pkSel.includes(d[0]) ? "checked" : ""}><span><b>${esc(d[1])}</b><em>${esc(d[2])}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}".</p>`}</div><div class="row"><span class="note" style="margin:0 auto 0 0">${K.pkSel.length} selected</span><button class="pbtn" data-k="ggcancel">Cancel</button><button class="pbtn pri" data-k="ggok" ${K.pkSel.length ? "" : "disabled"}>Add</button></div></div></div>`; }
+    if (K.cx) return `<div class="dlg"><div class="pickd"><h6>Delete Weatherwise Almanac?</h6><p class="note" style="margin:0 0 8px">The agent leaves the registry. A deleted agent can be restored from the Deleted tab.</p><div class="row"><button class="pbtn" data-k="gcxno">Cancel</button><button class="pbtn pri" data-k="gcxok">Delete</button></div></div></div>`;
+    return "";
+  },
+  act(a, el) {
+    const W = K.wz;
+    if (a.startsWith("gat:")) { const t = a.slice(4); if (t === "del") { nLog("info", "The Deleted tab is real, but not simulated here. Nothing has been deleted."); return false; } K.atab = t; K.ag = null; K.menu = null; K.bp = null; K.panel = null; K.saving = null; return true; }
+    if (a.startsWith("gr:") || a.startsWith("gg:")) { K.ag = a.slice(3); K.dtab = "det"; K.menu = null; K.bp = null; K.saving = null; (K.looked[K.ag] = K.looked[K.ag] || {}).det = true; return true; }
+    if (a.startsWith("gdt:")) { K.dtab = a.slice(4); (K.looked[K.ag] = K.looked[K.ag] || {})[K.dtab] = true; return true; }
+    if (a === "gclose") { K.ag = null; K.panel = null; K.saving = null; return true; }
+    if (a.startsWith("gmenu:")) { const id = a.slice(6); K.menu = K.menu === id ? null : id; return true; }
+    if (a.startsWith("grej:")) {
+      const id = a.slice(5); K.menu = null;
+      if (id === "courier") { nLog("info", "Vigil: Quillon asked to publish Pell's agent, not to reject it. Nothing was rejected."); return true; }
+      if (!(K.looked.sieve || {}).data) { nLog("info", "Vigil: look before you change. Read all of Coin Sieve's details before you decide. Nothing was rejected."); return true; }
+      K.reqs = K.reqs.filter(x => x !== "sieve"); if (K.ag === "sieve") { K.ag = null; K.panel = null; } K.rej = true;
+      nLog("info", "Coin Sieve's submission was rejected. It is not in the store.");
+      if (K.done.includes("pub")) nSay("quillon", "Rejected? Then tell me which tab of its details showed you why.", 1200);
+      return true;
+    }
+    if (a === "gpub") {
+      if (K.ag === "sieve") return nBad("Coin Sieve reads every SharePoint site of the household, the treasury's wages ledger too. Its job needs none of that.", "Read its Data & tools tab, then Reject submission. Nothing was published.", "a_over"), true;
+      K.wz = { step: "aud", far: 0, av: null, grps: [], tpl: null }; K.saving = null; K.panel = null; return true;
+    }
+    if (a === "gblock") { if (K.done.length < 2) { nLog("info", "Vigil: nobody has asked about the Almanac yet. Finish Quillon's requests first."); return false; } K.bp = "block"; return true; }
+    if (a.startsWith("gbv:")) { K.bp = a.slice(4); return true; }
+    if (a === "gbcancel") { K.bp = null; K.saving = null; return true; }
+    if (a === "gbsave") {
+      if (K.bp === "unblock") { K.bp = null; nLog("info", "Saved. Nothing changed: the Almanac was not blocked."); return true; }
+      kSave(() => { K.blkd = true; K.bp = null; K.blk = true; nLog("info", "Weatherwise Almanac is blocked. It stays in the registry, and Unblock can undo it."); nSay("quillon", "Blocked, good. But the grooms in the stables have it installed. What happens to their copy now?", 1400); });
+      return false;
+    }
+    if (a === "gunb") { nLog("info", "Unblock is real, but Brannoc wants it blocked. Nothing changed."); return false; }
+    if (a === "gother") { nLog("info", "Vigil: Brannoc asked about the Almanac only. Leave this agent as it is."); return false; }
+    if (a === "guninst") { if (K.done.length < 2) { nLog("info", "Vigil: nobody has asked about the Almanac yet."); return false; } return nBad("Uninstall removes the Almanac only from the users you pick. Everyone else could still install it.", "Block stops it for the whole organisation. Nothing was removed.", "a_uninst"), true; }
+    if (a === "gdel") { if (K.done.length < 2) { nLog("info", "Vigil: nobody has asked about the Almanac yet."); return false; } K.cx = true; return true; }
+    if (a === "gcxno") { K.cx = false; return true; }
+    if (a === "gcxok") { K.cx = false; return nBad("Delete agent takes the Almanac out of the registry, and Brannoc said to keep it in the list in case the guild fixes it.", "Block it instead: it stays in the registry and Unblock can undo it. Nothing was deleted.", "a_del"), true; }
+    if (!W) return false;
+    if (a.startsWith("gst:")) { W.step = a.slice(4); K.saving = null; K.pmKey = null; return true; }
+    if (a.startsWith("gav:")) { W.av = a.slice(4); return true; }
+    if (a.startsWith("gtp:")) { W.tpl = a.slice(4); return true; }
+    if (a === "gpk") { K.pk = "gg"; K.pkSel = W.grps.slice(); K.pkq = ""; K.focus = "kpkq"; return true; }
+    if (a.startsWith("ggx:")) { const g = a.slice(4); K.pkSel = K.pkSel.includes(g) ? K.pkSel.filter(x => x !== g) : [...K.pkSel, g]; return true; }
+    if (a === "ggcancel") { K.pk = null; return true; }
+    if (a === "ggok") { W.grps = K.pkSel.slice(); K.pk = null; return true; }
+    if (a.startsWith("ggrm:")) { W.grps = W.grps.filter(g => g !== a.slice(5)); return true; }
+    if (a === "gwcancel") { K.wz = null; K.saving = null; return true; }
+    if (a === "gback") { W.step = AGST[AGST.findIndex(s => s[0] === W.step) - 1][0]; K.saving = null; K.pmKey = null; return true; }
+    if (a === "gnext") {
+      const i = AGST.findIndex(s => s[0] === W.step);
+      if (W.step === "aud" && !W.av) { nLog("info", "Vigil: choose who can install it first."); return true; }
+      if (W.step === "aud" && W.av === "none") { nLog("info", "Vigil: with No users, nobody could install it, the couriers neither."); return true; }
+      if (W.step === "aud" && W.av === "some" && !W.grps.length) { nLog("info", "Vigil: add a group first. No groups added means nobody can install it."); return true; }
+      if (W.step === "tpl" && !W.tpl) { nLog("info", "Vigil: pick a policy template first."); return true; }
+      if (W.step === "tpl" && W.tpl === "cus") { nLog("info", "Vigil: a custom template is real, but not simulated here. Pick the default or the existing one."); return true; }
+      W.step = AGST[i + 1][0]; W.far = Math.max(W.far, i + 1); K.pmKey = null; return true;
+    }
+    if (a === "gpubok") {
+      if (W.av === "all") return nBad("All users could then install Courier Ledger. Quillon asked for the Couriers only.", "Choose Specific users or groups can install, and add the Couriers. Nothing was published.", "a_aud"), true;
+      if (!W.grps.includes("couriers") || W.grps.length !== 1) return nBad(W.grps.includes("couriers") ? W.grps.filter(g => g !== "couriers").map(g => AGRP.find(d => d[0] === g)[1]).join(" and ") + " could install it too, and they did not ask." : W.grps.map(g => AGRP.find(d => d[0] === g)[1]).join(" and ") + " are not the couriers.", "Add the Couriers group only. Nothing was published.", "a_aud"), true;
+      kSave(() => { K.wz = null; K.pub = true; K.reqs = K.reqs.filter(x => x !== "courier"); K.atab = "reg"; K.ag = null; nLog("info", "Courier Ledger is published to the store. The Couriers can install it."); nComplete("pub"); nSay("pell", "It is in the store! The couriers are installing it now. Thank you, Keeper.", 1000); if (K.rej) nSay("quillon", "And you already turned Coin Sieve away. Tell me which tab of its details showed you why.", 2400); else nSay("quillon", "Now Tobrin's Coin Sieve. Read it closely before you decide, and tell me which tab showed you the trouble.", 2400); });
+      return false;
+    }
     return false;
   }
 };
