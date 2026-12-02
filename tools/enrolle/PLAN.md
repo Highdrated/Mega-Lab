@@ -52,6 +52,11 @@ Goal: pass MD-102. Third exam lab, after Vigil (AB-650) and Controle (SC-500). T
 - window.ENROLLE = {LESSONS, state} is for tests.
 - Test: python3 tools/enrolle/test.py plays every lesson at 1440x900, 1280x800 and 1920x1080 with right answers, a wrong answer, wrong typing, the Repair bay, themes, reload, an old save and reset. It flags page scroll, lesson-body scroll and rail scroll, and checks that the right answer is not always in the same position. It must end with ALL OK.
 
+## Sprint (the mixed game mode)
+- labs/sprint.html is built by node tools/sprint/build.js from the Vigil and Controle Pockle banks, Vigil's typed questions, Enrolle's lessons and tools/sprint/order.js (the put-in-order cards).
+- After any change to Enrolle's lessons: run node tools/sprint/build.js, then python3 tools/sprint/test.py (must end with ALL OK), and commit labs/sprint.html with the Enrolle change.
+- When a berth is finished, add one or two put-in-order cards for it to tools/sprint/order.js. Only real sequences, verified on Microsoft Learn.
+
 ## Build stages (take the top unchecked one)
 - [x] Demo: Dock 1, Berth A, Add devices to Microsoft Entra ID (8 lessons). 2 Dec 2026
 - [x] 1. Berth structure: berth picker in the left rail, one ship per berth, old saves still load. 2 Dec 2026

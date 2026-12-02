@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="drafting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint · AB-650, SC-500, MD-102</title>
+<style>
+:root{
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[data-theme="drafting"]{
+  --bg:#f3f6f9; --panel:#ffffff; --ink:#17212d; --muted:#5f6f82; --line:#d3dbe5;
+  --accent:#1f5fd1; --accent-soft:#e6eefc; --ok:#17794a; --ok-soft:#e3f4ea; --bad:#b53a3a; --bad-soft:#fbe9e9; --hot:#d9731a;
+  --grid:rgba(31,95,209,.055);
+}
+[data-theme="orbital"]{
+  --bg:#0d0f12; --panel:#14171c; --ink:#e7eaef; --muted:#8a93a2; --line:#252a33;
+  --accent:#86b6ff; --accent-soft:#18243a; --ok:#6fd3a0; --ok-soft:#14291f; --bad:#f08a8a; --bad-soft:#2e1818; --hot:#f0a35c;
+  --grid:rgba(134,182,255,.04);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5;
+  display:grid; grid-template-rows:auto auto 1fr; grid-template-columns:minmax(0,1fr); min-height:100vh;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
+.label{font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.bar{display:flex; align-items:center; gap:24px; height:52px; padding:0 20px; background:var(--panel); border-bottom:1px solid var(--line)}
+.brand{display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:.02em}
+.brand svg{width:18px; height:18px; stroke:var(--accent); fill:none; stroke-width:1.4}
+.exams{display:flex; align-items:center; gap:8px; flex:1; min-width:0; white-space:nowrap; overflow:hidden}
+.exams .label{min-width:0; overflow:hidden; text-overflow:ellipsis; padding-left:6px}
+.exams .chip{flex:none}
+.chip{font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:var(--muted); border:1px solid var(--line); padding:2px 8px; border-radius:2px}
+.chip.on{color:var(--accent); border-color:var(--accent)}
+.stats{display:flex; gap:18px; flex:none; font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap}
+.stats b{color:var(--ink); font-weight:600}
+.themes{display:flex; flex:none; border:1px solid var(--line); border-radius:2px}
+.themes button{font-family:var(--mono); font-size:11px; letter-spacing:.06em; padding:4px 9px; color:var(--muted)}
+.themes button + button{border-left:1px solid var(--line)}
+.themes button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
+.clock{height:4px; background:var(--line); overflow:hidden}
+.clock i{display:block; height:100%; width:100%; background:var(--accent); transform-origin:left; transition:transform .1s linear}
+.clock.low i{background:var(--hot)}
+main{display:flex; justify-content:center; min-height:0; padding:34px 24px 24px}
+.col{width:100%; max-width:780px; display:flex; flex-direction:column; min-height:0}
+h1{margin:6px 0 14px; font-size:30px; font-weight:600; letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lead{color:var(--muted); max-width:620px}
+.pick{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:18px 0 22px}
+.pick button{text-align:left; min-width:0; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:2px}
+.pick button .c{display:block; font-family:var(--mono); font-size:12px; letter-spacing:.08em; white-space:nowrap}
+.pick button .n{display:block; font-size:13px; line-height:1.35; color:var(--muted); min-height:36px}
+.pick button .b{display:block; font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:6px; white-space:nowrap}
+.pick button[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.pick button[aria-pressed="true"] .c{color:var(--accent)}
+.btn{font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; padding:11px 22px; border:1px solid var(--ink); border-radius:2px}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--panel)}
+.row{display:flex; align-items:center; gap:16px}
+.hud{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:18px}
+.hud .score{font-family:var(--mono); font-size:22px; font-weight:600}
+.hud .combo{font-family:var(--mono); font-size:13px; color:var(--muted)}
+.hud .combo.hot{color:var(--hot)}
+.hud .time{font-family:var(--mono); font-size:13px; color:var(--muted)}
+.card{animation:rise .18s ease-out}
+@keyframes rise{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none} *{transition:none !important}}
+.q{font-size:21px; font-weight:600; margin:8px 0 16px; line-height:1.35}
+.opts{display:grid; gap:8px}
+.opt{display:grid; grid-template-columns:28px 1fr; align-items:baseline; text-align:left; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:2px; transition:border-color .12s, background .12s}
+.opt .k{font-family:var(--mono); font-size:11px; color:var(--muted)}
+.opt:not(:disabled):hover{border-color:var(--accent)}
+.opt.ok{border-color:var(--ok); background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad); background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.flowwrap{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start}
+.flow{display:grid; gap:0}
+.slot{display:grid; grid-template-columns:28px 1fr; align-items:baseline; padding:10px 14px; border:1px dashed var(--line); border-radius:2px; min-height:46px; color:var(--muted); background:transparent}
+.slot .k{font-family:var(--mono); font-size:11px}
+.slot.set{border:1px solid var(--accent); background:var(--accent-soft); color:var(--ink)}
+.slot.fix{border:1px solid var(--ok); background:var(--ok-soft); color:var(--ink)}
+.arrow{height:18px; display:flex; justify-content:center}
+.arrow svg{width:10px; height:18px; stroke:var(--muted); fill:none; stroke-width:1.2}
+.pool{display:grid; gap:8px}
+.pool .opt.used{visibility:hidden}
+.type{width:100%; font-family:var(--mono); font-size:18px; padding:13px 16px; color:var(--ink); background:var(--panel); border:1px solid var(--ink); border-radius:2px; outline:none}
+.type:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.type.ok{border-color:var(--ok); color:var(--ok)}
+.type.bad{border-color:var(--bad)}
+.hint{font-size:13px; color:var(--muted); margin-top:8px}
+.note{margin-top:14px; padding:10px 14px; border-left:2px solid var(--line); font-size:15px; min-height:46px}
+.note.ok{border-left-color:var(--ok)}
+.note.bad{border-left-color:var(--bad)}
+.note:empty{visibility:hidden}
+.note .mono{font-family:var(--mono); font-size:14px}
+.foot{display:flex; justify-content:flex-end; margin-top:14px; min-height:40px}
+.big{font-family:var(--mono); font-size:54px; font-weight:600; line-height:1; margin:6px 0 4px}
+.facts{display:flex; gap:28px; font-family:var(--mono); font-size:13px; color:var(--muted); margin:10px 0 20px}
+.facts b{color:var(--ink)}
+.missed{display:grid; gap:0; margin:0 0 20px; border-top:1px solid var(--line)}
+.missed div{padding:9px 0; border-bottom:1px solid var(--line); font-size:14px}
+.missed .a{color:var(--ok)}
+.missed .w{color:var(--muted)}
+@media (max-width:860px){
+  .bar{gap:12px; padding:0 14px} .stats span:last-child, .themes{display:none}
+  .flowwrap{grid-template-columns:1fr} .pick{grid-template-columns:1fr 1fr} main{padding:22px 16px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 16 16"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/></svg>
+    <span>Sprint</span>
+  </div>
+  <div class="exams" id="exams"></div>
+  <div class="stats">
+    <span><b id="sBest">0</b> best</span>
+    <span><b id="sStreak">0</b> day streak</span>
+    <span><b id="sMiss">0</b> missed</span>
+  </div>
+  <div class="themes" id="themes">
+    <button data-t="drafting">Drafting</button>
+    <button data-t="orbital">Orbital</button>
+  </div>
+</header>
+<div class="clock" id="clock"><i id="clockBar"></i></div>
+<main><div class="col" id="col"></div></main>
+<script>
+const CARDS = /*CARDS*/[];
+const EXAMS = {
+  ab: {code:"AB-650", name:"Administering Microsoft 365 and AI Services"},
+  sc: {code:"SC-500", name:"Security Controls for Cloud and AI"},
+  md: {code:"MD-102", name:"Endpoint Administrator"}
+};
+const RUN = 90, POINTS = {mc:10, order:20, type:20};
+const KEY = "sprint.v1";
+const fresh = () => ({best:{all:0, ab:0, sc:0, md:0}, miss:[], streak:0, lastDay:"", runs:0, theme:"drafting", pick:"all"});
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw){ const o = JSON.parse(raw); S = Object.assign(fresh(), o); S.best = Object.assign(fresh().best, o.best || {}); } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const norm = s => s.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+const dayKey = d => d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ans = c => Array.isArray(c.a) ? c.a[0] : c.a;
+const fits = (c, v) => (Array.isArray(c.a) ? c.a : [c.a]).some(a => norm(a) === norm(v));
+const ARROW = '<svg viewBox="0 0 10 18"><path d="M5 1v14M1.5 11.5L5 15.5l3.5-4"/></svg>';
+
+let G = null, timer = null, onKey = null;
+
+function touchStreak(){
+  const now = new Date(), today = dayKey(now);
+  if (S.lastDay === today) return;
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  S.streak = S.lastDay === dayKey(y) ? S.streak + 1 : 1;
+  S.lastDay = today;
+}
+
+function chrome(card){
+  document.documentElement.dataset.theme = S.theme;
+  document.querySelectorAll("#themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === S.theme));
+  $("sBest").textContent = S.best[S.pick] || 0;
+  $("sStreak").textContent = S.streak;
+  $("sMiss").textContent = S.miss.filter(id => CARDS.some(c => c.id === id)).length;
+  const ex = $("exams"); ex.innerHTML = "";
+  Object.keys(EXAMS).forEach(x => {
+    const on = card ? card.x === x : (S.pick === "all" || S.pick === x);
+    ex.appendChild(el("span", "chip" + (on ? " on" : ""), "EXAM " + EXAMS[x].code));
+  });
+  if (card) ex.appendChild(el("span", "label", EXAMS[card.x].name));
+  const left = G ? Math.min(1, Math.max(0, G.t) / RUN) : 1;
+  $("clockBar").style.transform = "scaleX(" + left + ")";
+  $("clock").classList.toggle("low", !!G && G.t <= 15);
+}
+
+function home(){
+  G = null; clearInterval(timer); onKey = e => { if (e.key === "Enter") start(); };
+  const col = $("col"); col.innerHTML = "";
+  col.appendChild(el("div", "label", "90 seconds · three exams · one score"));
+  col.appendChild(el("h1", "", "Sprint"));
+  col.appendChild(el("p", "lead", "Answer as many cards as you can before the clock runs out. Pick an answer, put steps in order, or type the command. The clock stops while you read what you got wrong."));
+  const pick = el("div", "pick");
+  [["all", "ALL THREE", "Mixed run"]].concat(Object.keys(EXAMS).map(x => [x, "EXAM " + EXAMS[x].code, EXAMS[x].name])).forEach(([id, c, n]) => {
+    const b = el("button");
+    b.dataset.pick = id; b.setAttribute("aria-pressed", S.pick === id);
+    b.title = n; b.appendChild(el("span", "c", c)); b.appendChild(el("span", "n", n));
+    b.appendChild(el("span", "b", "best " + (S.best[id] || 0) + " · " + CARDS.filter(k => id === "all" || k.x === id).length + " cards"));
+    b.onclick = () => { S.pick = id; save(); home(); };
+    pick.appendChild(b);
+  });
+  col.appendChild(pick);
+  const row = el("div", "row");
+  const go = el("button", "btn primary", "Start run"); go.id = "bStart"; go.onclick = start;
+  row.appendChild(go); row.appendChild(el("span", "label", "or press Enter"));
+  col.appendChild(row);
+  chrome();
+}
+
+function start(){
+  G = {t:RUN, score:0, combo:0, top:0, right:0, total:0, used:new Set(), missed:[], paused:false, card:null};
+  clearInterval(timer);
+  timer = setInterval(() => { if (!G || G.paused) return; G.t -= 0.1; if (G.t <= 0) finish(); else chrome(G.card); }, 100);
+  next();
+}
+
+function draw(){
+  const pool = CARDS.filter(c => (S.pick === "all" || c.x === S.pick) && !G.used.has(c.id));
+  if (!pool.length){ G.used.clear(); return draw(); }
+  const missed = pool.filter(c => S.miss.includes(c.id));
+  if (missed.length && Math.random() < 0.4) return missed[Math.floor(Math.random() * missed.length)];
+  const r = Math.random(), want = r < 0.62 ? "mc" : r < 0.82 ? "order" : "type";
+  const typed = pool.filter(c => c.t === want);
+  const from = typed.length ? typed : pool;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
+function next(card){
+  if (!G) return;
+  G.paused = false;
+  G.card = card || draw();
+  G.used.add(G.card.id);
+  show(G.card);
+}
+
+function hud(col){
+  const h = el("div", "hud");
+  h.appendChild(el("span", "score", String(G.score)));
+  const c = el("span", "combo" + (G.combo >= 3 ? " hot" : ""), G.combo > 1 ? "combo x" + Math.min(G.combo, 5) : "combo x1");
+  h.appendChild(c);
+  h.appendChild(el("span", "time", Math.ceil(Math.max(0, G.t)) + " s"));
+  col.appendChild(h);
+}
+
+function resolve(card, ok, note, text){
+  G.total++; G.paused = true;
+  if (ok){
+    G.combo++; G.top = Math.max(G.top, G.combo); G.right++;
+    G.score += POINTS[card.t] * Math.min(G.combo, 5);
+    S.miss = S.miss.filter(id => id !== card.id);
+    note.className = "note ok"; note.textContent = card.why;
+  } else {
+    G.combo = 0;
+    if (!S.miss.includes(card.id)) S.miss.push(card.id);
+    G.missed.push(card);
+    note.className = "note bad"; note.textContent = text + " " + card.why;
+  }
+  save();
+  const col = $("col"), old = col.querySelector(".hud"), tmp = el("div"); hud(tmp); col.replaceChild(tmp.firstChild, old);
+  chrome(card);
+  const foot = col.querySelector(".foot");
+  if (ok){
+    onKey = null;
+    setTimeout(() => { if (G && G.card === card) next(); }, 550);
+  } else {
+    const b = el("button", "btn primary", "Next card"); b.id = "bNext"; b.onclick = () => next();
+    foot.appendChild(b); foot.appendChild(document.createTextNode(""));
+    setTimeout(() => { onKey = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); next(); } }; b.focus(); }, 150);
+  }
+}
+
+function show(card){
+  const col = $("col"); col.innerHTML = "";
+  hud(col);
+  const box = el("div", "card");
+  box.appendChild(el("div", "label", card.t === "mc" ? "Pick one · keys 1 to 4" : card.t === "order" ? "Put in order · click or keys 1 to " + card.s.length : "Type it · it checks as you type"));
+  box.appendChild(el("p", "q", card.q));
+  const note = el("div", "note"), foot = el("div", "foot");
+  let done = false;
+
+  if (card.t === "mc"){
+    const opts = el("div", "opts"), order = shuffle(card.o.map((t,i) => i));
+    const btns = order.map((oi, n) => {
+      const b = el("button", "opt");
+      b.appendChild(el("span", "k", String(n + 1))); b.appendChild(el("span", "", card.o[oi]));
+      b.dataset.right = oi === card.a ? "1" : "0";
+      b.onclick = () => {
+        if (done) return; done = true;
+        btns.forEach(x => { x.disabled = true; if (x.dataset.right === "1") x.classList.add("ok"); });
+        if (oi !== card.a) b.classList.add("bad");
+        resolve(card, oi === card.a, note, "The answer is: " + card.o[card.a] + ".");
+      };
+      opts.appendChild(b); return b;
+    });
+    box.appendChild(opts);
+    onKey = e => { const n = +e.key; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
+  }
+
+  if (card.t === "order"){
+    const wrap = el("div", "flowwrap"), flow = el("div", "flow"), pool = el("div", "pool");
+    const slots = card.s.map((t, i) => {
+      if (i){ const a = el("div", "arrow"); a.innerHTML = ARROW; flow.appendChild(a); }
+      const s = el("div", "slot"); s.appendChild(el("span", "k", String(i + 1))); s.appendChild(el("span", "", ""));
+      flow.appendChild(s); return s;
+    });
+    let pos = 0;
+    const order = shuffle(card.s.map((t,i) => i));
+    const btns = order.map((si, n) => {
+      const b = el("button", "opt");
+      b.appendChild(el("span", "k", String(n + 1))); b.appendChild(el("span", "", card.s[si]));
+      b.dataset.step = si;
+      b.onclick = () => {
+        if (done || b.classList.contains("used")) return;
+        if (si === pos){
+          slots[pos].classList.add("set"); slots[pos].lastChild.textContent = card.s[si];
+          b.classList.add("used"); b.disabled = true; pos++;
+          if (pos === card.s.length){ done = true; resolve(card, true, note, ""); }
+        } else {
+          done = true; b.classList.add("bad");
+          btns.forEach(x => x.disabled = true);
+          slots.forEach((s, i) => { if (i >= pos){ s.classList.add("fix"); s.lastChild.textContent = card.s[i]; } });
+          resolve(card, false, note, "Step " + (pos + 1) + " is: " + card.s[pos] + ".");
+        }
+      };
+      pool.appendChild(b); return b;
+    });
+    wrap.appendChild(flow); wrap.appendChild(pool); box.appendChild(wrap);
+    onKey = e => { const n = +e.key; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
+  }
+
+  if (card.t === "type"){
+    const input = el("input", "type");
+    input.id = "typeIn"; input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("autocapitalize", "off");
+    const fail = () => { if (done) return; done = true; input.disabled = true; input.classList.add("bad"); resolve(card, false, note, "It is: " + ans(card) + "."); };
+    input.oninput = () => {
+      if (done) return;
+      if (fits(card, input.value)){ done = true; input.disabled = true; input.classList.add("ok"); resolve(card, true, note, ""); }
+    };
+    input.onkeydown = e => { if (e.key === "Enter" && !done){ e.preventDefault(); e.stopPropagation(); fail(); } };
+    box.appendChild(input);
+    box.appendChild(el("div", "hint", "Capital letters do not matter. Press Enter to give up on this card."));
+    onKey = null;
+    setTimeout(() => input.focus(), 0);
+  }
+
+  box.appendChild(note); box.appendChild(foot);
+  col.appendChild(box);
+  chrome(card);
+}
+
+function finish(){
+  clearInterval(timer);
+  const g = G; G = null;
+  touchStreak(); S.runs++;
+  const record = g.score > (S.best[S.pick] || 0);
+  if (record) S.best[S.pick] = g.score;
+  save();
+  const col = $("col"); col.innerHTML = "";
+  col.appendChild(el("div", "label", record ? "New best · " + (S.pick === "all" ? "all three" : EXAMS[S.pick].code) : "Run over · " + (S.pick === "all" ? "all three" : EXAMS[S.pick].code)));
+  col.appendChild(el("div", "big", String(g.score)));
+  const f = el("div", "facts");
+  [["right", g.right + " of " + g.total], ["longest combo", "x" + g.top], ["best", String(S.best[S.pick])]].forEach(([k, v]) => { const s = el("span", "", k + " "); s.appendChild(el("b", "", v)); f.appendChild(s); });
+  col.appendChild(f);
+  if (g.missed.length){
+    col.appendChild(el("div", "label", "Missed this run · they come back first next time"));
+    const m = el("div", "missed");
+    g.missed.slice(-4).forEach(c => {
+      const d = el("div");
+      d.appendChild(el("span", "", c.q + " "));
+      d.appendChild(el("span", "a", c.t === "mc" ? c.o[c.a] : c.t === "type" ? ans(c) : c.s.join(" > ")));
+      m.appendChild(d);
+    });
+    col.appendChild(m);
+  } else if (g.total){
+    col.appendChild(el("p", "lead", "Nothing missed. Clean run."));
+  }
+  const row = el("div", "row");
+  const again = el("button", "btn primary", "Run again"); again.id = "bAgain"; again.onclick = start;
+  const back = el("button", "btn", "Change exam"); back.id = "bHome"; back.onclick = home;
+  row.appendChild(again); row.appendChild(back);
+  col.appendChild(row);
+  chrome();
+  onKey = null;
+  setTimeout(() => { onKey = e => { if (e.key === "Enter") start(); }; }, 600);
+}
+
+document.addEventListener("keydown", e => { if (onKey && e.target.tagName !== "INPUT") onKey(e); });
+$("themes").onclick = e => { const t = e.target.dataset.t; if (t){ S.theme = t; save(); chrome(G && G.card); } };
+
+window.SPRINT = {CARDS, state: () => S, game: () => G, play: id => next(CARDS.find(c => c.id === id)), burn: s => { if (G) G.t -= s; }};
+home();
+</script>
+</body>
+</html>

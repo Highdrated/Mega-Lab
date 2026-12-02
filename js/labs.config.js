@@ -220,6 +220,16 @@ const LABS_CONFIG = [
     glyph: '<path d="M1.5 8l9-3.5L14.5 8l-4 3.5z"/><path d="M5 6.6L3.5 3h3M5 9.4L3.5 13h3"/>'
   },
   {
+    id: "sprint",
+    name: "Sprint",
+    tag: "Exam Prep",
+    sub: "all three exams · 90 seconds",
+    path: "labs/sprint.html",
+    ring: "ring-mid",
+    angle: -35,
+    glyph: '<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/>'
+  },
+  {
     id: "codex",
     name: "Codex",
     tag: "Reference",
