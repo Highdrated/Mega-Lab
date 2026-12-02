@@ -160,6 +160,13 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
 
+### 2026-12-02, daytime (asked by Kaatje)
+
+- Junos Lab: the blurry corridor backdrop behind the start screen is gone (she prefers the old dark screen); the image is deleted and the queue item says not to bring it back. The start card has one new line at the top: "Want contracts? Play Junle." with a link to the Junle room.
+- Junle room: the ticket board is now the Contract board, also reachable as "Contracts" on the desk screen and by clicking the pile when it is clear. It shows the rank, crowns, a bar to the next rank and the daily contract. Each ticket row says what it teaches. After ticket 012 she picks her own contracts from four tiers that open by rank: I Ports and VLANs (from the start), II Trunks and moves (Cable Squire, 120), III Port watch (Warden of Ports, 300), IV Faults and rescue (Keeper of VLANs, 600).
+- Junle room: the first contract closed each day pays double and counts a day streak. From Warden of Ports on, new contracts are seasoned: the ticket screen shows only the step, the idle hint stays off, and a contract closed within its par time (1 minute plus 90 seconds a step) with no hints pays half its pay on top. Asking Junie, the field manual chips or the console aid ends that bonus.
+- Save shape: everything new lives in `x.car` (old saves load with an empty one). Desk list rows are a little tighter so all nine fit. CACHE workshop-v151, Junos Lab 3.30.11 (junoslab-v61).
+
 ### 2026-12-02
 
 Checked

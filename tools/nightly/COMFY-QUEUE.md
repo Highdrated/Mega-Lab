@@ -133,7 +133,7 @@ Kaatje approved all 35 to go live on 26 Nov 2026. Where the result differs from 
 - positive: a quiet night watch room at the top of a stone tower, rows of softly glowing network racks built into carved alcoves like bookshelves, thin green status lights and a few amber ones, cables running in neat bundles along the vaulted ceiling, a large dark empty area in the centre for a card, moonlight through one narrow window, painterly fantasy illustration, soft brushwork, semi-realistic, near-black and deep teal palette with green and amber accents, very low contrast
 - negative: text, letters, logo, watermark, people, faces, real brand marks, neon, harsh contrast, photo, clutter, bright centre
 - placing: would sit under the front door card as the background of `#resume` in `labs/junos-lab/css/` (line with `#resume{position:fixed;inset:0;...}`), darkened so the card stays readable; not wired, look change.
-- status: done (placed 26 Nov 2026, approved by Kaatje to go live)
+- status: removed 2 Dec 2026 at her request (she prefers the old dark start screen over the blurry backdrop). Do not queue a backdrop for this screen again.
 
 ## 2026-11-20-10 · Codex · volume header strips (set of 10, needs her yes first)
 - file: `labs/img/codex/vol-junos.webp`, `vol-python.webp`, `vol-web.webp`, `vol-js.webp`, `vol-php.webp`, `vol-git.webp`, `vol-shell.webp`, `vol-sql.webp`, `vol-hexle.webp`, `vol-passle.webp`

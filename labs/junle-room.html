@@ -330,7 +330,7 @@ svg.dia .dr { font-family: var(--read); }
 .home .hh b { color: var(--dim); font-weight: 400; }
 .home .greet { margin: 3.4cqh 0 3cqh; font-size: 2.3cqw; color: var(--ink); letter-spacing: .05cqw; }
 .list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.row { display: grid; grid-template-columns: 17cqw 1fr auto; align-items: baseline; gap: 2cqw; text-align: left; padding: 1.55cqh .4cqw; border-top: 1px solid #1c1b18; transition: background .2s; }
+.row { display: grid; grid-template-columns: 17cqw 1fr auto; align-items: baseline; gap: 2cqw; text-align: left; padding: .95cqh .4cqw; border-top: 1px solid #1c1b18; transition: background .2s; }
 .row:last-child { border-bottom: 1px solid #1c1b18; }
 .row .n { letter-spacing: .32cqw; font-size: 1.5cqw; color: var(--ink); text-transform: uppercase; transition: color .2s; }
 .row .d { color: var(--dim); font-size: 1.5cqw; }
@@ -536,6 +536,24 @@ body.fx-enter .spill { filter: none; }
 .tb-act button:hover:not(:disabled) { background: rgba(224, 168, 62, .1); }
 .tb-act button:disabled { border-color: #2c2f33; color: var(--faint); cursor: default; }
 .tb-act p { font-family: var(--read); font-size: 13.5px; line-height: 1.5; color: var(--dim); margin-top: 8px; }
+.cb-rank { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; }
+.cb-rank b { display: block; font-family: var(--read); font-weight: 400; font-size: 20px; color: var(--amber); }
+.cb-rank span { font-size: 12px; color: var(--dim); }
+.cb-daily { font-size: 10.5px !important; letter-spacing: .16em; text-transform: uppercase; color: var(--amber) !important; white-space: nowrap; }
+.cb-daily.ok { color: var(--faint) !important; }
+.cb-bar { height: 3px; margin: 10px 0 4px; background: #1d2023; border-radius: 2px; overflow: hidden; }
+.cb-bar i { display: block; height: 100%; background: var(--amber); }
+.cb-h { margin: 22px 0 10px; padding-top: 14px; border-top: 1px solid #23262a; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+.cb-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid #1d2023; border-radius: 5px; margin-bottom: 6px; }
+.cb-row.off { opacity: .45; }
+.cb-num { font-family: var(--read); color: var(--amber); font-size: 14px; }
+.cb-name { font-family: var(--read); font-size: 16px; }
+.cb-name i { display: block; font-style: normal; font-size: 12.5px; color: var(--faint); margin-top: 2px; }
+.cb-r { font-size: 12px; color: var(--dim); white-space: nowrap; }
+.cb-take { padding: 6px 14px; border: 1px solid rgba(224, 168, 62, .5); border-radius: 4px; color: var(--amber); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.cb-take:hover:not(:disabled) { background: rgba(224, 168, 62, .1); }
+.cb-take:disabled { border-color: #2c2f33; color: var(--faint); cursor: default; }
+.cb-note { font-family: var(--read); font-size: 13.5px; line-height: 1.5; color: var(--dim); margin-top: 8px; }
 .tb-act.help { padding-top: 14px; border-top: 1px solid #1d2023; }
 .tb-act.help button { border-color: rgba(159, 220, 192, .45); color: #9fdcc0; text-transform: none; letter-spacing: .02em; font-size: 13.5px; }
 .tb-act.help button:hover { background: rgba(159, 220, 192, .08); }
@@ -641,6 +659,7 @@ body.v-focus .pbody { opacity: .22; }
         <div class="greet" id="h-greet"></div>
         <div class="list">
           <button class="row con" data-app="console" id="h-conrow"><span class="n">Console</span><span class="d" id="h-con">acc-sw-01 in rack R1</span><span class="m" id="h-conm">no cable</span></button>
+          <button class="row" data-app="contracts"><span class="n">Contracts</span><span class="d">your rank, the daily contract, pick your next job</span><span class="m" id="h-car"></span></button>
           <button class="row" data-app="terminal"><span class="n">Terminal</span><span class="d">command drills, day zero to rescue</span><span class="m" id="h-rev"></span></button>
           <button class="row" data-app="rehearse"><span class="n">Rehearse</span><span class="d">your mistakes and hints, redone</span><span class="m" id="h-reh"></span></button>
           <button class="row" data-app="track"><span class="n">Track</span><span class="d">your guided path</span><span class="m"></span></button>
@@ -689,7 +708,7 @@ body.v-focus .pbody { opacity: .22; }
 
 <div class="hint" id="hint"></div>
 <button class="stuck" id="stuck" hidden title="Ask Junie for a nudge (F1)">Stuck? <b>Ask Junie</b><i>F1</i></button>
-<div class="tboard" id="tboard"><div class="tb-card"><div class="tb-h"><span>Ticket board</span><button id="tb-x">close</button></div><div id="tb-body"></div></div></div>
+<div class="tboard" id="tboard"><div class="tb-card"><div class="tb-h"><span>Contract board</span><button id="tb-x">close</button></div><div id="tb-body"></div></div></div>
 <button class="toolsh" id="toolsh" title="Show controls" aria-label="Show controls"><i></i><i></i><i></i></button>
 <div class="tools" id="tools">
   <button class="fs" id="t-learn" title="Learning mode: Briefing (learn first) or Guided (hints while you work)">Brief</button>
@@ -1065,7 +1084,7 @@ const utc = (t) => new Date(t).toISOString().slice(0, 19).replace("T", " ") + " 
 function fresh() {
   seq = 0;
   const f = cfgFromSet(FACTORY);
-  return { active: f, cand: clone(f), commits: [clone(f)], sess: "login", pw: null, plugged: null, seenCli: false, log: [], edit: [], rescue: false, ctimes: [BOOT_T], met: {}, tk: 0, tkStart: 0, links: {}, ran: {}, cwho: [], estk: [], pendingPlain: null, crowns: 0, pile: [], jobs: [], devs: {}, rescueAt: 0, seenAt: Date.now() };
+  return { active: f, cand: clone(f), commits: [clone(f)], sess: "login", pw: null, plugged: null, seenCli: false, log: [], edit: [], rescue: false, ctimes: [BOOT_T], met: {}, tk: 0, tkStart: 0, links: {}, ran: {}, cwho: [], estk: [], pendingPlain: null, crowns: 0, pile: [], jobs: [], devs: {}, rescueAt: 0, seenAt: Date.now(), car: {} };
 }
 function load() {
   try {
@@ -1075,7 +1094,7 @@ function load() {
       const x = raw.x || {};
       const dd = (d) => Object.assign({}, d, { active: deser(d.active), cand: deser(d.cand), commits: d.commits.map(deser) });
       o.fleet = {}; for (const [id, d] of Object.entries(x.fleet || {})) o.fleet[id] = dd(d);
-      Object.assign(o, { at: x.at || "home", term: x.term || "con", conS: x.conS || null, lapS: x.lapS || null, hops: x.hops || [], user: x.user || null, upw: x.upw || {}, pendingUpw: x.pendingUpw || null, cfm: x.cfm || null, cfmOk: x.cfmOk || 0, storyN: x.storyN || 6, jobsOld: x.jobsOld || [] });
+      Object.assign(o, { at: x.at || "home", term: x.term || "con", conS: x.conS || null, lapS: x.lapS || null, hops: x.hops || [], user: x.user || null, upw: x.upw || {}, pendingUpw: x.pendingUpw || null, cfm: x.cfm || null, cfmOk: x.cfmOk || 0, storyN: x.storyN || 6, jobsOld: x.jobsOld || [], car: x.car || {} });
       if (x.sess) o.sess = x.sess;
       return o;
     }
@@ -1086,7 +1105,7 @@ function save() {
   try {
     const sd = (d) => Object.assign({}, d, { active: ser(d.active), cand: ser(d.cand), commits: d.commits.slice(-12).map(ser), ctimes: d.ctimes.slice(-12) });
     const fl = {}; for (const [id, d] of Object.entries(st.fleet || {})) fl[id] = sd(d);
-    const x = { at: st.at || "home", term: st.term || "con", fleet: fl, conS: st.conS || null, lapS: st.lapS || null, hops: st.hops || [], user: st.user || null, upw: st.upw || {}, pendingUpw: st.pendingUpw || null, cfm: st.cfm || null, cfmOk: st.cfmOk || 0, storyN: STORY_N, jobsOld: st.jobsOld || [], sess: st.sess === "spw" && st.sshTo ? st.sshTo.prev : null };
+    const x = { at: st.at || "home", term: st.term || "con", fleet: fl, conS: st.conS || null, lapS: st.lapS || null, hops: st.hops || [], user: st.user || null, upw: st.upw || {}, pendingUpw: st.pendingUpw || null, cfm: st.cfm || null, cfmOk: st.cfmOk || 0, storyN: STORY_N, jobsOld: st.jobsOld || [], car: st.car || {}, sess: st.sess === "spw" && st.sshTo ? st.sshTo.prev : null };
     localStorage.setItem(SAVE, JSON.stringify({ v: 1, active: ser(st.active), cand: ser(st.cand), commits: st.commits.slice(-12).map(ser), sess: ["pw1", "pw2", "exitq", "delq", "pass", "rebootq", "zeroq"].includes(st.sess) ? (st.sess === "pass" ? "login" : ["rebootq", "zeroq"].includes(st.sess) ? "oper" : "conf") : st.sess, rescue: st.rescue, ctimes: st.ctimes.slice(-12), boot: BOOT_T, met: st.met || {}, lore: st.lore || { right: 0, seen: [] }, typed: (st.typed || []).slice(-200), tk: st.tk || 0, tkStart: st.tkStart || 0, links: st.links || {}, ran: st.ran || {}, cwho: st.cwho || [], estk: st.estk || [], pendingPlain: st.pendingPlain || null, crowns: st.crowns || 0, pile: st.pile || [], jobs: st.jobs || [], devs: st.devs || {}, rescueAt: st.rescueAt || 0, seenAt: Date.now(), order: st.order || null, tks: st.tks || {}, x, pw: st.pw, plugged: st.plugged, seenCli: st.seenCli, log: st.log.slice(-160), edit: st.edit }));
   } catch (e) {}
 }
@@ -2294,6 +2313,34 @@ const SITES = [
 ];
 const RANKS = [[0, "Apprentice of the Rack"], [120, "Cable Squire"], [300, "Warden of Ports"], [600, "Keeper of VLANs"], [1000, "Master of the Ledger"], [1600, "Archmage of the Core"]];
 const rankOf = (c) => RANKS.filter((r) => c >= r[0]).pop()[1];
+const rankIx = (c) => RANKS.filter((r) => c >= r[0]).length - 1;
+const CAREER = [
+  { k: "ports", n: "Ports and VLANs", teach: "new VLANs, access ports and labels", tpl: ["site", "extra"], at: 0 },
+  { k: "trunks", n: "Trunks and moves", teach: "trunk members, moving a device, delete", tpl: ["carry", "move"], at: 120 },
+  { k: "guard", n: "Port watch", teach: "show interfaces terse, disable, a note on the port", tpl: ["rogue"], at: 300 },
+  { k: "fixes", n: "Faults and rescue", teach: "commit history, rollback, the rescue config", tpl: ["fault", "rescue"], at: 600 }
+];
+const SKILL = {
+  "001": "day zero: console, root, a VLAN, an access port", "002": "trunks and LLDP", "003": "finding an open port, disable, rescue config",
+  "004": "a guest access port and show vlans", "005": "a camera VLAN and the MAC table", "006": "commit history and rollback",
+  "007": "a management address, a default route and SSH", "008": "morning rounds: alarms, uptime, ports, logs", "009": "a new site from scratch",
+  "010": "hardening: root login, NTP, syslog, banner, commit confirmed", "011": "tracing a device by its MAC address", "012": "a trunk between two switches",
+  site: "a new VLAN and an access port", extra: "an access port in an existing VLAN", carry: "adding a VLAN to a trunk", move: "moving a device, delete interfaces",
+  rogue: "show interfaces terse and disable", fault: "show system commit and rollback", rescue: "the rescue configuration"
+};
+const SEASONED = 300;
+const today = () => new Date().toDateString();
+const car = () => (st.car = st.car || {});
+const seasoned = (T) => !!(T && T.job && T.job.lvl >= 2);
+const helped = (T) => !!(T && car().help && car().help[T.id]);
+function usedHelp() {
+  const T = st.tk < TICKETS.length ? curTicket() : null;
+  if (!T || !T.job) return;
+  const c = car(); c.help = c.help || {};
+  if (!c.help[T.id] && seasoned(T)) toast("Hint taken. This contract pays no speed bonus now.");
+  c.help[T.id] = true;
+}
+const parMs = (T) => (60 + 90 * T.steps.length) * 1000;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const pn = (n) => "ge-0/0/" + n;
 const acc2 = (n, v) => [`set interfaces ${pn(n)} unit 0 family ethernet-switching interface-mode access`, `set interfaces ${pn(n)} unit 0 family ethernet-switching vlan members ${v}`];
@@ -2311,9 +2358,9 @@ function freePorts() {
 }
 function devPorts() { return Object.entries(st.devs || {}).filter(([n, d]) => isAcc(+n, d.v) && (st.links || {})[pn(n)]).map(([n, d]) => ({ n: +n, ...d })); }
 function freeId() { const used = vlansOf(st.active).map((x) => x.id); for (let i = 40; i < 200; i += 10) if (!used.includes(i)) return i; return 201; }
-function genJob() {
+function genJob(only) {
   const free = freePorts(), vl = vlansOf(st.active).map((x) => x.name), last = (st.jobs || []).slice(-1)[0];
-  const opts = [];
+  let opts = [];
   const newSites = SITES.filter((s) => !vl.includes(s.v));
   const oldSites = SITES.filter((s) => vl.includes(s.v));
   if (newSites.length && free.length) opts.push(["site", 5]);
@@ -2326,7 +2373,8 @@ function genJob() {
   if (dp.length) opts.push(["fault", 3]);
   if (dp.length && free.length) opts.push(["move", 2]);
   if ((st.commits || []).length && (st.ctimes || []).filter((t) => t > (st.rescueAt || 0)).length >= 4) opts.push(["rescue", 2]);
-  const pool = opts.filter((o) => !last || o[0] !== last.tpl || opts.length === 1);
+  if (only) opts = opts.filter((o) => only.includes(o[0]));
+  const pool = only ? opts : opts.filter((o) => !last || o[0] !== last.tpl || opts.length === 1);
   if (!pool.length) return null;
   let r = Math.random() * pool.reduce((a, o) => a + o[1], 0), tpl = pool[0][0];
   for (const o of pool) { r -= o[1]; if (r <= 0) { tpl = o[0]; break; } }
@@ -2340,7 +2388,7 @@ function genJob() {
   else if (tpl === "fault") { const d = pick(dp); const wrong = pick(vl.filter((x) => x !== d.v && x !== "default")) || "guest"; Object.assign(p, { port: d.n, v: d.v, dev: d.dev, wrong, manual: Math.random() < .5 }); giver = (SITES.find((s) => s.v === d.v) || {}).who || "veylin"; }
   else if (tpl === "move") { const d = pick(dp); Object.assign(p, { from: d.n, v: d.v, dev: d.dev }); giver = pick(["odile", "ulric"]); }
   else if (tpl === "rescue") giver = "brann";
-  return { id, tpl, giver, p, at: (st.pile && st.pile[0]) || Date.now() };
+  return { id, tpl, giver, p, at: (st.pile && st.pile[0]) || Date.now(), lvl: (st.crowns || 0) >= SEASONED ? 2 : 1 };
 }
 function buildJob(j) {
   const p = j.p, P = pn(p.port);
@@ -2435,10 +2483,28 @@ function jobClosed(T) {
   if (j.tpl === "move") { delete st.devs[j.p.from]; st.devs[j.p.port] = { dev: j.p.dev, v: j.p.v }; }
 }
 function payOut(T) {
-  const before = rankOf(st.crowns || 0);
-  st.crowns = (st.crowns || 0) + (T.pay || 40);
+  const before = rankOf(st.crowns || 0), c = car(), base = T.pay || 40;
+  let pay = base;
+  const bits = [];
+  if (c.day !== today()) {
+    const y = new Date(Date.now() - 864e5).toDateString();
+    c.streak = c.day === y ? (c.streak || 0) + 1 : 1;
+    c.day = today();
+    pay += base;
+    bits.push(`daily x2, streak ${c.streak}`);
+  }
+  if (T.job) {
+    c.done = c.done || {};
+    c.done[T.job.tpl] = (c.done[T.job.tpl] || 0) + 1;
+    const took = Date.now() - ((st.tks && st.tks[T.id]) || st.tkStart || Date.now());
+    if (!helped(T) && took > 0 && took <= parMs(T)) { const b = Math.ceil(base / 2); pay += b; c.fast = (c.fast || 0) + 1; bits.push(`fast +${b}`); }
+    if (c.help) delete c.help[T.id];
+  }
+  st.crowns = (st.crowns || 0) + pay;
   const after = rankOf(st.crowns);
-  setTimeout(() => toast(after !== before ? `+${T.pay || 40} crowns · new rank: ${after}` : `+${T.pay || 40} crowns`), 400);
+  const extra = bits.length ? ` (${bits.join(", ")})` : "";
+  setTimeout(() => toast(after !== before ? `+${pay} crowns${extra} · new rank: ${after}` : `+${pay} crowns${extra}`), 400);
+  if (after !== before && (st.crowns >= SEASONED) && (st.crowns - pay < SEASONED)) setTimeout(() => toast("You are seasoned now. New contracts come without notes, and fast clean work pays a bonus."), 4600);
   if (after !== before) setTimeout(() => { junie("cheer", 4000); SFX.ok(); }, 600);
 }
 function storyDone() { return (st.tk || 0) >= STORY_N; }
@@ -2500,7 +2566,7 @@ function renderTicket0() {
   const T = curTicket();
   if (st.tk >= TICKETS.length) {
     const pl = (st.pile || []).length;
-    $("#ticket").innerHTML = `<h4><span>LEDGER</span><span>${pl ? "PILE " + pl : "PILE CLEAR"}</span></h4><div class="st-title done-msg">${pl ? "Tickets are waiting on your pile." : "Your pile is clear."}</div><div class="st-why">${pl ? "Click the pile on the desk, or wait: whoever left the top one will come by." : "The castle keeps breaking things. New tickets land on the pile through the day, and more pile up while you are away."}</div><div class="st-why rk">${esc(rankOf(st.crowns || 0))} · ${st.crowns || 0} crowns</div>`;
+    $("#ticket").innerHTML = `<h4><span>LEDGER</span><span>${pl ? "PILE " + pl : "PILE CLEAR"}</span></h4><div class="st-title done-msg">${pl ? "Tickets are waiting on your pile." : "Your pile is clear."}</div><div class="st-why">${pl ? "Click the pile on the desk, or wait: whoever left the top one will come by." : "Open the ticket board on the small screen and pick your next contract."}</div><div class="st-why rk">${esc(rankOf(st.crowns || 0))} · ${st.crowns || 0} crowns</div>`;
     nocI = 0; renderNoc();
     return;
   }
@@ -2516,6 +2582,9 @@ function renderTicket0() {
   const dots = '<div class="dots">' + TASKS.map((x, i) => `<i class="${done[i] ? "d" : x === cur ? "c" : ""}"></i>`).join("") + "</div>";
   if (!cur) {
     el.innerHTML = `<h4><span>TICKET ${T.id}</span><span>CLOSED</span></h4><div class="st-title done-msg">${T.title.toLowerCase()} done.</div><div class="st-why">${esc(T.done)}</div>${dots}`;
+  } else if (seasoned(T) && !helped(T)) {
+    const left = Math.max(0, Math.ceil((parMs(T) - (Date.now() - ((st.tks && st.tks[T.id]) || st.tkStart || Date.now()))) / 60000));
+    el.innerHTML = `<h4><span>CONTRACT ${T.id} · ${T.title}</span><span>${n}/${TASKS.length}</span></h4><div class="st-title">${cur.t}</div><div class="st-why">Seasoned contract: no notes. ${left ? `Close it within about ${left} min for the speed bonus.` : "The speed bonus has run out."} F1 asks Junie, but then the bonus is gone.</div>${dots}`;
   } else if (learn === "brief" && briefFor(T)) {
     const mp = manualFor(T, cur);
     el.innerHTML = `<h4><span>TICKET ${T.id} · ${T.title}</span><span>${n}/${TASKS.length}</span></h4><div class="st-title">${cur.t}</div><div class="fm"><div class="fmk">FIELD MANUAL</div>${mp.map((p) => `<div class="fp">${patHTML(p.pat)}</div>`).join("")}</div><div class="fmh">ctrl+h  briefing again</div>${dots}`;
@@ -3694,6 +3763,7 @@ function setMain(m) {
   renderTerm();
 }
 function openApp(a) {
+  if (a === "contracts") { openBoard(); return; }
   if (a === "rehearse" && (rhDue().length || !drillReh())) { openRehearse(); return; }
   openAppFrame(a);
 }
@@ -3744,6 +3814,9 @@ function paintHome() {
   $("#h-rev").textContent = rev ? rev + " due" : "";
   $("#h-rev").classList.toggle("lit", rev > 0);
   $("#h-mix").textContent = mix;
+  const cd = car().day === today();
+  $("#h-car").textContent = cd ? "daily done" : "daily x2";
+  $("#h-car").classList.toggle("lit", !cd);
 }
 setInterval(() => { if (mainMode === "home") paintHome(); }, 20000);
 function renderTerm() {
@@ -3842,8 +3915,8 @@ function stuckHelp(manual) {
   if (!inConf && /^run /.test(cmd)) cmd = cmd.slice(4);
   if (st.sess === "oper" && /^(set|delete|edit|rollback|commit)\b/.test(cmd)) { showAid("TIP", "This step changes configuration. Type <b>configure</b> first.", false); aidLvl = 3; return; }
   if (aidLvl === 1) showAid("NEXT", esc(step.t) + ". " + esc(step.why.split(". ")[0]) + ".", true);
-  else if (aidLvl === 2) { const w = cmd.split(" "); showAid("START", "It begins with <b>" + esc(w.slice(0, Math.min(2, w.length - 1) || 1).join(" ")) + "</b> ... then press <b>?</b> to see what comes next.", true); }
-  else { showAid("TYPE", "<b>" + esc(cmd) + "</b>", false); revealed[step.id + nx.i] = true; renderTicket(); }
+  else if (aidLvl === 2) { usedHelp(); const w = cmd.split(" "); showAid("START", "It begins with <b>" + esc(w.slice(0, Math.min(2, w.length - 1) || 1).join(" ")) + "</b> ... then press <b>?</b> to see what comes next.", true); }
+  else { usedHelp(); showAid("TYPE", "<b>" + esc(cmd) + "</b>", false); revealed[step.id + nx.i] = true; renderTicket(); }
   junie("point", 2500);
 }
 function errTip(raw, fresh) {
@@ -3879,7 +3952,7 @@ setInterval(() => {
     const cp = completions(v);
     if (cp && cp.list.length && cp.list.length <= 12) { showAid("FITS", "Words that fit here: " + cp.list.map((x) => "<b>" + esc(x) + "</b>").join(" "), false); return; }
   }
-  if (!v.trim() && idle > 22000 && curStep()) { aidLvl = 0; stuckHelp(false); }
+  if (!v.trim() && idle > 22000 && curStep() && !(seasoned(curTicket()) && !helped(curTicket()))) { aidLvl = 0; stuckHelp(false); }
 }, 1500);
 $("#aidmore").addEventListener("click", () => { stuckHelp(true); focusCmd(); });
 $("#cmd").addEventListener("keydown", (e) => {
@@ -3955,6 +4028,7 @@ $("#tside").addEventListener("click", (e) => {
   const ch = e.target.closest(".chip");
   if (!ch) return;
   e.stopPropagation();
+  usedHelp();
   revealed[ch.dataset.r] = true;
   renderTicket();
   focusCmd();
@@ -3968,6 +4042,7 @@ $("#right").addEventListener("click", (e) => {
 $("#right").addEventListener("click", (e) => {
   const ch = e.target.closest(".chip");
   if (!ch) return;
+  usedHelp();
   revealed[ch.dataset.r] = true;
   junie("point", 2500);
   renderTicket();
@@ -4078,7 +4153,7 @@ function tkSwitch() {
 }
 function renderBoard() {
   const B = tkBoard(), why = tkWhyNot();
-  const row = (tag, T, right, cls) => `<div class="tb-row ${cls || ""}"><span class="tb-tag">${tag}</span><span class="tb-name">${T ? `<b>${esc(T.id)}</b> ${esc(T.title.toLowerCase())}<i>from ${esc(CAST[T.giver].name)}</i>` : ""}</span><span class="tb-r">${right}</span></div>`;
+  const row = (tag, T, right, cls) => `<div class="tb-row ${cls || ""}"><span class="tb-tag">${tag}</span><span class="tb-name">${T ? `<b>${esc(T.id)}</b> ${esc(T.title.toLowerCase())}<i>from ${esc(CAST[T.giver].name)}${SKILL[T.job ? T.job.tpl : T.id] ? " · teaches " + esc(SKILL[T.job ? T.job.tpl : T.id]) : ""}${seasoned(T) ? " · seasoned" : ""}</i>` : ""}</span><span class="tb-r">${right}</span></div>`;
   let h = "";
   if (B.cur) h += row("in your hands", B.cur, B.met ? `${B.done} of ${B.cur.steps.length} steps` : "at the door", "cur");
   if (B.aside) h += row("set aside", B.aside, `${tkProgress(B.aside)} of ${B.aside.steps.length} steps`);
@@ -4087,15 +4162,62 @@ function renderBoard() {
   if (!h) h = `<div class="tb-row"><span class="tb-name">No open tickets. Enjoy the quiet.</span></div>`;
   const label = !B.cur ? (B.pile ? "Take one from the pile" : "") : B.aside ? `Set this aside, go back to ${B.aside.id}` : B.wait ? `Set this aside, take ${B.wait.id} first` : "Set this aside, take the next one";
   const step = B.cur && B.met ? curStep() : null;
-  $("#tb-body").innerHTML = `<div class="tb-n"><b>${B.open}</b><span>open ticket${B.open === 1 ? "" : "s"}</span></div>${h}` +
-    (label ? `<div class="tb-act"><button id="tb-sw" ${why ? "disabled" : ""}>${esc(label)}</button>${why ? `<p>${esc(why)}</p>` : B.cur ? `<p>The ticket you set aside keeps every step you already finished. You can come back to it from here.</p>` : ""}</div>` : "") +
-    (step ? `<div class="tb-act help"><button id="tb-help">Stuck on &ldquo;${esc(step.t)}&rdquo;? Ask Junie</button><p>Three nudges, smallest first: the idea, how the command starts, then the command itself.</p></div>` : "");
+  $("#tb-body").innerHTML = careerHead() + `<div class="tb-n"><b>${B.open}</b><span>open ticket${B.open === 1 ? "" : "s"}</span></div>${h}` +
+    (label && !(B.cur && B.cur.job && !B.met) ? `<div class="tb-act"><button id="tb-sw" ${why ? "disabled" : ""}>${esc(label)}</button>${why ? `<p>${esc(why)}</p>` : B.cur ? `<p>The ticket you set aside keeps every step you already finished. You can come back to it from here.</p>` : ""}</div>` : "") +
+    (step ? `<div class="tb-act help"><button id="tb-help">Stuck on &ldquo;${esc(step.t)}&rdquo;? Ask Junie</button><p>Three nudges, smallest first: the idea, how the command starts, then the command itself.${seasoned(B.cur) && !helped(B.cur) ? " On a seasoned contract this ends the speed bonus." : ""}</p></div>` : "") +
+    careerList(B);
+}
+function careerHead() {
+  const cr = st.crowns || 0, i = rankIx(cr), nx = RANKS[i + 1], c = car();
+  const pct = nx ? Math.round((cr - RANKS[i][0]) / (nx[0] - RANKS[i][0]) * 100) : 100;
+  const daily = c.day === today() ? `daily done · streak ${c.streak || 1}` : `daily contract waiting · pays x2`;
+  return `<div class="cb-rank"><div><b>${esc(RANKS[i][1])}</b><span>${cr} crowns${nx ? ` · ${nx[0] - cr} to ${esc(nx[1])}` : " · top rank"}</span></div><span class="cb-daily${c.day === today() ? " ok" : ""}">${daily}</span></div><div class="cb-bar"><i style="width:${pct}%"></i></div>`;
+}
+function careerList(B) {
+  const cr = st.crowns || 0, c = car(), d = c.done || {}, free = !B.cur || (!!B.cur.job && !B.met);
+  const sd = storyDone();
+  const rows = CAREER.map((g, n) => {
+    const open = sd && cr >= g.at, cnt = g.tpl.reduce((a, k) => a + (d[k] || 0), 0);
+    const r = !sd ? "after ticket 012" : !open ? `opens at ${esc(rankOf(g.at))}` : `<button class="cb-take" data-k="${g.k}" ${free ? "" : "disabled"}>take</button>`;
+    return `<div class="cb-row${open ? "" : " off"}"><span class="cb-num">${"I II III IV".split(" ")[n]}</span><span class="cb-name">${esc(g.n)}<i>${esc(g.teach)} · ${cnt} done</i></span><span class="cb-r">${r}</span></div>`;
+  }).join("");
+  const note = !sd ? `The twelve story tickets come first: ${Math.min(st.tk || 0, STORY_N)} of ${STORY_N} done. After that you pick your own contracts here.` : free ? `Pick a contract. Every one pays crowns${cr >= SEASONED ? ". Seasoned contracts come without notes: close one clean and fast for half its pay on top" : ""}. The first one each day pays double.` : "Finish or set aside the ticket in your hands to take a new contract.";
+  return `<div class="cb-h">Contracts</div>${rows}<p class="cb-note">${note}</p>`;
+}
+function takeContract(k) {
+  const g = CAREER.find((x) => x.k === k);
+  if (!g || !storyDone() || (st.crowns || 0) < g.at) return;
+  let back = null;
+  if (st.tk < TICKETS.length) {
+    const T = curTicket();
+    if (!(T.job && !(st.met && st.met["intro" + T.id]) && st.tk === TICKETS.length - 1)) { toast("Finish the ticket in your hands first."); return; }
+    back = T.job;
+    TICKETS.pop();
+    st.jobs.pop();
+  }
+  let j = null;
+  for (let n = 0; n < 6 && !j; n++) j = withDev("home", () => genJob(g.tpl));
+  if (!j && back) { st.jobs.push(back); TICKETS.push(buildJob(back)); }
+  if (j && back) { st.pile = st.pile || []; if (st.pile.length < 5) st.pile.unshift(back.at || Date.now()); renderPile(); }
+  if (!j) {
+    const why = { ports: "There is no free port left on the switch.", trunks: "Nothing to carry or move yet. Do a Ports and VLANs contract first.", guard: "There is no free port left to watch.", fixes: "Nothing to break or rescue yet. Do a Ports and VLANs contract first, and commit a few changes." }[k];
+    toast(why);
+    return;
+  }
+  (st.jobs = st.jobs || []).push(j);
+  TICKETS.push(buildJob(j));
+  closeBoard();
+  afterChange();
+  clearTimeout(nextVisit);
+  visit("intro");
 }
 function openBoard() { renderBoard(); $("#tboard").classList.add("on"); }
 function closeBoard() { $("#tboard").classList.remove("on"); }
 $("#tboard").addEventListener("click", (e) => {
   if (e.target === $("#tboard") || e.target.closest("#tb-x")) { closeBoard(); focusCmd(); return; }
   if (e.target.closest("#tb-sw")) { tkSwitch(); return; }
+  const tk = e.target.closest(".cb-take");
+  if (tk) { takeContract(tk.dataset.k); return; }
   if (e.target.closest("#tb-help")) { closeBoard(); askJunie(); }
 });
 function askJunie() {
@@ -4476,6 +4598,7 @@ function junieHint() {
   const key = curTicket().id + step.id;
   if (jh.key !== key) jh = { key, lvl: 0 };
   jh.lvl = Math.min(3, jh.lvl + 1);
+  usedHelp();
   const q = step.q || JQ[step.id] || step.why;
   const more = '<span class="jn">ask again (F1) for more</span>';
   junie(jh.lvl === 1 ? "think" : "point", 3500);
@@ -4893,7 +5016,7 @@ $("#pile").addEventListener("click", (e) => {
   if (st.tk < TICKETS.length && !(st.met && st.met["intro" + T.id])) { clearTimeout(nextVisit); visit("intro"); return; }
   if (st.tk >= TICKETS.length) {
     if (pullJob()) { afterChange(); clearTimeout(nextVisit); visit("intro"); return; }
-    toast("The pile is clear. New tickets arrive through the day.");
+    openBoard();
     return;
   }
   const n = (st.pile || []).length;

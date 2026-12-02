@@ -1139,6 +1139,10 @@ function renderResume(){
   h.innerHTML = "";
   var card = prepEl("div", "resume-card", h);
   prepEl("div", "resume-kicker", card, "Junos Lab · JNCIA-Junos prep");
+  var jl = prepEl("a", "resume-junle", card);
+  jl.href = "../junle-room.html";
+  prepEl("span", null, jl, "Want contracts? Play Junle.");
+  prepEl("b", null, jl, "Open Junle");
 
   var rp = typeof rankProgress === "function" ? rankProgress() : null;
   if(rp){
