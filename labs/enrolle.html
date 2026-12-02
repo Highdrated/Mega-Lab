@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="drafting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enrolle · MD-102 Endpoint Administrator</title>
+<style>
+:root{
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[data-theme="drafting"]{
+  --bg:#f3f6f9; --panel:#ffffff; --ink:#17212d; --muted:#5f6f82; --line:#d3dbe5;
+  --accent:#1f5fd1; --accent-soft:#e6eefc; --ok:#17794a; --ok-soft:#e3f4ea; --bad:#b53a3a; --bad-soft:#fbe9e9;
+  --grid:rgba(31,95,209,.055);
+}
+[data-theme="orbital"]{
+  --bg:#0d0f12; --panel:#14171c; --ink:#e7eaef; --muted:#8a93a2; --line:#252a33;
+  --accent:#86b6ff; --accent-soft:#18243a; --ok:#6fd3a0; --ok-soft:#14291f; --bad:#f08a8a; --bad-soft:#2e1818;
+  --grid:rgba(134,182,255,.04);
+}
+[data-theme="vellum"]{
+  --bg:#f2ecdf; --panel:#fbf8f0; --ink:#2a251e; --muted:#766c5c; --line:#dbd0bb;
+  --accent:#96561b; --accent-soft:#f1e3cf; --ok:#3f6f3a; --ok-soft:#e4edd9; --bad:#a43c2e; --bad-soft:#f6e0d9;
+  --grid:rgba(150,86,27,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55;
+  display:grid; grid-template-rows:auto auto 1fr; min-height:100vh;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
+.label{font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.bar{
+  display:grid; grid-template-columns:250px auto 1fr auto; align-items:center; gap:24px;
+  height:52px; padding:0 20px 0 0; background:var(--panel); border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:10px; padding-left:20px; font-weight:600; letter-spacing:.02em}
+.brand svg{width:18px; height:18px; stroke:var(--accent); fill:none; stroke-width:1.4}
+.exam{display:flex; align-items:baseline; gap:12px; min-width:0; white-space:nowrap}
+.exam .code{font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:var(--accent); border:1px solid var(--accent); padding:2px 8px; border-radius:2px}
+.exam .title{font-weight:600}
+.stats{display:flex; gap:20px; justify-self:end; font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap}
+.stats b{color:var(--ink); font-weight:600}
+.tools{display:flex; align-items:center; gap:14px}
+.themes{display:flex; border:1px solid var(--line); border-radius:2px}
+.themes button{font-family:var(--mono); font-size:11px; letter-spacing:.06em; padding:4px 9px; color:var(--muted)}
+.themes button + button{border-left:1px solid var(--line)}
+.themes button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
+.link{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--muted); padding:4px 0}
+.link:hover{color:var(--accent)}
+.docks{display:flex; background:var(--panel); border-bottom:1px solid var(--line)}
+.dock{padding:9px 16px 10px; border-right:1px solid var(--line); min-width:0; position:relative}
+.dock:last-child{border-right:0}
+.dock .n{font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted); display:flex; justify-content:space-between; gap:8px; white-space:nowrap; overflow:hidden}
+.dock .t{font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted)}
+.dock.open .t{color:var(--ink); font-weight:600}
+.dock.open .n{color:var(--accent)}
+.dock.open::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--accent)}
+.yard{display:grid; grid-template-columns:250px minmax(0,1fr) 290px; min-height:0}
+.berths{border-right:1px solid var(--line); background:var(--panel); padding:18px 0; overflow:auto}
+.berths .label{padding:0 20px 8px}
+.berth{display:grid; grid-template-columns:26px 1fr; align-items:center; width:100%; text-align:left; padding:7px 20px; font-size:14px; border-left:2px solid transparent}
+.berth .i{font-family:var(--mono); font-size:11px; color:var(--muted)}
+.berth.done .i{color:var(--ok)}
+.berth.current{border-left-color:var(--accent); background:var(--accent-soft)}
+.berth.locked{color:var(--muted); cursor:default}
+.berth:not(.locked):hover{background:var(--accent-soft)}
+.later{padding:14px 20px 0; font-size:13px; color:var(--muted)}
+.later div{padding:3px 0}
+.berths .later .label{padding:0 0 6px}
+.stage{display:flex; flex-direction:column; min-height:0; padding:30px 48px 22px; font-size:16px}
+.head h1{margin:4px 0 12px; font-size:26px; font-weight:600; letter-spacing:-.01em}
+.ticks{display:flex; gap:4px; margin-bottom:22px}
+.ticks span{height:2px; flex:1; background:var(--line); transition:background .3s}
+.ticks span.on{background:var(--accent)}
+.head,.foot{flex:none}
+.body{flex:0 1 auto; min-height:min(410px,46vh); overflow:auto; max-width:820px; animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){.body{animation:none} *{transition:none !important}}
+.body p{margin:0 0 12px}
+.body strong{font-weight:600}
+.body code, .mono{font-family:var(--mono); font-size:14px}
+.body code{background:var(--accent-soft); color:var(--accent); padding:1px 5px; border-radius:2px}
+table.sheet{border-collapse:collapse; width:100%; margin:6px 0 14px; font-size:15px}
+table.sheet th{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:left; font-weight:400; padding:6px 12px 6px 0; border-bottom:1px solid var(--ink)}
+table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.q{font-size:20px; font-weight:600; margin:0 0 16px; line-height:1.4}
+.opts{display:grid; gap:8px}
+.opt{display:grid; grid-template-columns:28px 1fr; align-items:baseline; text-align:left; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:2px; transition:border-color .15s, background .15s}
+.opt .k{font-family:var(--mono); font-size:11px; color:var(--muted)}
+.opt:not(:disabled):hover{border-color:var(--accent)}
+.opt.ok{border-color:var(--ok); background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad); background:var(--bad-soft); color:var(--muted)}
+.opt:disabled{cursor:default}
+.note{margin-top:14px; padding:10px 14px; border-left:2px solid var(--line); font-size:14px; min-height:44px}
+.note.ok{border-left-color:var(--ok)}
+.note.bad{border-left-color:var(--bad)}
+.note:empty{visibility:hidden}
+.target{font-family:var(--mono); font-size:17px; padding:14px 16px; background:var(--panel); border:1px solid var(--line); border-radius:2px; margin-bottom:10px; min-height:54px; white-space:pre-wrap; word-break:break-all}
+.target .g{color:var(--ok)}
+.target .r{color:var(--bad); text-decoration:underline}
+.target .p{color:var(--muted)}
+.target.hidden{color:var(--muted); font-size:13px; font-family:var(--sans)}
+.type{width:100%; font-family:var(--mono); font-size:17px; padding:12px 16px; color:var(--ink); background:var(--panel); border:1px solid var(--ink); border-radius:2px; outline:none}
+.type:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.type:disabled{border-color:var(--ok); color:var(--ok)}
+.foot{display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:1px solid var(--line); margin-top:16px; max-width:820px}
+.btn{font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; padding:9px 18px; border:1px solid var(--ink); border-radius:2px; transition:background .15s, color .15s}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--panel)}
+.btn.primary:disabled{background:none; color:var(--muted); border-color:var(--line); cursor:default}
+.btn.ghost{border-color:var(--line); color:var(--muted)}
+.btn.ghost:hover{border-color:var(--accent); color:var(--accent)}
+.big{font-size:20px; font-weight:600; margin:0 0 8px}
+.rail{border-left:1px solid var(--line); background:var(--panel); padding:18px 20px; display:grid; grid-template-rows:auto auto 1fr auto; gap:18px; min-height:0}
+.plan{border:1px solid var(--line); border-radius:2px; padding:10px 10px 6px}
+.plan svg{display:block; width:100%; height:auto}
+.plan .part{fill:none; stroke:var(--line); stroke-width:1; stroke-dasharray:3 3; transition:stroke .5s, fill .5s}
+.plan .part.built{stroke:var(--accent); stroke-dasharray:none; fill:var(--accent-soft)}
+.plan .dim{stroke:var(--muted); stroke-width:.6; fill:none}
+.plan text{font-family:var(--mono); font-size:7px; fill:var(--muted)}
+.plan .cap{display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--muted); padding-top:6px}
+.helper .who{font-weight:600; margin:2px 0 6px}
+.helper p{margin:0; font-size:14px; color:var(--muted)}
+.bay{align-self:end; border-top:1px solid var(--line); padding-top:14px}
+.bay p{margin:2px 0 10px; font-size:13px; color:var(--muted)}
+.bay .btn{width:100%}
+.bay .btn:disabled{color:var(--muted); border-color:var(--line); cursor:default}
+@media (max-width:1540px){.exam .label{display:none}}
+@media (max-width:1280px){.dock .soon{display:none} .stats span:last-child{display:none} .bar{gap:16px}}
+@media (max-width:1080px){
+  body{display:block}
+  .bar{grid-template-columns:1fr auto; height:auto; padding:10px 16px; gap:8px 16px}
+  .brand{padding-left:0}
+  .docks{overflow-x:auto}
+  .dock{flex:0 0 190px !important}
+  .yard{grid-template-columns:1fr}
+  .berths{border-right:0; border-bottom:1px solid var(--line)}
+  .stage{padding:22px 18px}
+  .rail{border-left:0; border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 16 16"><path d="M1.5 8l9-3.5L14.5 8l-4 3.5z"/><path d="M5 6.6L3.5 3h3M5 9.4L3.5 13h3"/></svg>
+    <span>Enrolle</span>
+  </div>
+  <div class="exam">
+    <span class="code">EXAM MD-102</span>
+    <span class="title">Endpoint Administrator</span>
+    <span class="label">pass mark 700 · 100 minutes</span>
+  </div>
+  <div class="stats">
+    <span><b id="sPlates">0</b> plates</span>
+    <span><b id="sStreak">0</b> day streak</span>
+    <span><b id="sRepairs">0</b> repairs</span>
+  </div>
+  <div class="tools">
+    <div class="themes" id="themes">
+      <button data-t="drafting">Drafting</button>
+      <button data-t="orbital">Orbital</button>
+      <button data-t="vellum">Vellum</button>
+    </div>
+    <button class="link" id="bSave">Save</button>
+    <button class="link" id="bLoad">Load</button>
+    <button class="link" id="bReset">Reset</button>
+    <input type="file" id="fLoad" accept="application/json" hidden>
+  </div>
+</header>
+<nav class="docks" id="docks"></nav>
+<main class="yard">
+  <aside class="berths" id="berths"></aside>
+  <section class="stage" id="stage"></section>
+  <aside class="rail">
+    <div>
+      <div class="label">Build sheet</div>
+      <div class="plan">
+        <svg viewBox="0 0 260 124" id="plan">
+          <rect class="part" data-p="0" x="20" y="48" width="22" height="24"/>
+          <polygon class="part" data-p="1" points="42,42 90,38 90,82 42,78"/>
+          <rect class="part" data-p="2" x="90" y="38" width="50" height="44"/>
+          <polygon class="part" data-p="3" points="140,38 185,44 185,76 140,82"/>
+          <polygon class="part" data-p="4" points="185,44 215,52 215,68 185,76"/>
+          <polygon class="part" data-p="5" points="215,52 245,60 215,68"/>
+          <polygon class="part" data-p="6" points="56,41 100,38 82,14 64,14"/>
+          <polygon class="part" data-p="7" points="56,79 100,82 82,106 64,106"/>
+          <path class="dim" d="M20 116h225M20 113v6M245 113v6M132.5 114v4"/>
+          <text x="118" y="111">HY-01</text>
+        </svg>
+        <div class="cap"><span>Cutter HY-01</span><span id="planCount">0 / 8</span></div>
+      </div>
+    </div>
+    <div class="helper">
+      <div class="label">Quartermaster</div>
+      <div class="who">Brindle</div>
+      <p id="helperText"></p>
+    </div>
+    <div></div>
+    <div class="bay">
+      <div class="label">Repair bay</div>
+      <p id="bayText"></p>
+      <button class="btn ghost" id="bRepair">Start repairs</button>
+    </div>
+  </aside>
+</main>
+<script>
+const DOCKS = [
+  {n:"Dock 1", t:"Prepare infrastructure for devices", w:"20-25%", g:22.5, open:true},
+  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5},
+  {n:"Dock 3", t:"Protect devices", w:"15-20%", g:17.5},
+  {n:"Dock 4", t:"Manage and secure applications", w:"15-20%", g:17.5},
+  {n:"Dock 5", t:"Automation, monitoring, reporting", w:"10-15%", g:12.5}
+];
+
+const JOIN_TABLE = '<table class="sheet"><tr><th>Type</th><th>Who owns it</th><th>Sign in to the device with</th><th>Needs on-premises AD</th></tr>' +
+  '<tr><td><strong>Registered</strong></td><td>The person</td><td>Own local or personal account</td><td>No</td></tr>' +
+  '<tr><td><strong>Joined</strong></td><td>The company</td><td>Work account</td><td>No</td></tr>' +
+  '<tr><td><strong>Hybrid joined</strong></td><td>The company</td><td>On-premises AD account</td><td>Yes</td></tr></table>';
+
+const LESSONS = [
+  {
+    id:"l0", title:"What is an endpoint?", part:"Engine",
+    brief:
+      '<p>An <strong>endpoint</strong> is any device a person works on: a laptop, a phone, a tablet, a Cloud PC.</p>' +
+      '<p>Halcyon Yards runs hundreds of them. Before a ship may enter the yard it gets a registry number. Devices work the same way: before anything can manage a device, <strong>Microsoft Entra ID</strong> has to know it exists.</p>' +
+      '<table class="sheet"><tr><th>Service</th><th>Its one job</th><th>The question it answers</th></tr>' +
+      '<tr><td><strong>Microsoft Entra ID</strong></td><td>Identity</td><td>Who and what is this?</td></tr>' +
+      '<tr><td><strong>Microsoft Intune</strong></td><td>Management</td><td>How must it be set up?</td></tr></table>' +
+      '<p>Identity first, management second. This whole berth is about the first step.</p>',
+    checks:[
+      {q:"Which service gives a device its identity?", o:["Microsoft Intune","Microsoft Entra ID","Microsoft Defender","Windows Autopilot"], a:1,
+       hint:"Think of the registry number, not the outfitting.", why:"Entra ID holds the device identity. Intune builds on top of it."},
+      {q:"What is the job of Microsoft Intune?", o:["Managing settings, apps and compliance on devices","Storing user passwords","Giving each device its identity","Selling licences"], a:0,
+       hint:"Intune answers: how must this device be set up?", why:"Intune manages the device once Entra ID knows it."}
+    ],
+    drills:[]
+  },
+  {
+    id:"l1", title:"Registered devices", part:"Aft hull",
+    brief:
+      '<p>The lightest tie between a device and Entra ID is <strong>Microsoft Entra registered</strong>.</p>' +
+      '<p>Use it for <strong>personal devices</strong>, also called BYOD (bring your own device). The person keeps signing in to the device with their own account. A work account is simply added on top.</p>' +
+      '<table class="sheet"><tr><th>Registered</th><th></th></tr>' +
+      '<tr><td>Owner</td><td>The person</td></tr>' +
+      '<tr><td>Sign in to the device</td><td>Own local or personal account</td></tr>' +
+      '<tr><td>Platforms</td><td>Windows, macOS, iOS, iPadOS, Android, Linux</td></tr></table>' +
+      '<p>Remember it as: <strong>my device, work account added</strong>.</p>',
+    checks:[
+      {q:"A rigger wants work mail on her own phone. Which device identity fits?", o:["Entra joined","Entra hybrid joined","Entra registered","No identity is needed"], a:2,
+       hint:"Whose phone is it?", why:"A personal device gets registered. The work account is added on top."},
+      {q:"How does someone sign in to a registered Windows laptop?", o:["With their work account","With their own local or personal account","With an on-premises AD account","With a shared yard account"], a:1,
+       hint:"The device stays theirs.", why:"On a registered device the person keeps their own sign-in."}
+    ],
+    drills:[]
+  },
+  {
+    id:"l2", title:"Joined devices", part:"Mid hull",
+    brief:
+      '<p>A <strong>Microsoft Entra joined</strong> device belongs to the company and lives fully in the cloud.</p>' +
+      '<p>The person signs in to the device itself with their <strong>work account</strong>. No on-premises servers are needed.</p>' +
+      '<table class="sheet"><tr><th>Joined</th><th></th></tr>' +
+      '<tr><td>Owner</td><td>The company</td></tr>' +
+      '<tr><td>Sign in to the device</td><td>Work account</td></tr>' +
+      '<tr><td>Windows editions</td><td>Windows 10 and 11, but not Home</td></tr></table>' +
+      '<p>This is the default choice for <strong>new company Windows devices</strong>.</p>',
+    checks:[
+      {q:"Halcyon Yards buys 40 new laptops and has no on-premises servers. Which identity fits?", o:["Entra registered","Entra joined","Entra hybrid joined","A local workgroup"], a:1,
+       hint:"Company-owned, cloud only.", why:"New company devices with no on-premises AD are Entra joined."},
+      {q:"Which Windows edition cannot be Entra joined?", o:["Pro","Enterprise","Education","Home"], a:3,
+       hint:"It is the edition sold for living rooms.", why:"Windows Home cannot join. It can only be registered."}
+    ],
+    drills:[]
+  },
+  {
+    id:"l3", title:"Hybrid joined devices", part:"Fore hull",
+    brief:
+      '<p>Some yards still run an old on-premises <strong>Active Directory</strong> (AD). Their devices can have two homes at once.</p>' +
+      '<p>A <strong>Microsoft Entra hybrid joined</strong> device is joined to on-premises AD <strong>and</strong> registered in Entra ID.</p>' +
+      '<table class="sheet"><tr><th>Hybrid joined</th><th></th></tr>' +
+      '<tr><td>Owner</td><td>The company</td></tr>' +
+      '<tr><td>Sign in to the device</td><td>On-premises AD account</td></tr>' +
+      '<tr><td>Needs</td><td>On-premises AD plus <strong>Microsoft Entra Connect</strong> to sync it</td></tr></table>' +
+      '<p>Pick it only when something still depends on on-premises AD, such as Group Policy or an old app. For new devices, Microsoft recommends a plain Entra join.</p>',
+    checks:[
+      {q:"What does a hybrid join need that a plain Entra join does not?", o:["A Microsoft Store account","On-premises AD synced with Microsoft Entra Connect","Windows Home","A personal Microsoft account"], a:1,
+       hint:"Two homes: one of them is on-premises.", why:"Hybrid join needs on-premises AD and Entra Connect to sync devices to the cloud."},
+      {q:"An old cargo app only works on machines joined to on-premises AD. The yard also wants cloud sign-in. Which identity fits?", o:["Entra registered","Entra joined","Entra hybrid joined","None"], a:2,
+       hint:"The device needs both worlds.", why:"Hybrid joined keeps the on-premises AD join and adds the Entra identity."}
+    ],
+    drills:[]
+  },
+  {
+    id:"l4", title:"Choose the join type", part:"Cockpit",
+    brief:
+      '<p>You now know all three. Here they are side by side.</p>' + JOIN_TABLE +
+      '<p>Two questions settle almost every exam scenario:</p>' +
+      '<p><strong>1.</strong> Who owns the device? If it is the person, it is <strong>registered</strong>.<br><strong>2.</strong> Does the company still depend on on-premises AD? If yes, <strong>hybrid joined</strong>. If no, <strong>joined</strong>.</p>',
+    checks:[
+      {q:"A contractor brings his own macOS laptop and needs the yard's work apps.", o:["Entra registered","Entra joined","Entra hybrid joined","On-premises AD joined only"], a:0,
+       hint:"Question 1: who owns it?", why:"His own device, so registered."},
+      {q:"The yard is cloud only and hands every new welder a company Windows 11 Pro laptop.", o:["Entra registered","Entra hybrid joined","Entra joined","On-premises AD joined only"], a:2,
+       hint:"Company device, no on-premises AD.", why:"Company-owned and cloud only means Entra joined."},
+      {q:"The design office has 60 AD-joined desktops that rely on Group Policy. The yard wants them known in Entra ID without rebuilding them.", o:["Entra registered","Entra hybrid joined","Entra joined","Nothing can be done"], a:1,
+       hint:"Question 2: they still depend on on-premises AD.", why:"Existing AD-joined devices that keep Group Policy become hybrid joined."}
+    ],
+    drills:[]
+  },
+  {
+    id:"l5", title:"Inspect a device", part:"Nose",
+    brief:
+      '<p>How do you check what a Windows device really is? One command, typed on the device itself:</p>' +
+      '<p><code>dsregcmd /status</code></p>' +
+      '<p>It prints many lines. Three of them tell you the join type. The output still says <span class="mono">AzureAd</span>, the old name of Entra ID.</p>' +
+      '<table class="sheet"><tr><th>AzureAdJoined</th><th>DomainJoined</th><th>WorkplaceJoined</th><th>The device is</th></tr>' +
+      '<tr><td>YES</td><td>NO</td><td>NO</td><td><strong>Entra joined</strong></td></tr>' +
+      '<tr><td>YES</td><td>YES</td><td>NO</td><td><strong>Hybrid joined</strong></td></tr>' +
+      '<tr><td>NO</td><td>NO</td><td>YES</td><td><strong>Registered</strong></td></tr></table>',
+    checks:[
+      {q:"dsregcmd /status shows AzureAdJoined : YES and DomainJoined : YES. What is the device?", o:["Entra registered","Entra joined","Entra hybrid joined","Not known to Entra ID"], a:2,
+       hint:"Two YES lines, two homes.", why:"Joined to Entra ID and to the on-premises domain means hybrid joined."},
+      {q:"Which line shows that a personal device is registered?", o:["DomainJoined : YES","WorkplaceJoined : YES","AzureAdJoined : YES","TenantName : YES"], a:1,
+       hint:"A work account was added to the workplace.", why:"WorkplaceJoined : YES marks a registered device."}
+    ],
+    drills:[
+      {p:"Type the command that shows the join state of a Windows device.", a:"dsregcmd /status", show:true, hint:"Copy it letter by letter. There is one space before the slash."},
+      {p:"Again, from memory this time.", a:"dsregcmd /status", show:false, hint:"ds + reg + cmd, then a space, then /status."}
+    ]
+  },
+  {
+    id:"l6", title:"Device groups", part:"Upper fin",
+    brief:
+      '<p>Intune hands out settings and apps to <strong>groups</strong>, not to single devices. So devices must land in the right group.</p>' +
+      '<table class="sheet"><tr><th>Membership type</th><th>Who adds the devices</th></tr>' +
+      '<tr><td><strong>Assigned</strong></td><td>You, by hand</td></tr>' +
+      '<tr><td><strong>Dynamic device</strong></td><td>A rule, on its own</td></tr></table>' +
+      '<p>Dynamic groups need a <strong>Microsoft Entra ID P1</strong> licence. A dynamic group holds users <strong>or</strong> devices, never both.</p>' +
+      '<p>A rule is one line: property, operator, value.</p>' +
+      '<p><code>(device.deviceOSType -eq "Windows")</code></p>' +
+      '<p><span class="mono">-eq</span> means equals. This rule collects every Windows device.</p>',
+    checks:[
+      {q:"Which licence do dynamic groups need?", o:["Microsoft Entra ID Free","Microsoft Entra ID P1","Windows 11 Home","No licence at all"], a:1,
+       hint:"It is a paid Entra ID plan, the first one.", why:"Dynamic membership needs Microsoft Entra ID P1 or higher."},
+      {q:"Can one dynamic group collect both users and devices?", o:["Yes, always","Yes, with a P2 licence","No, it is users or devices","Only on Windows"], a:2,
+       hint:"Never both.", why:"A dynamic group is either dynamic user or dynamic device."}
+    ],
+    drills:[
+      {p:"Type the rule that collects every Windows device.", a:'(device.deviceOSType -eq "Windows")', show:true, hint:"Brackets around it, straight quotes around Windows."},
+      {p:'Same pattern, new property. Collect every company-owned device. The property is deviceOwnership and the value is Company.', a:'(device.deviceOwnership -eq "Company")', show:false, hint:'(device.deviceOwnership -eq "...")'}
+    ]
+  },
+  {
+    id:"l7", title:"Berth inspection", part:"Lower fin", pass:5,
+    brief:
+      '<p>Last section of the hull. The inspector asks <strong>six questions</strong> across everything in this berth.</p>' +
+      '<p>Get <strong>five of six right on the first try</strong> and Cutter HY-01 is complete. Anything you miss goes to the Repair bay, so nothing is lost.</p>' +
+      '<p>There is no timer. Read each question to the end.</p>',
+    checks:[
+      {q:"A deckhand's personal Android phone needs the work chat app. Which identity?", o:["Entra joined","Entra registered","Entra hybrid joined","On-premises AD joined"], a:1,
+       hint:"Personal device.", why:"Personal devices are registered."},
+      {q:"Which tool syncs on-premises AD devices to Entra ID for a hybrid join?", o:["Microsoft Entra Connect","Windows Autopilot","dsregcmd","Microsoft Store"], a:0,
+       hint:"It connects the two directories.", why:"Microsoft Entra Connect does the sync."},
+      {q:"dsregcmd /status shows AzureAdJoined : YES and DomainJoined : NO. What is the device?", o:["Entra hybrid joined","Entra registered","Entra joined","Unknown"], a:2,
+       hint:"One home, in the cloud.", why:"Joined to Entra ID only means Entra joined."},
+      {q:"A cloud-only yard issues company Windows 11 Enterprise laptops. Which identity is the best fit?", o:["Entra registered","Entra hybrid joined","Entra joined","No identity"], a:2,
+       hint:"Company device, no on-premises AD.", why:"Entra joined is the default for new company Windows devices."},
+      {q:'What does the rule (device.deviceOwnership -eq "Company") collect?', o:["Every user in the company","Every company-owned device","Every Windows device","Every personal device"], a:1,
+       hint:"Read the property name.", why:"deviceOwnership equal to Company means company-owned devices."},
+      {q:"Which service answers the question: how must this device be set up?", o:["Microsoft Entra ID","Microsoft Intune","Active Directory","Entra Connect"], a:1,
+       hint:"Identity first, management second.", why:"Intune is the management service."}
+    ],
+    drills:[]
+  }
+];
+
+const KEY = "enrolle.v1";
+const fresh = () => ({done:{}, plates:0, streak:0, lastDay:"", mistakes:[], theme:"drafting", current:"l0"});
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm = s => s.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+const dayKey = d => d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+
+let run = null;
+
+function unlocked(i){ return i === 0 || !!S.done[LESSONS[i-1].id]; }
+
+function startLesson(id){
+  const lesson = LESSONS.find(l => l.id === id);
+  S.current = id; save();
+  const steps = [{t:"brief"}];
+  lesson.checks.forEach((c,i) => steps.push({t:"check", i}));
+  lesson.drills.forEach((d,i) => steps.push({t:"drill", i}));
+  steps.push({t:"done"});
+  run = {lesson, steps, idx:0, first:0, tried:false, repair:false};
+  renderAll();
+}
+
+function startRepair(){
+  if (!S.mistakes.length) return;
+  const checks = S.mistakes.map(m => { const [lid, ci] = m.split(":"); return Object.assign({key:m}, LESSONS.find(l => l.id === lid).checks[+ci]); });
+  const lesson = {id:"repair", title:"Repair bay", checks, drills:[],
+    brief:'<p>These are the questions you missed earlier. Answer one right on the first try and it leaves the bay.</p><p>Take your time. A repair done slowly holds longer.</p>'};
+  const steps = [{t:"brief"}];
+  checks.forEach((c,i) => steps.push({t:"check", i}));
+  steps.push({t:"done"});
+  run = {lesson, steps, idx:0, first:0, tried:false, repair:true};
+  renderAll();
+}
+
+function touchStreak(){
+  const now = new Date(), today = dayKey(now);
+  if (S.lastDay === today) return;
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  S.streak = S.lastDay === dayKey(y) ? S.streak + 1 : 1;
+  S.lastDay = today;
+}
+
+function say(text){ $("helperText").textContent = text; }
+
+function renderChrome(){
+  $("sPlates").textContent = S.plates;
+  $("sStreak").textContent = S.streak;
+  $("sRepairs").textContent = S.mistakes.length;
+  document.documentElement.dataset.theme = S.theme;
+  document.querySelectorAll("#themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === S.theme));
+  const docks = $("docks"); docks.innerHTML = "";
+  DOCKS.forEach(d => {
+    const n = el("div", "dock" + (d.open ? " open" : ""), '<div class="n"><span>' + d.n + (d.open ? "" : '<span class="soon"> · later</span>') + '</span><span>' + d.w + '</span></div><div class="t">' + d.t + '</div>');
+    n.style.flex = d.g + " 1 0";
+    docks.appendChild(n);
+  });
+  const berths = $("berths"); berths.innerHTML = "";
+  berths.appendChild(el("div", "label", "Berth A · Add devices to Entra ID"));
+  LESSONS.forEach((l,i) => {
+    const open = unlocked(i), done = !!S.done[l.id];
+    const b = el("button", "berth" + (done ? " done" : "") + (open ? "" : " locked") + (run && !run.repair && run.lesson.id === l.id ? " current" : ""),
+      '<span class="i">' + (done ? "ok" : String(i+1).padStart(2,"0")) + '</span><span>' + l.title + '</span>');
+    b.dataset.id = l.id;
+    if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
+    berths.appendChild(b);
+  });
+  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth B · Enroll devices to Intune</div><div>Berth C · Identity and compliance</div>');
+  berths.appendChild(later);
+  const built = LESSONS.filter(l => S.done[l.id]).length;
+  document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", !!S.done[LESSONS[+p.dataset.p].id]));
+  $("planCount").textContent = built + " / 8";
+  $("bayText").textContent = S.mistakes.length ? S.mistakes.length + " missed question" + (S.mistakes.length > 1 ? "s" : "") + " waiting." : "Nothing to repair. Missed questions land here.";
+  $("bRepair").disabled = !S.mistakes.length;
+}
+
+function renderStage(){
+  const stage = $("stage"); stage.innerHTML = "";
+  const {lesson, steps, idx} = run, step = steps[idx];
+  const head = el("div", "head");
+  head.appendChild(el("div", "label", run.repair ? "Repair bay · missed questions" : "Dock 1 · Berth A · Lesson " + (LESSONS.indexOf(lesson)+1) + " of " + LESSONS.length));
+  head.appendChild(el("h1", "", lesson.title));
+  const ticks = el("div", "ticks");
+  steps.forEach((s,i) => ticks.appendChild(el("span", i <= idx ? "on" : "")));
+  head.appendChild(ticks);
+  const body = el("div", "body");
+  const foot = el("div", "foot");
+  const hintBtn = el("button", "btn ghost", "Ask Brindle");
+  const next = el("button", "btn primary", "Continue");
+  next.id = "bNext";
+  next.onclick = () => { run.idx++; run.tried = false; renderAll(); };
+  foot.appendChild(hintBtn); foot.appendChild(next);
+  stage.appendChild(head); stage.appendChild(body); stage.appendChild(foot);
+
+  if (step.t === "brief"){
+    body.innerHTML = lesson.brief;
+    hintBtn.style.visibility = "hidden";
+    next.textContent = "I have read it";
+    say("Read it once, slowly. Nothing to answer yet. The questions come after.");
+  }
+
+  if (step.t === "check"){
+    const c = lesson.checks[step.i];
+    body.appendChild(el("p", "q", esc(c.q)));
+    const opts = el("div", "opts"), note = el("div", "note");
+    c.o.forEach((text,i) => {
+      const b = el("button", "opt", '<span class="k">' + (i+1) + '</span><span>' + esc(text) + '</span>');
+      b.dataset.i = i;
+      b.onclick = () => {
+        if (i === c.a){
+          b.classList.add("ok");
+          opts.querySelectorAll("button").forEach(x => x.disabled = true);
+          note.className = "note ok"; note.textContent = c.why;
+          if (!run.tried){
+            run.first++; S.plates += 10;
+            if (run.repair) S.mistakes = S.mistakes.filter(m => m !== c.key);
+          } else S.plates += 5;
+          save(); renderChrome();
+          next.disabled = false; next.focus();
+          say(run.tried ? "Right in the end. It waits in the Repair bay for one more pass." : "Clean. On to the next one.");
+        } else {
+          b.classList.add("bad"); b.disabled = true;
+          note.className = "note bad"; note.textContent = "Not this one. " + c.hint;
+          if (!run.tried){
+            run.tried = true;
+            const key = run.repair ? c.key : lesson.id + ":" + step.i;
+            if (!S.mistakes.includes(key)) S.mistakes.push(key);
+            save(); renderChrome();
+          }
+          say(c.hint);
+        }
+      };
+      opts.appendChild(b);
+    });
+    body.appendChild(opts); body.appendChild(note);
+    next.disabled = true;
+    hintBtn.onclick = () => say(c.hint);
+    say("Pick an answer with the mouse or keys 1 to 4. Stuck? Ask me.");
+  }
+
+  if (step.t === "drill"){
+    const d = lesson.drills[step.i];
+    body.appendChild(el("p", "q", esc(d.p)));
+    const target = el("div", "target" + (d.show ? "" : " hidden"));
+    const input = el("input", "type");
+    input.id = "typeIn"; input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("autocapitalize", "off");
+    const note = el("div", "note");
+    let reveals = 0;
+    const paint = () => {
+      if (!d.show && reveals < 2){ target.textContent = "Hidden. Type it from memory."; return; }
+      target.classList.remove("hidden");
+      const typed = input.value.replace(/[“”]/g,'"');
+      let html = "";
+      for (let i = 0; i < d.a.length; i++){
+        const ch = esc(d.a[i]);
+        html += i >= typed.length ? '<span class="p">' + ch + '</span>' : '<span class="' + (typed[i].toLowerCase() === d.a[i].toLowerCase() ? "g" : "r") + '">' + ch + '</span>';
+      }
+      target.innerHTML = html;
+    };
+    input.oninput = () => {
+      paint();
+      if (norm(input.value) === norm(d.a)){
+        input.disabled = true; input.value = d.a;
+        note.className = "note ok"; note.textContent = d.show ? "Exactly right." : "From memory. That one is yours now.";
+        S.plates += d.show ? 10 : 15; save(); renderChrome();
+        next.disabled = false; next.focus();
+        say("Your hands will remember that longer than your eyes would.");
+      }
+    };
+    body.appendChild(target); body.appendChild(input); body.appendChild(note);
+    paint();
+    next.disabled = true;
+    hintBtn.onclick = () => { reveals++; say(reveals > 1 ? "Here it is: " + d.a : d.hint + " Ask again and I show the full line."); paint(); input.focus(); };
+    say(d.show ? "Typing practice. Letters turn green as you get them right." : "No peeking this time. Ask me if you need a nudge.");
+    setTimeout(() => input.focus(), 0);
+  }
+
+  if (step.t === "done"){
+    hintBtn.style.visibility = "hidden";
+    const total = lesson.checks.length;
+    if (run.repair){
+      touchStreak(); save();
+      body.appendChild(el("p", "big", S.mistakes.length ? "Repairs logged" : "Repair bay is empty"));
+      body.appendChild(el("p", "", run.first + " of " + total + " fixed on the first try." + (S.mistakes.length ? " " + S.mistakes.length + " still waiting for another pass." : "")));
+      next.textContent = "Back to the berth";
+      next.onclick = () => startLesson(S.current);
+      say("Good work. Repairs count toward your streak too.");
+    } else if (lesson.pass && run.first < lesson.pass){
+      body.appendChild(el("p", "big", "Not yet: " + run.first + " of " + total));
+      body.appendChild(el("p", "", "The inspector wants " + lesson.pass + " of " + total + " on the first try. The ones you missed are in the Repair bay. Fix them there, then inspect again."));
+      next.textContent = "Inspect again";
+      next.onclick = () => startLesson(lesson.id);
+      say("Close. Visit the Repair bay first, it makes the second try easy.");
+    } else {
+      const was = !!S.done[lesson.id];
+      S.done[lesson.id] = true; touchStreak();
+      if (!was) S.plates += 20;
+      save();
+      const i = LESSONS.indexOf(lesson), last = i === LESSONS.length - 1;
+      body.appendChild(el("p", "big", last ? "Cutter HY-01 is complete" : lesson.part + " fitted"));
+      body.appendChild(el("p", "", total ? run.first + " of " + total + " right on the first try." + (was ? "" : " 20 plates for finishing the section.") : ""));
+      if (last) body.appendChild(el("p", "", "Berth A is done: you can pick a join type, check it with dsregcmd and write a dynamic device rule. Berth B, enrolling devices to Intune, comes in the next build."));
+      next.textContent = last ? "Review lesson 1" : "Next lesson";
+      next.onclick = () => startLesson(last ? LESSONS[0].id : LESSONS[i+1].id);
+      say(last ? "A whole ship. Come back tomorrow and keep the streak alive." : "Another section on the build sheet. Look right.");
+    }
+    renderChrome();
+    next.focus();
+  }
+}
+
+function renderAll(){ renderChrome(); renderStage(); }
+
+document.addEventListener("keydown", e => {
+  if (!run || e.target.tagName === "INPUT") return;
+  const step = run.steps[run.idx];
+  if (step.t === "check" && e.key >= "1" && e.key <= "4"){
+    const b = document.querySelector('.opt[data-i="' + (+e.key - 1) + '"]');
+    if (b && !b.disabled) b.click();
+  }
+});
+
+$("themes").onclick = e => { const t = e.target.dataset.t; if (t){ S.theme = t; save(); renderChrome(); } };
+$("bRepair").onclick = startRepair;
+$("bSave").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type:"application/json"}));
+  a.download = "enrolle-progress.json"; a.click();
+};
+$("bLoad").onclick = () => $("fLoad").click();
+$("fLoad").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { try { S = Object.assign(fresh(), JSON.parse(t)); save(); startLesson(S.current); } catch (err) { say("That file is not an Enrolle save."); } });
+};
+let armed = false;
+$("bReset").onclick = () => {
+  if (!armed){ armed = true; $("bReset").textContent = "Sure?"; setTimeout(() => { armed = false; $("bReset").textContent = "Reset"; }, 3000); return; }
+  armed = false; $("bReset").textContent = "Reset";
+  const theme = S.theme; S = fresh(); S.theme = theme; save(); startLesson("l0");
+};
+
+window.ENROLLE = {LESSONS, state: () => S};
+const startAt = LESSONS.find((l,i) => l.id === S.current && unlocked(i)) ? S.current : "l0";
+startLesson(startAt);
+</script>
+</body>
+</html>

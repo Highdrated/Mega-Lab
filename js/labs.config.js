@@ -210,6 +210,16 @@ const LABS_CONFIG = [
     glyph: '<path d="M3 14V6l2-1.5L7 6v2h2V6l2-1.5L13 6v8z"/><path d="M7 14v-3h2v3"/>'
   },
   {
+    id: "enrolle",
+    name: "Enrolle",
+    tag: "Exam Prep",
+    sub: "exam MD-102 · endpoint administrator",
+    path: "labs/enrolle.html",
+    ring: "ring-mid",
+    angle: 190,
+    glyph: '<path d="M1.5 8l9-3.5L14.5 8l-4 3.5z"/><path d="M5 6.6L3.5 3h3M5 9.4L3.5 13h3"/>'
+  },
+  {
     id: "codex",
     name: "Codex",
     tag: "Reference",
