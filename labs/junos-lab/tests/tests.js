@@ -4103,11 +4103,11 @@ PROTO_GUIDES.filter(g => g.ready && !g.conceptual && !g.noTopology).forEach(g =>
   protoJumpToScenario("site-warehouse");
   ok(currentScenario.id === "site-warehouse" && scenGroupShown === SITE_L4, "T76 jumping from a guide lands in the right group");
   wipeLab(); scen("site-rack-extension").setup();
-  ok(byName("fileserver-1").role === "Synology NAS · file share" && byName("core-sw").role === "Juniper EX4300 · core" && hostOsLabel(byName("pc-1")) === "Windows PC",
+  ok(byName("fileserver-1").role === "NAS · file share" && byName("core-sw").role === "Juniper EX4300 · core" && hostOsLabel(byName("pc-1")) === "Windows PC",
     "T76 site devices carry a make-and-purpose label");
   ok(siteNeighbor("srv-sw", "ge-0/0/7").role === "Juniper EX2300 · new", "T76 a factory-fresh switch is labelled as new");
   const snap = serializeLab(); loadLab(JSON.parse(JSON.stringify(snap)));
-  ok(byName("fileserver-1").role === "Synology NAS · file share", "T76 labels survive save and load");
+  ok(byName("fileserver-1").role === "NAS · file share", "T76 labels survive save and load");
   wipeLab();
   currentScenario = SCENARIOS[0];
   [SITE_L1, SITE_L2, SITE_L3, SITE_L4].forEach(g =>

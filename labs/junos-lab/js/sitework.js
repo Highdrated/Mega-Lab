@@ -42,7 +42,7 @@ function siteBase(opts){
   S.edge = siteRole(makeRouter(107, 240, 4), "Juniper SRX345 · edge");
   S.core = siteRole(makeSwitch(107, 360, 12), "Juniper EX4300 · core");
   S.srv = siteRole(makeSwitch(397, 240, 12), "Juniper EX4300 · servers");
-  S.files = siteServer("fileserver-1", 397, 360, "Synology NAS · file share");
+  S.files = siteServer("fileserver-1", 397, 360, "NAS · file share");
   hostSet(S.files, "10.10.20.10", 24, "10.10.20.1");
   S.off = siteRole(makeSwitch(1040, 200, 12), "Juniper EX2300 · office");
   S.pc1 = siteHost("pc-1", 1040, 440);
@@ -474,7 +474,7 @@ const SITE_SCENARIOS = [
     desc: "TICKET: backup-nas-1 is mounted in Rack A2 but not connected. Cable it to srv-sw port ge-0/0/2 in the servers VLAN and give it the static address 10.10.20.20/24 with gateway 10.10.20.1. Servers never use DHCP here.",
     setup(){
       const S = siteBase();
-      siteServer("backup-nas-1", 397, 450, "Synology NAS · backups");
+      siteServer("backup-nas-1", 397, 450, "NAS · backups");
       siteFinish();
     },
     checks: [

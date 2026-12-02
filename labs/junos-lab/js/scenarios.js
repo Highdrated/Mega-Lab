@@ -1018,7 +1018,7 @@ const SCENARIOS = [
         "set interfaces ge-0/0/2 unit 0 family ethernet-switching vlan members staff",
       ]);
       const srv = makeServer(160, 240);
-      devices[srv].name = "fileserver-1"; devices[srv].role = "Synology NAS · file share";
+      devices[srv].name = "fileserver-1"; devices[srv].role = "NAS · file share";
       devices[srv].cfg.ip = "10.0.10.80"; devices[srv].cfg.bits = 24; devices[srv].cfg.gw = "10.0.10.1";
       const ap = makeAp(420, 130, "hq-wifi", "AP34", 165);
       const h = makeHost(420, 300);
