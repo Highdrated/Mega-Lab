@@ -42,33 +42,38 @@ Goal: pass MD-102. Third exam lab, after Vigil (AB-650) and Controle (SC-500). T
 ## Code map
 - One file: labs/enrolle.html. No build step.
 - DOCKS: the five exam areas shown in the strip under the top bar.
-- LESSONS: {id, title, part, brief (HTML), checks[{q, o[4], a, hint, why}], drills[{p, a, show, hint}], pass}. A lesson runs briefing -> checks -> drills -> done.
+- BERTHS: {id, name, ship, lessons, outro}. Each berth has its own lesson array (LESSONS_A to LESSONS_D). LESSONS is the flat list of all of them, in order; each lesson gets l.berth.
+- A lesson: {id, title, brief (HTML), checks[{q (HTML), o[4], a, hint, why}], drills[{p, a, show, hint}], pass}. It runs briefing -> checks -> drills -> done.
+- A new berth is one LESSONS_x array plus one BERTHS entry. Lesson ids are the berth letter in lower case plus a number (b0, c3); Berth A keeps l0 to l7. Never change an existing id: saved progress and the Repair bay use them.
+- Lessons unlock in order across berths. The berth picker (A B C D) in the left rail shows one berth's lessons at a time, so the list never scrolls.
+- The build sheet shows the ship of the berth in view; 8 parts light up in proportion to the lessons done in that berth.
 - State S in localStorage under enrolle.v1: done, plates, streak, lastDay, mistakes ("lessonId:checkIndex"), theme, current.
 - Repair bay replays the checks listed in S.mistakes.
-- The build sheet lights one ship part per finished lesson (data-p index = lesson index). It has 8 parts for Berth A; a new berth needs its own ship or a berth switcher, see stage 1.
 - window.ENROLLE = {LESSONS, state} is for tests.
-- Test: python3 tools/enrolle/test.py plays every lesson with the right answers, one wrong answer, the Repair bay, themes, reload and reset. It must end with ALL OK.
+- Test: python3 tools/enrolle/test.py plays every lesson at 1440x900, 1280x800 and 1920x1080 with right answers, a wrong answer, wrong typing, the Repair bay, themes, reload, an old save and reset. It flags page scroll, lesson-body scroll and rail scroll, and checks that the right answer is not always in the same position. It must end with ALL OK.
 
 ## Build stages (take the top unchecked one)
 - [x] Demo: Dock 1, Berth A, Add devices to Microsoft Entra ID (8 lessons). 2 Dec 2026
-- [ ] 1. Berth structure: LESSONS grouped into berths with a berth picker in the left rail (no long scrolling list), one ship per berth on the build sheet. Old saves must still load.
-- [ ] 2. Berth B part one: enrolment settings and automatic enrolment for Windows (MDM user scope, licences needed, enrolment restrictions).
-- [ ] 3. Berth B part two: Apple. Personal enrolment for macOS, iOS and iPadOS; corporate enrolment through Apple Business Manager.
-- [ ] 4. Berth B part three: Android. Enrolment profiles, restrictions, Samsung Knox Mobile Enrollment, Google zero-touch, troubleshooting.
-- [ ] 5. Berth C part one: Intune built-in and custom roles, role assignments, scope tags, multi-admin approval.
-- [ ] 6. Berth C part two: compliance policies for all platforms, and Conditional Access that requires a compliant device.
-- [ ] 7. Berth C part three: Windows Hello for Business, Windows LAPS, local group membership.
-- [ ] 8. Dock 1 exam: a timed mixed inspection over Berths A to C.
+- [x] 1. Berth structure: berth picker in the left rail, one ship per berth, old saves still load. 2 Dec 2026
+- [x] 2. Berth B: enrol Windows devices (what enrolment is, automatic enrolment and its licences, the path, MDM user scope, MDM against WIP scope, enrolment restrictions, the Intune and Entra device limits). 8 lessons. 2 Dec 2026
+- [x] 3. Berth C: enrol Apple devices (push certificate, the three personal options, ADE, the ADE token, limits of ADE and Apple Configurator). 6 lessons. 2 Dec 2026
+- [x] 4. Berth D: enrol Android devices (Managed Google Play, work profile, the three company types, NFC/token/QR/zero-touch/Knox, troubleshooting and device administrator). 6 lessons. 2 Dec 2026
+- [ ] 5. Berth E: Intune built-in and custom roles, role assignments, scope tags, multi-admin approval.
+- [ ] 6. Berth F: compliance policies for all platforms, and Conditional Access that requires a compliant device.
+- [ ] 7. Berth G: Windows Hello for Business, Windows LAPS, local group membership. Check the picker still fits the rail with seven letters.
+- [ ] 8. Dock 1 exam: a timed mixed inspection over all Dock 1 berths.
 - [ ] 9. Pockle: a bank tools/pockle/banks/enrolle.js with tap-only cards from the finished berths, and Repair bay mistakes shown first there. Keep tools/pockle/test.py green.
 - [ ] 10. More life on screen: quiet motion and sound when a ship part is fitted, a daily loop (first repair of the day, streak reward). Off under reduced motion.
-- [ ] 11. Dock 2, one stage per study guide heading: Autopilot and Windows deployment; configuration profiles; Intune Suite add-ons; remote actions.
+- [ ] 11. A dock picker: clicking a dock in the top strip shows its berths. Then Dock 2, one stage per study guide heading: Autopilot and Windows deployment; configuration profiles; Intune Suite add-ons; remote actions.
 - [ ] 12. Dock 3: endpoint security; device updates.
 - [ ] 13. Dock 4: deploy and update apps; app protection and app configuration policies.
 - [ ] 14. Dock 5: automation with PowerShell and Microsoft Graph, Security Copilot agents; monitoring and Endpoint Analytics.
 - [ ] 15. Full practice exam across all five docks, weighted like the real exam.
+- [ ] Later, when there is room: more typing in Berths C and D (they have few commands to type), and macOS-specific enrolment detail.
 
 ## Needs Kaatje
 - Art: she wants images for immersion in other labs. Nothing is painted here yet. Write prompts into tools/nightly/COMFY-QUEUE.md; never generate images in a run.
 
 ## Daily run log (newest first, keep 14)
+- 2 Dec 2026, second live session (her words: "work on a loop right now to fix this- continue building etc"): stages 1 to 4 built in one loop. Berth picker and per-berth ships; Berths B, C and D, 20 new lessons, 28 in total. She will notice: A B C D buttons in the left rail, a new ship per berth, typing drills for the Automatic Enrollment path, MDM user scope, the Entra device limit setting, Apple MDM push certificate, .p7m and Managed Google Play. Verified on Microsoft Learn: enable-automatic-mdm (licences, path, None/Some/All, MDM against WIP precedence), restrictions and limits-intune-entra (two restriction types, up to 15, the Entra setting and both worked examples, hybrid joined not counted), the iOS/iPadOS enrolment guide and ADE overview (push certificate, personal options, ADE token .p7m, supervised, not for BYOD or DEM, Apple Configurator), the Android enrolment guide (Managed Google Play, the four Android Enterprise types, factory reset, the five methods, device administrator deprecated and to be blocked). Left out because not verified in this session: how often the push certificate and ADE token must be renewed, the default numbers of both device limits, minimum Android versions. test.py ALL OK at three sizes, no scroll or overflow flags; screenshots of briefs, checks, drills and done screens looked at. Rough: Berths C and D have little typing; no art, no sound; mistakes do not reach Pockle yet; the dock strip is not clickable.
 - 2 Dec 2026 (live session): first demo built and pushed live. Berth A, 8 lessons, typing drills for dsregcmd /status and two dynamic device rules, Repair bay, streak, three themes. Verified against the study guide dated October 27, 2026. test.py ALL OK. Rough: no art, no sound, mistakes do not reach Pockle yet, one ship only.

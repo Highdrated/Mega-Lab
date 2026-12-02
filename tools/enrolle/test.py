@@ -1,65 +1,113 @@
 import sys, json, os
 from playwright.sync_api import sync_playwright
 url = "file://" + os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "labs", "enrolle.html"))
-os.makedirs("/tmp/enrolle-shots", exist_ok=True)
-errs = []
-with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    pg = b.new_page(viewport={"width":1440,"height":900})
-    pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.on("console", lambda m: errs.append(m.text) if m.type=="error" else None)
-    pg.goto(url)
-    lessons = pg.evaluate("ENROLLE.LESSONS.map(l=>({id:l.id,checks:l.checks.map(c=>c.a),drills:l.drills.map(d=>d.a)}))")
-    def overflow(tag):
-        r = pg.evaluate("({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,sh:document.documentElement.scrollHeight,ch:document.documentElement.clientHeight,b:(()=>{const e=document.querySelector('.body');return [e.scrollHeight,e.clientHeight]})()})")
-        if r["sw"]>r["cw"] or r["sh"]>r["ch"] or r["b"][0]>r["b"][1]+1: print("OVERFLOW", tag, r)
-    pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s1.png")
-    for li,l in enumerate(lessons):
-        overflow(l["id"]+" brief")
-        if li==5: pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s_brief5.png")
+shots = "/tmp/enrolle-shots"
+os.makedirs(shots, exist_ok=True)
+errs, flags = [], []
+SIZES = [(1440, 900), (1280, 800), (1920, 1080)]
+
+def overflow(pg, tag):
+    r = pg.evaluate("({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,sh:document.documentElement.scrollHeight,ch:document.documentElement.clientHeight,b:(()=>{const e=document.querySelector('.body');return [e.scrollHeight,e.clientHeight]})(),n:(()=>{const e=document.querySelector('.berths');return [e.scrollHeight,e.clientHeight]})(),x:[...document.querySelectorAll('.opt span:last-child,.berth span:last-child,.dock .t')].filter(e=>e.scrollWidth>e.clientWidth+1&&!e.closest('.dock')).length})")
+    if r["sw"] > r["cw"] or r["sh"] > r["ch"] or r["b"][0] > r["b"][1] + 1 or r["n"][0] > r["n"][1] + 1 or r["x"]:
+        flags.append((tag, r))
+
+def play(pg, w, h, first):
+    tag = f"{w}x{h}"
+    lessons = pg.evaluate("ENROLLE.LESSONS.map(l=>({id:l.id,berth:l.berth.id,n:l.berth.lessons.length,pos:l.berth.lessons.indexOf(l),checks:l.checks.map(c=>({a:c.a,n:c.o.length})),drills:l.drills.map(d=>d.a)}))")
+    for l in lessons:
+        for c in l["checks"]:
+            assert c["n"] == 4 and 0 <= c["a"] < 4, l["id"]
+        spread = {c["a"] for c in l["checks"]}
+        assert len(l["checks"]) < 2 or len(spread) > 1, ("answers all in one position", l["id"])
+    pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{tag}-start.png")
+    for li, l in enumerate(lessons):
+        assert pg.inner_text(".head .label").upper().startswith(f"DOCK 1 · BERTH {l['berth']} · LESSON {l['pos']+1} OF {l['n']}"), pg.inner_text(".head .label")
+        assert "current" in pg.get_attribute(f'.picker button[data-berth="{l["berth"]}"]', "class")
+        overflow(pg, f"{tag} {l['id']} brief")
+        if l["pos"] in (0, 3):
+            pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{tag}-{l['id']}-brief.png")
         pg.click("#bNext")
-        for ci,a in enumerate(l["checks"]):
-            overflow(f"{l['id']} check{ci}")
-            if li==1 and ci==0:
-                wrong = (a+1)%4
+        for ci, c in enumerate(l["checks"]):
+            a = c["a"]
+            overflow(pg, f"{tag} {l['id']} check{ci}")
+            if first and li == 1 and ci == 0:
+                wrong = (a + 1) % 4
                 pg.click(f'.opt[data-i="{wrong}"]')
+                assert "Not this one" in pg.inner_text(".note")
+                assert pg.is_disabled("#bNext")
                 pg.click(f'.opt[data-i="{a}"]')
-                pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s2.png")
             else:
-                pg.keyboard.press(str(a+1))
-            assert pg.is_enabled("#bNext"), (l["id"],ci)
+                pg.keyboard.press(str(a + 1))
+            overflow(pg, f"{tag} {l['id']} check{ci} answered")
+            if l["pos"] == 4 and ci == 0:
+                pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{tag}-{l['id']}-check.png")
+            assert pg.is_enabled("#bNext"), (l["id"], ci)
             pg.click("#bNext")
-        for di,d in enumerate(l["drills"]):
-            if li==6 and di==0:
-                pg.type("#typeIn", d[:14]+"x")
-                pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s3.png")
-                pg.fill("#typeIn","")
-            pg.type("#typeIn", d.upper() if di==0 else d.replace('"','”'))
-            assert pg.is_enabled("#bNext"), (l["id"],"drill",di)
+        for di, d in enumerate(l["drills"]):
+            pg.type("#typeIn", d[:-1] + "#")
+            assert pg.is_disabled("#bNext"), ("wrong typing accepted", l["id"])
+            if di == 0 and l["pos"] in (2, 6):
+                pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{tag}-{l['id']}-drill.png")
+            pg.fill("#typeIn", "")
+            pg.type("#typeIn", d.upper() if di == 0 else d.replace('"', "”"))
+            overflow(pg, f"{tag} {l['id']} drill{di}")
+            assert pg.is_enabled("#bNext"), (l["id"], "drill", di)
             pg.click("#bNext")
-        overflow(l["id"]+" done")
-        if li==7: pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s4.png")
+        overflow(pg, f"{tag} {l['id']} done")
         st = pg.evaluate("ENROLLE.state()")
         assert st["done"].get(l["id"]), l["id"]
-        if li<7: pg.click("#bNext")
-    st = pg.evaluate("ENROLLE.state()")
-    print("state", json.dumps(st))
-    assert st["mistakes"]==["l1:0"]
-    pg.click("#bRepair"); pg.click("#bNext")
-    pg.keyboard.press(str(lessons[1]["checks"][0]+1)); pg.click("#bNext")
-    assert pg.evaluate("ENROLLE.state().mistakes.length")==0
-    pg.click('#themes button[data-t="orbital"]'); pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s5.png")
-    pg.click("#bNext")
-    pg.click('#themes button[data-t="vellum"]'); pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s6.png")
-    pg.reload()
-    assert pg.evaluate("ENROLLE.state().plates")==st["plates"]+10
-    pg.click("#bReset"); pg.click("#bReset")
-    assert pg.evaluate("Object.keys(ENROLLE.state().done).length")==0
-    for i in range(1,8):
-        assert pg.is_disabled(f'.berth[data-id="l{i}"]')
-    pg.click("#bNext"); pg.keyboard.press("1")
-    pg.set_viewport_size({"width":1180,"height":720}); pg.wait_for_timeout(400); pg.screenshot(path="/tmp/enrolle-shots/s7.png")
-    r = pg.evaluate("[document.documentElement.scrollWidth,document.documentElement.clientWidth,document.querySelector('.exam').scrollWidth,document.querySelector('.exam').clientWidth]"); print("1180", r)
+        if l["pos"] == l["n"] - 1:
+            assert "is complete" in pg.inner_text(".big")
+            assert pg.inner_text("#planCount").replace(" ", "") == f"{l['n']}/{l['n']}"
+            assert pg.locator("#plan .part.built").count() == 8
+            pg.wait_for_timeout(600); pg.screenshot(path=f"{shots}/{tag}-{l['id']}-done.png")
+        if li < len(lessons) - 1:
+            pg.click("#bNext")
+    return lessons
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    for n, (w, h) in enumerate(SIZES):
+        ctx = b.new_context(viewport={"width": w, "height": h})
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.goto(url)
+        lessons = play(pg, w, h, n == 0)
+        if n == 0:
+            st = pg.evaluate("ENROLLE.state()")
+            assert st["mistakes"] == ["l1:0"], st["mistakes"]
+            assert pg.inner_text("#sRepairs") == "1"
+            pg.click("#bRepair"); pg.click("#bNext")
+            pg.keyboard.press(str(lessons[1]["checks"][0]["a"] + 1)); pg.click("#bNext")
+            assert pg.evaluate("ENROLLE.state().mistakes.length") == 0
+            pg.click("#bNext")
+            for t in ("orbital", "vellum", "drafting"):
+                pg.click(f'#themes button[data-t="{t}"]')
+                assert pg.evaluate("document.documentElement.dataset.theme") == t
+                pg.wait_for_timeout(200); pg.screenshot(path=f"{shots}/theme-{t}.png")
+            plates = pg.evaluate("ENROLLE.state().plates")
+            pg.reload()
+            assert pg.evaluate("ENROLLE.state().plates") == plates
+            pg.click('.picker button[data-berth="B"]')
+            assert "BERTH B" in pg.inner_text(".head .label").upper()
+            old = {"done": {"l0": True, "l1": True}, "plates": 60, "streak": 2, "lastDay": "2026-12-1", "mistakes": ["l1:0"], "theme": "drafting", "current": "l2"}
+            pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old)
+            pg.reload()
+            assert "LESSON 3 OF 8" in pg.inner_text(".head .label").upper()
+            assert pg.is_disabled('.picker button[data-berth="B"]')
+            assert pg.inner_text("#sRepairs") == "1"
+            pg.click("#bReset"); pg.click("#bReset")
+            assert pg.evaluate("Object.keys(ENROLLE.state().done).length") == 0
+            for i in range(1, 8):
+                assert pg.is_disabled(f'.berth[data-id="l{i}"]')
+            for x in "BCD":
+                assert pg.is_disabled(f'.picker button[data-berth="{x}"]')
+        ctx.close()
     b.close()
+for f in flags:
+    print("OVERFLOW", f)
 assert not errs, errs
+assert not flags, f"{len(flags)} layout flags"
+print("lessons", len(lessons))
 print("ALL OK")

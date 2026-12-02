@@ -69,6 +69,12 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .berth.current{border-left-color:var(--accent); background:var(--accent-soft)}
 .berth.locked{color:var(--muted); cursor:default}
 .berth:not(.locked):hover{background:var(--accent-soft)}
+.picker{display:flex; gap:6px; padding:0 20px 14px}
+.picker button{flex:1; font-family:var(--mono); font-size:12px; padding:5px 0; border:1px solid var(--line); border-radius:2px; color:var(--muted)}
+.picker button.done{color:var(--ok)}
+.picker button.current{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+.picker button:disabled{cursor:default; opacity:.5}
+.picker button:not(:disabled):hover{border-color:var(--accent)}
 .later{padding:14px 20px 0; font-size:13px; color:var(--muted)}
 .later div{padding:3px 0}
 .berths .later .label{padding:0 0 6px}
@@ -190,9 +196,9 @@ table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vert
           <polygon class="part" data-p="6" points="56,41 100,38 82,14 64,14"/>
           <polygon class="part" data-p="7" points="56,79 100,82 82,106 64,106"/>
           <path class="dim" d="M20 116h225M20 113v6M245 113v6M132.5 114v4"/>
-          <text x="118" y="111">HY-01</text>
+          <text x="118" y="111" id="planTag">HY-01</text>
         </svg>
-        <div class="cap"><span>Cutter HY-01</span><span id="planCount">0 / 8</span></div>
+        <div class="cap"><span id="planName">Cutter HY-01</span><span id="planCount">0 / 8</span></div>
       </div>
     </div>
     <div class="helper">
@@ -222,7 +228,7 @@ const JOIN_TABLE = '<table class="sheet"><tr><th>Type</th><th>Who owns it</th><t
   '<tr><td><strong>Joined</strong></td><td>The company</td><td>Work account</td><td>No</td></tr>' +
   '<tr><td><strong>Hybrid joined</strong></td><td>The company</td><td>On-premises AD account</td><td>Yes</td></tr></table>';
 
-const LESSONS = [
+const LESSONS_A = [
   {
     id:"l0", title:"What is an endpoint?", part:"Engine",
     brief:
@@ -377,6 +383,967 @@ const LESSONS = [
   }
 ];
 
+const LESSONS_B = [
+ {
+  "id": "b0",
+  "title": "What enrolment means",
+  "brief": "<p>Berth A gave every device an identity. Entra ID now knows the device. That is not the same as managing it.</p><p><strong>Enrolment</strong> is the moment a device comes under Intune management. From then on it receives the policies and profiles you create.</p><table class=\"sheet\"><tr><th>Step</th><th>Service</th><th>Result</th></tr><tr><td>1. Join or register</td><td><strong>Microsoft Entra ID</strong></td><td>The device has an identity</td></tr><tr><td>2. Enrol</td><td><strong>Microsoft Intune</strong></td><td>The device can be managed</td></tr></table><p>Both personal and company-owned devices can be enrolled.</p>",
+  "checks": [
+   {
+    "q": "A laptop is Entra joined but not enrolled. Can Intune push settings to it?",
+    "o": [
+     "Yes, joining is enough",
+     "No, it must be enrolled first",
+     "Only on weekdays",
+     "Only if it runs Windows Home"
+    ],
+    "a": 1,
+    "hint": "Identity is step 1. Management is step 2.",
+    "why": "Intune only manages devices that are enrolled."
+   },
+   {
+    "q": "What does a device receive once it is enrolled in Intune?",
+    "o": [
+     "A new serial number",
+     "A personal Microsoft account",
+     "The policies and profiles you create",
+     "A Windows licence"
+    ],
+    "a": 2,
+    "hint": "Think of what Intune is for.",
+    "why": "Enrolled devices receive your policies and profiles."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "b1",
+  "title": "Automatic enrolment",
+  "brief": "<p>Enrolling hundreds of ships by hand would take all year. Windows can do it on its own.</p><p>With <strong>automatic enrolment</strong>, a Windows device enrols in Intune at the moment it joins or registers in Entra ID. Two steps become one.</p><table class=\"sheet\"><tr><th>You need</th><th>Why</th></tr><tr><td><strong>A Microsoft Intune subscription</strong></td><td>The service that manages the device</td></tr><tr><td><strong>Microsoft Entra ID P1 or P2</strong></td><td>Automatic enrolment is a premium Entra feature</td></tr></table><p>Without Entra ID P1 or P2, people have to start the enrolment themselves.</p>",
+  "checks": [
+   {
+    "q": "Which two things does automatic enrolment need?",
+    "o": [
+     "Intune and Entra ID P1 or P2",
+     "Intune and Windows Home",
+     "Only Entra ID Free",
+     "Only a Microsoft Store account"
+    ],
+    "a": 0,
+    "hint": "One is the management service, one is a paid Entra plan.",
+    "why": "It needs an Intune subscription and Microsoft Entra ID P1 or P2."
+   },
+   {
+    "q": "When does a Windows device enrol automatically?",
+    "o": [
+     "Every night at midnight",
+     "When the user opens the Store",
+     "When an admin types its name",
+     "When it joins or registers in Entra ID"
+    ],
+    "a": 3,
+    "hint": "Two steps become one.",
+    "why": "Enrolment is triggered by the join or the registration."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "b2",
+  "title": "Where the switch is",
+  "brief": "<p>Automatic enrolment is one setting. You find it in the <strong>Microsoft Intune admin center</strong>.</p><p>Follow the path from left to right:</p><p><code>Devices &gt; Device onboarding &gt; Enrollment &gt; Windows &gt; Automatic Enrollment</code></p><p>Microsoft spells it <strong>Enrollment</strong> with a double l and one m, the American way. That is how it appears on the exam.</p>",
+  "checks": [
+   {
+    "q": "In which admin center do you open Devices &gt; Enrollment to set up automatic enrolment?",
+    "o": [
+     "Microsoft 365 Apps admin center",
+     "Exchange admin center",
+     "Microsoft Intune admin center",
+     "SharePoint admin center"
+    ],
+    "a": 2,
+    "hint": "The service that manages devices.",
+    "why": "The path starts in the Microsoft Intune admin center."
+   },
+   {
+    "q": "Which tab under Enrollment holds Automatic Enrollment?",
+    "o": [
+     "Apple",
+     "Windows",
+     "Android",
+     "Monitor"
+    ],
+    "a": 1,
+    "hint": "Automatic enrolment is a Windows feature.",
+    "why": "It sits on the Windows tab."
+   }
+  ],
+  "drills": [
+   {
+    "p": "Type the path to the setting.",
+    "a": "Devices > Device onboarding > Enrollment > Windows > Automatic Enrollment",
+    "show": true,
+    "hint": "Copy it piece by piece. A space on both sides of every arrow."
+   }
+  ]
+ },
+ {
+  "id": "b3",
+  "title": "MDM user scope",
+  "brief": "<p>On the Automatic Enrollment page, one setting decides <strong>who</strong> enrols automatically: the <strong>MDM user scope</strong>. MDM means mobile device management.</p><table class=\"sheet\"><tr><th>MDM user scope</th><th>What happens</th></tr><tr><td><strong>None</strong></td><td>Automatic enrolment is off. People must start enrolment themselves.</td></tr><tr><td><strong>Some</strong></td><td>Only the groups you pick enrol automatically.</td></tr><tr><td><strong>All</strong></td><td>Everyone enrols automatically.</td></tr></table><p>Start with <strong>Some</strong> and a small pilot group. Move to All when it works.</p>",
+  "checks": [
+   {
+    "q": "Halcyon Yards wants only a pilot group of 20 riggers to enrol automatically. Which MDM user scope?",
+    "o": [
+     "None",
+     "All",
+     "Some",
+     "Pilot"
+    ],
+    "a": 2,
+    "hint": "Not everyone, not nobody.",
+    "why": "Some lets you pick the groups."
+   },
+   {
+    "q": "The MDM user scope is None. Can devices still be managed by Intune?",
+    "o": [
+     "Yes, but people must start enrolment themselves",
+     "No, never",
+     "Yes, they enrol automatically",
+     "Only Apple devices"
+    ],
+    "a": 0,
+    "hint": "None switches off the automatic part only.",
+    "why": "With None, enrolment still works when the user starts it."
+   }
+  ],
+  "drills": [
+   {
+    "p": "Type the name of the setting that decides who enrols automatically.",
+    "a": "MDM user scope",
+    "show": true,
+    "hint": "Three words."
+   },
+   {
+    "p": "Again, from memory.",
+    "a": "MDM user scope",
+    "show": false,
+    "hint": "MDM, then two more words: user and scope."
+   }
+  ]
+ },
+ {
+  "id": "b4",
+  "title": "Two scopes, one person",
+  "brief": "<p>Next to the MDM user scope sits a second one: the <strong>WIP user scope</strong>. It protects work data in apps without managing the whole device.</p><p>What if one person is in both scopes? The owner of the device decides:</p><table class=\"sheet\"><tr><th>Device</th><th>Scope that wins</th><th>Result</th></tr><tr><td>Company-owned</td><td><strong>MDM user scope</strong></td><td>The device enrols in Intune</td></tr><tr><td>Personal (BYOD)</td><td><strong>WIP user scope</strong></td><td>The device does not enrol</td></tr></table><p>Microsoft's advice: set the WIP user scope to <strong>None</strong>, or make sure nobody is in both scopes.</p>",
+  "checks": [
+   {
+    "q": "A welder is in both scopes and signs in on a company-owned laptop. What happens?",
+    "o": [
+     "Nothing at all",
+     "The device enrols in Intune",
+     "The device is wiped",
+     "Only the WIP scope applies"
+    ],
+    "a": 1,
+    "hint": "Company device: which scope wins?",
+    "why": "On a company-owned device the MDM user scope wins, so it enrols."
+   },
+   {
+    "q": "The same welder adds her work account on her own laptop. She is still in both scopes. What happens?",
+    "o": [
+     "The device enrols in Intune",
+     "The device joins on-premises AD",
+     "The laptop is blocked",
+     "The device does not enrol"
+    ],
+    "a": 3,
+    "hint": "Personal device: the other scope wins.",
+    "why": "On a personal device the WIP user scope wins, so the device does not enrol."
+   },
+   {
+    "q": "What does Microsoft recommend for the WIP user scope?",
+    "o": [
+     "None",
+     "All",
+     "Some, with every user",
+     "The same as the MDM scope"
+    ],
+    "a": 0,
+    "hint": "Avoid the overlap.",
+    "why": "Set it to None, or keep users out of both scopes."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "b5",
+  "title": "Enrolment restrictions",
+  "brief": "<p>Not every ship is welcome in the yard. <strong>Enrolment restrictions</strong> decide which devices may enrol. There are two types.</p><table class=\"sheet\"><tr><th>Type</th><th>It restricts</th></tr><tr><td><strong>Device platform restriction</strong></td><td>Platform, OS version, manufacturer, personally owned devices</td></tr><tr><td><strong>Device limit restriction</strong></td><td>How many devices one person may enrol, up to 15</td></tr></table><p>Intune has a <strong>default</strong> policy of each type. It applies to everyone until you assign a policy with a higher priority.</p>",
+  "checks": [
+   {
+    "q": "The yard wants to stop personally owned Android phones from enrolling. Which restriction?",
+    "o": [
+     "Device limit restriction",
+     "Device platform restriction",
+     "MDM user scope",
+     "Dynamic device group"
+    ],
+    "a": 1,
+    "hint": "It is about what kind of device, not how many.",
+    "why": "Ownership and platform are part of the device platform restriction."
+   },
+   {
+    "q": "What is the highest number you can set in a device limit restriction?",
+    "o": [
+     "5",
+     "10",
+     "50",
+     "15"
+    ],
+    "a": 3,
+    "hint": "Fewer than twenty.",
+    "why": "A person can be allowed to enrol up to 15 devices."
+   },
+   {
+    "q": "Who gets the default restriction policy?",
+    "o": [
+     "Nobody",
+     "Only admins",
+     "Everyone, until a higher-priority policy is assigned",
+     "Only Windows users"
+    ],
+    "a": 2,
+    "hint": "Default means it is the fallback.",
+    "why": "The default applies to all until a higher-priority policy takes over."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "b6",
+  "title": "Two limits",
+  "brief": "<p>There is a second device limit, and it lives in Entra ID. Do not mix them up.</p><table class=\"sheet\"><tr><th>Limit</th><th>Where</th><th>It counts</th></tr><tr><td><strong>Device limit restriction</strong></td><td>Intune admin center</td><td>Devices a person enrols</td></tr><tr><td><strong>Maximum number of devices per user</strong></td><td>Entra admin center, Device settings</td><td>Devices a person joins or registers</td></tr></table><p>When both apply, the <strong>lower</strong> number is the one people hit. Entra allows 3 and Intune allows 5: the fourth device is blocked.</p><p>The Entra limit does not count <strong>hybrid joined</strong> devices.</p>",
+  "checks": [
+   {
+    "q": "Entra allows 3 devices per user. Intune allows 5. How many phones can one person enrol?",
+    "o": [
+     "5",
+     "8",
+     "3",
+     "15"
+    ],
+    "a": 2,
+    "hint": "The fourth device cannot register in Entra ID.",
+    "why": "Three. The Entra limit blocks the fourth device before Intune sees it."
+   },
+   {
+    "q": "Entra allows 20 devices per user. Intune allows 2. How many phones can one person enrol?",
+    "o": [
+     "2",
+     "20",
+     "22",
+     "18"
+    ],
+    "a": 0,
+    "hint": "The lower number.",
+    "why": "Two. The Intune device limit blocks further enrolments."
+   },
+   {
+    "q": "Which devices does the Entra limit not count?",
+    "o": [
+     "Entra joined",
+     "Entra registered",
+     "Personal phones",
+     "Entra hybrid joined"
+    ],
+    "a": 3,
+    "hint": "The ones that also live in on-premises AD.",
+    "why": "The Entra limit does not apply to hybrid joined devices."
+   }
+  ],
+  "drills": [
+   {
+    "p": "Type the name of the Entra setting.",
+    "a": "Maximum number of devices per user",
+    "show": true,
+    "hint": "Six words. Copy them slowly."
+   }
+  ]
+ },
+ {
+  "id": "b7",
+  "title": "Berth inspection",
+  "brief": "<p>The inspector is back with <strong>six questions</strong> on enrolling Windows devices.</p><p>Get <strong>five of six right on the first try</strong> and Tender HY-02 is complete. Anything you miss goes to the Repair bay.</p><p>There is no timer. Read each question to the end.</p>",
+  "checks": [
+   {
+    "q": "Which licence makes automatic enrolment possible, next to Intune?",
+    "o": [
+     "Microsoft Entra ID Free",
+     "Windows 11 Home",
+     "Microsoft Entra ID P1 or P2",
+     "Microsoft 365 Apps"
+    ],
+    "a": 2,
+    "hint": "A paid Entra plan.",
+    "why": "Automatic enrolment needs Microsoft Entra ID P1 or P2."
+   },
+   {
+    "q": "Which setting decides who enrols automatically?",
+    "o": [
+     "MDM user scope",
+     "Device limit restriction",
+     "WIP user scope",
+     "Device settings"
+    ],
+    "a": 0,
+    "hint": "MDM stands for mobile device management.",
+    "why": "The MDM user scope: None, Some or All."
+   },
+   {
+    "q": "A person is in the MDM and the WIP user scope and uses a personal laptop. Does the device enrol?",
+    "o": [
+     "Yes, always",
+     "Yes, after a restart",
+     "Only at night",
+     "No, the WIP user scope wins"
+    ],
+    "a": 3,
+    "hint": "Personal device.",
+    "why": "On personal devices the WIP user scope wins, so the device does not enrol."
+   },
+   {
+    "q": "Which restriction blocks a whole platform, such as macOS?",
+    "o": [
+     "Device limit restriction",
+     "Device platform restriction",
+     "MDM user scope None",
+     "Maximum number of devices per user"
+    ],
+    "a": 1,
+    "hint": "The name says what it restricts.",
+    "why": "A device platform restriction."
+   },
+   {
+    "q": "Entra allows 4 devices per user and Intune allows 6. How many phones can one person enrol?",
+    "o": [
+     "6",
+     "10",
+     "4",
+     "2"
+    ],
+    "a": 2,
+    "hint": "The lower number.",
+    "why": "Four. The Entra limit stops the fifth device."
+   },
+   {
+    "q": "On which tab under Devices &gt; Enrollment is Automatic Enrollment?",
+    "o": [
+     "Android",
+     "Windows",
+     "Apple",
+     "Tenant"
+    ],
+    "a": 1,
+    "hint": "It is a Windows feature.",
+    "why": "The Windows tab."
+   }
+  ],
+  "drills": [],
+  "pass": 5
+ }
+];
+
+const LESSONS_C = [
+ {
+  "id": "c0",
+  "title": "The push certificate",
+  "brief": "<p>Apple devices only listen to a management service that Apple trusts. That trust is one file: the <strong>Apple MDM push certificate</strong>.</p><p>You request it from Apple and add it to Intune. Without it, no iPhone, iPad or Mac can enrol.</p><table class=\"sheet\"><tr><th>Platform</th><th>Needs the push certificate</th></tr><tr><td>iOS and iPadOS</td><td>Yes</td></tr><tr><td>macOS</td><td>Yes</td></tr><tr><td>Windows</td><td>No</td></tr><tr><td>Android</td><td>No</td></tr></table><p>It must stay <strong>active</strong>. Every Apple enrolment method in this berth depends on it.</p>",
+  "checks": [
+   {
+    "q": "What must be in Intune before any iPhone can enrol?",
+    "o": [
+     "A Windows licence",
+     "An Apple MDM push certificate",
+     "A Samsung Knox account",
+     "A dynamic device group"
+    ],
+    "a": 1,
+    "hint": "Apple has to trust Intune.",
+    "why": "The Apple MDM push certificate is required for every Apple enrolment."
+   },
+   {
+    "q": "Which platforms need the Apple MDM push certificate?",
+    "o": [
+     "Windows and Android",
+     "Only Android",
+     "iOS, iPadOS and macOS",
+     "Every platform"
+    ],
+    "a": 2,
+    "hint": "Only the ones made by Apple.",
+    "why": "iOS, iPadOS and macOS need it."
+   }
+  ],
+  "drills": [
+   {
+    "p": "Type the name of the file Apple gives you.",
+    "a": "Apple MDM push certificate",
+    "show": true,
+    "hint": "Four words."
+   },
+   {
+    "p": "Again, from memory.",
+    "a": "Apple MDM push certificate",
+    "show": false,
+    "hint": "Apple, MDM, then push certificate."
+   }
+  ]
+ },
+ {
+  "id": "c1",
+  "title": "Personal Apple devices",
+  "brief": "<p>A rigger wants work mail on her own iPhone. For personal Apple devices there are three ways in.</p><table class=\"sheet\"><tr><th>Option</th><th>What Intune manages</th><th>Reset needed</th></tr><tr><td><strong>Device enrollment</strong></td><td>The whole device, through the Company Portal app</td><td>No</td></tr><tr><td><strong>Account-driven user enrollment</strong></td><td>Only a separate work partition</td><td>No</td></tr><tr><td><strong>App protection (MAM)</strong></td><td>Only the work apps. The device is not enrolled.</td><td>No</td></tr></table><p>From top to bottom, Intune manages less and the owner keeps more privacy.</p>",
+  "checks": [
+   {
+    "q": "Which personal option keeps work data in a separate work partition?",
+    "o": [
+     "Device enrollment",
+     "Automated device enrollment",
+     "Account-driven user enrollment",
+     "Apple Configurator"
+    ],
+    "a": 2,
+    "hint": "The name says it enrols the user, not the whole device.",
+    "why": "Account-driven user enrollment creates a work partition."
+   },
+   {
+    "q": "A deckhand refuses to enrol his own iPad at all, but needs the work mail app protected. Which option?",
+    "o": [
+     "App protection (MAM)",
+     "Device enrollment",
+     "Automated device enrollment",
+     "A device limit restriction"
+    ],
+    "a": 0,
+    "hint": "No enrolment.",
+    "why": "App protection manages only the apps, without enrolling the device."
+   },
+   {
+    "q": "Does a personal iPhone have to be reset before device enrollment?",
+    "o": [
+     "Yes, always",
+     "Only on iPadOS",
+     "Only with a Mac",
+     "No"
+    ],
+    "a": 3,
+    "hint": "It is her own phone, with her own photos.",
+    "why": "Personal device enrollment does not need a reset."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "c2",
+  "title": "Automated device enrollment",
+  "brief": "<p>Company-owned Apple devices use <strong>automated device enrollment</strong>, ADE for short.</p><p>The yard buys the devices through <strong>Apple Business Manager</strong>. Newer Microsoft pages call it Apple Business. The device enrols by itself during Setup Assistant, the first time it is switched on.</p><table class=\"sheet\"><tr><th>ADE</th><th>&nbsp;</th></tr><tr><td>Owner</td><td>The company</td></tr><tr><td>Starts</td><td>At first power-on, in Setup Assistant</td></tr><tr><td>Result</td><td>A <strong>supervised</strong> device, with more control for the admin</td></tr></table><p>Nobody has to touch the device before it reaches its user.</p>",
+  "checks": [
+   {
+    "q": "When does an ADE device enrol?",
+    "o": [
+     "When the user installs Company Portal",
+     "During Setup Assistant, at first power-on",
+     "After 30 days",
+     "When an admin plugs it into a Mac"
+    ],
+    "a": 1,
+    "hint": "Before the user sees the home screen.",
+    "why": "ADE devices enrol during Setup Assistant."
+   },
+   {
+    "q": "Where does the company buy or register devices for ADE?",
+    "o": [
+     "Microsoft Store",
+     "Managed Google Play",
+     "Samsung Knox portal",
+     "Apple Business Manager"
+    ],
+    "a": 3,
+    "hint": "Apple's own portal for organisations.",
+    "why": "Apple Business Manager, or Apple School Manager for schools."
+   },
+   {
+    "q": "What is an ADE device called once enrolled, because the admin has more control?",
+    "o": [
+     "Registered",
+     "Hybrid joined",
+     "Supervised",
+     "Dedicated"
+    ],
+    "a": 2,
+    "hint": "The admin supervises it.",
+    "why": "ADE devices are supervised."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "c3",
+  "title": "The ADE token",
+  "brief": "<p>ADE needs a second file besides the push certificate: the <strong>ADE token</strong>. It is a <span class=\"mono\">.p7m</span> file.</p><p>You download it from Apple Business Manager and upload it to Intune. It lets Intune sync the list of devices the company bought.</p><table class=\"sheet\"><tr><th>File</th><th>What it does</th></tr><tr><td><strong>Apple MDM push certificate</strong></td><td>Lets Intune talk to Apple devices</td></tr><tr><td><strong>ADE token (.p7m)</strong></td><td>Lets Intune sync the company's devices from Apple Business Manager</td></tr></table><p>In Intune you find it under <span class=\"mono\">Devices &gt; Enrollment &gt; Apple &gt; Enrollment program tokens</span>.</p>",
+  "checks": [
+   {
+    "q": "Which file lets Intune sync devices from Apple Business Manager?",
+    "o": [
+     "The ADE token",
+     "The push certificate",
+     "A QR code",
+     "A scope tag"
+    ],
+    "a": 0,
+    "hint": "The file ending in .p7m.",
+    "why": "The ADE token connects Intune to Apple Business Manager."
+   },
+   {
+    "q": "How many Apple files does ADE need in Intune?",
+    "o": [
+     "None",
+     "One: only the token",
+     "Two: the push certificate and the ADE token",
+     "Three"
+    ],
+    "a": 2,
+    "hint": "One to talk, one to sync.",
+    "why": "Both the push certificate and the ADE token."
+   }
+  ],
+  "drills": [
+   {
+    "p": "Type the file extension of the ADE token.",
+    "a": ".p7m",
+    "show": true,
+    "hint": "A dot, then three characters."
+   }
+  ]
+ },
+ {
+  "id": "c4",
+  "title": "Limits of ADE",
+  "brief": "<p>ADE is not for everything. Two limits come up on the exam.</p><table class=\"sheet\"><tr><th>Case</th><th>Works with ADE?</th></tr><tr><td>Personal (BYOD) devices</td><td><strong>No</strong>. Use device enrollment, user enrollment or MAM.</td></tr><tr><td>Device enrollment manager accounts</td><td><strong>No</strong></td></tr></table><p>When Apple Business Manager is not an option, there is <strong>Apple Configurator</strong>. It runs on a Mac and enrols devices over a USB cable.</p>",
+  "checks": [
+   {
+    "q": "Can a personal iPhone be enrolled with ADE?",
+    "o": [
+     "Yes, always",
+     "No, ADE is for company-owned devices",
+     "Yes, with a QR code",
+     "Only on iPadOS"
+    ],
+    "a": 1,
+    "hint": "ADE devices are bought by the company.",
+    "why": "ADE is not supported for personal devices."
+   },
+   {
+    "q": "The yard has ten iPads that are not in Apple Business Manager. An admin has a Mac and a USB cable. Which tool?",
+    "o": [
+     "Windows Autopilot",
+     "Knox Mobile Enrollment",
+     "Zero-touch",
+     "Apple Configurator"
+    ],
+    "a": 3,
+    "hint": "A Mac and a cable.",
+    "why": "Apple Configurator enrols devices through a wired connection to a Mac."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "c5",
+  "title": "Berth inspection",
+  "brief": "<p>Six questions on enrolling Apple devices.</p><p>Get <strong>five of six right on the first try</strong> and Sloop HY-03 is complete. Anything you miss goes to the Repair bay.</p>",
+  "checks": [
+   {
+    "q": "What does every Apple enrolment method need in Intune?",
+    "o": [
+     "An ADE token",
+     "A Mac",
+     "An Apple MDM push certificate",
+     "Windows Autopilot"
+    ],
+    "a": 2,
+    "hint": "Apple has to trust Intune.",
+    "why": "The Apple MDM push certificate."
+   },
+   {
+    "q": "Which method enrols company-owned iPhones during Setup Assistant?",
+    "o": [
+     "Automated device enrollment",
+     "Device enrollment",
+     "App protection",
+     "User enrollment"
+    ],
+    "a": 0,
+    "hint": "It is automated.",
+    "why": "Automated device enrollment (ADE)."
+   },
+   {
+    "q": "Which file ends in .p7m?",
+    "o": [
+     "The push certificate",
+     "A device platform restriction",
+     "The Company Portal app",
+     "The ADE token"
+    ],
+    "a": 3,
+    "hint": "It comes from Apple Business Manager.",
+    "why": "The ADE token."
+   },
+   {
+    "q": "A personal iPhone, work data in its own partition. Which method?",
+    "o": [
+     "ADE",
+     "Account-driven user enrollment",
+     "Apple Configurator",
+     "Device enrollment manager"
+    ],
+    "a": 1,
+    "hint": "It enrols the user, not the whole device.",
+    "why": "Account-driven user enrollment."
+   },
+   {
+    "q": "Which tool enrols Apple devices over a USB cable from a Mac?",
+    "o": [
+     "Company Portal",
+     "Setup Assistant",
+     "Apple Configurator",
+     "Managed Google Play"
+    ],
+    "a": 2,
+    "hint": "It configures.",
+    "why": "Apple Configurator."
+   },
+   {
+    "q": "What is true for ADE devices?",
+    "o": [
+     "They are personal",
+     "They are supervised",
+     "They need no push certificate",
+     "They need a factory QR code"
+    ],
+    "a": 1,
+    "hint": "The admin has more control.",
+    "why": "ADE devices are company-owned and supervised."
+   }
+  ],
+  "drills": [],
+  "pass": 5
+ }
+];
+
+const LESSONS_D = [
+ {
+  "id": "d0",
+  "title": "Managed Google Play",
+  "brief": "<p>Android has its own gatekeeper. Before any modern Android enrolment, connect Intune to <strong>Managed Google Play</strong>.</p><p>Modern Android management is called <strong>Android Enterprise</strong>. Every Android Enterprise option in this berth needs that connection.</p><table class=\"sheet\"><tr><th>Platform</th><th>Connect first</th></tr><tr><td>Apple</td><td>Apple MDM push certificate</td></tr><tr><td>Android Enterprise</td><td>Managed Google Play</td></tr></table><p>Once connected, Intune adds the Company Portal app and other common work apps for you.</p>",
+  "checks": [
+   {
+    "q": "What must be connected to Intune before Android Enterprise enrolment?",
+    "o": [
+     "Apple Business Manager",
+     "Microsoft Store",
+     "Samsung Knox",
+     "Managed Google Play"
+    ],
+    "a": 3,
+    "hint": "Google's store for work.",
+    "why": "Android Enterprise needs the Managed Google Play connection."
+   },
+   {
+    "q": "What is modern Android management called?",
+    "o": [
+     "Android Enterprise",
+     "Device administrator",
+     "Android Home",
+     "Android Autopilot"
+    ],
+    "a": 0,
+    "hint": "Enterprise means company.",
+    "why": "Android Enterprise."
+   }
+  ],
+  "drills": [
+   {
+    "p": "Type the name of the connection Android Enterprise needs.",
+    "a": "Managed Google Play",
+    "show": true,
+    "hint": "Three words."
+   },
+   {
+    "p": "Again, from memory.",
+    "a": "Managed Google Play",
+    "show": false,
+    "hint": "Managed, then the name of Google's store."
+   }
+  ]
+ },
+ {
+  "id": "d1",
+  "title": "Personal Android phones",
+  "brief": "<p>A personal Android phone gets a <strong>work profile</strong>. It is a separate space on the phone for work apps and work data.</p><p>The full name is <strong>personally owned devices with a work profile</strong>. The person installs the Company Portal app and follows the steps.</p><table class=\"sheet\"><tr><th>Work profile (BYOD)</th><th>&nbsp;</th></tr><tr><td>Owner</td><td>The person</td></tr><tr><td>Intune manages</td><td>Only the work profile</td></tr><tr><td>Factory reset</td><td>Not needed</td></tr></table><p>Personal photos and apps stay outside the work profile.</p>",
+  "checks": [
+   {
+    "q": "What does Intune manage on a personally owned Android phone with a work profile?",
+    "o": [
+     "The whole phone",
+     "Only the work profile",
+     "Nothing",
+     "Only the camera"
+    ],
+    "a": 1,
+    "hint": "Work and personal are separated.",
+    "why": "Only the work profile is managed."
+   },
+   {
+    "q": "Which app does the person install to enrol a personal Android phone?",
+    "o": [
+     "Apple Configurator",
+     "Setup Assistant",
+     "Company Portal",
+     "Knox Deployment"
+    ],
+    "a": 2,
+    "hint": "The same app name as on iPhone.",
+    "why": "The Intune Company Portal app."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "d2",
+  "title": "Company Android devices",
+  "brief": "<p>For company-owned Android devices there are three types. All three start with a <strong>factory reset</strong>.</p><table class=\"sheet\"><tr><th>Type</th><th>Short</th><th>Used for</th></tr><tr><td><strong>Dedicated</strong></td><td>COSU</td><td>No user. A kiosk, a scanner, a ticket printer.</td></tr><tr><td><strong>Fully managed</strong></td><td>COBO</td><td>One user, work only.</td></tr><tr><td><strong>Corporate-owned work profile</strong></td><td>COPE</td><td>One user, work plus some personal use.</td></tr></table><p>Ask two questions: is there a user? And is personal use allowed?</p>",
+  "checks": [
+   {
+    "q": "A scanner at the yard gate has no user and runs one app all day. Which type?",
+    "o": [
+     "Fully managed",
+     "Work profile (BYOD)",
+     "Corporate-owned work profile",
+     "Dedicated"
+    ],
+    "a": 3,
+    "hint": "No user.",
+    "why": "Dedicated devices are userless, single-purpose devices."
+   },
+   {
+    "q": "A company phone for one foreman, work only, no personal use. Which type?",
+    "o": [
+     "Fully managed",
+     "Dedicated",
+     "Corporate-owned work profile",
+     "Device administrator"
+    ],
+    "a": 0,
+    "hint": "One user, business only.",
+    "why": "Fully managed devices are for one user and work only."
+   },
+   {
+    "q": "A company phone where the foreman may also keep personal apps. Which type?",
+    "o": [
+     "Dedicated",
+     "Fully managed",
+     "Corporate-owned work profile",
+     "Work profile (BYOD)"
+    ],
+    "a": 2,
+    "hint": "Company-owned, personally enabled.",
+    "why": "A corporate-owned device with a work profile allows personal use."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "d3",
+  "title": "Getting company devices in",
+  "brief": "<p>After the factory reset, a company Android device needs to be told where to enrol. There are five ways.</p><table class=\"sheet\"><tr><th>Method</th><th>Good for</th></tr><tr><td>NFC, token or QR code</td><td>A few devices, by hand</td></tr><tr><td><strong>Zero-touch</strong> (Google)</td><td>Many devices from participating makers, bought through a zero-touch reseller</td></tr><tr><td><strong>Knox Mobile Enrollment</strong> (Samsung)</td><td>Many Samsung devices</td></tr></table><p>Zero-touch and Knox Mobile Enrollment are the bulk methods: the device enrols by itself, straight out of the box.</p>",
+  "checks": [
+   {
+    "q": "The yard buys 300 Samsung phones and wants them to enrol out of the box. Which method?",
+    "o": [
+     "A QR code on each phone",
+     "Knox Mobile Enrollment",
+     "Apple Configurator",
+     "Company Portal"
+    ],
+    "a": 1,
+    "hint": "Knox is Samsung's platform.",
+    "why": "Knox Mobile Enrollment bulk-enrols Samsung devices."
+   },
+   {
+    "q": "Which bulk method works for Android phones from several makers, bought through a reseller?",
+    "o": [
+     "Knox Mobile Enrollment",
+     "NFC",
+     "Automated device enrollment",
+     "Zero-touch"
+    ],
+    "a": 3,
+    "hint": "Google's own bulk method.",
+    "why": "Google zero-touch enrolment."
+   },
+   {
+    "q": "An admin sets up two tablets by hand. Which method fits?",
+    "o": [
+     "QR code",
+     "Zero-touch",
+     "Knox Mobile Enrollment",
+     "ADE token"
+    ],
+    "a": 0,
+    "hint": "Scan and go.",
+    "why": "A QR code, token or NFC suits a few devices."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "d4",
+  "title": "When Android enrolment goes wrong",
+  "brief": "<p>Three causes explain most failed Android enrolments.</p><table class=\"sheet\"><tr><th>Cause</th><th>What to check</th></tr><tr><td>No Managed Google Play connection</td><td>Connect it first</td></tr><tr><td>An old method is tried</td><td>Block <strong>device administrator</strong> with a device platform restriction</td></tr><tr><td>A restriction blocks the device</td><td>Platform, version or personally owned devices</td></tr></table><p>Device administrator is the old way to manage Android. Google deprecated it. An Android device can try it before the modern methods, so block it.</p>",
+  "checks": [
+   {
+    "q": "What is device administrator?",
+    "o": [
+     "The newest Android method",
+     "The old, deprecated way to manage Android",
+     "An Apple tool",
+     "A Windows role"
+    ],
+    "a": 1,
+    "hint": "Google deprecated it.",
+    "why": "Device administrator is the old Android management method."
+   },
+   {
+    "q": "How do you stop Android devices from trying device administrator enrolment?",
+    "o": [
+     "Delete Managed Google Play",
+     "Set the MDM user scope to None",
+     "A device platform restriction that blocks it",
+     "Rename the device"
+    ],
+    "a": 2,
+    "hint": "A restriction from the Windows berth.",
+    "why": "Block Android device administrator in a device platform restriction."
+   },
+   {
+    "q": "Work profile enrolment fails for everyone on day one. What do you check first?",
+    "o": [
+     "The Managed Google Play connection",
+     "The Apple push certificate",
+     "The ADE token",
+     "dsregcmd /status"
+    ],
+    "a": 0,
+    "hint": "Android's gatekeeper.",
+    "why": "Android Enterprise needs the Managed Google Play connection."
+   }
+  ],
+  "drills": []
+ },
+ {
+  "id": "d5",
+  "title": "Berth inspection",
+  "brief": "<p>Six questions on enrolling Android devices.</p><p>Get <strong>five of six right on the first try</strong> and Barge HY-04 is complete. Anything you miss goes to the Repair bay.</p>",
+  "checks": [
+   {
+    "q": "What does Android Enterprise enrolment need first?",
+    "o": [
+     "An ADE token",
+     "Managed Google Play connected to Intune",
+     "A Mac",
+     "Entra hybrid join"
+    ],
+    "a": 1,
+    "hint": "Google's store for work.",
+    "why": "The Managed Google Play connection."
+   },
+   {
+    "q": "A personal phone, only the work part managed. Which option?",
+    "o": [
+     "Fully managed",
+     "Dedicated",
+     "Personally owned with a work profile",
+     "Knox Mobile Enrollment"
+    ],
+    "a": 2,
+    "hint": "BYOD.",
+    "why": "Personally owned devices with a work profile."
+   },
+   {
+    "q": "A userless kiosk tablet. Which type?",
+    "o": [
+     "Dedicated",
+     "Fully managed",
+     "Corporate-owned work profile",
+     "Work profile (BYOD)"
+    ],
+    "a": 0,
+    "hint": "No user.",
+    "why": "Dedicated."
+   },
+   {
+    "q": "Which bulk method is for Samsung devices only?",
+    "o": [
+     "Zero-touch",
+     "QR code",
+     "NFC",
+     "Knox Mobile Enrollment"
+    ],
+    "a": 3,
+    "hint": "Samsung's platform.",
+    "why": "Knox Mobile Enrollment."
+   },
+   {
+    "q": "Which Android method is old and should be blocked?",
+    "o": [
+     "Android Enterprise",
+     "Device administrator",
+     "Zero-touch",
+     "Fully managed"
+    ],
+    "a": 1,
+    "hint": "Deprecated by Google.",
+    "why": "Device administrator."
+   },
+   {
+    "q": "What do all three company-owned Android types start with?",
+    "o": [
+     "A work account",
+     "A Mac",
+     "A factory reset",
+     "An ADE token"
+    ],
+    "a": 2,
+    "hint": "A clean device.",
+    "why": "Dedicated, fully managed and corporate-owned work profile devices start with a factory reset."
+   }
+  ],
+  "drills": [],
+  "pass": 5
+ }
+];
+
+const BERTHS = [
+  {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
+  {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
+  {id:"C", name:"Enroll Apple devices", ship:"Sloop HY-03", lessons:LESSONS_C, outro:"You know the push certificate, the personal options, ADE and its token."},
+  {id:"D", name:"Enroll Android devices", ship:"Barge HY-04", lessons:LESSONS_D, outro:"You know Managed Google Play, the work profile, the three company types and the bulk methods."}
+];
+const LESSONS = [];
+BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
+
 const KEY = "enrolle.v1";
 const fresh = () => ({done:{}, plates:0, streak:0, lastDay:"", mistakes:[], theme:"drafting", current:"l0"});
 let S = fresh();
@@ -439,20 +1406,34 @@ function renderChrome(){
     docks.appendChild(n);
   });
   const berths = $("berths"); berths.innerHTML = "";
-  berths.appendChild(el("div", "label", "Berth A · Add devices to Entra ID"));
-  LESSONS.forEach((l,i) => {
+  const view = (run && !run.repair ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth;
+  const picker = el("div", "picker");
+  BERTHS.forEach(b => {
+    const open = unlocked(LESSONS.indexOf(b.lessons[0])), all = b.lessons.every(l => S.done[l.id]);
+    const pb = el("button", (b === view ? "current" : "") + (all ? " done" : ""), b.id);
+    pb.dataset.berth = b.id; pb.title = "Berth " + b.id + " · " + b.name;
+    if (open) pb.onclick = () => startLesson((b.lessons.find(l => !S.done[l.id]) || b.lessons[0]).id); else pb.disabled = true;
+    picker.appendChild(pb);
+  });
+  berths.appendChild(el("div", "label", "Dock 1 · Berths"));
+  berths.appendChild(picker);
+  berths.appendChild(el("div", "label", "Berth " + view.id + " · " + view.name));
+  view.lessons.forEach((l,n) => {
+    const i = LESSONS.indexOf(l);
     const open = unlocked(i), done = !!S.done[l.id];
     const b = el("button", "berth" + (done ? " done" : "") + (open ? "" : " locked") + (run && !run.repair && run.lesson.id === l.id ? " current" : ""),
-      '<span class="i">' + (done ? "ok" : String(i+1).padStart(2,"0")) + '</span><span>' + l.title + '</span>');
+      '<span class="i">' + (done ? "ok" : String(n+1).padStart(2,"0")) + '</span><span>' + l.title + '</span>');
     b.dataset.id = l.id;
     if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
     berths.appendChild(b);
   });
-  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth B · Enroll devices to Intune</div><div>Berth C · Identity and compliance</div>');
+  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth E · Identity and compliance</div>');
   berths.appendChild(later);
-  const built = LESSONS.filter(l => S.done[l.id]).length;
-  document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", !!S.done[LESSONS[+p.dataset.p].id]));
-  $("planCount").textContent = built + " / 8";
+  const built = view.lessons.filter(l => S.done[l.id]).length, lit = Math.round(built / view.lessons.length * 8);
+  document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", +p.dataset.p < lit));
+  $("planCount").textContent = built + " / " + view.lessons.length;
+  $("planName").textContent = view.ship;
+  $("planTag").textContent = view.ship.split(" ")[1];
   $("bayText").textContent = S.mistakes.length ? S.mistakes.length + " missed question" + (S.mistakes.length > 1 ? "s" : "") + " waiting." : "Nothing to repair. Missed questions land here.";
   $("bRepair").disabled = !S.mistakes.length;
 }
@@ -461,7 +1442,7 @@ function renderStage(){
   const stage = $("stage"); stage.innerHTML = "";
   const {lesson, steps, idx} = run, step = steps[idx];
   const head = el("div", "head");
-  head.appendChild(el("div", "label", run.repair ? "Repair bay · missed questions" : "Dock 1 · Berth A · Lesson " + (LESSONS.indexOf(lesson)+1) + " of " + LESSONS.length));
+  head.appendChild(el("div", "label", run.repair ? "Repair bay · missed questions" : "Dock 1 · Berth " + lesson.berth.id + " · Lesson " + (lesson.berth.lessons.indexOf(lesson)+1) + " of " + lesson.berth.lessons.length));
   head.appendChild(el("h1", "", lesson.title));
   const ticks = el("div", "ticks");
   steps.forEach((s,i) => ticks.appendChild(el("span", i <= idx ? "on" : "")));
@@ -484,7 +1465,7 @@ function renderStage(){
 
   if (step.t === "check"){
     const c = lesson.checks[step.i];
-    body.appendChild(el("p", "q", esc(c.q)));
+    body.appendChild(el("p", "q", c.q));
     const opts = el("div", "opts"), note = el("div", "note");
     c.o.forEach((text,i) => {
       const b = el("button", "opt", '<span class="k">' + (i+1) + '</span><span>' + esc(text) + '</span>');
@@ -579,12 +1560,12 @@ function renderStage(){
       S.done[lesson.id] = true; touchStreak();
       if (!was) S.plates += 20;
       save();
-      const i = LESSONS.indexOf(lesson), last = i === LESSONS.length - 1;
-      body.appendChild(el("p", "big", last ? "Cutter HY-01 is complete" : lesson.part + " fitted"));
+      const i = LESSONS.indexOf(lesson), b = lesson.berth, last = b.lessons[b.lessons.length - 1] === lesson, end = i === LESSONS.length - 1;
+      body.appendChild(el("p", "big", last ? b.ship + " is complete" : "Section fitted"));
       body.appendChild(el("p", "", total ? run.first + " of " + total + " right on the first try." + (was ? "" : " 20 plates for finishing the section.") : ""));
-      if (last) body.appendChild(el("p", "", "Berth A is done: you can pick a join type, check it with dsregcmd and write a dynamic device rule. Berth B, enrolling devices to Intune, comes in the next build."));
-      next.textContent = last ? "Review lesson 1" : "Next lesson";
-      next.onclick = () => startLesson(last ? LESSONS[0].id : LESSONS[i+1].id);
+      if (last) body.appendChild(el("p", "", "Berth " + b.id + " is done. " + b.outro + (end ? " The next berth arrives with the daily build." : "")));
+      next.textContent = end ? "Back to Berth A" : last ? "Next berth" : "Next lesson";
+      next.onclick = () => startLesson(end ? LESSONS[0].id : LESSONS[i+1].id);
       say(last ? "A whole ship. Come back tomorrow and keep the streak alive." : "Another section on the build sheet. Look right.");
     }
     renderChrome();
