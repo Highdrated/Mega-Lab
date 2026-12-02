@@ -523,9 +523,9 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 4px 7px 5px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
-.cbook button i{font-style:normal;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
+.cbook button i{font-style:normal;font-size:10px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .cbook button.on{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 -2px 0 var(--warn)}
 .cbook button.on i{color:#fff}.cbook button.on span{color:#c9d0d7}
@@ -631,6 +631,7 @@ html.hid *{animation-play-state:paused!important}
 .segh button.on{background:#0f6cbd;color:#fff}
 h1,h2,h3,h4,h5,h6,.dlg h6,.pmain h4,.panel .ph h5,.dcol h3{text-wrap:balance}
 p,li,.btn,.pbtn,.opt,.reveal,.chip,.cbook button i,.cbook button span,.pnav .it,.pnav .g,.grp,.sk span,.need b,.need span,.bookb b,.bookb em,#nxs,.next .row span,.stn .sub,.stn .q,.letter,.goal .t,.goal .w,.ledger .e,.why,.lsay,.wrow b,.wrow span,.rw b,.rw span,.keeper p,.whead .kl,.whead .kl span,.wdone p,.lsay,.stn h3,.reply,.bkempty p,.wside p.m,.unl,.closed p,.qa .q{text-wrap:pretty}
+.cbook button i,.cbook button span{text-wrap:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1245,7 +1246,8 @@ const BOOK = [
   { id: "keep", no: CASEX.keep.no, t: CASEX.keep.t, who: "ysolde", needs: CASEX.keep.needs },
   { id: "web", no: CASEX.web.no, t: CASEX.web.t, who: "varenne", needs: CASEX.web.needs },
   { id: "purse", no: CASEX.purse.no, t: CASEX.purse.t, who: "thessaly", needs: CASEX.purse.needs },
-  { id: "gate", no: CASEX.gate.no, t: CASEX.gate.t, who: "quillon", needs: CASEX.gate.needs }
+  { id: "gate", no: CASEX.gate.no, t: CASEX.gate.t, who: "quillon", needs: CASEX.gate.needs },
+  { id: "owner", no: CASEX.owner.no, t: CASEX.owner.t, who: "ysolde", needs: CASEX.owner.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -3193,6 +3195,163 @@ NC.gate = {
       if (W.av === "all") return nBad("All users could then install Courier Ledger. Quillon asked for the Couriers only.", "Choose Specific users or groups can install, and add the Couriers. Nothing was published.", "a_aud"), true;
       if (!W.grps.includes("couriers") || W.grps.length !== 1) return nBad(W.grps.includes("couriers") ? W.grps.filter(g => g !== "couriers").map(g => AGRP.find(d => d[0] === g)[1]).join(" and ") + " could install it too, and they did not ask." : W.grps.map(g => AGRP.find(d => d[0] === g)[1]).join(" and ") + " are not the couriers.", "Add the Couriers group only. Nothing was published.", "a_aud"), true;
       kSave(() => { K.wz = null; K.pub = true; K.reqs = K.reqs.filter(x => x !== "courier"); K.atab = "reg"; K.ag = null; nLog("info", "Courier Ledger is published to the store. The Couriers can install it."); nComplete("pub"); nSay("pell", "It is in the store! The couriers are installing it now. Thank you, Keeper.", 1000); if (K.rej) nSay("quillon", "And you already turned Coin Sieve away. Tell me which tab of its details showed you why.", 2400); else nSay("quillon", "Now Tobrin's Coin Sieve. Read it closely before you decide, and tell me which tab showed you the trouble.", 2400); });
+      return false;
+    }
+    return false;
+  }
+};
+const OWREG = [["res", "Researcher", "Microsoft", "", null], ["ana", "Analyst", "Microsoft", "", null], ["help", "Halcyon Help Desk", "Halcyon", "cs", "Keeper Mirethil"], ["courier", "Courier Ledger", "Halcyon", "ab", "Pell Ambrevale"], ["shelf", "Shelf Finder", "Halcyon", "ab", ""], ["rota", "Stable Rota", "Halcyon", "ab", "Brannoc Halewyn"], ["mint", "Mint Counter", "Halcyon", "cs", "Tobrin Reedmere"]];
+const OWPLAT = { ab: "Agent Builder in Microsoft Copilot", cs: "Copilot Studio" };
+const OWDESC = { res: "A Microsoft agent that comes with Microsoft 365 Copilot.", ana: "A Microsoft agent that comes with Microsoft 365 Copilot.", help: "Answers the household's questions about their accounts.", courier: "Tracks parcels and letters for the couriers, from the post room's own list.", shelf: "Finds a book on the library shelves and says who borrowed it last.", rota: "Tells the grooms who rides out and who mucks out, day by day.", mint: "Counts the coin that comes in from the harbour tolls." };
+const OWDIR = [["ysolde", "Sister Ysolde", "ysolde@halcyon.guild · Librarian"], ["wren", "Wren Thistlewyn", "wren@halcyon.guild · Page"], ["quillon", "Quillon Ashgrove", "quillon@halcyon.guild · Steward"], ["library", "Library staff", "Microsoft 365 group · 23 members"], ["council", "Council", "Microsoft 365 group · 7 members"]];
+const OWSET = [["rules", "Agent management rules", "Bulk actions for many agents at once"], ["access", "Agent and plugin access", "Which kinds of publisher users can install from"], ["tpl", "Policy templates", "Security policies to apply to agents"], ["share", "Sharing", "Who can share their agents with the whole organization"], ["user", "User access", "Who can access agents and plugins"], ["fb", "Agent feedback sharing", "Whether developers receive feedback about agents"], ["tags", "Tags", "Tags that sort agents into groups"]];
+const OWSH = [["all", "All users"], ["none", "No users"], ["some", "Specific users"]];
+const OWAC = [["ms", "Allow agents and plugins built by Microsoft"], ["org", "Allow agents and plugins built by your organization"], ["ext", "Allow agents and plugins built by external publishers"]];
+NC.owner = {
+  gid: "agents",
+  letter: "Keeper, Tamsel Oakenrill has gone south to the vineyards, and her account went with her. She built Shelf Finder for the library, and now nobody owns it. Make me its owner. If that is easier, the whole Library staff group can own it instead. Quillon and Brannoc each have something for you after that.",
+  first: "Look before you change: Agents > All agents is open, on the Registry.",
+  nothingT: "Not on this page", nothingP: "This page is real, but this case is played under Agents > All agents and Agents > Settings.",
+  kline: "Shelf Finder has an owner again, only the Library staff share agents with everyone, and outside publishers stay outside.",
+  closedH: "The empty chair", closedP: "Sister Ysolde owns Shelf Finder now, with edit and delete rights and Tamsel's files. Only the Library staff may share their Agent Builder agents with the whole household, and the Agent store no longer shows agents and plugins from external publishers.",
+  goals: [
+    { id: "own", t: "Give Shelf Finder an owner the way Ysolde asked, then tell her what she may now do with it.", w: "Agents > All agents > Shelf Finder > Assign new owner > Sister Ysolde > Assign. Groups can't own an Agent Builder agent. The new owner gets full edit and delete permissions, plus the files the old owner uploaded.", s: ["s46"] },
+    { id: "shr", t: "Only the Library staff may share their agents with the whole household. Then answer Quillon.", w: "Agents > Settings > Sharing > Specific users, add the Library staff, Save. Sharing only covers agents built with Agent Builder, not Copilot Studio.", s: ["s47"] },
+    { id: "ext", t: "Agents and plugins from outside publishers must stop. Microsoft's and the household's own stay. Then answer Brannoc.", w: "Agents > Settings > Agent and plugin access: clear Allow agents and plugins built by external publishers, Save. They no longer appear in the Agent store.", s: ["s47"] }
+  ],
+  hints: {
+    own: ["Find Shelf Finder in the registry. The Platform filter narrows it to Agent Builder agents.", "Open Shelf Finder. Right under its name is the action for an agent with no owner.", "Assign new owner, type Ysolde, pick Sister Ysolde, Assign. A group can't own an Agent Builder agent."],
+    shr: ["Who may share agents is an organisation-wide setting, not something on one agent.", "Agents > Settings > Sharing.", "Specific users, add the Library staff only, Save. Then think about which agents this setting covers."],
+    ext: ["This is in Agents > Settings too.", "Agent and plugin access has one option for each kind of publisher.", "Clear only Allow agents and plugins built by external publishers, Save. Turned-off types don't appear in the Agent store."]
+  },
+  init() { return { pid: "m365", item: "ag.all", ag: null, dtab: "det", plat: null, pmenu: false, ap: false, apSel: null, owned: false, sp: null, sh: "all", shD: "all", shG: [], shGD: [], acc: { ms: true, org: true, ext: true }, accD: null, shOk: false, acOk: false, rt: "", st: "", sf: "" }; },
+  form: {
+    own: () => K.owned ? `<form class="tform" data-kf="rt"><label for="kort">Reply to Ysolde · what she may do now</label><div><input id="kort" data-kv="rt" autocomplete="off" spellcheck="false" placeholder="what the new owner can do" value="${esc(K.rt)}"><button class="btn solid">Send</button></div></form>` : "",
+    shr: () => K.shOk ? `<form class="tform" data-kf="st"><label for="kost">Reply to Quillon · Tobrin's agent</label><div><input id="kost" data-kv="st" autocomplete="off" spellcheck="false" placeholder="yes or no" value="${esc(K.st)}"><button class="btn solid">Send</button></div></form>` : "",
+    ext: () => K.acOk ? `<form class="tform" data-kf="sf"><label for="kosf">Reply to Brannoc · the peddler's agent</label><div><input id="kosf" data-kv="sf" autocomplete="off" spellcheck="false" placeholder="yes or no" value="${esc(K.sf)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "rt") {
+      const v = norm(K.rt); if (!v) return;
+      if (!/^(read|view|look|open|use|see|chat|nothing|only)/.test(v) && /edit|delet|full|every|anything|own|control|change|manage/.test(v)) { nLog("info", "Sent to Ysolde: " + K.rt.trim()); nComplete("own"); nSay("ysolde", "Edit, delete, and Tamsel's shelf lists too. Then I will keep it tidy myself.", 1200); nSay("quillon", "Keeper, half the household shares its little agents with everyone. From now on only the Library staff may share theirs with the whole household.", 2800); return; }
+      nBad(/read|view|look|see/.test(v) ? "She gets far more than reading it." : /nothing|wait|agree/.test(v) ? "Nobody has to agree. The new owner has it at once." : /edit/.test(v) ? "She can do more than edit it." : "That is not what a new owner gets.", "A new owner gets full edit and delete permissions, plus access to any files the previous owner uploaded.", "o_right");
+      return;
+    }
+    if (f === "st") {
+      const v = norm(K.st); if (!v) return;
+      if (/^(no|nope|not)\b/.test(v) || /only agent builder/.test(v)) { nLog("info", "Sent to Quillon: " + K.st.trim()); nComplete("shr"); nSay("quillon", "Only Agent Builder agents, then. I will speak to Tobrin about his Mint Counter myself.", 1200); nSay("brannoc", "Keeper, a peddler's agent from beyond the hills keeps turning up for my grooms. Nothing from outside publishers, please. Ours and Microsoft's are fine.", 2800); return; }
+      nBad("It does not. Tobrin built Mint Counter in Copilot Studio.", "Sharing control only applies to agents built with Microsoft Copilot Agent Builder.", "o_studio");
+      return;
+    }
+    if (f === "sf") {
+      const v = norm(K.sf); if (!v) return;
+      if (/^(no|nope|not|they don.?t|they do not|hidden|gone)\b/.test(v) || /disappear|don.?t appear|do not appear|not appear|not show|don.?t show/.test(v)) { nLog("info", "Sent to Brannoc: " + K.sf.trim()); nComplete("ext"); nSay("brannoc", "Out of sight, out of the stables. Thank you, Keeper.", 1200); return; }
+      nBad(/grey|gray|install/.test(v) ? "That is what happens to Microsoft's agents when you switch theirs off. Other types simply don't appear." : "They don't stay in the store.", "If you disable an option, agents and plugins of that type don't appear in the Agent store.", "o_see");
+    }
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.ag = null; K.ap = false; K.sp = null; K.pmenu = false; }
+    if (k === "m365.ag.settings") return this.settings();
+    if (k !== "m365.ag.all") return null;
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de"><button class="on" data-k="oat:reg">Registry</button><button data-k="oat:req">Requests</button><button data-k="oat:del">Deleted</button></div>`;
+    const list = OWREG.filter(r => !K.plat || r[3] === K.plat);
+    const menu = K.pmenu ? `<div class="fmenu">${Object.keys(OWPLAT).map(p => `<button data-k="opf:${p}">${OWPLAT[p]}</button>`).join("")}</div>` : "";
+    const fil = `<div class="tool" style="position:relative;flex-wrap:wrap">${K.plat ? `<span class="fchip"><b>Platform</b>${esc(OWPLAT[K.plat])}<button class="xrm" data-k="opf:x" title="Clear the filter">×</button></span>` : ""}<button class="pbtn" data-k="opm">Platform</button>${menu}<span style="font-size:12px;color:#666;margin-left:auto">${list.length} of ${OWREG.length} agents</span></div>`;
+    const body = `<p class="sub">Every agent in the organisation. Select one to see its details.</p>${fil}<table class="t"><tr><th>Name</th><th>Publisher</th><th>Status</th></tr>${list.map(r => `<tr class="click${K.ag === r[0] ? " sel" : ""}" data-k="og:${r[0]}"><td style="color:#0f5ea8">${esc(r[1])}</td><td>${esc(r[2])}</td><td>Available</td></tr>`).join("")}</table><p class="note">The Status and Tags filters are real, but not simulated here.</p>`;
+    return `<div class="crumb">Agents  ›  All agents</div><h4>All agents</h4>${tabs}${body}${this.pane()}`;
+  },
+  pane() {
+    const id = K.ag, g = id && OWREG.find(r => r[0] === id);
+    if (!g) { if (K.panel && String(K.panel).startsWith("oag")) K.panel = null; return ""; }
+    const own = id === "shelf" ? (K.owned ? "Sister Ysolde" : "") : g[4];
+    if (K.ap) {
+      K.panel = "oag:ap";
+      const n = norm(K.pkq), hits = n ? OWDIR.filter(d => norm(d[1] + " " + d[2]).includes(n)) : [];
+      return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Assign a new owner</h5><div class="u">${esc(g[1])} · ${esc(OWPLAT[g[3]])}</div></div><div class="pb"><div class="setting"><b>New owner</b><p>Enter a new owner from your organization.</p><input id="kpkq" class="psearch" style="width:100%" placeholder="Search by name or email" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"></div><div class="picks">${!n ? `<p class="note">Type a name to search.</p>` : hits.length ? hits.map(d => `<label class="pk"><input type="radio" name="kowr" data-k="oas:${d[0]}" ${K.apSel === d[0] ? "checked" : ""}><span><b>${esc(d[1])}</b><em>${esc(d[2])}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}" in your organization.</p>`}</div>${kSavebar().replace('class="pbar', 'style="margin:10px 0 0" class="pbar')}</div><div class="pf"><button class="pbtn pri" data-k="oaok" ${K.saving === "busy" ? "disabled" : ""}>Assign</button><button class="pbtn" data-k="oacancel">Cancel</button></div></div>`;
+    }
+    K.panel = "oag:" + id;
+    const T = [["det", "Details"], ["users", "Users"], ["act", "Activity"]], tab = K.dtab;
+    let b = "";
+    if (tab === "det") b = `<dl class="kv"><dt>Description</dt><dd>${esc(OWDESC[id])}</dd><dt>Publisher</dt><dd>${esc(g[2])}</dd>${g[3] ? `<dt>Platform</dt><dd>${esc(OWPLAT[g[3]])}</dd><dt>Owner</dt><dd>${own ? esc(own) : `<span class="fail">No owner</span>`}</dd>` : ""}<dt>Status</dt><dd>Available</dd></dl>`;
+    if (tab === "users") b = `<dl class="kv"><dt>Available to</dt><dd>${id === "shelf" ? "Specific users or groups can install: Library staff" : id === "courier" ? "Specific users or groups can install: Couriers" : id === "rota" ? "Specific users or groups can install: Stables" : "All users in the organization can install"}</dd><dt>Installed to</dt><dd>${id === "shelf" ? "Specific users or groups: Library staff" : id === "rota" ? "Specific users or groups: Stables" : "Entire organization"}</dd></dl>`;
+    if (tab === "act") b = `<dl class="kv"><dt>Active users</dt><dd>${id === "shelf" ? 19 : id === "rota" ? 6 : 41}</dd><dt>Sessions</dt><dd>${id === "shelf" ? 207 : id === "rota" ? 88 : 310}</dd><dt>Exceptions</dt><dd>0</dd></dl>`;
+    const asg = g[3] ? `<button class="lnk" style="margin:0 0 12px" data-k="oasg">Assign new owner</button>` : "";
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${esc(g[1])}</h5>${asg ? `<div>${asg}</div>` : ""}<div class="u">${esc(g[2])} · Available</div><div class="ptabs">${T.map(t => `<button class="${t[0] === tab ? "on" : ""}" data-k="odt:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${b}${K.saving === "ok" && id === "shelf" ? kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar') : ""}</div><div class="pf"><button class="pbtn" data-k="oclose">Close</button></div></div>`;
+  },
+  settings() {
+    const head = `<div class="crumb">Agents  ›  Settings</div><h4>Settings</h4><p class="sub">Settings for every agent in the organisation. Select one to change it.</p>`;
+    const rows = `<table class="t"><tr><th>Setting</th><th>Description</th></tr>${OWSET.map(s => `<tr class="click${K.sp === s[0] ? " sel" : ""}" data-k="os:${s[0]}"><td style="color:#0f5ea8;white-space:nowrap">${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join("")}</table>`;
+    let panel = "";
+    if (K.sp === "share") {
+      K.panel = "osp:share";
+      panel = `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Sharing</h5><div class="u">Agents · Settings</div></div><div class="pb"><div class="setting"><b>Who can share agents with everyone in the organization</b>${kRadios("kosh", OWSH, K.shD, "osh")}${K.shD === "some" ? `<div style="margin:8px 0 0 24px"><button class="pbtn" data-k="ospk">Add groups</button>${K.shGD.length ? `<div class="pchips">${K.shGD.map(g => `<span class="fchip">${esc(AGRP.find(d => d[0] === g)[1])}<button class="xrm" data-k="osrm:${g}" title="Remove">×</button></span>`).join("")}</div>` : `<p class="note" style="margin:8px 0 0">No groups added.</p>`}</div>` : ""}</div>${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}</div><div class="pf"><button class="pbtn pri" data-k="ossave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="ospx">${K.shD === K.sh && K.shGD.join() === K.shG.join() ? "Close" : "Cancel"}</button></div></div>`;
+    } else if (K.sp === "access") {
+      K.panel = "osp:access";
+      panel = `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Agent and plugin access</h5><div class="u">Agents · Settings</div></div><div class="pb"><div class="setting"><b>Which agents and plugins users can install</b><p>Plugins include tools, MCP servers, connectors, skills and other AI artifacts that extend agents.</p>${OWAC.map(o => `<label class="chk" style="margin:8px 0"><input type="checkbox" data-k="oac:${o[0]}" ${K.accD[o[0]] ? "checked" : ""}>${esc(o[1])}</label>`).join("")}</div>${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}</div><div class="pf"><button class="pbtn pri" data-k="oasave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="ospx">${OWAC.every(o => K.accD[o[0]] === K.acc[o[0]]) ? "Close" : "Cancel"}</button></div></div>`;
+    } else if (K.panel && String(K.panel).startsWith("osp")) K.panel = null;
+    return head + rows + panel;
+  },
+  dlg() {
+    if (K.pk !== "os") return "";
+    const n = norm(K.pkq), hits = n ? AGRP.filter(d => norm(d[1] + " " + d[2]).includes(n)) : [];
+    return `<div class="dlg"><div class="pickd"><h6>Add groups</h6><input id="kpkq" class="psearch" style="width:100%" placeholder="Search for a group" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"><div class="picks">${!n ? `<p class="note">Type a name to search.</p>` : hits.length ? hits.map(d => `<label class="pk"><input type="checkbox" data-k="osx:${d[0]}" ${K.pkSel.includes(d[0]) ? "checked" : ""}><span><b>${esc(d[1])}</b><em>${esc(d[2])}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}".</p>`}</div><div class="row"><span class="note" style="margin:0 auto 0 0">${K.pkSel.length} selected</span><button class="pbtn" data-k="oscancel">Cancel</button><button class="pbtn pri" data-k="osok" ${K.pkSel.length ? "" : "disabled"}>Add</button></div></div></div>`;
+  },
+  act(a) {
+    if (a.startsWith("oat:")) { nLog("info", a === "oat:req" ? "No requests are waiting tonight. The Requests tab is real; nothing in this case needs it." : "The Deleted tab is real, but not simulated here. Nothing has been deleted."); return false; }
+    if (a === "opm") { K.pmenu = !K.pmenu; return true; }
+    if (a.startsWith("opf:")) { const p = a.slice(4); K.plat = p === "x" ? null : p; K.pmenu = false; if (K.ag && K.plat && (OWREG.find(r => r[0] === K.ag) || [])[3] !== K.plat) { K.ag = null; K.ap = false; } return true; }
+    if (a.startsWith("og:")) { K.ag = a.slice(3); K.dtab = "det"; K.ap = false; K.pmenu = false; K.saving = null; return true; }
+    if (a.startsWith("odt:")) { K.dtab = a.slice(4); return true; }
+    if (a === "oclose") { K.ag = null; K.ap = false; K.panel = null; K.saving = null; return true; }
+    if (a === "oasg") {
+      if (K.ag !== "shelf") { nLog("info", "Vigil: " + OWREG.find(r => r[0] === K.ag)[1] + " has an owner, and Ysolde asked about Shelf Finder only. Nothing changed."); return false; }
+      if (K.owned) { nLog("info", "Vigil: Shelf Finder already belongs to Sister Ysolde. Nothing changed."); return false; }
+      K.ap = true; K.apSel = null; K.pkq = ""; K.saving = null; K.focus = "kpkq"; return true;
+    }
+    if (a.startsWith("oas:")) { K.apSel = a.slice(4); return true; }
+    if (a === "oacancel") { K.ap = false; K.saving = null; K.panelShown = K.pid + "|oag:" + K.ag; return true; }
+    if (a === "oaok") {
+      if (!K.apSel) { nLog("info", "Vigil: pick a new owner from the search first."); return true; }
+      if (K.apSel === "library" || K.apSel === "council") return nBad("Groups aren't supported as Agent Builder owners. The owner you add is an individual user.", "Ysolde asked to own it herself. Pick Sister Ysolde. Nothing changed.", "o_grp"), true;
+      if (K.apSel !== "ysolde") { nLog("info", "Vigil: Ysolde asked to own Shelf Finder herself. Nothing changed."); return true; }
+      kSave(() => { K.owned = true; K.ap = false; K.dtab = "det"; K.panelShown = K.pid + "|oag:" + K.ag; nLog("info", "Sister Ysolde is now the owner of Shelf Finder."); nSay("ysolde", "It is mine now? Then tell me plainly, Keeper: what may I do with it?", 1200); });
+      return false;
+    }
+    if (a.startsWith("os:")) {
+      const s = a.slice(3); K.saving = null;
+      if (s === "share") { K.sp = s; K.shD = K.sh; K.shGD = K.shG.slice(); return true; }
+      if (s === "access") { K.sp = s; K.accD = Object.assign({}, K.acc); return true; }
+      K.sp = null;
+      if (s === "rules") nLog("info", "Agent management rules are real, but not simulated here. Their Reassign Ownerless Agents action gives ownership to the previous owner's manager, and only for Agent Builder agents.");
+      else if (s === "user") nLog("info", "User access decides who may use agents and plugins at all. It is All users by default, and nobody asked to change it. Nothing changed.");
+      else nLog("info", OWSET.find(x => x[0] === s)[1] + " is real, but not simulated here. Nothing in this case needs it.");
+      return true;
+    }
+    if (a === "ospx") { K.sp = null; K.saving = null; K.panel = null; return true; }
+    if (a.startsWith("osh:")) { K.shD = a.slice(4); return true; }
+    if (a === "ospk") { K.pk = "os"; K.pkSel = K.shGD.slice(); K.pkq = ""; K.focus = "kpkq"; return true; }
+    if (a.startsWith("osx:")) { const g = a.slice(4); K.pkSel = K.pkSel.includes(g) ? K.pkSel.filter(x => x !== g) : [...K.pkSel, g]; return true; }
+    if (a === "oscancel") { K.pk = null; return true; }
+    if (a === "osok") { K.shGD = K.pkSel.slice(); K.pk = null; return true; }
+    if (a.startsWith("osrm:")) { K.shGD = K.shGD.filter(g => g !== a.slice(5)); return true; }
+    if (a === "ossave") {
+      if (!K.done.includes("own")) { nLog("info", "Vigil: Ysolde's Shelf Finder comes first. Nothing was saved."); return true; }
+      if (K.shOk) { nLog("info", "Vigil: sharing is already set the way Quillon asked. Nothing changed."); return true; }
+      if (K.shD === "all") { nLog("info", "Saved. Nothing changed: all users can still share their agents with everyone."); return true; }
+      if (K.shD === "none") return nBad("No users turns off sharing with the whole organisation for everyone, the Library staff too.", "Pick Specific users and add the Library staff. Nothing was saved.", "o_none"), true;
+      if (!K.shGD.length) { nLog("info", "Vigil: add a group first. With no group, nobody could share broadly."); return true; }
+      if (K.shGD.length !== 1 || K.shGD[0] !== "library") { const o = K.shGD.filter(g => g !== "library").map(g => AGRP.find(d => d[0] === g)[1]).join(" and "); return nBad(o + (K.shGD.includes("library") ? " would get broad sharing too, and Quillon did not ask for that." : " are not the Library staff."), "Add the Library staff group only. Nothing was saved.", "o_spec"), true; }
+      kSave(() => { K.sh = "some"; K.shG = ["library"]; K.shOk = true; nLog("info", "Saved. Only the Library staff can share their agents with everyone in the organisation."); nSay("quillon", "Good. One thing, though: Tobrin built his Mint Counter in Copilot Studio. Does this stop him sharing it with everyone too?", 1400); });
+      return false;
+    }
+    if (a.startsWith("oac:")) { const o = a.slice(4); K.accD[o] = !K.accD[o]; return true; }
+    if (a === "oasave") {
+      const D = K.accD;
+      if (!K.done.includes("shr")) { nLog("info", "Vigil: nobody has asked about publishers yet. Nothing was saved."); return true; }
+      if (K.acOk) { nLog("info", "Vigil: outside publishers are already stopped. Nothing changed."); return true; }
+      if (!D.ms || !D.org) return nBad((!D.ms && !D.org ? "Microsoft's agents and the household's own" : !D.ms ? "Microsoft's agents and plugins" : "The household's own agents and plugins, Shelf Finder too,") + " would stop as well. Brannoc wants only outside publishers stopped.", "Clear only Allow agents and plugins built by external publishers. Nothing was saved.", "o_type"), true;
+      if (D.ext) { nLog("info", "Saved. Nothing changed: outside publishers are still allowed."); return true; }
+      kSave(() => { K.acc = Object.assign({}, D); K.acOk = true; nLog("info", "Saved. Users can no longer install agents and plugins built by external publishers."); nSay("brannoc", "Thank you. But tell me this: will the peddler's agent still sit in the Agent store for my grooms to stare at?", 1400); });
       return false;
     }
     return false;
