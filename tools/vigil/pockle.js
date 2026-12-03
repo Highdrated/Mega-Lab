@@ -102,8 +102,9 @@ Object.entries(CASEX).forEach(([cid, X]) => { CASEC[cid] = { t: "case " + X.no +
 const PSK = { noconn: "connect", connect: "connect", tconn: "connect", site: "site", tget: "site", set: "set", bool: "set", param: "set", tset: "set", lock: "lock" };
 
 const sample = { "vigil.v1": JSON.stringify({ lit: [], seen: [], sl: 40, read: ["tenant0", "tenant1"], miss: [{ id: "typed:{\"g\":\"tenant\",\"l\":2}", kind: "typed", g: "tenant", t: TYPED.tenant[2].q, ref: { g: "tenant", l: 2 }, at: 1, st: 0, due: 1 }], skin: "paper" }) };
+const NOU = (k, v) => k === "u" && v === "oops" ? undefined : v;
 const bank = `(() => {
-const O = ${JSON.stringify(OOPS)}, K = ${JSON.stringify(PSK)}, X = ${JSON.stringify(CASEC)}, CARDS = ${JSON.stringify(cards)};
+const O = ${JSON.stringify(OOPS, NOU)}, K = ${JSON.stringify(PSK)}, X = ${JSON.stringify(CASEC, NOU)}, CARDS = ${JSON.stringify(cards)};
 const card = v => typeof v === "number" ? CARDS[v] : v;
 POCKET.register({
   id: "vigil",
