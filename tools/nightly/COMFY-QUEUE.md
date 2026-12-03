@@ -2,6 +2,26 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-03-1 · Pockle · frost dragon for the exam and ops labs
+- file: `labs/img/pockle/dragon-frost.webp`
+- why: Pockle gives one dragon per lab group, but Vigil, Controle, Enrolle, Meridian, Proxle and Syncle have none of their own and borrow Juniper's night dragon on the welcome card, the result screen and every card ticket.
+- size: 512x512, no transparency (the other dragons sit on a soft light grey to white backdrop)
+- existing art to match: the four Pockle dragons are small, skinny, not cartoony dragons in a three-quarter side view, standing on all fours facing left, wings half raised, long curled tail to the right. Detailed painted scales, translucent wing membranes, soft digital painting with clean edges, a pale grey to white studio backdrop with a soft floor shadow. Night is deep blue and teal with tiny sparkles, jade is green and cream, ember is orange, pearl is white.
+- positive: a small slender dragon standing on all fours in three-quarter side view facing left, wings half raised, long thin tail curling to the right, silver-white and pale ice-blue scales with fine frost patterns, translucent pale blue wing membranes with thin silver veins, a few small crystal spines along the neck, calm alert expression with light grey eyes, soft detailed digital painting, clean edges, soft studio lighting from the upper left, pale grey to white seamless backdrop, soft shadow under the feet, centred, full body in frame, high detail
+- negative: text, letters, logo, watermark, cartoon, chibi, anime, big eyes, cute, chunky, fat, muscular, armour, rider, saddle, fire, smoke, dark background, busy background, extra legs, extra wings, cropped tail, cropped wings, frame border
+- placing: in `tools/pockle/pockle.template.html`, add `"vigil": "frost", "controle": "frost", "enrolle": "frost", "meridian": "frost", "proxle": "frost", "syncle": "frost"` to `DRAGON_OF`; rebuild with `cd tools/pockle && node build.js ../../labs/pockle.html` and run `python3 test.py`. Needs item 2026-12-03-2 at the same time, because `dragonImg` also loads the head.
+- status: todo
+
+## 2026-12-03-2 · Pockle · frost dragon head
+- file: `labs/img/pockle/dragon-frost-head.webp`
+- why: the small round head icon on every card ticket and on the answer feedback; it must match 2026-12-03-1.
+- size: 160x160, no transparency
+- existing art to match: the other `dragon-*-head.webp` files are a close crop of the same dragon's head and neck, facing left, on the same light backdrop, shown in a small circle.
+- positive: close portrait of the same small slender silver-white and ice-blue frost dragon, head and upper neck only, facing left, fine frost-patterned scales, small crystal spines, light grey eye, soft detailed digital painting, soft light from the upper left, pale grey to white backdrop, centred so it reads inside a circle crop
+- negative: text, letters, logo, watermark, cartoon, chibi, anime, big eyes, fire, dark background, busy background, cropped snout, frame border
+- placing: used automatically by `dragonImg(d, true)` once `DRAGON_OF` names "frost" (see 2026-12-03-1). Check a Vigil card ticket at 390x844.
+- status: todo
+
 ## Run of 25 and 26 Nov 2026: all 35 placed
 
 Kaatje approved all 35 to go live on 26 Nov 2026. Where the result differs from the item below:

@@ -175,7 +175,7 @@ const ADD_AU = "New-MgDirectoryAdministrativeUnitMemberByRef -AdministrativeUnit
 const RQ = (n) => "$r = Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq '" + n + "'\"";
 const PARAMS = (just, exp) => "$params = @{ Action = 'AdminAssign'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/'; Justification = '" + just + "'; ScheduleInfo = @{ StartDateTime = Get-Date; Expiration = " + exp + " } }";
 const ELIG = "New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest -BodyParameter $params";
-const STORY13 = "The previous admin gave out roles like sweets: Hesper still has Global Administrator because finance needed it once. Elowen wants two things. The Antwerp service desk should look after Antwerp people only, and nobody should hold a powerful role all day when they need it for an hour.";
+const STORY13 = "The previous admin gave out roles like sweets: Hesper still has Global Administrator because finance needed it once. Elowen wants two things. The Antwerp service desk should look after Antwerp people only. And nobody should hold a powerful role all day when they only need it for an hour.";
 
 MEMORIES.push(
 {

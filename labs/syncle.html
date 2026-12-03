@@ -3627,8 +3627,8 @@ const MEMORIES = [
   setup: "none",
   brief: {
     what: [
-      "Microsoft Graph is the API that sits behind Entra ID and most of Microsoft 365. Every command with <b>Mg</b> in its name (Get-<b>Mg</b>User, Update-<b>Mg</b>User) talks to Graph, and none of them work until you are signed in.",
-      "Connect-MgGraph opens a browser window, you sign in with your admin account (and MFA), and PowerShell receives a token. That token carries <b>scopes</b>: the exact permissions you asked for. This is called <b>delegated</b> access: Graph acts as you, so you can never do more than your own admin role allows, and never more than the scopes you requested."
+      "Microsoft Graph is the API that sits behind Entra ID and most of Microsoft 365. Every command with <b>Mg</b> in its name (Get-<b>Mg</b>User, Update-<b>Mg</b>User) talks to Graph. None of them work until you are signed in.",
+      "Connect-MgGraph opens a browser window, you sign in with your admin account (and MFA), and PowerShell receives a token. That token carries <b>scopes</b>: the exact permissions you asked for. This is called <b>delegated</b> access. Graph acts as you. So you can never do more than your own admin role allows, or more than the scopes you asked for."
     ],
     daily: ["The first line of almost every admin session and script", "Re-run it with extra scopes when a command answers 403 Forbidden", "Read-only scopes for looking, ReadWrite scopes only when you are about to change something"],
     parts: [["Connect-MgGraph", "the command: sign in to Graph"], ["-Scopes", "the parameter that lists the permissions you want"], ["User.Read.All", "read every user. Resource . Action . Range"], ["-NoWelcome", "skip the welcome text (handy in scripts)"]],
@@ -3861,8 +3861,8 @@ const MEMORIES = [
   setup: "read",
   brief: {
     what: [
-      "When you do not know the exact person, search. <b>-Filter</b> sends your condition to Graph, and Graph returns only the matches. That is far faster than downloading every user and sorting through them yourself, which matters in a tenant with 5,000 people.",
-      "The filter is written in <b>OData</b>, Graph's query language, not in PowerShell: the property name, <b>eq</b> (equals), and the value in single quotes. For \"starts with\" there is a function: <b>startswith(displayName,'Ro')</b>. The whole filter goes inside double quotes."
+      "When you do not know the exact person, search. <b>-Filter</b> sends your condition to Graph, and Graph returns only the matches. That is far faster than downloading every user and sorting them yourself. In a tenant with 5,000 people, that matters.",
+      "The filter is written in <b>OData</b>, Graph's query language, not in PowerShell. It has three parts: the property name, <b>eq</b> (equals), and the value in single quotes. For \"starts with\" there is a function: <b>startswith(displayName,'Ro')</b>. The whole filter goes inside double quotes."
     ],
     daily: ["\"Who is in Finance?\"", "\"I only know her first name starts with Is\"", "\"List all guests\" with userType eq 'Guest'"],
     parts: [["-Filter \"...\"", "the whole condition, in double quotes"], ["department", "the property (OData style)"], ["eq", "equals (OData, not -eq)"], ["'IT'", "the value, in single quotes"]],
@@ -3892,7 +3892,7 @@ const MEMORIES = [
   brief: {
     what: [
       "Graph hands out results in <b>pages</b>. Get-MgUser without -All returns only the first page (100 users). In a small tenant you will not notice; in a real one your report is quietly wrong. <b>-All</b> follows every page until there are no more.",
-      "Wrap the command in brackets and add <b>.Count</b> to count what came back. It is the quickest answer to \"how many?\", and the first sanity check before any bulk change: if you expect 12 people and the count says 340, stop."
+      "Wrap the command in brackets and add <b>.Count</b> to count what came back. It is the quickest answer to \"how many?\". It is also the first sanity check before any bulk change. If you expect 12 people and the count says 340, stop."
     ],
     daily: ["\"How many guests do we have?\"", "Checking a filter before a bulk change", "Comparing a report to what HR says"],
     parts: [["( ... )", "run the command first"], ["-All", "every page, not just the first 100"], [".Count", "how many objects came back"]],
@@ -4266,7 +4266,7 @@ MEMORIES.push(
   setup: "exo",
   brief: {
     what: [
-      "When someone leaves, their mailbox is usually <b>converted to a shared mailbox</b> so the team keeps access and the license can be freed. <b>Set-Mailbox -Type Shared</b> does it. A shared mailbox has a 50 GB limit without a license, so check the size first with <b>Get-EXOMailboxStatistics</b>.",
+      "When someone leaves, their mailbox is usually <b>converted to a shared mailbox</b>. The team keeps access, and the license can be freed. <b>Set-Mailbox -Type Shared</b> does it. A shared mailbox has a 50 GB limit without a license, so check the size first with <b>Get-EXOMailboxStatistics</b>.",
       "Extra addresses (aliases) live in <b>EmailAddresses</b>. Capital <b>SMTP:</b> marks the primary address, lowercase <b>smtp:</b> the aliases. Add or remove one with a hashtable: <b>@{add='smtp:...'}</b>. Setting a plain value would replace every address."
     ],
     daily: ["Leaver: convert, then remove the license", "\"Can I also receive mail on cfo@?\"", "Checking a mailbox's size before moving or converting it"],
@@ -4514,7 +4514,7 @@ MEMORIES.push(
   setup: "licW",
   brief: {
     what: [
-      "<b>Set-MgUserLicense</b> does both adding and removing in one call. <b>-AddLicenses</b> takes a list of hashtables with a SkuId: <b>@{SkuId = $sku.SkuId}</b>. <b>-RemoveLicenses</b> takes a list of SkuIds. Both parameters are <b>required</b>, so when you only add you still pass <b>-RemoveLicenses @()</b>, and when you only remove you pass <b>-AddLicenses @()</b>.",
+      "<b>Set-MgUserLicense</b> does both adding and removing in one call. <b>-AddLicenses</b> takes a list of hashtables with a SkuId: <b>@{SkuId = $sku.SkuId}</b>. <b>-RemoveLicenses</b> takes a list of SkuIds. Both parameters are <b>required</b>. When you only add, you still pass <b>-RemoveLicenses @()</b>. When you only remove, you pass <b>-AddLicenses @()</b>.",
       "Three errors you will meet for real: the missing @(), <b>invalid usage location</b> (UsageLocation must be set first, e.g. BE), and <b>does not have any available licenses</b> (none free: remove one somewhere first)."
     ],
     daily: ["New hire: E3", "Leaver: remove licenses after converting to shared", "Moving a Power BI seat from one person to another"],
@@ -4972,7 +4972,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>try { } catch { }</b> runs the try block, and if it throws, jumps to catch. But most cmdlet errors are <b>non-terminating</b>: they print red and do not throw, so catch never runs. Add <b>-ErrorAction Stop</b> to the command to make its errors catchable.",
-      "In catch, <b>$_</b> is the error and <b>$_.Exception.Message</b> its text. The pattern for bulk work: collect failures in a list (<b>$failed += $r.UPN</b>) and report them at the end, instead of scrolling back through red text."
+      "In catch, <b>$_</b> is the error and <b>$_.Exception.Message</b> its text. The pattern for bulk work: collect failures in a list (<b>$failed += $r.UPN</b>). Report them at the end. That beats scrolling back through red text."
     ],
     daily: ["Every serious bulk script", "Reporting back which rows failed and why", "Retrying only the failures"],
     parts: [["try { ... -ErrorAction Stop }", "attempt, and make errors throw"], ["catch { ... }", "runs only on failure"], ["$_.Exception.Message", "what went wrong"], ["$failed = @(); $failed += $x", "collect failures"]],
@@ -5702,7 +5702,7 @@ MEMORIES.push(
   setup: "scripts",
   brief: {
     what: [
-      "Everything you typed so far was gone when the window closed. A <b>script</b> is the same commands saved in a <b>.ps1</b> file, so you can run them again next month, give them to a colleague, or schedule them.",
+      "Everything you typed so far was gone when the window closed. A <b>script</b> is the same commands saved in a <b>.ps1</b> file. You can run it again next month, give it to a colleague, or schedule it.",
       "You run a script <b>by path</b>: <code>./Get-StaleUsers.ps1</code> from its folder, or <code>~/Documents/scripts/Get-StaleUsers.ps1</code> from anywhere. Just the name does <b>not</b> work, even in the right folder. PowerShell never runs things from the current folder by name. That way, a planted file can't hijack a command. Paths with spaces need quotes and the call operator: <code>&amp; '~/My Scripts/x.ps1'</code>.",
       "A script runs in <b>its own scope</b>. Variables it creates are gone when it ends. <b>Dot-sourcing</b> (<code>. ./x.ps1</code>, a dot and a space) runs it in your scope instead, so its variables and functions stay.",
       "On a Mac the execution policy is Unrestricted, so scripts just run. On Windows you'll meet <code>Set-ExecutionPolicy RemoteSigned</code> first."
@@ -6025,7 +6025,7 @@ MEMORIES.push(
   brief: {
     what: [
       "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own; a big loop still runs into it.",
-      "This lab allows <b>10 writes per 10 seconds</b> so you meet it quickly. <b>Start-Sleep</b> here moves a lab clock forward instead of making you actually wait. In real life it really waits, which is fine: a script that takes 6 minutes and finishes beats one that takes 1 minute and skips 140 people.",
+      "This lab allows <b>10 writes per 10 seconds</b> so you meet it quickly. <b>Start-Sleep</b> here moves a lab clock forward instead of making you actually wait. In real life it really waits, and that is fine. A script that takes 6 minutes and finishes beats one that takes 1 minute and skips 140 people.",
       "The pattern: per item, <b>try</b> the write; on a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
     ],
     daily: ["Bulk updates of hundreds of users", "Nightly sync scripts", "Licence changes for a whole department"],
@@ -6213,7 +6213,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>New-Team -DisplayName 'x'</b> builds a lot at once: a Microsoft 365 group, the team on top of it, a group mailbox and a SharePoint site for the files. Visibility is <b>Private</b> unless you say <b>-Visibility Public</b>.",
-      "<b>-Owner</b> sets the first owner. Leave it out and <b>you</b> become the owner: admins who script teams without -Owner end up owning dozens of teams they never open. If that happened, add the real owner first, then remove yourself.",
+      "<b>-Owner</b> sets the first owner. Leave it out and <b>you</b> become the owner. Admins who script teams without -Owner end up owning dozens of teams they never open. If that happened, add the real owner first, then remove yourself.",
       "<b>-MailNickName</b> is the group's mail alias. It must be unique in the whole tenant, so 'saleshub' or 'itops' are already taken. Leave it out and Teams makes one from the name plus a few digits."
     ],
     daily: ["\"We need a team for the new depot\"", "Project teams for every new customer", "Rebuilding a team that was made by hand"],
@@ -6272,7 +6272,7 @@ MEMORIES.push(
   brief: {
     what: [
       "People leave, teams stay. A team whose only owner left has <b>nobody</b> who can add people, approve guests or clean it up. A disabled owner still shows up in Get-TeamUser, so count owners <b>and</b> check their account with Get-MgUser.",
-      "The audit pattern: loop over <b>Get-Team</b>, ask <b>Get-TeamUser -Role Owner</b> per team, and keep the teams where that list is empty or every owner is disabled. A calculated property gives you an Owners column for a report.",
+      "The audit pattern: loop over <b>Get-Team</b>. For each team, ask <b>Get-TeamUser -Role Owner</b>. Keep the teams where that list is empty or every owner is disabled. A calculated property gives you an Owners column for a report.",
       "Finished teams don't need deleting. <b>Set-TeamArchivedState -Archived:$true</b> makes the team read-only and keeps every message and file; add <b>-SetSpoSiteReadOnlyForMembers:$true</b> to freeze the files for members too. <b>-Archived:$false</b> brings it back."
     ],
     daily: ["Quarterly governance check", "\"Fenna left, what did she own?\"", "Cleaning up event and project teams"],
@@ -6654,7 +6654,7 @@ ERR_HELP.unshift(
   [/Could not connect to SharePoint Online/i, "Connect-SPOService wants the admin address: your tenant name with -admin after it, then .sharepoint.com."],
   [/SpoSitePipeBind|Invalid URI/i, "-Identity wants the full site address, starting with https://."],
   [/Cannot get site/i, "No site at that address. Get-SPOSite lists the real ones."],
-  [/^\[Lab\]/, "This is the lab speaking, not PowerShell: the real command refuses it too, but the lab does not copy the exact text."]
+  [/^\[Lab\]/, "This message comes from the lab, not from PowerShell. The real command refuses it too, but in its own words."]
 );
 if (typeof HELP !== "undefined") Object.assign(HELP, {
   "New-MgInvitation": { syn: "Invites an external user to your organisation as a guest (B2B).", ex: [["Invite and email", INV_ORLA, "Needs User.Invite.All. Both -InvitedUserEmailAddress and -InviteRedirectUrl are required."]] },
@@ -6842,7 +6842,7 @@ const ADD_AU = "New-MgDirectoryAdministrativeUnitMemberByRef -AdministrativeUnit
 const RQ = (n) => "$r = Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq '" + n + "'\"";
 const PARAMS = (just, exp) => "$params = @{ Action = 'AdminAssign'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/'; Justification = '" + just + "'; ScheduleInfo = @{ StartDateTime = Get-Date; Expiration = " + exp + " } }";
 const ELIG = "New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest -BodyParameter $params";
-const STORY13 = "The previous admin gave out roles like sweets: Hesper still has Global Administrator because finance needed it once. Elowen wants two things. The Antwerp service desk should look after Antwerp people only, and nobody should hold a powerful role all day when they need it for an hour.";
+const STORY13 = "The previous admin gave out roles like sweets: Hesper still has Global Administrator because finance needed it once. Elowen wants two things. The Antwerp service desk should look after Antwerp people only. And nobody should hold a powerful role all day when they only need it for an hour.";
 
 MEMORIES.push(
 {

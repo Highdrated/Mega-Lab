@@ -248,7 +248,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>try { } catch { }</b> runs the try block, and if it throws, jumps to catch. But most cmdlet errors are <b>non-terminating</b>: they print red and do not throw, so catch never runs. Add <b>-ErrorAction Stop</b> to the command to make its errors catchable.",
-      "In catch, <b>$_</b> is the error and <b>$_.Exception.Message</b> its text. The pattern for bulk work: collect failures in a list (<b>$failed += $r.UPN</b>) and report them at the end, instead of scrolling back through red text."
+      "In catch, <b>$_</b> is the error and <b>$_.Exception.Message</b> its text. The pattern for bulk work: collect failures in a list (<b>$failed += $r.UPN</b>). Report them at the end. That beats scrolling back through red text."
     ],
     daily: ["Every serious bulk script", "Reporting back which rows failed and why", "Retrying only the failures"],
     parts: [["try { ... -ErrorAction Stop }", "attempt, and make errors throw"], ["catch { ... }", "runs only on failure"], ["$_.Exception.Message", "what went wrong"], ["$failed = @(); $failed += $x", "collect failures"]],

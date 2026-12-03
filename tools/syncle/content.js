@@ -22,8 +22,8 @@ const MEMORIES = [
   setup: "none",
   brief: {
     what: [
-      "Microsoft Graph is the API that sits behind Entra ID and most of Microsoft 365. Every command with <b>Mg</b> in its name (Get-<b>Mg</b>User, Update-<b>Mg</b>User) talks to Graph, and none of them work until you are signed in.",
-      "Connect-MgGraph opens a browser window, you sign in with your admin account (and MFA), and PowerShell receives a token. That token carries <b>scopes</b>: the exact permissions you asked for. This is called <b>delegated</b> access: Graph acts as you, so you can never do more than your own admin role allows, and never more than the scopes you requested."
+      "Microsoft Graph is the API that sits behind Entra ID and most of Microsoft 365. Every command with <b>Mg</b> in its name (Get-<b>Mg</b>User, Update-<b>Mg</b>User) talks to Graph. None of them work until you are signed in.",
+      "Connect-MgGraph opens a browser window, you sign in with your admin account (and MFA), and PowerShell receives a token. That token carries <b>scopes</b>: the exact permissions you asked for. This is called <b>delegated</b> access. Graph acts as you. So you can never do more than your own admin role allows, or more than the scopes you asked for."
     ],
     daily: ["The first line of almost every admin session and script", "Re-run it with extra scopes when a command answers 403 Forbidden", "Read-only scopes for looking, ReadWrite scopes only when you are about to change something"],
     parts: [["Connect-MgGraph", "the command: sign in to Graph"], ["-Scopes", "the parameter that lists the permissions you want"], ["User.Read.All", "read every user. Resource . Action . Range"], ["-NoWelcome", "skip the welcome text (handy in scripts)"]],
@@ -256,8 +256,8 @@ const MEMORIES = [
   setup: "read",
   brief: {
     what: [
-      "When you do not know the exact person, search. <b>-Filter</b> sends your condition to Graph, and Graph returns only the matches. That is far faster than downloading every user and sorting through them yourself, which matters in a tenant with 5,000 people.",
-      "The filter is written in <b>OData</b>, Graph's query language, not in PowerShell: the property name, <b>eq</b> (equals), and the value in single quotes. For \"starts with\" there is a function: <b>startswith(displayName,'Ro')</b>. The whole filter goes inside double quotes."
+      "When you do not know the exact person, search. <b>-Filter</b> sends your condition to Graph, and Graph returns only the matches. That is far faster than downloading every user and sorting them yourself. In a tenant with 5,000 people, that matters.",
+      "The filter is written in <b>OData</b>, Graph's query language, not in PowerShell. It has three parts: the property name, <b>eq</b> (equals), and the value in single quotes. For \"starts with\" there is a function: <b>startswith(displayName,'Ro')</b>. The whole filter goes inside double quotes."
     ],
     daily: ["\"Who is in Finance?\"", "\"I only know her first name starts with Is\"", "\"List all guests\" with userType eq 'Guest'"],
     parts: [["-Filter \"...\"", "the whole condition, in double quotes"], ["department", "the property (OData style)"], ["eq", "equals (OData, not -eq)"], ["'IT'", "the value, in single quotes"]],
@@ -287,7 +287,7 @@ const MEMORIES = [
   brief: {
     what: [
       "Graph hands out results in <b>pages</b>. Get-MgUser without -All returns only the first page (100 users). In a small tenant you will not notice; in a real one your report is quietly wrong. <b>-All</b> follows every page until there are no more.",
-      "Wrap the command in brackets and add <b>.Count</b> to count what came back. It is the quickest answer to \"how many?\", and the first sanity check before any bulk change: if you expect 12 people and the count says 340, stop."
+      "Wrap the command in brackets and add <b>.Count</b> to count what came back. It is the quickest answer to \"how many?\". It is also the first sanity check before any bulk change. If you expect 12 people and the count says 340, stop."
     ],
     daily: ["\"How many guests do we have?\"", "Checking a filter before a bulk change", "Comparing a report to what HR says"],
     parts: [["( ... )", "run the command first"], ["-All", "every page, not just the first 100"], [".Count", "how many objects came back"]],

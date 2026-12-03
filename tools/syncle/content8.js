@@ -85,7 +85,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>New-Team -DisplayName 'x'</b> builds a lot at once: a Microsoft 365 group, the team on top of it, a group mailbox and a SharePoint site for the files. Visibility is <b>Private</b> unless you say <b>-Visibility Public</b>.",
-      "<b>-Owner</b> sets the first owner. Leave it out and <b>you</b> become the owner: admins who script teams without -Owner end up owning dozens of teams they never open. If that happened, add the real owner first, then remove yourself.",
+      "<b>-Owner</b> sets the first owner. Leave it out and <b>you</b> become the owner. Admins who script teams without -Owner end up owning dozens of teams they never open. If that happened, add the real owner first, then remove yourself.",
       "<b>-MailNickName</b> is the group's mail alias. It must be unique in the whole tenant, so 'saleshub' or 'itops' are already taken. Leave it out and Teams makes one from the name plus a few digits."
     ],
     daily: ["\"We need a team for the new depot\"", "Project teams for every new customer", "Rebuilding a team that was made by hand"],
@@ -144,7 +144,7 @@ MEMORIES.push(
   brief: {
     what: [
       "People leave, teams stay. A team whose only owner left has <b>nobody</b> who can add people, approve guests or clean it up. A disabled owner still shows up in Get-TeamUser, so count owners <b>and</b> check their account with Get-MgUser.",
-      "The audit pattern: loop over <b>Get-Team</b>, ask <b>Get-TeamUser -Role Owner</b> per team, and keep the teams where that list is empty or every owner is disabled. A calculated property gives you an Owners column for a report.",
+      "The audit pattern: loop over <b>Get-Team</b>. For each team, ask <b>Get-TeamUser -Role Owner</b>. Keep the teams where that list is empty or every owner is disabled. A calculated property gives you an Owners column for a report.",
       "Finished teams don't need deleting. <b>Set-TeamArchivedState -Archived:$true</b> makes the team read-only and keeps every message and file; add <b>-SetSpoSiteReadOnlyForMembers:$true</b> to freeze the files for members too. <b>-Archived:$false</b> brings it back."
     ],
     daily: ["Quarterly governance check", "\"Fenna left, what did she own?\"", "Cleaning up event and project teams"],

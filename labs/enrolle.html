@@ -148,6 +148,11 @@ table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vert
   .stage{padding:22px 18px}
   .rail{border-left:0; border-top:1px solid var(--line)}
 }
+@media (max-width:640px){
+  .bar{grid-template-columns:minmax(0,1fr)}
+  .stats{justify-self:start}
+  .exam,.tools{flex-wrap:wrap; white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -233,7 +238,7 @@ const LESSONS_A = [
     id:"l0", title:"What is an endpoint?", part:"Engine",
     brief:
       '<p>An <strong>endpoint</strong> is any device a person works on: a laptop, a phone, a tablet, a Cloud PC.</p>' +
-      '<p>Halcyon Yards runs hundreds of them. Before a ship may enter the yard it gets a registry number. Devices work the same way: before anything can manage a device, <strong>Microsoft Entra ID</strong> has to know it exists.</p>' +
+      '<p>Halcyon Yards runs hundreds of them. Before a ship may enter the yard, it gets a registry number. Devices work the same way: before anything can manage a device, <strong>Microsoft Entra ID</strong> has to know it exists.</p>' +
       '<table class="sheet"><tr><th>Service</th><th>Its one job</th><th>The question it answers</th></tr>' +
       '<tr><td><strong>Microsoft Entra ID</strong></td><td>Identity</td><td>Who and what is this?</td></tr>' +
       '<tr><td><strong>Microsoft Intune</strong></td><td>Management</td><td>How must it be set up?</td></tr></table>' +
@@ -419,7 +424,7 @@ const LESSONS_B = [
  {
   "id": "b1",
   "title": "Automatic enrolment",
-  "brief": "<p>Enrolling hundreds of ships by hand would take all year. Windows can do it on its own.</p><p>With <strong>automatic enrolment</strong>, a Windows device enrols in Intune at the moment it joins or registers in Entra ID. Two steps become one.</p><table class=\"sheet\"><tr><th>You need</th><th>Why</th></tr><tr><td><strong>A Microsoft Intune subscription</strong></td><td>The service that manages the device</td></tr><tr><td><strong>Microsoft Entra ID P1 or P2</strong></td><td>Automatic enrolment is a premium Entra feature</td></tr></table><p>Without Entra ID P1 or P2, people have to start the enrolment themselves.</p>",
+  "brief": "<p>Enrolling hundreds of ships by hand would take all year. Windows can enrol on its own.</p><p>With <strong>automatic enrolment</strong>, a Windows device enrols in Intune at the moment it joins or registers in Entra ID. Two steps become one.</p><table class=\"sheet\"><tr><th>You need</th><th>Why</th></tr><tr><td><strong>A Microsoft Intune subscription</strong></td><td>The service that manages the device</td></tr><tr><td><strong>Microsoft Entra ID P1 or P2</strong></td><td>Automatic enrolment is a premium Entra feature</td></tr></table><p>Without Entra ID P1 or P2, people have to start the enrolment themselves.</p>",
   "checks": [
    {
     "q": "Which two things does automatic enrolment need?",
@@ -451,7 +456,7 @@ const LESSONS_B = [
  {
   "id": "b2",
   "title": "Where the switch is",
-  "brief": "<p>Automatic enrolment is one setting. You find it in the <strong>Microsoft Intune admin center</strong>.</p><p>Follow the path from left to right:</p><p><code>Devices &gt; Device onboarding &gt; Enrollment &gt; Windows &gt; Automatic Enrollment</code></p><p>Microsoft spells it <strong>Enrollment</strong> with a double l and one m, the American way. That is how it appears on the exam.</p>",
+  "brief": "<p>Automatic enrolment is one setting. You find it in the <strong>Microsoft Intune admin center</strong>.</p><p>Follow the path from left to right:</p><p><code>Devices &gt; Device onboarding &gt; Enrollment &gt; Windows &gt; Automatic Enrollment</code></p><p>Microsoft writes <strong>Enrollment</strong> with a double l, the American way. That is how it appears on the exam.</p>",
   "checks": [
    {
     "q": "In which admin center do you open Devices &gt; Enrollment to set up automatic enrolment?",
@@ -535,7 +540,7 @@ const LESSONS_B = [
  {
   "id": "b4",
   "title": "Two scopes, one person",
-  "brief": "<p>Next to the MDM user scope sits a second one: the <strong>WIP user scope</strong>. It protects work data in apps without managing the whole device.</p><p>What if one person is in both scopes? The owner of the device decides:</p><table class=\"sheet\"><tr><th>Device</th><th>Scope that wins</th><th>Result</th></tr><tr><td>Company-owned</td><td><strong>MDM user scope</strong></td><td>The device enrols in Intune</td></tr><tr><td>Personal (BYOD)</td><td><strong>WIP user scope</strong></td><td>The device does not enrol</td></tr></table><p>Microsoft's advice: set the WIP user scope to <strong>None</strong>, or make sure nobody is in both scopes.</p>",
+  "brief": "<p>Next to the MDM user scope sits a second one: the <strong>WIP user scope</strong>. It protects work data in apps without managing the whole device.</p><p>What if one person is in both scopes? The owner of the device decides which scope wins:</p><table class=\"sheet\"><tr><th>Device</th><th>Scope that wins</th><th>Result</th></tr><tr><td>Company-owned</td><td><strong>MDM user scope</strong></td><td>The device enrols in Intune</td></tr><tr><td>Personal (BYOD)</td><td><strong>WIP user scope</strong></td><td>The device does not enrol</td></tr></table><p>Microsoft's advice: set the WIP user scope to <strong>None</strong>, or make sure nobody is in both scopes.</p>",
   "checks": [
    {
     "q": "A welder is in both scopes and signs in on a company-owned laptop. What happens?",
@@ -1211,7 +1216,7 @@ const LESSONS_D = [
  {
   "id": "d4",
   "title": "When Android enrolment goes wrong",
-  "brief": "<p>Three causes explain most failed Android enrolments.</p><table class=\"sheet\"><tr><th>Cause</th><th>What to check</th></tr><tr><td>No Managed Google Play connection</td><td>Connect it first</td></tr><tr><td>An old method is tried</td><td>Block <strong>device administrator</strong> with a device platform restriction</td></tr><tr><td>A restriction blocks the device</td><td>Platform, version or personally owned devices</td></tr></table><p>Device administrator is the old way to manage Android. Google deprecated it. An Android device can try it before the modern methods, so block it.</p>",
+  "brief": "<p>Three causes explain most failed Android enrolments.</p><table class=\"sheet\"><tr><th>Cause</th><th>What to check</th></tr><tr><td>No Managed Google Play connection</td><td>Connect it first</td></tr><tr><td>An old method is tried</td><td>Block <strong>device administrator</strong> with a device platform restriction</td></tr><tr><td>A restriction blocks the device</td><td>Platform, version or personally owned devices</td></tr></table><p>Device administrator is the old way to manage Android. Google deprecated it. An Android device may still try device administrator before the modern methods. So block it.</p>",
   "checks": [
    {
     "q": "What is device administrator?",

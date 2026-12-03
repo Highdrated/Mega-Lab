@@ -287,7 +287,7 @@ ERR_HELP.unshift(
   [/Could not connect to SharePoint Online/i, "Connect-SPOService wants the admin address: your tenant name with -admin after it, then .sharepoint.com."],
   [/SpoSitePipeBind|Invalid URI/i, "-Identity wants the full site address, starting with https://."],
   [/Cannot get site/i, "No site at that address. Get-SPOSite lists the real ones."],
-  [/^\[Lab\]/, "This is the lab speaking, not PowerShell: the real command refuses it too, but the lab does not copy the exact text."]
+  [/^\[Lab\]/, "This message comes from the lab, not from PowerShell. The real command refuses it too, but in its own words."]
 );
 if (typeof HELP !== "undefined") Object.assign(HELP, {
   "New-MgInvitation": { syn: "Invites an external user to your organisation as a guest (B2B).", ex: [["Invite and email", INV_ORLA, "Needs User.Invite.All. Both -InvitedUserEmailAddress and -InviteRedirectUrl are required."]] },

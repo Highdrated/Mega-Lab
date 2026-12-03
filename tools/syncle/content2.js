@@ -159,7 +159,7 @@ MEMORIES.push(
   setup: "exo",
   brief: {
     what: [
-      "When someone leaves, their mailbox is usually <b>converted to a shared mailbox</b> so the team keeps access and the license can be freed. <b>Set-Mailbox -Type Shared</b> does it. A shared mailbox has a 50 GB limit without a license, so check the size first with <b>Get-EXOMailboxStatistics</b>.",
+      "When someone leaves, their mailbox is usually <b>converted to a shared mailbox</b>. The team keeps access, and the license can be freed. <b>Set-Mailbox -Type Shared</b> does it. A shared mailbox has a 50 GB limit without a license, so check the size first with <b>Get-EXOMailboxStatistics</b>.",
       "Extra addresses (aliases) live in <b>EmailAddresses</b>. Capital <b>SMTP:</b> marks the primary address, lowercase <b>smtp:</b> the aliases. Add or remove one with a hashtable: <b>@{add='smtp:...'}</b>. Setting a plain value would replace every address."
     ],
     daily: ["Leaver: convert, then remove the license", "\"Can I also receive mail on cfo@?\"", "Checking a mailbox's size before moving or converting it"],
@@ -407,7 +407,7 @@ MEMORIES.push(
   setup: "licW",
   brief: {
     what: [
-      "<b>Set-MgUserLicense</b> does both adding and removing in one call. <b>-AddLicenses</b> takes a list of hashtables with a SkuId: <b>@{SkuId = $sku.SkuId}</b>. <b>-RemoveLicenses</b> takes a list of SkuIds. Both parameters are <b>required</b>, so when you only add you still pass <b>-RemoveLicenses @()</b>, and when you only remove you pass <b>-AddLicenses @()</b>.",
+      "<b>Set-MgUserLicense</b> does both adding and removing in one call. <b>-AddLicenses</b> takes a list of hashtables with a SkuId: <b>@{SkuId = $sku.SkuId}</b>. <b>-RemoveLicenses</b> takes a list of SkuIds. Both parameters are <b>required</b>. When you only add, you still pass <b>-RemoveLicenses @()</b>. When you only remove, you pass <b>-AddLicenses @()</b>.",
       "Three errors you will meet for real: the missing @(), <b>invalid usage location</b> (UsageLocation must be set first, e.g. BE), and <b>does not have any available licenses</b> (none free: remove one somewhere first)."
     ],
     daily: ["New hire: E3", "Leaver: remove licenses after converting to shared", "Moving a Power BI seat from one person to another"],
