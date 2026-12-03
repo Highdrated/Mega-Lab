@@ -1171,6 +1171,11 @@ const CASEX = {
     o_studio: { q: "Does the Sharing setting under Agents > Settings cover agents built in Copilot Studio?", a: ["no", "no, only agent builder", "no, only agent builder agents", "only agent builder", "only agent builder agents", "no it does not", "no, it does not", "nope"], show: "No, only Agent Builder agents", why: "Sharing control only applies to agents built with Microsoft Copilot Agent Builder.", no: ["Yes, every agent", "Only published agents", "Only agents from Microsoft"] },
     o_type: { q: "Agents and plugins from outside publishers must stop. Microsoft's and your own stay. Which option of Agent and plugin access do you switch off?", a: ["allow agents and plugins built by external publishers", "external publishers", "built by external publishers", "the external publishers one", "external"], show: "Allow agents and plugins built by external publishers", why: "Each option covers one kind of publisher. Switch off only the external one.", no: ["Allow agents and plugins built by Microsoft", "Allow agents and plugins built by your organization", "User access"] },
     o_see: { q: "You switch off agents and plugins built by external publishers. Do they still show in the Agent store?", a: ["no", "no, they don't appear", "no, they do not appear", "they don't appear", "they do not appear", "no, they disappear", "they disappear", "nope", "no they dont", "no, they are hidden", "hidden"], show: "No, they don't appear", why: "If you disable an option, agents and plugins of that type don't appear in the Agent store. Only Microsoft's are different: users still see them, but can't install them.", no: ["Yes, but nobody can install them", "Yes, greyed out", "Only for admins"] }
+  } },
+  pin: { no: "18", t: "The clerks' front shelf", who: "corwen", needs: ["agents"], redo: {
+    m_aud: { q: "An agent must be installed for the Treasury and nobody else. In Deploy agent to selected users, what do you choose?", a: ["specific users or groups", "specific users or groups: the treasury", "the treasury", "treasury", "the treasury group", "treasury group", "only the treasury"], show: "Specific users or groups: the Treasury", why: "All users installs it for everyone in the organisation. Pick Specific users or groups and add only the group that asked.", no: ["All users", "Every Global Administrator", "The Treasury and the Stables"] },
+    m_self: { q: "You install an agent for a group from Agents > All agents. Must the group's members still install it themselves from the Agent store?", a: ["no", "no, it is installed for them", "it is installed for them", "no, it is already there", "it is already there", "no it is preinstalled", "preinstalled", "nope", "no they dont", "no, they don't"], show: "No, it is installed for them", why: "Install deploys the agent to the users and groups you pick, so it is already in their Copilot. Publishing to the store only lets people install it themselves.", no: ["Yes, from the Agent store", "Yes, after an admin approves them", "Only on their phones"] },
+    m_three: { q: "How many agents can an admin pin in Copilot for the people in the organisation?", a: ["3", "three", "up to 3", "up to three"], show: "Up to three", why: "Administrators can pin up to three agents. Microsoft pins some of its own, such as Researcher and Analyst, as well.", no: ["One", "Five", "As many as you like"] }
   } }
 };
 
@@ -1719,7 +1724,8 @@ const BOOK = [
   { id: "web", no: CASEX.web.no, t: CASEX.web.t, who: "varenne", needs: CASEX.web.needs },
   { id: "purse", no: CASEX.purse.no, t: CASEX.purse.t, who: "thessaly", needs: CASEX.purse.needs },
   { id: "gate", no: CASEX.gate.no, t: CASEX.gate.t, who: "quillon", needs: CASEX.gate.needs },
-  { id: "owner", no: CASEX.owner.no, t: CASEX.owner.t, who: "ysolde", needs: CASEX.owner.needs }
+  { id: "owner", no: CASEX.owner.no, t: CASEX.owner.t, who: "ysolde", needs: CASEX.owner.needs },
+  { id: "pin", no: CASEX.pin.no, t: CASEX.pin.t, who: "corwen", needs: CASEX.pin.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -3824,6 +3830,162 @@ NC.owner = {
       if (!D.ms || !D.org) return nBad((!D.ms && !D.org ? "Microsoft's agents and the household's own" : !D.ms ? "Microsoft's agents and plugins" : "The household's own agents and plugins, Shelf Finder too,") + " would stop as well. Brannoc wants only outside publishers stopped.", "Clear only Allow agents and plugins built by external publishers. Nothing was saved.", "o_type"), true;
       if (D.ext) { nLog("info", "Saved. Nothing changed: outside publishers are still allowed."); return true; }
       kSave(() => { K.acc = Object.assign({}, D); K.acOk = true; nLog("info", "Saved. Users can no longer install agents and plugins built by external publishers."); nSay("brannoc", "Thank you. But tell me this: will the peddler's agent still sit in the Agent store for my grooms to stare at?", 1400); });
+      return false;
+    }
+    return false;
+  }
+};
+const MNREG = [["res", "Researcher", "Microsoft", "", "Entire organization"], ["ana", "Analyst", "Microsoft", "", "Entire organization"], ["help", "Halcyon Help Desk", "Halcyon", "cs", "Entire organization"], ["courier", "Courier Ledger", "Halcyon", "ab", "Couriers"], ["rota", "Stable Rota", "Halcyon", "ab", "Stables"], ["tide", "Tide Tables", "Halcyon", "cs", ""], ["mint", "Mint Counter", "Halcyon", "cs", ""]];
+const MNDESC = { res: "A Microsoft agent that comes with Microsoft 365 Copilot.", ana: "A Microsoft agent that comes with Microsoft 365 Copilot.", help: "Answers the household's questions about their accounts.", courier: "Tracks parcels and letters for the couriers, from the post room's own list.", rota: "Tells the grooms who rides out and who mucks out, day by day.", tide: "Gives the harbour's high and low water for the week ahead.", mint: "Counts the coin that comes in from the harbour tolls." };
+const MNAUD = [["all", "All users"], ["some", "Specific users or groups"]];
+const MNWHO = [["all", "All users the agent is deployed to"], ["some", "Specific users or groups the agent is deployed to"]];
+const MNST = [["aud", "Users"], ["perm", "Permissions"], ["fin", "Finish"]];
+NC.pin = {
+  gid: "agents",
+  letter: "Keeper, Tobrin's Mint Counter sits in the registry, and my clerks keep asking where it is. Please give it to the Treasury, and only the Treasury: the stables have no use for toll money. And when that is done, I have one more wish for where it shows up.",
+  first: "Look before you change: Agents > All agents is open, on the Registry.",
+  nothingT: "Not on this page", nothingP: "This page is real, but this case is played under Agents > All agents.",
+  kline: "Mint Counter is installed and pinned for the Treasury, and the household's three pinned slots are full.",
+  closedH: "The clerks' front shelf", closedP: "You installed Mint Counter for the Treasury only, after you granted admin consent to what it asks for. Then you pinned it for everyone it is deployed to, so it stays in view in the clerks' Copilot. That fills the household's three pinned slots.",
+  goals: [
+    { id: "inst", t: "Install Mint Counter for the Treasury only, then answer Corwen.", w: "Agents > All agents > Registry, Status: Available > Mint Counter > Install > Specific users or groups: the Treasury > Next > Grant admin consent > Accept > Next > Finish deployment. It is installed for them: nobody has to find it in the store.", s: ["s48", "s50"] },
+    { id: "pin", t: "Keep Mint Counter always in view in the clerks' Copilot, then answer Lady Varenne.", w: "All agents > the ... menu > Manage pinned agents > Pin agent > Mint Counter > Next > All users the agent is deployed to > Save. Admins can pin up to three agents.", s: ["s50"] }
+  ],
+  hints: {
+    inst: ["Find Mint Counter in the registry. The Status filter shows the agents you can install.", "Open Mint Counter. Right under its name is the action that puts it in people's Copilot for them.", "Install, Specific users or groups, add the Treasury, Next. Read the permissions and grant admin consent, then Finish deployment."],
+    pin: ["Pinning is not on one agent's pane. It belongs to the whole registry list.", "The ... menu on the right of All agents has Manage pinned agents.", "Pin agent, search for Mint Counter, Next, choose who has it pinned, Save. Then count the household's pinned slots."]
+  },
+  init() { return { pid: "m365", item: "ag.all", ag: null, dtab: "det", st: null, smenu: false, dots: false, inst: false, dep: null, aud: "all", grps: [], cons: false, pw: false, pp: null, ppSel: null, ppWho: "all", pinned: false, ct: "", vt: "" }; },
+  form: {
+    inst: () => K.inst ? `<form class="tform" data-kf="ct"><label for="kmct">Reply to Corwen · install it themselves?</label><div><input id="kmct" data-kv="ct" autocomplete="off" spellcheck="false" placeholder="yes or no" value="${esc(K.ct)}"><button class="btn solid">Send</button></div></form>` : "",
+    pin: () => K.pinned ? `<form class="tform" data-kf="vt"><label for="kmvt">Reply to Lady Varenne · how many pins</label><div><input id="kmvt" data-kv="vt" autocomplete="off" spellcheck="false" placeholder="a number" value="${esc(K.vt)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "ct") {
+      const v = norm(K.ct); if (!v) return;
+      if (/^(no|nope|not|already|they don.?t|they do not|it is installed|it.?s installed|installed|preinstalled|it is already)\b/.test(v) && !/^no,? they (must|have|need)/.test(v)) { nLog("info", "Sent to Corwen: " + K.ct.trim()); nComplete("inst"); nSay("corwen", "Already there when they open Copilot? Wonderful. Then here is my wish: Copilot shows the clerks a long list of agents, and Mint Counter is lost among them. Can you keep it always in view for them, like Researcher?", 1200); return; }
+      nBad(/store|search|find|install/.test(v) ? "They don't have to look for it. Install puts the agent in their Copilot for them." : "That is not what Install does.", "Install deploys the agent to the users or groups you pick, so it is already there for them. Publishing to the store only lets them install it themselves.", "m_self");
+      return;
+    }
+    if (f === "vt") {
+      const v = norm(K.vt); if (!v) return;
+      if (/^(3|three)\b/.test(v) || /up to (3|three)/.test(v)) { nLog("info", "Sent to Lady Varenne: " + K.vt.trim()); nComplete("pin"); nSay("varenne", "Three, and all three are taken. Then the council will have to make a good case for its own.", 1200); return; }
+      nBad(/^(4|four|5|five|10|ten|any|as many|no limit|unlimited)/.test(v) ? "More than the household can have. Admins pin up to three agents." : "Not quite. Admins pin up to three agents.", "Administrators can pin up to three agents for the people in the organisation. All three of the household's slots are now taken.", "m_three");
+    }
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.ag = null; K.dep = null; K.pp = null; K.smenu = false; K.dots = false; }
+    if (k !== "m365.ag.all") return null;
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de"><button class="on" data-k="mat:reg">Registry</button><button data-k="mat:req">Requests</button><button data-k="mat:del">Deleted</button></div>`;
+    const list = K.st === "blocked" ? [] : MNREG;
+    const menu = K.smenu ? `<div class="fmenu"><button data-k="msf:available">Available</button><button data-k="msf:blocked">Blocked</button></div>` : "";
+    const dots = K.dots ? `<div class="fmenu" style="left:auto;right:0"><button data-k="mdx:xl">Export to Excel</button><button data-k="mdx:pin">Manage pinned agents</button></div>` : "";
+    const fil = `<div class="tool" style="position:relative;flex-wrap:wrap">${K.st ? `<span class="fchip"><b>Status</b>${K.st === "blocked" ? "Blocked" : "Available"}<button class="xrm" data-k="msf:x" title="Clear the filter">×</button></span>` : ""}<button class="pbtn" data-k="msm">Status</button>${menu}<span style="font-size:12px;color:#666;margin-left:auto">${list.length} of ${MNREG.length} agents</span><button class="pbtn" data-k="mdots" title="More actions" aria-label="More actions">···</button>${dots}</div>`;
+    const inst = r => r[0] === "mint" && K.inst ? "Treasury" : r[4];
+    const body = `<p class="sub">Every agent in the organisation. Select one to see its details.</p>${fil}<table class="t"><tr><th>Name</th><th>Publisher</th><th>Status</th><th>Installed to</th></tr>${list.map(r => `<tr class="click${K.ag === r[0] ? " sel" : ""}" data-k="mg:${r[0]}"><td style="color:#0f5ea8">${esc(r[1])}</td><td>${esc(r[2])}</td><td>Available</td><td>${inst(r) ? esc(inst(r)) : `<span style="color:#888">Nobody</span>`}</td></tr>`).join("")}</table>${list.length ? "" : `<p class="note">No agents match this filter.</p>`}<p class="note">The Tags and Platform filters are real, but not simulated here.</p>`;
+    return `<div class="crumb">Agents  ›  All agents</div><h4>All agents</h4>${tabs}${body}${this.pane()}`;
+  },
+  pane() {
+    if (K.pp) return this.pins();
+    const id = K.ag, g = id && MNREG.find(r => r[0] === id);
+    if (!g) { if (K.panel && String(K.panel).startsWith("mag")) K.panel = null; return ""; }
+    const to = id === "mint" && K.inst ? "Treasury" : g[4];
+    if (K.dep) return this.deploy(g);
+    K.panel = "mag:" + id;
+    const T = [["det", "Details"], ["users", "Users"], ["perm", "Permissions"]], tab = K.dtab;
+    let b = "";
+    if (tab === "det") b = `<dl class="kv"><dt>Description</dt><dd>${esc(MNDESC[id])}</dd><dt>Publisher</dt><dd>${esc(g[2])}</dd>${g[3] ? `<dt>Platform</dt><dd>${esc(OWPLAT[g[3]])}</dd>` : ""}<dt>Status</dt><dd>Available</dd></dl>`;
+    if (tab === "users") b = `<dl class="kv"><dt>Available to</dt><dd>All users in the organization can install</dd><dt>Installed to</dt><dd>${to ? (to === "Entire organization" ? to : "Specific users or groups: " + esc(to)) : "Nobody"}</dd></dl>`;
+    if (tab === "perm") b = `<table class="t"><tr><th>Permission it asks for</th></tr><tr><td>Microsoft Graph · User.Read · Sign in and read user profile</td></tr></table>`;
+    const btn = to ? `<button class="lnk" style="margin:0 0 12px" data-k="munin">Uninstall</button>` : `<button class="lnk" style="margin:0 0 12px" data-k="minst">Install</button>`;
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${esc(g[1])}</h5><div>${btn}</div><div class="u">${esc(g[2])} · Available</div><div class="ptabs">${T.map(t => `<button class="${t[0] === tab ? "on" : ""}" data-k="mdt:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${b}${K.saving === "ok" && id === "mint" ? kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar') : ""}</div><div class="pf"><button class="pbtn" data-k="mclose">Close</button></div></div>`;
+  },
+  deploy(g) {
+    K.panel = "mag:" + g[0] + ":dep";
+    const s = K.dep, si = MNST.findIndex(x => x[0] === s), gn = K.grps.map(x => AGRP.find(d => d[0] === x)[1]);
+    const steps = `<div class="ptabs">${MNST.map((x, i) => `<button class="${x[0] === s ? "on" : ""}" ${i > si ? "disabled" : ""} data-k="mds:${x[0]}">${i + 1}. ${x[1]}</button>`).join("")}</div>`;
+    let h = "", b = "", f = "";
+    if (s === "aud") { h = "Deploy agent to selected users"; b = `<div class="setting"><b>Who gets ${esc(g[1])} installed</b><p>Install it for everyone, or only for the users and groups you add.</p>${kRadios("kmau", MNAUD, K.aud, "mau")}${K.aud === "some" ? `<div style="margin:8px 0 0 24px"><button class="pbtn" data-k="mpk">Add users or groups</button>${gn.length ? `<div class="pchips">${K.grps.map((x, i) => `<span class="fchip">${esc(gn[i])}<button class="xrm" data-k="mrm:${x}" title="Remove">×</button></span>`).join("")}</div>` : `<p class="note" style="margin:8px 0 0">No users or groups added.</p>`}</div>` : ""}</div>`; f = `<button class="pbtn pri" data-k="mnext">Next</button>`; }
+    if (s === "perm") { h = "Review permissions"; b = `<div class="setting"><b>What ${esc(g[1])} asks for</b><p>If the permissions fit the agent's job, grant admin consent.</p></div><table class="t"><tr><th>Permission</th></tr><tr><td>Microsoft Graph · User.Read · Sign in and read user profile</td></tr></table>${K.cons ? `<div class="pbar ok" style="margin:10px 0 0"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#107c10" stroke-width="1.6"><circle cx="7" cy="7" r="6"/><path d="M4 7.2l2 2 4-4.4"/></svg>Admin consent granted</div>` : ""}`; f = `${K.cons ? "" : `<button class="pbtn" data-k="mcons">Grant admin consent</button>`}<button class="pbtn pri" data-k="mnext">Next</button>`; }
+    if (s === "fin") { h = "Review & finish"; b = `<dl class="kv"><dt>Agent</dt><dd>${esc(g[1])}</dd><dt>Deploy to</dt><dd>${K.aud === "all" ? "All users" : gn.length ? esc(gn.join(", ")) : "Nobody yet"}</dd><dt>Permissions</dt><dd>${K.cons ? "Admin consent granted" : "Not granted"}</dd></dl>${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}`; f = `<button class="pbtn pri" data-k="mfin" ${K.saving === "busy" ? "disabled" : ""}>Finish deployment</button>`; }
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>${h}</h5><div class="u">${esc(g[1])} · Install</div>${steps}</div><div class="pb">${b}</div><div class="pf">${f}${si ? `<button class="pbtn" data-k="mback">Back</button>` : ""}<button class="pbtn" data-k="mdcancel">Cancel</button></div></div>`;
+  },
+  pins() {
+    K.panel = "mpp";
+    const org = [["help", "All users the agent is deployed to"], ["courier", "Specific users or groups: Couriers"]].concat(K.pinned ? [["mint", "All users the agent is deployed to"]] : []);
+    const nm = id => MNREG.find(r => r[0] === id)[1];
+    if (K.pp === "list") {
+      const row = r => `<tr><td><b style="font-weight:600">${esc(nm(r[0]))}</b><br><span style="font-size:11.5px;color:#666">${esc(r[1])}</span><div style="display:flex;gap:14px;margin-top:4px"><button class="lnk" style="margin:0" data-k="mpo:${r[0]}">Edit users</button><button class="lnk" style="margin:0" data-k="mpo:${r[0]}">Unpin</button></div></td></tr>`;
+      return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Pinned agents</h5><div class="u">Agents · All agents</div></div><div class="pb"><div class="setting"><b>Pinned by your org</b><p>Up to three agents, pinned for the people you choose.</p></div><table class="t">${org.map(row).join("")}</table>${K.saving === "ok" ? kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar') : ""}<div class="setting"><b>Pinned by Microsoft</b></div><table class="t"><tr><td>Researcher</td></tr><tr><td>Analyst</td></tr></table><p class="note">Move up and Move down are real, but not simulated here.</p></div><div class="pf"><button class="pbtn pri" data-k="mpadd">Pin agent</button><button class="pbtn" data-k="mpx">Close</button></div></div>`;
+    }
+    if (K.pp === "pick") {
+      const n = norm(K.pkq), dep = MNREG.filter(r => r[0] === "mint" ? K.inst : r[4] && r[0] !== "res" && r[0] !== "ana" && !org.some(o => o[0] === r[0])), hits = n ? dep.filter(r => norm(r[1]).includes(n)) : dep;
+      return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Select an agent to pin</h5><div class="u">Pinned agents · Pin agent</div></div><div class="pb"><input id="kpkq" class="psearch" style="width:100%" placeholder="Search agents by name" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"><div class="picks">${hits.length ? hits.map(r => `<label class="pk"><input type="radio" name="kmpp" data-k="mps:${r[0]}" ${K.ppSel === r[0] ? "checked" : ""}><span><b>${esc(r[1])}</b><em>Deployed to ${esc(r[4] || "Treasury")}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}". You can only pin agents that are deployed to some or all users.</p>`}</div></div><div class="pf"><button class="pbtn pri" data-k="mpnext">Next</button><button class="pbtn" data-k="mpback">Back</button></div></div>`;
+    }
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Choose who will have this agent pinned</h5><div class="u">Pin agent · ${esc(nm(K.ppSel))}</div></div><div class="pb"><div class="setting">${kRadios("kmpw", MNWHO, K.ppWho, "mpw")}${K.ppWho === "some" ? `<p class="note" style="margin:8px 0 0 24px">Mint Counter is deployed to the Treasury only. Picking the Treasury here pins it for the same people as the first option.</p>` : ""}</div>${kSavebar().replace('class="pbar', 'style="margin:6px 0 0" class="pbar')}</div><div class="pf"><button class="pbtn pri" data-k="mpsave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="mpwback">Back</button></div></div>`;
+  },
+  dlg() {
+    if (K.pk === "mg") { const n = norm(K.pkq), hits = n ? AGRP.filter(d => norm(d[1] + " " + d[2]).includes(n)) : []; return `<div class="dlg"><div class="pickd"><h6>Add users or groups</h6><input id="kpkq" class="psearch" style="width:100%" placeholder="Search for a user or group" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"><div class="picks">${!n ? `<p class="note">Type a name to search.</p>` : hits.length ? hits.map(d => `<label class="pk"><input type="checkbox" data-k="mgx:${d[0]}" ${K.pkSel.includes(d[0]) ? "checked" : ""}><span><b>${esc(d[1])}</b><em>${esc(d[2])}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}".</p>`}</div><div class="row"><span class="note" style="margin:0 auto 0 0">${K.pkSel.length} selected</span><button class="pbtn" data-k="mgcancel">Cancel</button><button class="pbtn pri" data-k="mgok" ${K.pkSel.length ? "" : "disabled"}>Add</button></div></div></div>`; }
+    if (K.pw) return `<div class="dlg"><div class="pickd"><h6>Permissions requested</h6><p class="note" style="margin:0 0 8px">Mint Counter · Halcyon</p><p style="font-size:13px;margin:0 0 12px">This agent would like to sign you in and read your profile, for everyone it is installed for.</p><div class="row"><button class="pbtn" data-k="mpwno">Cancel</button><button class="pbtn pri" data-k="mpwok">Accept</button></div></div></div>`;
+    return "";
+  },
+  act(a) {
+    if (a.startsWith("mat:")) { nLog("info", a === "mat:req" ? "No requests are waiting tonight. The Requests tab is real; nothing in this case needs it." : "The Deleted tab is real, but not simulated here. Nothing has been deleted."); return false; }
+    if (a === "msm") { K.smenu = !K.smenu; K.dots = false; return true; }
+    if (a.startsWith("msf:")) { const s = a.slice(4); K.st = s === "x" ? null : s; K.smenu = false; if (K.st === "blocked") { K.ag = null; K.dep = null; } return true; }
+    if (a === "mdots") { K.dots = !K.dots; K.smenu = false; return true; }
+    if (a === "mdx:xl") { K.dots = false; nLog("info", "Export to Excel is real, but not simulated here. Nothing in this case needs it."); return true; }
+    if (a === "mdx:pin") { K.dots = false; K.ag = null; K.dep = null; K.pp = "list"; K.saving = null; return true; }
+    if (a.startsWith("mg:")) { K.ag = a.slice(3); K.dtab = "det"; K.dep = null; K.pp = null; K.smenu = false; K.dots = false; K.saving = null; return true; }
+    if (a.startsWith("mdt:")) { K.dtab = a.slice(4); return true; }
+    if (a === "mclose") { K.ag = null; K.dep = null; K.panel = null; K.saving = null; return true; }
+    if (a === "munin") { nLog("info", "Vigil: Uninstall is real, but nobody asked to take " + MNREG.find(r => r[0] === K.ag)[1] + " away. Nothing changed."); return false; }
+    if (a === "minst") {
+      if (K.ag !== "mint") { nLog("info", "Vigil: " + MNREG.find(r => r[0] === K.ag)[1] + " is not what Corwen asked for. Nothing changed."); return false; }
+      K.dep = "aud"; K.aud = "all"; K.grps = []; K.cons = false; K.saving = null; return true;
+    }
+    if (a.startsWith("mau:")) { K.aud = a.slice(4); return true; }
+    if (a === "mpk") { K.pk = "mg"; K.pkSel = K.grps.slice(); K.pkq = ""; K.focus = "kpkq"; return true; }
+    if (a.startsWith("mgx:")) { const g = a.slice(4); K.pkSel = K.pkSel.includes(g) ? K.pkSel.filter(x => x !== g) : [...K.pkSel, g]; return true; }
+    if (a === "mgcancel") { K.pk = null; return true; }
+    if (a === "mgok") { K.grps = K.pkSel.slice(); K.pk = null; return true; }
+    if (a.startsWith("mrm:")) { K.grps = K.grps.filter(g => g !== a.slice(4)); return true; }
+    if (a.startsWith("mds:")) { const s = a.slice(4), i = MNST.findIndex(x => x[0] === s); if (i <= MNST.findIndex(x => x[0] === K.dep)) K.dep = s; return true; }
+    if (a === "mback") { const i = MNST.findIndex(x => x[0] === K.dep); if (i > 0) K.dep = MNST[i - 1][0]; return true; }
+    if (a === "mdcancel") { K.dep = null; K.saving = null; K.panelShown = K.pid + "|mag:" + K.ag; return true; }
+    if (a === "mnext") {
+      if (K.dep === "aud") { if (K.aud === "some" && !K.grps.length) { nLog("info", "Vigil: add a user or group first, or nobody would get it."); return true; } K.dep = "perm"; return true; }
+      if (K.dep === "perm") { if (!K.cons) { nLog("info", "Vigil: read what Mint Counter asks for and grant admin consent before you go on. Nothing was installed."); return true; } K.dep = "fin"; return true; }
+      return true;
+    }
+    if (a === "mcons") { K.pw = true; return true; }
+    if (a === "mpwno") { K.pw = false; nLog("info", "Nothing was granted. Mint Counter cannot sign anyone in without consent."); return true; }
+    if (a === "mpwok") { K.pw = false; K.cons = true; snd("save"); return true; }
+    if (a === "mfin") {
+      if (K.saving === "busy") return false;
+      if (K.aud === "all") return nBad("Every member of the household would get Mint Counter installed, the stables too. Corwen asked for the Treasury only.", "Pick Specific users or groups and add the Treasury. Nothing was installed.", "m_aud"), true;
+      if (K.grps.length !== 1 || K.grps[0] !== "treasury") { const gn = K.grps.map(x => AGRP.find(d => d[0] === x)[1]); return nBad(K.grps.includes("treasury") ? gn.filter(x => x !== "Treasury").join(" and ") + " would get it too, and Corwen did not ask for that." : gn.join(" and ") + (gn.length > 1 ? " are" : " is") + " not the Treasury.", "Add the Treasury only. Nothing was installed.", "m_aud"), true; }
+      kSave(() => { K.inst = true; K.dep = null; K.dtab = "users"; K.panelShown = K.pid + "|mag:mint"; nLog("info", "Mint Counter is installed for the Treasury."); nSay("corwen", "Is it done? Then tell me, Keeper: must my clerks still go to the Agent store and install it themselves?", 1200); });
+      return false;
+    }
+    if (a.startsWith("mpo:")) { nLog("info", "Vigil: nobody asked to change " + MNREG.find(r => r[0] === a.slice(4))[1] + ". Nothing changed."); return false; }
+    if (a === "mpx") { K.pp = null; K.panel = null; K.saving = null; return true; }
+    if (a === "mpadd") {
+      if (K.pinned) { nLog("info", "Vigil: Mint Counter is already pinned, and all three of the household's pinned slots are taken. Nothing changed."); return false; }
+      K.pp = "pick"; K.ppSel = null; K.pkq = ""; K.saving = null; K.focus = "kpkq"; return true;
+    }
+    if (a.startsWith("mps:")) { K.ppSel = a.slice(4); return true; }
+    if (a === "mpback") { K.pp = "list"; K.panelShown = K.pid + "|mpp"; return true; }
+    if (a === "mpnext") {
+      if (!K.ppSel) { nLog("info", "Vigil: pick an agent from the list first."); return true; }
+      if (K.ppSel !== "mint") { nLog("info", "Vigil: Corwen asked for Mint Counter, not " + MNREG.find(r => r[0] === K.ppSel)[1] + ". Nothing was pinned."); return true; }
+      if (!K.done.includes("inst")) { nLog("info", "Vigil: answer Corwen first. Nothing was pinned."); return true; }
+      K.pp = "who"; K.ppWho = "all"; K.panelShown = K.pid + "|mpp"; return true;
+    }
+    if (a.startsWith("mpw:")) { K.ppWho = a.slice(4); return true; }
+    if (a === "mpwback") { K.pp = "pick"; K.panelShown = K.pid + "|mpp"; return true; }
+    if (a === "mpsave") {
+      kSave(() => { K.pinned = true; K.pp = "list"; K.panelShown = K.pid + "|mpp"; nLog("info", "Mint Counter is pinned for the Treasury, under Pinned by your org."); nSay("varenne", "Keeper, the council wants its agent pinned next to the Treasury's, and the stables will want one too. How many agents can the household pin for one person?", 1400); });
       return false;
     }
     return false;
