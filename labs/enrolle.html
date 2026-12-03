@@ -1340,11 +1340,101 @@ const LESSONS_D = [
  }
 ];
 
+const LESSONS_E = [
+ {
+  id: "e0", title: "Two kinds of admin power",
+  brief: "<p>Two Microsoft Entra roles open <strong>all of Intune</strong>: <strong>Global Administrator</strong> and <strong>Intune Administrator</strong>. Both can read and change everything.</p><p>Intune has its own, smaller roles too: <strong>Intune roles</strong>. Each one holds only some permissions.</p><table class=\"sheet\"><tr><th>Role</th><th>Reach</th></tr><tr><td>Global Administrator</td><td>All of Intune, and much more</td></tr><tr><td>Intune Administrator</td><td>All of Intune</td></tr><tr><td>An Intune role</td><td>Only its own permissions</td></tr></table><p>Microsoft advises against the two big roles for daily work. Give people the smallest role that does the job.</p>",
+  checks: [
+   {q: "Which Microsoft Entra role reads and changes everything in Intune, but nothing outside it?", o: ["Help Desk Operator", "Intune Administrator", "Read Only Operator", "Cloud Device Administrator"], a: 1, hint: "Its name is the service's name.", why: "Intune Administrator has read and write access across all of Intune."},
+   {q: "A deckhand only needs to look at devices. What do you give him?", o: ["Global Administrator", "Intune Administrator", "A small Intune role", "Nothing, everyone can look"], a: 2, hint: "The smallest role that does the job.", why: "An Intune role holds only the permissions the job needs."}
+  ],
+  drills: [
+   {p: "Type the Entra role that covers all of Intune and nothing else.", a: "Intune Administrator", show: true, hint: "Two words."},
+   {p: "Again, from memory.", a: "Intune Administrator", show: false, hint: "The service name, then Administrator."}
+  ]
+ },
+ {
+  id: "e1", title: "Built-in Intune roles",
+  brief: "<p>Intune comes with ready-made roles: the <strong>built-in roles</strong>. You find them in the Intune admin center:</p><p><code>Tenant administration &gt; Roles &gt; All roles</code></p><table class=\"sheet\"><tr><th>Built-in role</th><th>For</th></tr><tr><td>Help Desk Operator</td><td>The help desk</td></tr><tr><td>Read Only Operator</td><td>People who only look</td></tr><tr><td>Policy and Profile Manager</td><td>People who build policies</td></tr></table><p>You can't change the permissions of a built-in role. You use it as it is.</p>",
+  checks: [
+   {q: "Where do you find the Intune roles?", o: ["Devices &gt; Enrollment", "Users &gt; All users", "Apps &gt; All apps", "Tenant administration &gt; Roles"], a: 3, hint: "Roles belong to the whole tenant.", why: "Tenant administration &gt; Roles &gt; All roles."},
+   {q: "Can you add a permission to the built-in Help Desk Operator role?", o: ["No, built-in roles can't be edited", "Yes, on its Permissions page", "Yes, but only a Global Administrator", "Only with PowerShell"], a: 0, hint: "Built-in means fixed.", why: "Intune doesn't support edits to the permissions of a built-in role."}
+  ],
+  drills: [
+   {p: "Type the path to the list of Intune roles.", a: "Tenant administration > Roles > All roles", show: true, hint: "A space on both sides of every arrow."},
+   {p: "Again, from memory.", a: "Tenant administration > Roles > All roles", show: false, hint: "Tenant administration first."}
+  ]
+ },
+ {
+  id: "e2", title: "Custom roles",
+  brief: "<p>When no built-in role fits, make a <strong>custom role</strong>. On All roles, choose <strong>Create</strong>.</p><p>The wizard has four pages: <strong>Basics</strong>, <strong>Permissions</strong>, <strong>Scope (Tags)</strong>, <strong>Review + create</strong>.</p><p>A quicker start: tick an existing role and choose <strong>Duplicate</strong>. The copy keeps all its permissions and scope tags. It needs a new, unique name.</p>",
+  checks: [
+   {q: "You want a role like Help Desk Operator, with one permission less. What is the quickest start?", o: ["Edit Help Desk Operator", "Duplicate it", "Assign it twice", "Use Intune Administrator"], a: 1, hint: "You can't edit a built-in role.", why: "Duplicate copies its permissions and scope tags into a new role you can change."},
+   {q: "Which page of the Create wizard holds the role's name?", o: ["Permissions", "Scope (Tags)", "Review + create", "Basics"], a: 3, hint: "The first page.", why: "Basics holds the name and description."}
+  ],
+  drills: [
+   {p: "Type the action that copies an existing role.", a: "Duplicate", show: true, hint: "One word."},
+   {p: "Type the four wizard pages in order, separated by commas.", a: "Basics, Permissions, Scope (Tags), Review + create", show: true, hint: "Copy it. A comma and a space between pages."}
+  ]
+ },
+ {
+  id: "e3", title: "Role assignments",
+  brief: "<p>A role does nothing on its own. You <strong>assign</strong> it: open the role, then <strong>Assignments &gt; Assign</strong>.</p><table class=\"sheet\"><tr><th>Assignment part</th><th>Answers</th></tr><tr><td>Admin Groups</td><td>Who gets the role</td></tr><tr><td>Scope (Groups)</td><td>Which users and devices they manage</td></tr></table><p>Roles go to <strong>groups</strong>, not to single people. Everyone in the admin group gets the role.</p>",
+  checks: [
+   {q: "In a role assignment, which part says who gets the role?", o: ["Scope (Groups)", "Admin Groups", "Scope (Tags)", "Basics"], a: 1, hint: "The admins themselves.", why: "Admin Groups holds the members of the assignment."},
+   {q: "The South Dock help desk may only manage South Dock devices. Where do you set that?", o: ["Admin Groups", "Permissions", "Scope (Groups)", "Review + create"], a: 2, hint: "Which users and devices.", why: "Scope (Groups) sets the users and devices this assignment can manage."}
+  ],
+  drills: [
+   {p: "Type the part that sets which users and devices the admins manage.", a: "Scope (Groups)", show: true, hint: "Brackets around Groups."},
+   {p: "Now the part that says who gets the role, from memory.", a: "Admin Groups", show: false, hint: "Two words: who are the admins?"}
+  ]
+ },
+ {
+  id: "e4", title: "Scope tags",
+  brief: "<p>Roles decide <strong>what</strong> admins may do. <strong>Scope tags</strong> decide <strong>which objects</strong> they can see.</p><p>Tag a policy South Dock, give the South Dock assignment that tag, and those admins see South Dock objects. Objects with no tag get the <strong>Default</strong> tag.</p><table class=\"sheet\"><tr><th>Assignment has</th><th>Admins see</th></tr><tr><td>A scope tag</td><td>Objects with the same tag</td></tr><tr><td>No scope tag</td><td>All objects</td></tr></table>",
+  checks: [
+   {q: "What do scope tags decide?", o: ["Which objects admins can see", "Which permissions a role has", "Which devices may enrol", "Which licence a user needs"], a: 0, hint: "Roles say what, tags say which.", why: "Scope tags determine which objects admins can see."},
+   {q: "A role assignment has no scope tag. What can its admins see?", o: ["Nothing", "Only Default objects", "Only their own objects", "All objects"], a: 3, hint: "No tag is not no access.", why: "Admins with no scope tags essentially have all scope tags."}
+  ],
+  drills: [
+   {p: "Type the path where you create a scope tag.", a: "Tenant administration > Roles > Scope (Tags)", show: true, hint: "Then you choose Create."},
+   {p: "Type the tag an untagged object gets.", a: "Default", show: false, hint: "The ordinary one."}
+  ]
+ },
+ {
+  id: "e5", title: "Multi admin approval",
+  brief: "<p>A stolen admin account can wipe a whole fleet. <strong>Multi Admin Approval</strong> stops that: a <strong>second admin</strong> must approve a change before it happens.</p><p>You set it with an <strong>access policy</strong>. It names what to protect and an <strong>approver group</strong>, which must be a <strong>security group</strong>.</p><table class=\"sheet\"><tr><th>Some things it protects</th></tr><tr><td>Apps</td></tr><tr><td>Scripts</td></tr><tr><td>Device actions: wipe, retire, delete</td></tr></table>",
+  checks: [
+   {q: "What does Multi Admin Approval add to a protected change?", o: ["A licence check", "A second admin who approves it", "A 24-hour delay", "A PowerShell script"], a: 1, hint: "Multi admin.", why: "A second administrative account must approve the change before it is applied."},
+   {q: "Which kind of group can be the approver group?", o: ["A distribution list", "A Microsoft 365 group", "A security group", "A mail-enabled security group"], a: 2, hint: "The others silently fail.", why: "It must be a security group."}
+  ],
+  drills: [
+   {p: "Type the path where you create an access policy.", a: "Tenant administration > Multi Admin Approval > Access policies", show: true, hint: "Then you choose Create."},
+   {p: "From memory: what kind of group must approve?", a: "security group", show: false, hint: "Not a Microsoft 365 group."}
+  ]
+ },
+ {
+  id: "e6", title: "Berth inspection",
+  brief: "<p>Six questions on roles, scope tags and approvals.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Which Entra role has full access to Intune and nothing outside it?", o: ["Intune Administrator", "Help Desk Operator", "Policy and Profile Manager", "Read Only Operator"], a: 0, hint: "Named after the service.", why: "Intune Administrator."},
+   {q: "Where are the Intune roles?", o: ["Devices &gt; Configuration", "Tenant administration &gt; Roles &gt; All roles", "Endpoint security &gt; Roles", "Users &gt; Roles"], a: 1, hint: "The whole tenant.", why: "Tenant administration &gt; Roles &gt; All roles."},
+   {q: "A built-in role is almost right. What do you do?", o: ["Edit its permissions", "Ask Microsoft", "Duplicate it and change the copy", "Give Intune Administrator instead"], a: 2, hint: "Built-in roles are fixed.", why: "Duplicate it. The copy keeps the permissions and scope tags, and you can change it."},
+   {q: "Which assignment part limits the users and devices an admin manages?", o: ["Admin Groups", "Basics", "Permissions", "Scope (Groups)"], a: 3, hint: "Which users and devices.", why: "Scope (Groups)."},
+   {q: "An admin should only see policies of the North Dock. What do you use?", o: ["A scope tag", "A second role", "An enrolment restriction", "A dynamic group rule"], a: 0, hint: "Which objects they see.", why: "A scope tag on the policies and on the assignment."},
+   {q: "Wren asked to wipe a device and is in the approver group. Who can approve her request?", o: ["Wren herself", "Nobody, wipes can't be protected", "Another admin in the approver group", "Any Global Administrator outside the group"], a: 2, hint: "Nobody approves their own request.", why: "An admin can't approve their own request. A different admin in the approver group must."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
+
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
   {id:"C", name:"Enroll Apple devices", ship:"Sloop HY-03", lessons:LESSONS_C, outro:"You know the push certificate, the personal options, ADE and its token."},
-  {id:"D", name:"Enroll Android devices", ship:"Barge HY-04", lessons:LESSONS_D, outro:"You know Managed Google Play, the work profile, the three company types and the bulk methods."}
+  {id:"D", name:"Enroll Android devices", ship:"Barge HY-04", lessons:LESSONS_D, outro:"You know Managed Google Play, the work profile, the three company types and the bulk methods."},
+  {id:"E", name:"Roles and approvals", ship:"Pinnace HY-05", lessons:LESSONS_E, outro:"You can pick the smallest role, assign it to the right groups, tag what admins see and ask for a second admin."}
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
@@ -1432,7 +1522,7 @@ function renderChrome(){
     if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
     berths.appendChild(b);
   });
-  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth E · Identity and compliance</div>');
+  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth F · Compliance policies</div>');
   berths.appendChild(later);
   const built = view.lessons.filter(l => S.done[l.id]).length, lit = Math.round(built / view.lessons.length * 8);
   document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", +p.dataset.p < lit));
