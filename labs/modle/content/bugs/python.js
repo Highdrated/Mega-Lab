@@ -11,7 +11,7 @@ export const bugs = [
       "    return total / len(nums)"
     ],
     bad: 2,
-    why: "range(len(nums) - 1) stops one short, so the last number never gets added. The list is read correctly everywhere else, which is what makes this hard to spot — the answer is just quietly a bit too small.",
+    why: "range(len(nums) - 1) stops one short, so the last number never gets added. Every other line reads the list correctly, so this is hard to spot. The answer is just quietly a bit too small.",
     fix: "    for i in range(len(nums)):"
   },
   {
@@ -41,7 +41,7 @@ export const bugs = [
       "    return nums"
     ],
     bad: 1,
-    why: "Removing from a list while iterating over it shifts every later item down one, so the loop skips the element right after each removal. Two zeros in a row and one survives. Looping over a copy leaves the positions stable.",
+    why: "Removing from a list while you loop over it shifts every later item down one. So the loop skips the item right after each removal. Two zeros in a row and one survives. Looping over a copy leaves the positions stable.",
     fix: "    for n in nums[:]:"
   },
   {
@@ -71,7 +71,7 @@ export const bugs = [
       "print(pages(53, 8))"
     ],
     bad: 1,
-    why: "// rounds down, so 53 items at 8 per page gives 6 — and the last 5 items have no page to live on. Pagination always needs rounding up.",
+    why: "// rounds down. So 53 items at 8 per page gives 6 pages, and the last 5 items have no page to live on. Pagination always needs rounding up.",
     fix: "    return (total + per_page - 1) // per_page"
   },
   {
@@ -85,7 +85,7 @@ export const bugs = [
       "    return False"
     ],
     bad: 1,
-    why: "or is true when either side is true, so every number passes — 500 is greater than 0, and -20 is less than 100. Both conditions must hold at once.",
+    why: "or is true when either side is true, so every number passes. 500 is greater than 0, and -20 is less than 100. Both conditions must hold at once.",
     fix: "    if n > 0 and n < 100:"
   },
   {
@@ -100,7 +100,7 @@ export const bugs = [
       "    return 'other'"
     ],
     bad: 2,
-    why: "is asks whether two names point at the same object, not whether they hold the same value. Written as a bare literal it can appear to work, because Python reuses small constants — but the moment the number is computed or parsed at runtime it is a different object, and the check silently fails.",
+    why: "is asks whether two names point at the same object. It does not compare values. int(text) makes a new number object, so total is 1000 is False even when the text is \"1000\". Python shares small numbers such as 7, so a quick test with 7 can hide the bug. Use == to compare values.",
     fix: "    if total == 1000:"
   },
   {
@@ -160,7 +160,7 @@ export const bugs = [
     ],
     bad: 1,
     span: 4,
-    why: "Naming a variable list hides Python's own list. Everything looks fine until the last line tries to call list() and gets the variable instead, failing with a baffling error about a list not being callable.",
+    why: "Naming a variable list hides Python's own list. Everything looks fine until the last line calls list(). It gets your variable instead and fails with a confusing error: 'list' object is not callable.",
     fix: "    items = []\n    for r in rows:\n        items.append(r)\n    return len(list(set(items)))"
   },
   {
@@ -238,7 +238,7 @@ export const bugs = [
       "    return out"
     ],
     bad: 2,
-    why: "append adds b as a single item, so merging [1,2] with [3,4] gives [1, 2, [3, 4]] — a list hiding inside a list. extend adds the elements one by one.",
+    why: "append adds b as one single item. So merging [1,2] with [3,4] gives [1, 2, [3, 4]]: a list hiding inside a list. extend adds the elements one by one.",
     fix: "    out.extend(b)"
   }
 ];

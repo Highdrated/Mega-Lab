@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-04-1 · Modle · painted helper cat (needs her yes first)
+- file: `labs/img/modle/cat-helper.webp`
+- why: the helper in the bottom-right corner is a flat cartoon cat made of simple shapes, while the home hero above it is a painted cat; the two do not look like the same character.
+- size: 256x256, transparent background (WEBP with alpha); it shows at 68x68
+- existing art to match: the Modle home hero (`labs/img/modle/home-hero.webp`) is a soft, detailed digital painting of a golden-orange tabby cat lying on an open book, lit by a glowing candle lantern on the left, deep violet night backdrop with small gold stars, stacked old books on the right. Warm gold, amber and violet palette, painterly brushwork, calm and slightly magical.
+- positive: the same golden-orange tabby cat, head and front paws only, peeking up from the lower edge, facing slightly left, calm curious expression, amber eyes, soft fur detail, warm candle light from the upper left with a thin gold rim light, soft detailed digital painting, painterly, centred, isolated on a transparent background, reads clearly at small size
+- negative: text, letters, logo, watermark, cartoon, chibi, anime, big eyes, flat vector, outline icon, emoji, background, frame border, cropped ears, extra paws, hat
+- placing: `draw()` in `labs/modle/js/progress/cat.js` writes an SVG into `#catArt` (styled by `.cat` and `.cat-art` in `labs/modle/css/drill.css`, 68x68). The SVG changes eyes and mouth by mood and can wear a hat from achievements, so a painted image would drop the moods and hats unless they are kept as an overlay. Ask her first whether she wants the painted cat at all.
+- status: todo
+
 ## 2026-12-03-1 · Pockle · frost dragon for the exam and ops labs
 - file: `labs/img/pockle/dragon-frost.webp`
 - why: Pockle gives one dragon per lab group, but Vigil, Controle, Enrolle, Meridian, Proxle and Syncle have none of their own and borrow Juniper's night dragon on the welcome card, the result screen and every card ticket.

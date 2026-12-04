@@ -14,6 +14,7 @@ def overflow(pg, tag):
 def play(pg, w, h, first):
     tag = f"{w}x{h}"
     lessons = pg.evaluate("ENROLLE.LESSONS.map(l=>({id:l.id,berth:l.berth.id,n:l.berth.lessons.length,pos:l.berth.lessons.indexOf(l),checks:l.checks.map(c=>({a:c.a,n:c.o.length})),drills:l.drills.map(d=>d.a)}))")
+    assert [l["id"] for l in lessons if l["berth"] == "E"] == ["e0", "e1", "e2", "e3", "e4", "e5", "e6"]
     for l in lessons:
         for c in l["checks"]:
             assert c["n"] == 4 and 0 <= c["a"] < 4, l["id"]
@@ -91,6 +92,17 @@ with sync_playwright() as p:
             assert pg.evaluate("ENROLLE.state().plates") == plates
             pg.click('.picker button[data-berth="B"]')
             assert "BERTH B" in pg.inner_text(".head .label").upper()
+            pg.click('.picker button[data-berth="E"]')
+            assert "BERTH E" in pg.inner_text(".head .label").upper() and "ROLES AND APPROVALS" in pg.inner_text(".berths").upper()
+            assert pg.locator(".berths .berth").count() == 7
+            assert pg.inner_text("#planName") == "Pinnace HY-05"
+            assert "BERTH F" in pg.inner_text(".berths .later").upper()
+            pg.click('.berth[data-id="e5"]')
+            pg.click("#bNext")
+            wrong = (pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'e5').checks[0].a") + 1) % 4
+            pg.click(f'.opt[data-i="{wrong}"]')
+            assert "Not this one" in pg.inner_text(".note") and pg.is_disabled("#bNext")
+            assert "e5:0" in pg.evaluate("ENROLLE.state().mistakes")
             old = {"done": {"l0": True, "l1": True}, "plates": 60, "streak": 2, "lastDay": "2026-12-1", "mistakes": ["l1:0"], "theme": "drafting", "current": "l2"}
             pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old)
             pg.reload()
@@ -101,7 +113,7 @@ with sync_playwright() as p:
             assert pg.evaluate("Object.keys(ENROLLE.state().done).length") == 0
             for i in range(1, 8):
                 assert pg.is_disabled(f'.berth[data-id="l{i}"]')
-            for x in "BCD":
+            for x in "BCDE":
                 assert pg.is_disabled(f'.picker button[data-berth="{x}"]')
         ctx.close()
     b.close()

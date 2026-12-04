@@ -11,35 +11,35 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 3. passle (needs the CDN)
 4. seqle (needs the CDN)
 5. rebble (needs the CDN)
-6. git-lab (25 Nov, fifth run; all 12 guided missions autoplayed to the end, lessons and Desktop tours read)
-7. modle (26 Nov, fifth run; Learn pages and hints read, practice played right and wrong)
-8. opsle (26 Nov, fifth run; every mission text read for long sentences)
-9. vigil (26 Nov, first run; every tab at 1440, the first lesson opened, School and case texts read)
-10. codex (27 Nov, sixth run; search at both sizes, every volume opened)
-11. controle (27 Nov, first run; new lab added; day 1 played right and wrong at both sizes, all 25 lesson checks read, test.py plays every night)
-12. pyle-car (27 Nov, first run; new lab added, the Lounge car; both orders played right and wrong, the interpreter compared with python3 on 29 programs)
-13. mscodex (28 Nov, sixth run; 24 long notes split, every volume opened, search at both sizes; one real-sounding name renamed)
-14. junle (28 Nov, seventh run; every room app opened at both sizes, story and ticket texts read)
-15. spelle (28 Nov, seventh run; all 33 quests played with the hint and with an empty spell, briefs read)
-16. shelle (29 Nov, fourth run; 9 real-world command forms added, new Wenna lines read)
-17. junos-lab (29 Nov, fourth run; BGP and bridge lab texts split, 6472 checks)
-18. proxle (29 Nov, fourth run; new Maelis lines checked against real Proxmox, two fixed)
-19. meridian (2 Dec, fourth run; every tab at both sizes, a lesson read to the end and the save checked, four crew names and one brand name fixed)
-20. hexle (2 Dec, fourth run; every tab at both sizes, rule texts read, 20 long sentences split)
-21. webble (2 Dec, fifth run; every header button clicked, home at three widths, one CSS rule fixed)
-22. syncle (3 Dec, fifth run; 14 long lesson lines split, every suite after the rebuild)
-23. enrolle (3 Dec, first run; new lab added; every lesson's checks and briefs read against MD-102, header fixed at phone width)
-24. sprint (3 Dec, first run; new lab added; start screen, pick and type cards played at 1440)
+6. vigil (26 Nov, first run; every tab at 1440, the first lesson opened, School and case texts read)
+7. codex (27 Nov, sixth run; search at both sizes, every volume opened)
+8. controle (27 Nov, first run; new lab added; day 1 played right and wrong at both sizes, all 25 lesson checks read, test.py plays every night)
+9. pyle-car (27 Nov, first run; new lab added, the Lounge car; both orders played right and wrong, the interpreter compared with python3 on 29 programs)
+10. mscodex (28 Nov, sixth run; 24 long notes split, every volume opened, search at both sizes; one real-sounding name renamed)
+11. junle (28 Nov, seventh run; every room app opened at both sizes, story and ticket texts read)
+12. spelle (28 Nov, seventh run; all 33 quests played with the hint and with an empty spell, briefs read)
+13. shelle (29 Nov, fourth run; 9 real-world command forms added, new Wenna lines read)
+14. junos-lab (29 Nov, fourth run; BGP and bridge lab texts split, 6472 checks)
+15. proxle (29 Nov, fourth run; new Maelis lines checked against real Proxmox, two fixed)
+16. meridian (2 Dec, fourth run; every tab at both sizes, a lesson read to the end and the save checked, four crew names and one brand name fixed)
+17. hexle (2 Dec, fourth run; every tab at both sizes, rule texts read, 20 long sentences split)
+18. webble (2 Dec, fifth run; every header button clicked, home at three widths, one CSS rule fixed)
+19. syncle (3 Dec, fifth run; 14 long lesson lines split, every suite after the rebuild)
+20. enrolle (3 Dec, first run; new lab added; every lesson's checks and briefs read against MD-102, header fixed at phone width)
+21. sprint (3 Dec, first run; new lab added; start screen, pick and type cards played at 1440)
+22. git-lab (4 Dec, sixth run; free flight tried with 21 real commands, mission texts read)
+23. modle (4 Dec, sixth run; home, Drill and bug-hunt texts read, one Python fact fixed)
+24. opsle (4 Dec, sixth run; home at 1440, every mission text read)
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 2 Dec: still blocked, no connection at all). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
-## Pockle numbers (3 Dec, 390x844, touch)
+## Pockle numbers (4 Dec, 390x844, touch)
 
 | Group | Cards | First visit can reach | With sample progress |
 |---|---|---|---|
 | Juniper Oopsies | 39 (+ live mistakes; 17 added 28 Nov) | 39 | 39 |
 | Vigil | 142 | 0 | 6 |
 | Controle | 30 (new 27 Nov) | 0 | 12 |
-| Enrolle | 30 (new 3 Dec) | 0 | 10 |
+| Enrolle | 46 (16 added 4 Dec) | 0 | 10 |
 | Junle | 112 | 112 | 112 |
 | Junos Lab | 155 | 155 | 155 |
 | Proxle | 112 (9 added 29 Nov) | 0 | 37 |
@@ -59,6 +59,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Syncle | 126 | 0 | 24 |
 | Modle | 106 | 0 | 33 |
 
+- 4 Dec: total 3055 cards in 22 groups. Enrolle got Berth E on 3 Dec (roles and approvals) but no Pockle cards for it; it now has two new units with 16 cards (Intune roles: the two big Entra roles, smallest role, Read Only Operator, Policy and Profile Manager, what Duplicate keeps, the unique name, the third wizard page; scope tags and approval: roles go to groups, Assignments > Assign, what tags decide, Default, where tags are made, what Multi Admin Approval guards against, wipe is protected, nobody approves their own request, security group). They open when e2 and e5 are done in Enrolle. Every card comes from Enrolle's own briefs, which the daytime session checked on Microsoft Learn. A first visit still reaches 306 (all Juniper); with sample progress 1025 are open. Today's reviews 0/3 on a first visit, 0/22 with sample progress. A 10-card mix took 33 taps to the result screen. No errors, no typing fields, no sideways scroll. Four card explanations rewritten (Git Lab 2, Hexle 2). Fewest cards now: Controle 30 (it mirrors its days), Enrolle 46, Modle 106. Still no set: the Lounge car, Sprint and the two Codex references. `tools/pockle/test.py` now also checks that Enrolle Berth E progress unlocks its cards.
 - 3 Dec: total 3039 cards in 22 groups. Enrolle (MD-102, new on 2 Dec) had no Pockle set at all; it now has 30 cards in eight units, two per berth (join types; dsregcmd and groups; automatic enrolment; restrictions and limits; push certificate and personal Apple devices; ADE; Managed Google Play and work profiles; company Android devices). A unit opens when its last lesson is done in Enrolle (l4, l6, b4, b6, c1, c4, d1, d4), so nothing is asked before it is taught. Every card is drawn from Enrolle's own briefs; answers spread over all positions so guessing the middle does not pay. A first visit still reaches 306 (all Juniper); with sample progress in every lab 1025 are open. Today's reviews 0/3 on a first visit, 0/22 with sample progress. An Enrolle solo round played to the result screen in 30 taps. No errors, no typing fields, no sideways scroll. One wrong Rebble card fixed (see the entry). Fewest cards now: Controle and Enrolle 30 each (both mirror their lessons), then Modle 106. Still no set: the Lounge car, Sprint (it is itself a drill over Vigil, Controle and Enrolle) and the two Codex references. `tools/pockle/test.py` now also checks that Enrolle progress unlocks its cards.
 - 2 Dec: total 3009 cards in 21 groups. A first visit on a phone still reaches 306 (all Juniper); with sample progress in every lab 1015 are open (the new cards sit in units the sample has not finished). Today's reviews 0/3 on a first visit (three 5-card Juniper warm-ups, about three minutes), 0/21 with sample progress. A 10-card mix took 31 taps to the result screen. No errors, no typing fields, no sideways scroll; the Python and Subnetting tabs open fine. Meridian got 12 cards (snapshots: revert throws the delta away, the 72-hour rule, two or three in a chain, a good snapshot name, Get-VM | Get-Snapshot with SizeGB, why removing an old one is a change, thick takes all 500 GB, the swap file at power-on; roles: features versus roles, Get-WindowsFeature | Where-Object Installed, Delayed Start, remoting logs your name). Seqle got 9 (HAVING SUM(covers) >= 7, ORDER BY goes last, ORDER BY a summed alias, the second JOIN needs its own ON, g.name AS guest and m.name AS dish, clause order with JOIN, 'Tea' || 5 is Tea5, LOWER, END closes CASE; every query run in SQLite). Fewest cards now: Controle 30 (mirrors its days), Modle 106 (mirrors its lessons), then Junle, Proxle and Subnle Pocket at 112. Still no set: the Lounge car and the two Codex references. The emptiness on a first visit is unchanged: it is a design question (ideas 1 to 4), not a card count.
 - 29 Nov: total 2988 cards in 21 groups. A first visit on a phone still reaches 306 (all Juniper); with sample progress in every lab 1015 are open. Today's reviews 0/3 on a first visit (three 5-card Juniper warm-ups, about three minutes). No errors, no typing fields, no sideways scroll. Proxle got 9 cards (move: the disk stays put until qm disk move, scsi0, vMotion, datastore; ready: read-only commands, same version; dies: why a lone node refuses; bka: what one vzdump file holds; bkb: restore from A or B). Shelle got 13 (private key, the rsync trailing slash, ssh-copy-id's last password, HTTP 200, ping versus nc, 127.0.0.1, up -d after a compose edit, the (1) in Restarting (1), DB_HOST: db, php -S is a dev server, Ctrl+E, Option+B, Option+D). One Proxle card was wrong in real life (see the entry). Fewest cards now: Controle 30 (one unit per day; it mirrors its lessons), then Modle 106, Meridian 109 and Seqle 110. Still no set: the Lounge car and the two Codex references.
@@ -94,7 +95,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 1. Dragons that grow. XP earned in a lab group feeds that group's dragon through a few stages, shown on the home screen. She would feel: every five minutes on the train makes something bigger. Size: medium (needs art, items go in the ComfyUI queue).
 2. Train ride run. One button, five minutes, a clear end, and a small chest of sparks that also counts at the Workshop station. She would feel: a short session that finishes and pays out. Size: small to medium.
 3. A lair instead of a list. A painted roost as the home backdrop with the dragons perched in it, the lab list folded under one button. She would feel: a place to be, not a settings page. Size: medium.
-4. Exam sprint in the pocket. Sprint (built 2 Dec) is a 90-second desktop mode over Vigil, Controle and Enrolle; Pockle could offer the same three exams as a tap-only 20-card mock with a 70 percent pass mark, now including Enrolle's 30 cards. She would feel: "I am ready for AB-650, SC-500 and MD-102", measured on the train. Size: small.
+4. Exam sprint in the pocket. Sprint (built 2 Dec) is a 90-second desktop mode over Vigil, Controle and Enrolle; Pockle could offer the same three exams as a tap-only 20-card mock with a 70 percent pass mark, now including Enrolle's 46 cards. She would feel: "I am ready for AB-650, SC-500 and MD-102", measured on the train. Size: small.
 - Built 26 Nov (her "continue the build with your recommendations"): "every lab" switch and the "bring my progress" card.
 
 ## Open findings (listed, not done)
@@ -163,6 +164,34 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Shelle and Proxle on a phone (new since 28 Nov): the character bubble covers text for about five seconds. Wenna sits on the terminal's welcome lines (the "Click the terminal" tip), Maelis sits on the Proxle title. Both fade by themselves. Moving them changes yesterday's design: her call.
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-04
+
+Checked
+- Setup: push access works (dry run accepted). LOG first line not HOLD. CDN still blocked (403 from the proxy), so pyle, sleeple, passle, seqle and rebble stay skipped; git-lab, modle and opsle taken. Main had Vigil case 18 and Enrolle Berth E since the last run (CACHE workshop-v157).
+- Pockle: first visit and seeded visit at 390x844 with touch, home, all three tabs, a 10-card mix to the end both times. Numbers above.
+- Quick pass: 30 pages at 1440x900 and 390x844, and the 7 touched pages again after the changes. No page errors, no failed local requests, no sideways scroll. Service worker lists match the files (11 and 26). Launcher reaches all 25 entries.
+- Suites: proxle ALL OK, pockle ALL OK (after the changes), enrolle ALL OK, sprint ALL OK, opsle clean, controle clean apart from fonts the sandbox cannot reach, syncle test2 to test5, t_teams, t_clock and t_ab650 FAIL 0, test.js its 1 known failure, junos-lab 6472 passed, no-emoji and soak 8000 clean. Vigil: 1 failure, see Listed.
+- Deep pass: git-lab (mission 0 at 1440, free flight with 21 real commands, all 12 missions' texts read), modle (home and Drill at 1440, Learn, bug-hunt and syntax explanations read, a Python claim run in python3), opsle (home at 1440, all four missions and every step read).
+- CACHE now workshop-v158. No root js/ or css/ change, so the ?v= numbers stay.
+
+Fixed
+- Modle bug hunt, "Comparing values": the explanation said any number made at runtime is a different object, so `is` always fails. Not true in real Python: small numbers are shared, so `int("7") is 7` is True (checked in python3). The text now says int(text) makes a new object for 1000, small numbers like 7 are shared and can hide the bug, and == is the way to compare.
+- Pockle: 16 Enrolle Berth E cards (see Pockle numbers).
+
+Readability: 24 rewrites
+- Git Lab 6 (mission 0 intro, the .gitignore intro, --soft left them staged, write is lab-only, the conflict intro, push -u), Modle 11 (bug-hunt and syntax explanations, the last-digit and power-of-0 hints), Opsle 1 (git init -b main step), Pyle Pocket 1 (the ifs mission step), Pockle 4 (Git Lab 2, Hexle 2), Enrolle Pockle 1 option (a joke-like wrong answer replaced). No test or check matches any of them; every suite green after the rebuild.
+- Git Lab, before: "Before git exists, there is just a folder. Start by finding out where you are — pwd means "print working directory"." After: "There is no repository yet, just a folder. First, find out where you are. pwd means "print working directory"." (git does exist; the repository does not.)
+- Modle, before: "The list is read correctly everywhere else, which is what makes this hard to spot — the answer is just quietly a bit too small." After: "Every other line reads the list correctly, so this is hard to spot. The answer is just quietly a bit too small."
+- Pyle Pocket, before: "Run python3 ifs.py, then change used to 95 and to 40 and run again to see the other paths." After: "Run python3 ifs.py. Then set used to 95 and run it again, then to 40. Each run takes a different path."
+
+Listed
+- Vigil: `tools/vigil/test.py` fails one layout check, "defend defender|explorer has no sideways overflow at 1280x800": the case 08 Explorer panel is 2 px wider than its box (578 against 576). Tonight changed no Vigil file; it failed run alone too. Probably from the daytime case 18 build or the fonts the sandbox cannot load. Left for a Vigil session.
+- Git Lab, new simulator gaps: in a repo with no commits, `git branch` shows `* main` (real git lists nothing until the first commit) and `git merge nav` says "Already up to date." Simulator scope, her call.
+- Visuals: one new ComfyUI item, a painted helper cat for Modle (the corner cat is flat shapes, the home hero is a painting). Needs her yes, because the drawn cat changes face by mood and wears hats. Git Lab and Opsle already have their art. 3 open.
+
+Needs her decision
+- Pockle ideas 1 and 2 (dragons that grow, train ride run), the frost dragon and the painted Modle cat.
 
 ### 2026-12-03
 
@@ -456,35 +485,9 @@ Listed
 Needs her decision
 - Pockle ideas 1 and 5 (try any lab, bring my progress).
 
-### 2026-11-24
-
-Checked
-- Setup: push access works (dry run accepted). LOG first line not HOLD. CDN still blocked, so pyle, sleeple, passle, seqle and rebble stay skipped; codex, mscodex and junle taken.
-- Pockle: first visit and seeded visit at 390x844 with touch, home, every tab and a mix card. No errors, no typing fields, no sideways scroll. Numbers above. Pockle card texts read: none has a sentence over 18 words any more, so no Pockle rewrites were needed.
-- Quick pass: 25 pages at 1440x900 and 390x844. No page errors. Only the two known Meridian 404s, fonts the sandbox cannot reach, and the known Junle room scene width. One stray 404 on Pyle and one on Junle came once and did not come back in three reloads (the blocked CDN).
-- Service worker: CACHE now workshop-v120 (lab files and Pockle only, no js/ or css/ change).
-- Suites (after the changes): proxle ALL OK, pockle ALL OK, sync and typed clean, opsle clean, junos-lab 6472 passed, no-emoji and soak 8000 clean, syncle test2 to test5, t_teams and t_clock FAIL 0, syncle test.js 1 known failure.
-- Deep pass: codex (Hexle and Passle rulebooks read, so every Codex volume has now been read; search at both sizes), mscodex (every long explanation read; search at both sizes), junle (field guides, recaps, the rehearsal questions in the room, and the drill texts checked for Junos facts).
-
-Fixed
-- Junle: four places said that two Virtual Chassis members with equal priority become two masters ("split brain"), and a quiz question rewarded that answer. Juniper's docs say the opposite: with equal priority, tie-breakers still pick one master (the last master, then the member in the stack longest, then the lowest MAC). Two masters means the members lost each other over the VC links. The guide step, the gotcha, the drill explanation and the quiz question and answer now say so.
-- Pockle: 9 Junle, 9 Spelle and 7 Sleeple cards (see Pockle numbers).
-
-Readability: 39 rewrites
-- Codex 16 (Hexle rulebook: pre, overflow, box-sizing, cascade order, :checked, absolute; Passle rulebook: regex modifiers, yield, callables, fopen and fgetcsv, fopen modes, sessions, cookies, backed enums, abstract classes, new static). Codex Microsoft 13 (TAP, the Purview role delay, Graph scopes, Where-Object and Select-Object, filter left, the Teams SIP address, careful scripts, recreating a TAP, the investigation order, token replay, the library clash, Behind every team). Junle 10 (eight guide recaps and gotchas, two room ticket texts). No test or check matches any of them. Search still finds every rewritten entry.
-- Codex, before: "By default, width is only the content: padding and border are added on top, so a 200px box with 20px padding and a 4px border is 248px wide." After: "By default, width is only the content. Padding and border are added on top. So a 200px box with 20px padding and a 4px border is 248px wide."
-- Codex Microsoft, before: "It takes 15 to 60 minutes before the role works, so do it at the start of an incident, not when you need it." After: "The role takes 15 to 60 minutes to start working. So assign it at the start of an incident, not when you need it."
-- Junle, before: "VLAN 20 now has a gateway (irb.20), it's correctly bound so the interface is actually up, and a default route lets it reach beyond the switch." After: "VLAN 20 now has a gateway: irb.20. It is bound to its VLAN, so the interface is really up. A default route lets it reach beyond the switch."
-
-Listed
-- No new art items: Junle, Codex and Codex Microsoft already have items waiting. 33 open.
-- Junle Split Chassis outputs (see Open findings).
-
-Needs her decision
-- Pockle ideas 1 and 5 (try any lab, bring my progress).
-
 ### Older (folded)
 
+- 2026-11-24: Junle said equal Virtual Chassis priorities make two masters (Juniper: tie-breakers still pick one); fixed in four places and a quiz. 9 Junle, 9 Spelle and 7 Sleeple Pockle cards; 39 readability rewrites (Codex, Codex Microsoft, Junle).
 - 2026-11-23, fourth run: Git Lab revert step only passes for the newest commit; Opsle onboarding list says BRYNDEL; 11 Shelle and 10 Subnle Pocket Pockle cards; 18 readability rewrites.
 - 2026-11-23, third run: no lab bugs; 15 Git Lab and 15 Meridian Pockle cards; first readability run, 33 rewrites (Hexle, Webble, Syncle, Pockle).
 - 2026-11-23, second run: Junos Lab dialogs take the keyboard focus; Junle room mist clipped by its window; 12 Sleeple and 16 Modle Pockle cards.

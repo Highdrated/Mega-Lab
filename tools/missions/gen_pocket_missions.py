@@ -73,7 +73,7 @@ pyle = {
    "If used is 90 or more, print \"critical\".",
    "Else, if used is 75 or more, print \"warning\".",
    "Otherwise print \"ok\".",
-   "Run `python3 ifs.py`, then change used to 95 and to 40 and run again to see the other paths."],
+   "Run `python3 ifs.py`. Then set used to 95 and run it again, then to 40. Each run takes a different path."],
   ["Strictest check first: the 90 check goes on top.", "Indent the print lines with 4 spaces."],
   "warning\n(with 95: critical, with 40: ok)"),
 "for": m("Count the racks", PY,
