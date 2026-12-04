@@ -1429,12 +1429,102 @@ const LESSONS_E = [
  }
 ];
 
+const LESSONS_F = [
+ {
+  id: "f0", title: "What compliance means",
+  brief: "<p>A <strong>compliance policy</strong> is a set of rules a device must meet, like a minimum OS version or a password. Intune checks each device against its rules.</p><p>Compliance has two parts:</p><table class=\"sheet\"><tr><th>Part</th><th>What it is</th></tr><tr><td>Compliance policy settings</td><td>Tenant-wide. Every device gets them.</td></tr><tr><td>Device compliance policies</td><td>One platform each. You assign them to groups.</td></tr></table><p>A device that breaks a rule is marked <strong>noncompliant</strong>.</p>",
+  checks: [
+   {q: "Which part of compliance does every device in the tenant get?", o: ["A device compliance policy", "Compliance policy settings", "An enrolment restriction", "A scope tag"], a: 1, hint: "Tenant-wide.", why: "Compliance policy settings are tenant-wide, like a built-in policy every device receives."},
+   {q: "A device compliance policy is built for how many platforms?", o: ["All platforms at once", "Windows only", "Two: one desktop, one mobile", "One platform"], a: 3, hint: "Platform-specific.", why: "Device compliance policies are platform-specific sets of rules, deployed to groups."}
+  ],
+  drills: [
+   {p: "Type the word for a device that breaks a rule.", a: "noncompliant", show: true, hint: "One word, no hyphen."},
+   {p: "From memory: the tenant-wide part of compliance.", a: "Compliance policy settings", show: false, hint: "Three words, starts with Compliance."}
+  ]
+ },
+ {
+  id: "f1", title: "The tenant-wide settings",
+  brief: "<p>You find the tenant-wide part here:</p><p><code>Endpoint security &gt; Device compliance &gt; Compliance policy settings</code></p><table class=\"sheet\"><tr><th>Setting</th><th>Default</th></tr><tr><td>Mark devices with no compliance policy assigned as</td><td>Compliant</td></tr><tr><td>Compliance status validity period (days)</td><td>30 (from 1 to 120)</td></tr></table><p>The default lets a device with no policy count as compliant. Set it to <strong>Not compliant</strong> to close that gap.</p>",
+  checks: [
+   {q: "A ship has no compliance policy assigned. By default, how does it count?", o: ["Compliant", "Not compliant", "In grace period", "Not evaluated"], a: 0, hint: "The default is the open door.", why: "Mark devices with no compliance policy assigned as is Compliant by default."},
+   {q: "What is the default compliance status validity period?", o: ["7 days", "14 days", "30 days", "120 days"], a: 2, hint: "About a month.", why: "30 days by default. You can set 1 to 120."}
+  ],
+  drills: [
+   {p: "Type the path to the tenant-wide compliance settings.", a: "Endpoint security > Device compliance > Compliance policy settings", show: true, hint: "A space on both sides of every arrow."},
+   {p: "From memory: the value that closes the gap for devices with no policy.", a: "Not compliant", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "f2", title: "A policy per platform",
+  brief: "<p>Device compliance policies live here:</p><p><code>Devices &gt; Compliance &gt; Create policy</code></p><p>First pick a <strong>Platform</strong>: Windows 10 and later, macOS, iOS/iPadOS, Android Enterprise, Linux and others. For Android Enterprise, also pick a <strong>Profile type</strong>.</p><table class=\"sheet\"><tr><th>Wizard tabs, in order</th></tr><tr><td>Basics</td></tr><tr><td>Compliance settings</td></tr><tr><td>Actions for noncompliance</td></tr><tr><td>Scope tags</td></tr><tr><td>Assignments</td></tr><tr><td>Review + create</td></tr></table>",
+  checks: [
+   {q: "On which tab do you set the rules, like a minimum OS version?", o: ["Basics", "Assignments", "Compliance settings", "Scope tags"], a: 2, hint: "The rules are the settings.", why: "Compliance settings holds the rules, grouped in categories."},
+   {q: "You create an Android Enterprise policy. What must you pick besides the platform?", o: ["A Profile type", "An enrolment token", "A scope tag", "A Conditional Access policy"], a: 0, hint: "Work profile or fully managed.", why: "For Android Enterprise you also select a Profile type."}
+  ],
+  drills: [
+   {p: "Type the path to a new device compliance policy.", a: "Devices > Compliance > Create policy", show: true, hint: "Three parts."},
+   {p: "From memory: the tab that holds the rules.", a: "Compliance settings", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "f3", title: "Actions for noncompliance",
+  brief: "<p>Every policy has a built-in action: <strong>Mark device noncompliant</strong>. It runs at <strong>0 days</strong>, so right away. You can't remove it, but you can change its schedule.</p><p>A later schedule is a <strong>grace period</strong>: time for the crew to fix the ship first. Days go from 0 to 365.</p><table class=\"sheet\"><tr><th>Actions you can add</th></tr><tr><td>Send email to end user</td></tr><tr><td>Send push notification to end user</td></tr><tr><td>Remotely lock the noncompliant device</td></tr><tr><td>Add device to retire list</td></tr></table>",
+  checks: [
+   {q: "When does Mark device noncompliant run if you leave it alone?", o: ["After 30 days", "After 1 day", "Never, you add it yourself", "Right away, at 0 days"], a: 3, hint: "Zero.", why: "It is built in and set to 0 days, so devices are marked noncompliant immediately."},
+   {q: "The crew needs three days to fix a ship before it is marked. What do you change?", o: ["Remove the default action", "The schedule of Mark device noncompliant", "The validity period", "The platform"], a: 1, hint: "The default action can't be removed.", why: "Set its schedule to 3 days. That is a grace period."}
+  ],
+  drills: [
+   {p: "Type the built-in action every compliance policy has.", a: "Mark device noncompliant", show: true, hint: "Three words."},
+   {p: "From memory: the time you give before that action runs.", a: "grace period", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "f4", title: "Retire list and notices",
+  brief: "<p><strong>Add device to retire list</strong> does not retire anything by itself. The device lands on a list, and an admin must retire it from there:</p><p><code>Devices &gt; Compliance &gt; Retire noncompliant devices</code></p><p><strong>Send email to end user</strong> needs a message first. You make it as a <strong>notification</strong>:</p><p><code>Endpoint security &gt; Device compliance &gt; Notifications &gt; Create notification</code></p><p>Retiring removes company data and takes the device out of Intune.</p>",
+  checks: [
+   {q: "Add device to retire list has run. Is the ship retired?", o: ["Yes, at once", "Yes, after 30 days", "No, an admin must retire it from the list", "No, the user must retire it"], a: 2, hint: "It is only a list.", why: "The device isn't retired until an admin starts the retirement from Retire noncompliant devices."},
+   {q: "What must exist before Send email to end user can work?", o: ["A notification message", "A Conditional Access policy", "A scope tag", "A retire list"], a: 0, hint: "The email needs words.", why: "You pick a notification message template, made under Notifications > Create notification."}
+  ],
+  drills: [
+   {p: "Type the tab that holds the retire list.", a: "Retire noncompliant devices", show: true, hint: "Under Devices > Compliance."},
+   {p: "From memory: where you create the email message.", a: "Endpoint security > Device compliance > Notifications > Create notification", show: false, hint: "Same place as the tenant-wide settings, then Notifications."}
+  ]
+ },
+ {
+  id: "f5", title: "Block what isn't compliant",
+  brief: "<p>Intune marks a ship. <strong>Conditional Access</strong> in Microsoft Entra blocks it. In the Entra admin center:</p><p><code>Entra ID &gt; Conditional Access &gt; Policies &gt; New policy</code></p><p>Under <strong>Grant</strong>, pick <strong>Require device to be marked as compliant</strong>. Exclude the break-glass accounts. Start in <strong>Report-only</strong>, then switch to <strong>On</strong>.</p><p>Make the compliance policy first. This control doesn't block Intune enrolment.</p>",
+  checks: [
+   {q: "Which Grant control lets only compliant ships reach the yard's mail?", o: ["Require multifactor authentication", "Require device to be marked as compliant", "Block access", "Require app protection policy"], a: 1, hint: "Marked by Intune.", why: "Require device to be marked as compliant uses the status Intune sets."},
+   {q: "A new laptop is not compliant yet. Can it still enrol in Intune under this policy?", o: ["No, it is blocked", "Only with a Global Administrator", "Yes, the control doesn't block enrolment", "Only in Report-only"], a: 2, hint: "Enrolment is how it becomes compliant.", why: "Require device to be marked as compliant doesn't block Intune enrollment."}
+  ],
+  drills: [
+   {p: "Type the Grant control that requires compliance.", a: "Require device to be marked as compliant", show: true, hint: "Six words."},
+   {p: "From memory: the mode a new Conditional Access policy starts in.", a: "Report-only", show: false, hint: "With a hyphen."}
+  ]
+ },
+ {
+  id: "f6", title: "Berth inspection",
+  brief: "<p>Six questions on compliance and Conditional Access.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Where do you set how devices with no compliance policy count?", o: ["Devices &gt; Compliance &gt; Create policy", "Entra ID &gt; Conditional Access", "Endpoint security &gt; Device compliance &gt; Compliance policy settings", "Tenant administration &gt; Roles"], a: 2, hint: "Tenant-wide.", why: "Compliance policy settings, under Endpoint security &gt; Device compliance."},
+   {q: "Which action can you never remove from a compliance policy?", o: ["Mark device noncompliant", "Send email to end user", "Add device to retire list", "Remotely lock the noncompliant device"], a: 0, hint: "The built-in one.", why: "Mark device noncompliant is built in. You can only change its schedule."},
+   {q: "One policy should cover Windows and macOS. What do you do?", o: ["Pick both platforms in one policy", "Use the tenant-wide settings", "Make one policy per platform", "Use a scope tag"], a: 2, hint: "Platform-specific.", why: "Each device compliance policy is for one platform."},
+   {q: "Ships marked noncompliant must lose mail access. Where is that set?", o: ["In the compliance policy", "Conditional Access with Require device to be marked as compliant", "Enrolment restrictions", "The retire list"], a: 1, hint: "Intune marks, Entra blocks.", why: "Conditional Access uses the compliance status to grant or block access."},
+   {q: "What is the default compliance status validity period?", o: ["7 days", "60 days", "120 days", "30 days"], a: 3, hint: "About a month.", why: "30 days, adjustable from 1 to 120."},
+   {q: "A new Conditional Access policy should touch nobody on day one. How do you start it?", o: ["Report-only", "On, with All users", "Off, with no users", "On, with only admins"], a: 0, hint: "See what it would do.", why: "Report-only shows what the policy would do. Switch it to On once the results look right."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
+
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
   {id:"C", name:"Enroll Apple devices", ship:"Sloop HY-03", lessons:LESSONS_C, outro:"You know the push certificate, the personal options, ADE and its token."},
   {id:"D", name:"Enroll Android devices", ship:"Barge HY-04", lessons:LESSONS_D, outro:"You know Managed Google Play, the work profile, the three company types and the bulk methods."},
-  {id:"E", name:"Roles and approvals", ship:"Pinnace HY-05", lessons:LESSONS_E, outro:"You can pick the smallest role, assign it to the right groups, tag what admins see and ask for a second admin."}
+  {id:"E", name:"Roles and approvals", ship:"Pinnace HY-05", lessons:LESSONS_E, outro:"You can pick the smallest role, assign it to the right groups, tag what admins see and ask for a second admin."},
+  {id:"F", name:"Compliance and access", ship:"Corvette HY-06", lessons:LESSONS_F, outro:"You can set the tenant-wide rules, build a policy per platform, choose actions and block what is not compliant."}
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
@@ -1522,7 +1612,7 @@ function renderChrome(){
     if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
     berths.appendChild(b);
   });
-  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth F · Compliance policies</div>');
+  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth G · Windows Hello, LAPS, local admins</div>');
   berths.appendChild(later);
   const built = view.lessons.filter(l => S.done[l.id]).length, lit = Math.round(built / view.lessons.length * 8);
   document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", +p.dataset.p < lit));
