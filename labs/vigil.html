@@ -523,7 +523,7 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 4px 7px 5px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
 .cbook button i{font-style:normal;font-size:10px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -555,6 +555,7 @@ html.hid *{animation-play-state:paused!important}
 .pmain table.t td.xd{white-space:nowrap;color:#444}
 .pmain table.t .nw{white-space:nowrap}
 .pmain table.t td.xsj{min-width:116px}
+.pmain table.t.xt th,.pmain table.t.xt td{padding-left:8px;padding-right:8px}
 .pmain:has(> .panel.xpan){overflow:hidden}
 .setting.xoff{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .setting.xoff b{margin:0}
@@ -1176,6 +1177,12 @@ const CASEX = {
     m_aud: { q: "An agent must be installed for the Treasury and nobody else. In Deploy agent to selected users, what do you choose?", a: ["specific users or groups", "specific users or groups: the treasury", "the treasury", "treasury", "the treasury group", "treasury group", "only the treasury"], show: "Specific users or groups: the Treasury", why: "All users installs it for everyone in the organisation. Pick Specific users or groups and add only the group that asked.", no: ["All users", "Every Global Administrator", "The Treasury and the Stables"] },
     m_self: { q: "You install an agent for a group from Agents > All agents. Must the group's members still install it themselves from the Agent store?", a: ["no", "no, it is installed for them", "it is installed for them", "no, it is already there", "it is already there", "no it is preinstalled", "preinstalled", "nope", "no they dont", "no, they don't"], show: "No, it is installed for them", why: "Install deploys the agent to the users and groups you pick, so it is already in their Copilot. Publishing to the store only lets people install it themselves.", no: ["Yes, from the Agent store", "Yes, after an admin approves them", "Only on their phones"] },
     m_three: { q: "How many agents can an admin pin in Copilot for the people in the organisation?", a: ["3", "three", "up to 3", "up to three"], show: "Up to three", why: "Administrators can pin up to three agents. Microsoft pins some of its own, such as Researcher and Analyst, as well.", no: ["One", "Five", "As many as you like"] }
+  } },
+  quill: { no: "19", t: "The scribes' second quill", who: "ysolde", needs: ["copilot"], redo: {
+    c_all: { q: "Claude models must be open to one group only. Under Choose who can access Anthropic models, what do you pick?", a: ["specific users and groups", "specific users and groups: the group", "specific users and groups and add the group", "specific users", "specific groups", "the group", "only the group"], show: "Specific users and groups, then add the group", why: "All users opens Claude to the whole organisation. Specific users and groups takes users and security groups, up to 999 per AI provider.", no: ["All users", "No users", "Disable Anthropic as a Microsoft subprocessor"] },
+    c_grp: { q: "Ysolde wants Claude for the Archive scribes only. Which users or groups do you add?", a: ["archive scribes", "the archive scribes", "only the archive scribes", "archive scribes only", "scribes"], show: "The Archive scribes only", why: "Add exactly the group that asked. Every extra user or group gets Claude too.", no: ["The Archive scribes and the Stables", "Wren Thistlewyn", "Every security group"] },
+    c_pick: { q: "Anthropic is on for a group. Does Researcher start using Claude by itself?", a: ["no", "no, they select claude", "they select claude", "they choose claude", "they pick claude", "no, they pick it", "no, they choose it", "they select it", "they choose it", "they pick it", "select claude", "pick claude", "choose claude"], show: "No, people select Claude themselves", why: "Turning Anthropic on only makes Claude available. In Researcher and in Edit with Copilot, users select Claude.", no: ["Yes, for every prompt", "Yes, after 24 hours", "Only for admins"] },
+    c_role: { q: "Which is the smallest role that may change AI providers operating as Microsoft subprocessors?", a: ["ai administrator", "ai admin", "the ai administrator", "ai administrator role"], show: "AI Administrator", why: "AI Administrator or Global Administrator may change it. Least privilege: AI Administrator.", no: ["Global Administrator", "Global Reader", "Billing Administrator"] }
   } }
 };
 
@@ -1725,7 +1732,8 @@ const BOOK = [
   { id: "purse", no: CASEX.purse.no, t: CASEX.purse.t, who: "thessaly", needs: CASEX.purse.needs },
   { id: "gate", no: CASEX.gate.no, t: CASEX.gate.t, who: "quillon", needs: CASEX.gate.needs },
   { id: "owner", no: CASEX.owner.no, t: CASEX.owner.t, who: "ysolde", needs: CASEX.owner.needs },
-  { id: "pin", no: CASEX.pin.no, t: CASEX.pin.t, who: "corwen", needs: CASEX.pin.needs }
+  { id: "pin", no: CASEX.pin.no, t: CASEX.pin.t, who: "corwen", needs: CASEX.pin.needs },
+  { id: "quill", no: CASEX.quill.no, t: CASEX.quill.t, who: "ysolde", needs: CASEX.quill.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -3986,6 +3994,100 @@ NC.pin = {
     if (a === "mpwback") { K.pp = "pick"; K.panelShown = K.pid + "|mpp"; return true; }
     if (a === "mpsave") {
       kSave(() => { K.pinned = true; K.pp = "list"; K.panelShown = K.pid + "|mpp"; nLog("info", "Mint Counter is pinned for the Treasury, under Pinned by your org."); nSay("varenne", "Keeper, the council wants its agent pinned next to the Treasury's, and the stables will want one too. How many agents can the household pin for one person?", 1400); });
+      return false;
+    }
+    return false;
+  }
+};
+const QDIR = [["scribes", "Archive scribes", "Security group · 9 members"], ["stables", "Stables", "Security group · 6 members"], ["couriers", "Couriers", "Security group · 4 members"], ["wren", "Wren Thistlewyn", "User · wren@halcyon.guild"], ["odric", "Odric Pennowyn", "User · odric@halcyon.guild"]];
+const QSUB = [["on", "Anthropic"], ["off", "Disable Anthropic as a Microsoft subprocessor"]];
+const QWHO = [["all", "All users"], ["some", "Specific users and groups"], ["none", "No users"]];
+NC.quill = {
+  gid: "copilot",
+  letter: "Keeper, my scribes heard that Researcher can write with Claude, the model from Anthropic. In our household nobody can use it yet. Please let the Archive scribes have it, and only them. The rest of the household stays as it is.",
+  first: "Look before you change: Copilot > Settings is open. Read where things are before you save.",
+  nothingT: "Not on this page", nothingP: "This page is real, but this case is played under Copilot > Settings.",
+  kline: "Claude models are open to the Archive scribes only, and Quillon knows who may change that next time.",
+  closedH: "The scribes' second quill", closedP: "You turned Anthropic on as a Microsoft subprocessor, then chose Specific users and groups with the Archive scribes alone. In Researcher they now pick Claude themselves. Next time an AI Administrator can do this job, no Global Administrator needed.",
+  goals: [
+    { id: "open", t: "Let the Archive scribes use Claude models, and nobody else. Then answer Ysolde.", w: "Copilot > Settings > User access > AI providers operating as Microsoft subprocessors > Anthropic > Save > Specific users and groups: Archive scribes > Save. In Researcher, people select Claude themselves.", s: ["s42"] },
+    { id: "role", t: "Tell Quillon the smallest role that may change this setting.", w: "AI Administrator or Global Administrator may change it. Least privilege: AI Administrator.", s: ["s42"] }
+  ],
+  hints: {
+    open: ["Claude comes from another company, so Microsoft calls Anthropic a subprocessor. Look for that word under Copilot > Settings.", "User access holds AI providers operating as Microsoft subprocessors. Turn Anthropic on and save first.", "Then choose Specific users and groups, add the Archive scribes only, and save."],
+    role: ["Two roles may change this setting. One of them is far too wide for the job.", "One role is made for Copilot and AI settings.", "AI Administrator."]
+  },
+  init() { return { pid: "m365", item: "cop.settings", tab: "data", prov: false, sub: "off", on: false, who: "none", whoSet: "none", grps: [], done1: false, yt: "", qt: "" }; },
+  form: {
+    open: () => K.done1 ? `<form class="tform" data-kf="yt"><label for="kqyt">Reply to Ysolde · Claude by itself?</label><div><input id="kqyt" data-kv="yt" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.yt)}"><button class="btn solid">Send</button></div></form>` : "",
+    role: () => K.done.includes("open") ? `<form class="tform" data-kf="qt"><label for="kqqt">Reply to Quillon · the smallest role</label><div><input id="kqqt" data-kv="qt" autocomplete="off" spellcheck="false" placeholder="a role name" value="${esc(K.qt)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "yt") {
+      const v = norm(K.yt); if (!v) return;
+      const self = /(by itself|on its own|itself|automatic|switches|no need|nothing to do|it just does)/.test(v) && !/not (by itself|on its own|automatic)/.test(v);
+      if (!self && /^(no|nope)\b|(choose|chose|select|pick|they pick|they choose|they select|claude|by hand|themselves|not by itself|not on its own|not automatic)/.test(v)) { nLog("info", "Sent to Ysolde: " + K.yt.trim()); nComplete("open"); nSay("quillon", "Keeper, next time I would like Marenthe to look after this, without making her Global Administrator. Which is the smallest role that may change it?", 1200); return; }
+      nBad(self ? "Researcher does not switch by itself. Each scribe selects Claude when they want it." : "Not quite. In Researcher, each scribe selects Claude themselves.", "Turning Anthropic on only makes Claude available. In Researcher and in Edit with Copilot, people select Claude.", "c_pick");
+      return;
+    }
+    if (f === "qt") {
+      const v = norm(K.qt); if (!v) return;
+      if (/^(the )?(ai|a\.i\.) admin(istrator)?( role)?$/.test(v)) { nLog("info", "Sent to Quillon: " + K.qt.trim()); nComplete("role"); nSay("quillon", "AI Administrator. Then Marenthe gets that, and nothing more.", 1200); return; }
+      nBad(/global/.test(v) ? "Global Administrator may change it, but it can change everything else too. Least privilege: pick the smaller role." : "That role may not change this setting.", "AI Administrator or Global Administrator may change it. The smallest is AI Administrator.", "c_role");
+    }
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.prov = false; }
+    if (k !== "m365.cop.settings") return null;
+    const T = [["user", "User access"], ["data", "Data access"], ["act", "Copilot actions"], ["oth", "Other settings"]];
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de">${T.map(t => `<button class="${K.tab === t[0] ? "on" : ""}" data-k="qtab:${t[0]}">${t[1]}</button>`).join("")}</div>`;
+    let body = "";
+    if (K.tab === "user") body = `<table class="t">${[["qx:fr", "Copilot Frontier"], ["qx:adm", "Microsoft Copilot in admin centers"], ["qx:ss", "Microsoft Copilot self-service purchases"], ["qx:pin", "Pin Microsoft Copilot Chat"], ["qprov", "AI providers operating as Microsoft subprocessors"]].map(r => `<tr class="click${r[0] === "qprov" && K.prov ? " sel" : ""}" data-k="${r[0]}"><td style="color:#0f5ea8">${r[1]}</td></tr>`).join("")}</table><p class="note">The other settings on this tab are real, but not simulated in this case.</p>`;
+    else if (K.tab === "data") body = `<table class="t"><tr class="click" data-k="qx:web"><td style="color:#0f5ea8">Web search for Microsoft 365 Copilot and Microsoft 365 Copilot Chat</td></tr><tr class="click" data-k="qx:llm"><td style="color:#0f5ea8">AI providers for other large language models</td></tr></table><p class="note">The other settings on this tab are real, but not simulated in this case.</p>`;
+    else body = `<p class="note">This tab is real, but not simulated in this case.</p>`;
+    return `<div class="crumb">Copilot  ›  Settings</div><h4>Copilot settings</h4>${tabs}${body}${this.pane()}`;
+  },
+  pane() {
+    if (!K.prov) { if (K.panel === "qprov") K.panel = null; return ""; }
+    K.panel = "qprov";
+    const gn = K.grps.map(x => QDIR.find(d => d[0] === x)[1]);
+    const s1 = `<div class="setting"><b>Available subprocessors for your organization</b><p>Anthropic's Claude models work for Copilot as a Microsoft subprocessor.</p>${kRadios("kqsub", QSUB, K.sub, "qsub")}</div>`;
+    const s2 = K.on ? `<div class="setting"><b>Choose who can access Anthropic models for Copilot and generative AI experiences</b><p>Users and security groups, up to 999 per AI provider.</p>${kRadios("kqwho", QWHO, K.who, "qwho")}${K.who === "some" ? `<div style="margin:8px 0 0 24px"><button class="pbtn" data-k="qpk">Add users or groups</button>${gn.length ? `<div class="pchips">${K.grps.map((x, i) => `<span class="fchip">${esc(gn[i])}<button class="xrm" data-k="qrm:${x}" title="Remove">×</button></span>`).join("")}</div>` : `<p class="note" style="margin:8px 0 0">No users or groups added.</p>`}</div>` : ""}</div>` : `<p class="note">Once Anthropic is saved, you choose who can use it.</p>`;
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>AI providers operating as Microsoft subprocessors</h5><div class="u">Copilot · Settings · User access</div></div><div class="pb">${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}${s1}${s2}</div><div class="pf"><button class="pbtn pri" data-k="qsave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="qclose">Close</button></div></div>`;
+  },
+  dlg() {
+    if (K.pk !== "q") return "";
+    const n = norm(K.pkq), hits = n ? QDIR.filter(d => norm(d[1] + " " + d[2]).includes(n)) : [];
+    return `<div class="dlg"><div class="pickd"><h6>Add users or groups</h6><input id="kpkq" class="psearch" style="width:100%" placeholder="Search for a user or security group" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"><div class="picks">${!n ? `<p class="note">Type a name to search.</p>` : hits.length ? hits.map(d => `<label class="pk"><input type="checkbox" data-k="qgx:${d[0]}" ${K.pkSel.includes(d[0]) ? "checked" : ""}><span><b>${esc(d[1])}</b><em>${esc(d[2])}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}".</p>`}</div><div class="row"><span class="note" style="margin:0 auto 0 0">${K.pkSel.length} selected</span><button class="pbtn" data-k="qgcancel">Cancel</button><button class="pbtn pri" data-k="qgok" ${K.pkSel.length ? "" : "disabled"}>Add</button></div></div></div>`;
+  },
+  act(a) {
+    if (a.startsWith("qtab:")) { K.tab = a.slice(5); K.prov = false; return true; }
+    if (a === "qx:llm") { nLog("info", "Real, but not simulated here. This is not the setting Ysolde means."); return false; }
+    if (a === "qx:web") { nLog("info", "Web search is real, but nobody asked about it tonight. Nothing changed."); return false; }
+    if (a.startsWith("qx:")) { nLog("info", "This setting is real, but not simulated in this case. Nothing changed."); return false; }
+    if (a === "qprov") { K.prov = true; K.saving = null; return true; }
+    if (a === "qclose") { K.prov = false; K.panel = null; K.saving = null; K.sub = K.on ? "on" : "off"; K.who = K.whoSet; return true; }
+    if (a.startsWith("qsub:")) { K.sub = a.slice(5); return true; }
+    if (a.startsWith("qwho:")) { K.who = a.slice(5); return true; }
+    if (a === "qpk") { K.pk = "q"; K.pkSel = K.grps.slice(); K.pkq = ""; K.focus = "kpkq"; return true; }
+    if (a.startsWith("qgx:")) { const g = a.slice(4); K.pkSel = K.pkSel.includes(g) ? K.pkSel.filter(x => x !== g) : [...K.pkSel, g]; return true; }
+    if (a === "qgcancel") { K.pk = null; return true; }
+    if (a === "qgok") { K.grps = K.pkSel.slice(); K.pk = null; return true; }
+    if (a.startsWith("qrm:")) { K.grps = K.grps.filter(g => g !== a.slice(4)); return true; }
+    if (a === "qsave") {
+      if (K.saving === "busy") return false;
+      if (!K.on) {
+        if (K.sub === "off") { nLog("info", "Vigil: Anthropic is already disabled. Nothing changed."); return false; }
+        kSave(() => { K.on = true; K.who = "none"; K.whoSet = "none"; nLog("info", "Anthropic is on as a subprocessor. Nobody can use Claude yet: now choose who."); });
+        return false;
+      }
+      if (K.sub === "off") { nLog("info", "Vigil: that would switch Claude off again, and Ysolde asked for the opposite. Nothing changed."); K.sub = "on"; return true; }
+      if (K.done1) { nLog("info", "Vigil: the scribes already have it. Nothing changed."); return false; }
+      if (K.who === "none") { nLog("info", "Vigil: No users keeps Claude away from everyone, the scribes too. Nothing changed."); return false; }
+      if (K.who === "all") return nBad("All users would give Claude to the whole household. Ysolde asked for the Archive scribes only.", "Choose Specific users and groups and add the Archive scribes. Nothing changed.", "c_all"), true;
+      if (!K.grps.length) { nLog("info", "Vigil: add a user or group first, or nobody would get it."); return true; }
+      if (K.grps.length !== 1 || K.grps[0] !== "scribes") { const gn = K.grps.map(x => QDIR.find(d => d[0] === x)[1]); return nBad(K.grps.includes("scribes") ? gn.filter(x => x !== "Archive scribes").join(" and ") + " would get it too, and Ysolde did not ask for that." : gn.join(" and ") + (gn.length > 1 ? " are" : " is") + " not the Archive scribes.", "Add the Archive scribes only. Nothing changed.", "c_grp"), true; }
+      kSave(() => { K.done1 = true; K.whoSet = "some"; nLog("info", "Claude models are available to the Archive scribes only."); nSay("ysolde", "The scribes are delighted. One of them asks: will Researcher start writing with Claude by itself now, or must they do something?", 1200); });
       return false;
     }
     return false;
