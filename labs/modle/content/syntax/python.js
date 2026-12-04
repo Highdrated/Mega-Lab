@@ -16,7 +16,7 @@ export const sets = [
     kind: "= instead of ==",
     bad: "if total = 100:\n    print('exact')",
     fix: "if total == 100:",
-    why: "One equals sign assigns a value; two compare values. Python refuses assignment inside an if on purpose — in languages that allow it, this typo is a classic source of silent bugs.",
+    why: "One equals sign assigns a value; two compare values. Python refuses = inside an if on purpose. In languages that allow it, this typo is a classic source of silent bugs.",
     good: [
       "if total == 100:\n    print('exact')",
       "if name != 'admin':\n    deny()",
@@ -52,7 +52,7 @@ export const sets = [
     kind: "indentation",
     bad: "def total(items):\nreturn sum(items)",
     fix: "    return sum(items)",
-    why: "Indentation is real syntax in Python, not decoration. The body of a function has to be indented further than the def line — that indent is how Python knows what belongs inside.",
+    why: "Indentation is real syntax in Python, not decoration. The body of a function has to be indented further than the def line. That indent is how Python knows what belongs inside.",
     good: [
       "def total(items):\n    return sum(items)",
       "if ready:\n    go()",

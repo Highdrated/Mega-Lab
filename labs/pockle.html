@@ -676,10 +676,12 @@ POCKET.register({
     {"id":"c1","title":"Berth C · Push certificate and personal devices"},
     {"id":"c2","title":"Berth C · Automated device enrollment"},
     {"id":"d1","title":"Berth D · Managed Google Play and work profiles"},
-    {"id":"d2","title":"Berth D · Company Android devices"}
+    {"id":"d2","title":"Berth D · Company Android devices"},
+    {"id":"e1","title":"Berth E · Intune roles"},
+    {"id":"e2","title":"Berth E · Scope tags and approval"}
   ],
   done: function (get) {
-try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
+try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
 },
   sample: {
     "enrolle.v1": "{\"done\":{\"l0\":true,\"l1\":true,\"l2\":true,\"l3\":true,\"l4\":true,\"l5\":true,\"l6\":true,\"l7\":true,\"b0\":true,\"b1\":true,\"b2\":true},\"plates\":11,\"streak\":1,\"lastDay\":\"\",\"mistakes\":[],\"theme\":\"drafting\",\"current\":\"b3\"}"
@@ -715,7 +717,23 @@ try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || t
     {"u":"d2","q":"COSU is the short name for which type?","o":["Dedicated","Fully managed","Corporate-owned work profile"],"a":0,"why":"Corporate-owned, single use: a kiosk or scanner with no user."},
     {"u":"d2","q":"COPE means corporate-owned, personally enabled. Which type is that?","o":["Fully managed","Dedicated","Corporate-owned work profile"],"a":2,"why":"The company owns it, and the user may keep some personal apps."},
     {"u":"d2","q":"Which two methods enrol company Android phones in bulk, straight out of the box?","o":["QR code and NFC","Zero-touch and Knox Mobile Enrollment","Company Portal and the Play Store"],"a":1,"why":"Zero-touch and Knox Mobile Enrollment are the bulk methods. QR code and NFC suit a few devices by hand."},
-    {"u":"d2","q":"Why block Android device administrator enrolment?","o":["It costs extra","It only works on Samsung","Google deprecated it"],"a":2,"why":"It is the old way to manage Android. Block it with a device platform restriction."}
+    {"u":"d2","q":"Why block Android device administrator enrolment?","o":["It costs extra","It only works on Samsung","Google deprecated it"],"a":2,"why":"It is the old way to manage Android. Block it with a device platform restriction."},
+    {"u":"e1","q":"Which two Entra roles can read and change all of Intune?","o":["Help Desk Operator and Read Only Operator","Global Administrator and Intune Administrator","Intune Administrator and Policy and Profile Manager"],"a":1,"why":"Both open all of Intune. Global Administrator reaches much more than Intune too."},
+    {"u":"e1","q":"What does Microsoft advise for daily admin work?","o":["Use Global Administrator","Use Intune Administrator","Give the smallest role that does the job"],"a":2,"why":"The two big roles are not for daily work. A small role limits the damage of a mistake."},
+    {"u":"e1","q":"Which built-in role fits people who only look?","o":["Read Only Operator","Help Desk Operator","Policy and Profile Manager"],"a":0,"why":"Read Only Operator can look but not change anything."},
+    {"u":"e1","q":"Which built-in role fits people who build policies?","o":["Help Desk Operator","Policy and Profile Manager","Read Only Operator"],"a":1,"why":"Policy and Profile Manager is the role for people who build policies."},
+    {"u":"e1","q":"You choose Duplicate on a role. What does the copy keep?","o":["Only the name","Its permissions and scope tags","Nothing, it starts empty"],"a":1,"why":"The copy keeps the permissions and scope tags. Then you change what you need."},
+    {"u":"e1","q":"What must the copy from Duplicate get before you save it?","o":["A new, unique name","A licence","A second approver"],"a":0,"why":"Two roles can't share a name, so the copy needs its own."},
+    {"u":"e1","q":"The Create wizard has four pages. Which one is third?","o":["Basics","Permissions","Review + create","Scope (Tags)"],"a":3,"why":"Basics, Permissions, Scope (Tags), then Review + create."},
+    {"u":"e2","q":"Who do you assign an Intune role to?","o":["A group","One person at a time","A device"],"a":0,"why":"Roles go to groups. Everyone in the admin group gets the role."},
+    {"u":"e2","q":"Where do you assign a role?","o":["Devices > Enrollment","Open the role, then Assignments > Assign","Users > All users"],"a":1,"why":"A role does nothing on its own. You open it and choose Assignments, then Assign."},
+    {"u":"e2","q":"Roles decide what admins may do. What do scope tags decide?","o":["Which licence they need","How long they may work","Which objects they can see"],"a":2,"why":"Roles say what. Scope tags say which objects."},
+    {"u":"e2","q":"A new policy gets no scope tag. Which tag does it carry?","o":["None at all","Default","The tag of the admin who made it"],"a":1,"why":"Every object with no tag of its own gets the Default tag."},
+    {"u":"e2","q":"Where do you create a scope tag?","o":["Tenant administration > Roles > Scope (Tags)","Devices > Configuration","Apps > App protection"],"a":0,"why":"Scope tags live next to the roles. Then you choose Create."},
+    {"u":"e2","q":"What does Multi Admin Approval guard against?","o":["Slow devices","One stolen admin account wiping the fleet","Users who forget their password"],"a":1,"why":"A second admin must approve, so one account alone can't do the damage."},
+    {"u":"e2","q":"Which change can an access policy protect?","o":["Opening a report","Reading a device's name","Wiping a device"],"a":2,"why":"Apps, scripts and device actions like wipe, retire and delete can be protected."},
+    {"u":"e2","q":"An admin asks to retire a phone. She is in the approver group. Can she approve it herself?","o":["Yes, she is in the group","No, another approver must","Yes, if she is a Global Administrator"],"a":1,"why":"Nobody approves their own request. A different admin in the approver group does."},
+    {"u":"e2","q":"The approver group must be which kind of group?","o":["A distribution list","A Microsoft 365 group","A security group"],"a":2,"why":"Only a security group works as the approver group."}
   ]
 });
 
@@ -2408,7 +2426,7 @@ POCKET.register({
     {"u":"master2","q":"A th labels the cells to its right. Which scope?","o":["scope=\"col\"","scope=\"right\"","scope=\"all\"","scope=\"row\""],"a":3,"why":"It labels a row."},
     {"u":"master3","q":"A badge with position: absolute flies to the page corner. What is missing?","o":["z-index","display: block","a width","position: relative on its parent"],"a":3,"why":"absolute measures from the nearest positioned parent."},
     {"u":"master3","q":"Does an absolute element still take up space in the flow?","o":["No","Yes","Only its height","Only on phones"],"a":0,"why":"It is taken out of the flow."},
-    {"u":"master3","q":"A sticky header never sticks. Most likely missing?","o":["z-index","display: flex","a border","top: 0"],"a":3,"why":"sticky needs to know where to stop."},
+    {"u":"master3","q":"A sticky header never sticks. Most likely missing?","o":["z-index","display: flex","a border","top: 0"],"a":3,"why":"sticky needs a top value to know where to stick."},
     {"u":"master3","q":"aspect-ratio squashes your photo. What do you add?","o":["display: block","height: 100%","object-fit: cover","border-radius"],"a":2,"why":"cover fills the box and crops the edges."},
     {"u":"master3","q":"Which image should NOT get loading=\"lazy\"?","o":["A card far down","A footer logo","Gallery images","The big picture at the top"],"a":3,"why":"It is on screen at once, so load it now."},
     {"u":"master3","q":"In grid-template-areas, what is one quoted string?","o":["One column","One element","One gap","One row"],"a":3,"why":"The map reads like a drawing of the page."},
@@ -2442,7 +2460,7 @@ POCKET.register({
     {"u":"spells3","q":"Why [...candles].sort( ... ) instead of candles.sort( ... )?","o":["It is faster","sort needs brackets","sort changes the array it is called on, so copy first","It sorts backwards"],"a":2,"why":"The original stays intact."},
     {"u":"spells3","q":"Spot the bug: it sorts high to low.","code":"[...list].sort((a, b) =>\n  b.price - a.price);","o":["sort needs no function","list needs no copy","It should be a.price - b.price","Nothing is wrong"],"a":2,"why":"a - b sorts numbers low to high."},
     {"u":"spells3","q":"data-sort-by becomes…","o":["dataset.sort-by","dataset.sort_by","dataset[\"sort by\"]","dataset.sortBy"],"a":3,"why":"Dashes turn into camelCase."},
-    {"u":"spells3","q":"Why does a listener on the parent hear clicks on its buttons?","o":["Buttons copy their listeners","Clicks bubble up through the parents","Magic","It does not"],"a":1,"why":"That is event delegation."},
+    {"u":"spells3","q":"Why does a listener on the parent hear clicks on its buttons?","o":["Buttons copy their listeners","Clicks bubble up through the parents","Magic","It does not"],"a":1,"why":"So one listener on the parent can handle every button. That is event delegation."},
     {"u":"spells3","q":"What is event.key for the Esc key?","o":["\"Esc\"","\"escape\"","\"Escape\"","27"],"a":2,"why":"The full word, capital E."},
     {"u":"spells3","q":"fetch finds no file (404). What happens?","o":["fetch throws right away","The page reloads","Nothing ever returns","You get a response with ok set to false"],"a":3,"why":"Check response.ok and throw yourself."},
     {"u":"spells3","q":"Spot the bug: the data is still a promise.","code":"const potions = response.json();","o":["json needs an argument","const should be let","Nothing is wrong","Missing await"],"a":3,"why":"response.json() takes a moment too."},
@@ -3060,7 +3078,7 @@ try { var out = []; var ids = ["m00","m01","m02","m03","m04","m05","m06","m07","
     {"u":"m06","q":"Is a conflict damage to the repo?","o":["Yes, history breaks","Yes, files are lost","No, git is refusing to guess","Only on main"],"a":2,"why":"Nothing is broken."},
     {"u":"m06","q":"Git stops the merge. What does the message name?","o":["The file that needs a decision","Your password","The remote URL","Nothing useful"],"a":0,"why":"Read the error slowly."},
     {"u":"m07","q":"Throw away uncommitted edits to crew.txt.","o":["git restore crew.txt","git revert crew.txt","git rm crew.txt","git reset crew.txt --soft"],"a":0,"why":"restore puts back the last committed version."},
-    {"u":"m07","q":"Can git get back edits thrown away by restore?","o":["Yes, with revert","No, they were never saved","Yes, with git log","Yes, in .git/trash"],"a":1,"why":"restore is permanent for unsaved edits."},
+    {"u":"m07","q":"Can git get back edits thrown away by restore?","o":["Yes, with revert","No, they were never saved","Yes, with git log","Yes, in .git/trash"],"a":1,"why":"Edits you never committed are gone for good after restore."},
     {"u":"m07","q":"What does plain git reset do to staged changes?","o":["Commits them","Deletes the edits","Unstages them, keeps the edits","Pushes them"],"a":2,"why":"Undo level 2: staged but not committed."},
     {"u":"m07","q":"Remove the last commit but keep the changes.","o":["git restore HEAD~1","git reset --hard HEAD~1","git revert HEAD~1","git reset --soft HEAD~1"],"a":3,"why":"HEAD~1 means one commit before where you are."},
     {"u":"m07","q":"Which is the truly dangerous one?","o":["git reset --soft","git status","git reset --hard","git restore --staged"],"a":2,"why":"--hard deletes the commit AND your changes."},
@@ -3094,7 +3112,7 @@ try { var out = []; var ids = ["m00","m01","m02","m03","m04","m05","m06","m07","
     {"u":"cases","q":"A file is in .gitignore but still shows as modified. Why?","o":["It was already tracked","Git is broken","The rule is wrong",".gitignore is hidden"],"a":0,"why":".gitignore only filters files git does not know yet."},
     {"u":"cases","q":"Stop tracking a file but keep it on disk.","o":["git restore secrets.env","git rm --cached secrets.env","rm secrets.env","git rm secrets.env"],"a":1,"why":"Then commit. From then on, the .gitignore rule works for that file."},
     {"u":"cases","q":"Does git add refuse a file full of conflict markers?","o":["Only when pushed","Only on main","No, it stages it without complaint","Yes, always"],"a":2,"why":"Check with git diff --check before committing a merge."},
-    {"u":"gd","q":"A brand-new repo in GitHub Desktop looks empty. Why?","o":["Your repos were deleted","It has no commits yet","The sync failed","You are signed out"],"a":1,"why":"Creating one switches you into it. The others are still in the repository list."},
+    {"u":"gd","q":"A brand-new repo in GitHub Desktop looks empty. Why?","o":["Your repos were deleted","It has no commits yet","The sync failed","You are signed out"],"a":1,"why":"A new repo has no commits yet, so there is nothing to show. Your other repos are still in the repository list."},
     {"u":"gd","q":"Which repositories does Desktop's list show?","o":["Every repo you own on GitHub","Only public ones","Ones added or cloned on this computer","Only starred ones"],"a":2,"why":"A repo that was never cloned here does not appear."},
     {"u":"gd","q":"A repo you made in Desktop offers which button first?","o":["Push origin","Publish repository","Pull origin","Fetch origin"],"a":1,"why":"It is local only; GitHub does not know it exists yet."},
     {"u":"gd","q":"You switch branch in Desktop. Your folder...","o":["Stays the same","Gets a copy of the other branch","Changes to that branch's files","Loses the other branch"],"a":2,"why":"Nothing is deleted; switching back brings the files back."},

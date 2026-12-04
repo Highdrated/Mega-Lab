@@ -12,10 +12,12 @@ POCKET.register({
     {"id":"c1","title":"Berth C · Push certificate and personal devices"},
     {"id":"c2","title":"Berth C · Automated device enrollment"},
     {"id":"d1","title":"Berth D · Managed Google Play and work profiles"},
-    {"id":"d2","title":"Berth D · Company Android devices"}
+    {"id":"d2","title":"Berth D · Company Android devices"},
+    {"id":"e1","title":"Berth E · Intune roles"},
+    {"id":"e2","title":"Berth E · Scope tags and approval"}
   ],
   done: function (get) {
-try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
+try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
 },
   sample: {
     "enrolle.v1": "{\"done\":{\"l0\":true,\"l1\":true,\"l2\":true,\"l3\":true,\"l4\":true,\"l5\":true,\"l6\":true,\"l7\":true,\"b0\":true,\"b1\":true,\"b2\":true},\"plates\":11,\"streak\":1,\"lastDay\":\"\",\"mistakes\":[],\"theme\":\"drafting\",\"current\":\"b3\"}"
@@ -51,6 +53,22 @@ try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || t
     {"u":"d2","q":"COSU is the short name for which type?","o":["Dedicated","Fully managed","Corporate-owned work profile"],"a":0,"why":"Corporate-owned, single use: a kiosk or scanner with no user."},
     {"u":"d2","q":"COPE means corporate-owned, personally enabled. Which type is that?","o":["Fully managed","Dedicated","Corporate-owned work profile"],"a":2,"why":"The company owns it, and the user may keep some personal apps."},
     {"u":"d2","q":"Which two methods enrol company Android phones in bulk, straight out of the box?","o":["QR code and NFC","Zero-touch and Knox Mobile Enrollment","Company Portal and the Play Store"],"a":1,"why":"Zero-touch and Knox Mobile Enrollment are the bulk methods. QR code and NFC suit a few devices by hand."},
-    {"u":"d2","q":"Why block Android device administrator enrolment?","o":["It costs extra","It only works on Samsung","Google deprecated it"],"a":2,"why":"It is the old way to manage Android. Block it with a device platform restriction."}
+    {"u":"d2","q":"Why block Android device administrator enrolment?","o":["It costs extra","It only works on Samsung","Google deprecated it"],"a":2,"why":"It is the old way to manage Android. Block it with a device platform restriction."},
+    {"u":"e1","q":"Which two Entra roles can read and change all of Intune?","o":["Help Desk Operator and Read Only Operator","Global Administrator and Intune Administrator","Intune Administrator and Policy and Profile Manager"],"a":1,"why":"Both open all of Intune. Global Administrator reaches much more than Intune too."},
+    {"u":"e1","q":"What does Microsoft advise for daily admin work?","o":["Use Global Administrator","Use Intune Administrator","Give the smallest role that does the job"],"a":2,"why":"The two big roles are not for daily work. A small role limits the damage of a mistake."},
+    {"u":"e1","q":"Which built-in role fits people who only look?","o":["Read Only Operator","Help Desk Operator","Policy and Profile Manager"],"a":0,"why":"Read Only Operator can look but not change anything."},
+    {"u":"e1","q":"Which built-in role fits people who build policies?","o":["Help Desk Operator","Policy and Profile Manager","Read Only Operator"],"a":1,"why":"Policy and Profile Manager is the role for people who build policies."},
+    {"u":"e1","q":"You choose Duplicate on a role. What does the copy keep?","o":["Only the name","Its permissions and scope tags","Nothing, it starts empty"],"a":1,"why":"The copy keeps the permissions and scope tags. Then you change what you need."},
+    {"u":"e1","q":"What must the copy from Duplicate get before you save it?","o":["A new, unique name","A licence","A second approver"],"a":0,"why":"Two roles can't share a name, so the copy needs its own."},
+    {"u":"e1","q":"The Create wizard has four pages. Which one is third?","o":["Basics","Permissions","Review + create","Scope (Tags)"],"a":3,"why":"Basics, Permissions, Scope (Tags), then Review + create."},
+    {"u":"e2","q":"Who do you assign an Intune role to?","o":["A group","One person at a time","A device"],"a":0,"why":"Roles go to groups. Everyone in the admin group gets the role."},
+    {"u":"e2","q":"Where do you assign a role?","o":["Devices > Enrollment","Open the role, then Assignments > Assign","Users > All users"],"a":1,"why":"A role does nothing on its own. You open it and choose Assignments, then Assign."},
+    {"u":"e2","q":"Roles decide what admins may do. What do scope tags decide?","o":["Which licence they need","How long they may work","Which objects they can see"],"a":2,"why":"Roles say what. Scope tags say which objects."},
+    {"u":"e2","q":"A new policy gets no scope tag. Which tag does it carry?","o":["None at all","Default","The tag of the admin who made it"],"a":1,"why":"Every object with no tag of its own gets the Default tag."},
+    {"u":"e2","q":"Where do you create a scope tag?","o":["Tenant administration > Roles > Scope (Tags)","Devices > Configuration","Apps > App protection"],"a":0,"why":"Scope tags live next to the roles. Then you choose Create."},
+    {"u":"e2","q":"What does Multi Admin Approval guard against?","o":["Slow devices","One stolen admin account wiping the fleet","Users who forget their password"],"a":1,"why":"A second admin must approve, so one account alone can't do the damage."},
+    {"u":"e2","q":"Which change can an access policy protect?","o":["Opening a report","Reading a device's name","Wiping a device"],"a":2,"why":"Apps, scripts and device actions like wipe, retire and delete can be protected."},
+    {"u":"e2","q":"An admin asks to retire a phone. She is in the approver group. Can she approve it herself?","o":["Yes, she is in the group","No, another approver must","Yes, if she is a Global Administrator"],"a":1,"why":"Nobody approves their own request. A different admin in the approver group does."},
+    {"u":"e2","q":"The approver group must be which kind of group?","o":["A distribution list","A Microsoft 365 group","A security group"],"a":2,"why":"Only a security group works as the approver group."}
   ]
 });
