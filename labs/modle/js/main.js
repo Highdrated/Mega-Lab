@@ -19,6 +19,7 @@ import * as review from "./practice/modes/review.js";
 import * as drillMode from "./practice/modes/drill.js";
 import * as pocket from "./practice/modes/pocket.js";
 import * as drill from "./drill/drill.js";
+import { summary as drillSummary } from "./drill/schedule.js";
 import * as bughunt from "./drill/bughunt.js";
 import * as cat from "./progress/cat.js";
 import * as syntax from "./drill/syntax.js";
@@ -138,7 +139,7 @@ route("/practice/:cat", (p) => {
   updateHud(false);
 });
 
-route("/drill", () => { show("drill"); drill.render(); cat.greet(drill.todayQueue(12).length); });
+route("/drill", () => { show("drill"); drill.render(); const ds = drillSummary(drill.allSkillKeys()); cat.greet(ds.due, ds.fresh); });
 
 route("/drill/review", () => {
   const queue = drill.todayQueue(12);

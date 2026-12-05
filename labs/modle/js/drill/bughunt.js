@@ -4,6 +4,7 @@ import { go } from "../core/router.js";
 import { levelOf } from "../progress/xp.js";
 import { updateHud, checkAchievements } from "../progress/hud.js";
 import { bugKey, grade, due, fresh, markDrilledToday } from "./schedule.js";
+import { onDrill } from "../progress/cat.js";
 
 const LIMIT = 30;
 const cache = {};
@@ -139,6 +140,7 @@ function judge(chosen, ranOut) {
   markPlayedToday();
   save();
   checkAchievements();
+  onDrill("bug", right, b.kind);
 
   el("bugVerdict").innerHTML =
     '<div class="verdict-head ' + (right ? "ok" : "no") + '">' +

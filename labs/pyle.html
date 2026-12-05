@@ -1356,6 +1356,11 @@ function exInput(raw) {
       line("Requirements check: the program must define a function AND use try/except.", "c-red");
       return;
     }
+    if (/^\s*except\s*:/m.test(code)) {
+      line("Requirements check: name the error. A bare except: also hides typos, NameErrors and Ctrl+C.", "c-red");
+      line("  \u21b3 The brief says ValueError, so write except ValueError:", "c-dim");
+      return;
+    }
     exCapture = true; exStdout = "";
     py.runPythonAsync(code).then(() => {
       exCapture = false;
@@ -10315,6 +10320,43 @@ carRender();
     : h < 18 ? "<b>The porter</b>: afternoon. Your seat by the window is free."
     : "<b>The waiter</b> lights the lamp: good evening. Your desk is ready.";
   setTimeout(() => { if (!document.hidden && ago() > 20000) T(hello); }, 4000);
+  const WHY = (input, a) => {
+    const t = String(input || "").trim(), x = String(a || "");
+    if (/\bexcept\s*:/.test(t) && /\bexcept\s+\w/.test(x)) return "<b>Nox</b>: a bare except also swallows typos and Ctrl+C. Name the error you expect.";
+    if (/^(if|elif|while)\b/.test(t) && /(^|[^=!<>+\-*/])=([^=]|$)/.test(t)) return "<b>The porter</b>: one = stores, two == compare. That if would never even start.";
+    if (/^(if|elif|else|for|while|def|try|except|with|class)\b/.test(t) && /:\s*$/.test(x) && !/:\s*$/.test(t)) return "<b>The waiter</b>: the colon opens the block. Without it, Python refuses the whole file.";
+    const ra = x.match(/range\(([^)]*)\)/), rt = t.match(/range\(([^)]*)\)/);
+    if (ra && rt && norm(ra[1]) !== norm(rt[1])) return "<b>Nox</b>: watch the range edges. Off by one, the last server on the list never gets patched.";
+    if (/\bis\b/.test(t) && /==/.test(x)) return "<b>Nox</b>: is checks the object, == checks the value. It passes a quick test and fails on real data.";
+    if (norm(t) !== norm(x) && norm(t).toLowerCase() === norm(x).toLowerCase()) return "<b>A passenger</b>: capitals count. To Python, Total and total are two different names.";
+    return null;
+  };
+  const say = (input, a) => { const w = WHY(input, a); if (w && (ago() < 400 || ago() > 20000)) T(w); };
+  const dg = diagnose, sd = showDiff, pe = pyErr;
+  diagnose = function (input, d) { dg(input, d); try { say(input, d.answers[0]); } catch (e) {} };
+  let inDiff = false;
+  showDiff = function (input, answer) { const r = sd(input, answer); if (!inDiff) { inDiff = true; try { if (r) say(input, answer); } catch (e) {} inDiff = false; } return r; };
+  const ERR = {
+    TypeError: "<b>The porter</b>: two types that do not mix. A real job stops right there, and the report never goes out.",
+    NameError: "<b>Nox</b>: Python has never met that name. A typo like this stops a night job at 3 a.m.",
+    IndexError: "<b>Nox</b>: past the end of the list. Usually off by one: the last position is len - 1.",
+    KeyError: "<b>The waiter</b>: that key is not in the dict. Use .get() when it may be missing.",
+    ValueError: "<b>The porter</b>: right type, wrong content. Catch ValueError by name, never with a bare except.",
+    ZeroDivisionError: "<b>A passenger</b>: divided by zero. Check the count before you divide.",
+    SyntaxError: "<b>The waiter</b>: Python could not read it, so not one line ran.",
+    IndentationError: "<b>Nox</b>: indentation is grammar in Python. Four spaces per level, no tabs mixed in.",
+    AttributeError: "<b>The porter</b>: that object has no such attribute. Check what it is first: type(x).",
+    ModuleNotFoundError: "<b>Nox</b>: that module is not installed here. On your own machine: pip install, inside a venv.",
+    FileNotFoundError: "<b>The porter</b>: no file at that path. Check which folder you are in first.",
+    RecursionError: "<b>Nox</b>: a function that calls itself forever. Every recursion needs a way out."
+  };
+  pyErr = function (e) {
+    pe(e);
+    try {
+      const last = String(e.message || e).split("\n").filter(x => x.trim()).pop() || "", m = last.match(/^(\w+Error)\b/);
+      if (m && ERR[m[1]] && ago() > 20000) T(ERR[m[1]]);
+    } catch (x) {}
+  };
 })();
 if (restored) logEvent("progress restored from local save", "ok");
 if ($("flight").hidden) cmd.focus();
