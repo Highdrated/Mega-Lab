@@ -4830,6 +4830,18 @@ localStorage.removeItem(LS_AUTOSAVE);
 ok(localStorage.getItem(LS_AUTOSAVE) === null, "Tn page close writes nothing when no autosave is pending");
 wipeLab();
 
+{
+  let vsw = makeSwitch(0, 0, 8);
+  cli(vsw, "configure");
+  ok(/not within range \(1\.\.4094\)/.test(cli(vsw, "set vlans hi vlan-id 4095")), "Tv vlan-id 4095 gives the real range error");
+  ok(/not within range/.test(cli(vsw, "set vlans hi vlan-id 0")), "Tv vlan-id 0 gives the range error");
+  ok(!/error/.test(cli(vsw, "set vlans hi vlan-id 4094")), "Tv vlan-id 4094 is accepted");
+  ok(/syntax error/.test(cli(vsw, "set vlans hi vlan-id abc")), "Tv non-numeric vlan-id stays a syntax error");
+  const sp = spawnPos(0), sp2 = (makeHost(sp.x, sp.y), spawnPos(0));
+  ok(Math.abs(sp.x - sp2.x) > 100 || Math.abs(sp.y - sp2.y) > 70, "Tv new devices do not spawn on top of each other");
+  wipeLab();
+}
+
 console.log("\n==== RESULTS: " + __PASS + " passed, " + __FAIL + " failed ====");
 
 

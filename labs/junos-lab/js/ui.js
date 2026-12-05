@@ -1254,7 +1254,17 @@ function modalConfirm(title, desc, okLabel){
    ============================================================ */
 function spawnPos(dy){
   const c = worldCenter();
-  return { x: c.x - 60 + Math.random() * 60, y: c.y - 60 + (dy || 0) + Math.random() * 40 };
+  const bx = c.x - 30, by = c.y - 40 + (dy || 0);
+  const taken = Object.values(devices);
+  const free = (x, y) => taken.every(d => Math.abs(d.x - x) > 110 || Math.abs(d.y - y) > 80);
+  for(let ring = 0; ring < 7; ring++){
+    for(let k = 0; k < Math.max(1, ring * 8); k++){
+      const a = ring ? (k / (ring * 8)) * Math.PI * 2 : 0;
+      const x = bx + Math.cos(a) * ring * 120, y = by + Math.sin(a) * ring * 90;
+      if(free(x, y)) return { x, y };
+    }
+  }
+  return { x: bx + Math.random() * 60, y: by + Math.random() * 40 };
 }
 const SWITCH_MODELS = [
   { header: "Juniper" },
@@ -2267,6 +2277,7 @@ cliInput.addEventListener("keydown", (e) => {
     const raw = cliInput.value;
     cliInput.value = "";
     const masked = dev.cli.stage === "newpass" || dev.cli.stage === "retype";
+    if(typeof nocHear === "function") nocHear(dev, raw, masked);
     dev.cli.log.push({ cls: "cmd", text: promptStr(dev) + (masked ? "" : raw) });
     if(dev.cli.mode === "cfg" && raw.trim() && dev.cli.editKeys.length && !dev.cli.stage)
       dev.cli.log.push({ cls: "sys", text: cfgBanner(dev) });

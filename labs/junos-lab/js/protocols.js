@@ -283,11 +283,11 @@ var PROTO_GUIDES = [
       ["0–61440", "Priority range — 0 forces a switch to win the root election"]
     ],
     els: [
-      ["Old EX code shipped with RSTP enabled by default", "On ELS platforms don't assume — configure it explicitly and check show spanning-tree bridge"],
+      ["Factory config: ELS EX ships with protocols rstp on all interfaces", "A config you load over it may drop that stanza. Never assume: check show spanning-tree bridge"],
       ["legacy: set protocols stp (original, slow STP)", "Current practice: rstp (or mstp/vstp for per-VLAN trees) — plain stp is a museum piece"]
     ],
     real: [
-      "Your EX4300 runs RSTP out of the box — check show spanning-tree bridge BEFORE trusting a factory config.",
+      "Your EX4300 runs RSTP out of the box. After a load override or a hand-built config, check show spanning-tree bridge again.",
       "Bench idea: loop two cables between your switch and a dumb desktop switch and watch the port LEDs during the storm (briefly!). Unforgettable.",
     ],
     verify: [
@@ -2993,7 +2993,10 @@ function renderProtoGuide(box, g){
     var qbox = protoEl("div", "pg-q", s10);
     protoEl("div", "pg-q-text", qbox, (qi + 1) + ". " + q.q);
     var why = null;
-    q.opts.forEach(function(opt, oi){
+    var order = q.opts.map(function(_, k){ return k; });
+    for(var k = order.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)); var tmp = order[k]; order[k] = order[j]; order[j] = tmp; }
+    order.forEach(function(oi){
+      var opt = q.opts[oi];
       var b = protoEl("button", "pg-q-opt", qbox, opt);
       b.onclick = function(){
         var correct = oi === q.right;

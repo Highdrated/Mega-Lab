@@ -78,6 +78,7 @@ body.alarm .beacon { animation: beacon 2.4s ease-in-out infinite; }
 .wx.on { opacity: 1; }
 #wx-dark { background: linear-gradient(180deg, rgba(14, 20, 30, .55), rgba(20, 28, 40, .35)); }
 #wx-mist { background: radial-gradient(ellipse 30% 14% at 30% 70%, rgba(200, 210, 225, .35), transparent 70%), radial-gradient(ellipse 34% 12% at 70% 62%, rgba(200, 210, 225, .3), transparent 70%), radial-gradient(ellipse 40% 16% at 50% 82%, rgba(210, 218, 230, .32), transparent 70%); inset: 0 auto 0 0; width: 400%; background-size: 50% 100%; background-repeat: repeat-x; will-change: transform; animation: mist 70s linear infinite; }
+#wx-mist.idle { animation: none; }
 @keyframes mist { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 #wx-rain { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #wx-bolt { background: rgba(225, 232, 255, .9); opacity: 0; transition: none; }
@@ -4355,7 +4356,8 @@ $("#vbtn").addEventListener("click", () => {
 function arrive() {
   const T = curTicket();
   if (!T || st.tk >= TICKETS.length || (st.met && st.met["intro" + T.id])) return;
-  if (Date.now() - lastKey < 6000 || $("#cu").classList.contains("on") || $("#say").classList.contains("on")) { nextVisit = setTimeout(arrive, 5000); return; }
+  const appOpen = mainMode === "app" || mainMode === "rh" || mainMode === "brief" || $("#tboard").classList.contains("on");
+  if (appOpen || Date.now() - lastKey < 6000 || $("#cu").classList.contains("on") || $("#say").classList.contains("on")) { nextVisit = setTimeout(arrive, 5000); return; }
   visit("intro");
 }
 let tt;
@@ -4694,8 +4696,12 @@ function applyWx(silent) {
   const w = wxOn ? wx.w : "clear";
   $("#wx-dark").classList.toggle("on", w === "rain" || w === "storm" || w === "mist");
   $("#wx-dark").style.opacity = w === "storm" ? 1 : w === "rain" ? .75 : w === "mist" ? .4 : "";
-  $("#wx-mist").classList.toggle("on", w === "mist" || w === "rain");
-  $("#wx-mist").style.opacity = w === "mist" ? 1 : w === "rain" ? .35 : "";
+  const mist = $("#wx-mist"), mistOn = w === "mist" || w === "rain";
+  mist.classList.toggle("on", mistOn);
+  mist.style.opacity = w === "mist" ? 1 : w === "rain" ? .35 : "";
+  if (mistOn) mist.classList.remove("idle");
+  else if (getComputedStyle(mist).opacity === "0") mist.classList.add("idle");
+  else mist.addEventListener("transitionend", function te() { mist.removeEventListener("transitionend", te); if (!mist.classList.contains("on")) mist.classList.add("idle"); });
   $("#wx-rain").classList.toggle("on", w === "rain" || w === "storm");
   rainLevel = w === "storm" ? 1 : w === "rain" ? .55 : 0;
   if (rainLevel && !rainRAF) rainRAF = requestAnimationFrame(rainLoop);
@@ -5055,7 +5061,7 @@ function routeHash(hh) {
 }
 addEventListener("hashchange", () => routeHash(location.hash.slice(1)));
 if (!startHash && learn === "brief" && st.tk < TICKETS.length && st.met && st.met["intro" + curTicket().id] && !(st.briefed && st.briefed[curTicket().id]) && curStep() && briefFor(curTicket())) setTimeout(() => openBrief(curTicket()), 1200);
-if (!routeHash(startHash) && st.tk < TICKETS.length && !(st.met && st.met["intro" + curTicket().id])) setTimeout(() => (st.tk ? arrive() : visit("intro")), 1400);
+if (!routeHash(startHash) && st.tk < TICKETS.length && !(st.met && st.met["intro" + curTicket().id])) nextVisit = setTimeout(arrive, 1400);
 </script>
 </body>
 </html>

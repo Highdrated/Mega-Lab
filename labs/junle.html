@@ -1436,6 +1436,24 @@
   body.full .line { font-size: 19px; }
   body.full #answer, body.full .prompt-label { font-size: 17px; }
   .flyer { position: fixed; z-index: 50; width: 180px; height: 68px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--amber); background: rgba(11,13,12,0.92); color: var(--amber); font-size: 11px; letter-spacing: 3px; pointer-events: none; transition: left 0.7s ease, top 0.7s ease, transform 0.7s ease, opacity 0.7s ease; }
+  @media (max-width: 560px) {
+    body.full .screen, body.tablet .screen { padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+    body.full .rig { overflow-x: clip; }
+    main { min-width: 0; overflow-x: clip; }
+    main > * { min-width: 0; }
+    #answer { min-width: 0; }
+    body.full .line, body.tablet .line { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+    body.full #answer, body.full .prompt-label { font-size: 16px; }
+    .readout, .statusbar { letter-spacing: 1px; flex-wrap: wrap; gap: 4px 10px; }
+    .bar-left, .bar-right { gap: 8px; flex-wrap: wrap; }
+    .only-row { flex-wrap: wrap; gap: 6px 12px; }
+    .only-name { flex: 1 1 100%; }
+    body.full #sessionstrip { grid-template-columns: repeat(2, 1fr); }
+    .ss-cell { padding: 12px 14px; }
+    #topo { width: min(360px, 88%); padding: 24px 18px; }
+    body.full #desktop { max-width: 100%; }
+    body.full .app { padding: 18px 16px; }
+  }
     .back-to-lab{display:block;margin:8px 0;padding:8px 14px;background:transparent;border:1px solid currentColor;color:inherit;font:inherit;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;font-size:11px;}
 </style>
 </head>
@@ -3068,12 +3086,12 @@
         { task: "The stack is behaving strangely after a power blip. Look at the chassis.", answers: ["show virtual-chassis", "show virtual-chassis status"], fx: "p1", chip: "SPLIT SEEN",
           out: ["Member ID  Status  Mastership  Role", "0 (FPC 0)  Prsnt   128         Master*", "1 (FPC 1)  Prsnt   128         Master*"] },
         { task: "Two masters at once: a split brain. Check whether the VC ports are actually up.", answers: ["show virtual-chassis vc-port"], fx: "p2", chip: "VCP DOWN",
-          out: ["fpc0:", "vcp-255/1/0  Configured  Down", "vcp-255/1/1  Configured  Up"] },
-        { task: "One VC link is down, so the ring broke. Enter configuration mode to make mastership deterministic.", answers: ["configure", "edit"], fx: "p3", chip: "CONFIG" },
+          out: ["fpc0:", "vcp-255/1/0  Configured  Down", "vcp-255/1/1  Configured  Down"] },
+        { task: "Both VC links are down, so each member thinks it is alone. Enter configuration mode to make mastership deterministic.", answers: ["configure", "edit"], fx: "p3", chip: "CONFIG" },
         { task: "Give member 0 the highest mastership priority so it always wins.", answers: ["set virtual-chassis member 0 mastership-priority 255"], fx: "p4", chip: "PRIORITY SET" },
         { task: "This is a two-member stack: turn split detection off so the survivor stays active if its partner dies.", answers: ["set virtual-chassis no-split-detection"], fx: "p5", chip: "SPLIT GUARD" },
         { task: "Commit and leave configuration mode.", answers: ["commit and-quit"], fx: "p6", chip: "COMMITTED", out: ["commit complete"] },
-        { task: "Verify there is now one master and one backup.", answers: ["show virtual-chassis", "show virtual-chassis status"], fx: "p7", chip: "VC HEALTHY",
+        { task: "The VC cables are reseated. Verify there is now one master and one backup.", answers: ["show virtual-chassis", "show virtual-chassis status"], fx: "p7", chip: "VC HEALTHY",
           out: ["0 (FPC 0)  Prsnt   255  Master*", "1 (FPC 1)  Prsnt   128  Backup"] }
       ]
     },
@@ -5409,6 +5427,27 @@
     setTimeout(nextDrill, 600);
   }
 
+  function firstMissHint(typedRaw, answers) {
+    const t = normalize(String(typedRaw || "")).replace(/^run /, "").split(" ").filter(Boolean);
+    let best = null, bestN = -1;
+    answers.forEach(function(a) {
+      const w = normalize(a).split(" ");
+      let n = 0;
+      while (n < w.length && n < t.length && w[n] === t[n]) n++;
+      if (n > bestN) { bestN = n; best = w; }
+    });
+    if (!best || !t.length) return "type the command. '?' lists what can come next.";
+    if (bestN === t.length && bestN < best.length) return "error: command is not complete. keep going after '" + t.join(" ") + "'.";
+    if (bestN === best.length) return "syntax error at '" + t[bestN] + "'. the command ends before that word.";
+    if (bestN > 0) return "syntax error at '" + t[bestN] + "'. the words before it are right.";
+    const v = best[0];
+    if (/^(show|monitor|ping|traceroute|file)$/.test(v)) return "this task wants you to look, not change. think show, ping or monitor.";
+    if (/^(set|delete|edit|activate|deactivate|wildcard|rename|insert|top|up)$/.test(v)) return "this task changes the candidate. think set or delete.";
+    if (/^(commit|rollback|load|save)$/.test(v)) return "this one is about the candidate as a whole. think commit or rollback.";
+    if (/^(request|restart|clear|start)$/.test(v)) return "this is an action on the box itself. think request, clear or restart.";
+    return "wrong first word. read the task again, then try '?'.";
+  }
+
   function handleWrong() {
     streak = 0;
     fails++;
@@ -5417,7 +5456,8 @@
     if (drill) logMistake(drill.answers[0], lastTyped, drill.task, TOPIC_OF[drill._m] || "basics");
     if (mixState && mixState.awaitingDrill) mixDrillSolved = false;
     if (fails === 1) {
-      speak("rejected. retry.", "wrong");
+      speak("rejected.", "wrong");
+      speak(firstMissHint(lastTyped, drill.answers), "hint");
     } else if (fails === 2) {
       const words = drill.answers[0].split(" ");
       const part = words.slice(0, Math.max(2, Math.ceil(words.length / 2))).join(" ");

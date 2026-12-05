@@ -538,6 +538,7 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
 .noc { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .noc i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); animation: nocled 2.6s ease-in-out infinite; }
 .noc i + i { background: var(--accent); animation-duration: 3.9s; animation-delay: -1.3s; }
+.noc i + i + i { background: var(--good); animation-duration: 1.3s; animation-delay: -.4s; animation-timing-function: steps(2, jump-none); }
 @keyframes nocled { 0%, 100% { opacity: 1; } 45% { opacity: .25; } 55% { opacity: 1; } }
 .orbit .moon { transform-box: view-box; transform-origin: 19px 19px; animation: orbitspin 28s linear infinite; }
 @keyframes orbitspin { to { transform: rotate(360deg); } }
@@ -553,7 +554,7 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
   <div class="top">
     <span class="logo">Subnle<i>pocket</i></span>
     <span class="spacer"></span>
-    <span class="noc" aria-hidden="true" title="NOC status"><i></i><i></i><span id="nocClock"></span></span>
+    <span class="noc" aria-hidden="true" title="NOC status"><i></i><i></i><i></i><span id="nocClock"></span></span>
     <button class="chipbtn" id="themeBtn">orbital</button>
   </div>
   <div class="rail">
@@ -1104,6 +1105,7 @@ function nextQ() {
   G.buf = "";
   G.done = false;
   G.n++;
+  G.qAt = Date.now();
   $("tkt").textContent = `${pick(SITES)} · TCK-${rnd(1000, 9999)}`;
   $("tcat").textContent = pick(PURPOSES);
   $("ask").textContent = G.q.ask;
@@ -1785,6 +1787,7 @@ function crPress(k) {
         S.xp += 15 + CR.qok * 5;
         if (CR.mode === "race" && (!S.games.crBest || CR.time < S.games.crBest)) S.games.crBest = CR.time;
         save(); paintRail(); paintGames();
+        NPC.game("cr", { time: CR.time, qok: CR.qok, best: CR.mode === "race" && S.games.crBest === CR.time });
       }
       crRender();
     }, 1100);
@@ -1866,6 +1869,7 @@ function bcOver() {
   if (best) S.games.bcBest = BC.score;
   S.xp += Math.round(BC.score / 5);
   save(); paintRail(); paintGames();
+  NPC.game("bc", { score: BC.score, best });
   $("bcOver").style.display = "";
   $("bcOver").innerHTML = `<div class="crq">Game over</div><div class="result"><div class="num">${BC.score}</div><div class="lbl">${best ? "new best" : "best " + S.games.bcBest} · ${BC.round} addresses</div></div>
     <div class="donebtns"><button class="btn main" id="bcAgain">Play again</button><button class="btn" id="bcBack">Back</button></div>`;
@@ -1945,12 +1949,18 @@ const NPC = (() => {
     priv: "Private ranges never route on the internet. Mix them up and you chase the wrong fault.",
     special: "169.254 means DHCP failed. 100.64 is the ISP's CGNAT. Each one points to a different fix."
   };
+  const missed = {};
+  let fastAt = 0;
+  const FAST = ["That was fast. On a live router a guess is an outage. Work it out first.", "Quick, and wrong. Slow down. Nobody pages you for taking ten seconds.", "Too fast. Write the numbers down before you answer."];
+  const TWICE = ["Same kind twice now. Tap Not sure once and read the how. It is short.", "That type again. Do it on paper with me, one step at a time."];
+  const FIXED = ["That one bit you earlier. Not this time.", "Fixed it. That is the one that tripped you before.", "Good. You learned that one the honest way."];
+  const CHAT = ["OOST1 paged again. Someone plugged a printer into the trunk port.", "The core switch fans just spun up. Somebody is backing up the file server.", "The pager is quiet. That is the best sound in a NOC.", "Ticket from the warehouse: they want a /30 for a camera. I said use the plan.", "Night crew left a note: the IP register is up to date. Keep it that way."];
   const IDLE = ["Still there? The next ticket is waiting.", "Quiet moment. Write the cheat row on paper if it helps.", "Take your time. Slow and right beats fast and wrong.", "Stuck? Tap Not sure. That is what it is for."];
   const tod = () => {
     const h = new Date().getHours();
     return h < 5 ? "Night shift. Only the pagers and us are awake." : h < 12 ? "Morning shift. Coffee first, then subnets." : h < 18 ? "Afternoon shift. The change window opens at four." : "Evening shift. Quiet hours are good for practice.";
   };
-  function poke() { clearTimeout(idleT); idleT = setTimeout(() => say(IDLE), 90000); }
+  function poke() { clearTimeout(idleT); idleT = setTimeout(() => say($("drill").classList.contains("on") ? IDLE : Math.random() < 0.6 ? CHAT : IDLE), 90000); }
   ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, poke, { passive: true }));
   document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
   const clock = () => { if (!document.hidden) $("nocClock").textContent = "noc " + new Date().toTimeString().slice(0, 5); };
@@ -1964,7 +1974,14 @@ const NPC = (() => {
     answer(good, cat, asked, run) {
       if (G.mode === "sprint") return;
       if (asked) return say(ASK, true);
-      if (!good) return say(Math.random() < 0.8 && WHY[cat] ? WHY[cat] : WRONG, true);
+      if (!good) {
+        const fast = G.qAt && Date.now() - G.qAt < 2500;
+        missed[cat] = (missed[cat] || 0) + 1;
+        if (fast && Date.now() - fastAt > 60000) { fastAt = Date.now(); return say(FAST, true); }
+        if (missed[cat] === 2 && Math.random() < 0.6) return say(TWICE, true);
+        return say(Math.random() < 0.8 && WHY[cat] ? WHY[cat] : WRONG, true);
+      }
+      if (missed[cat]) { delete missed[cat]; return say(FIXED, true); }
       if (run === 3 || run === 5 || run === 10 || (run > 10 && run % 5 === 0)) return say(run === 3 ? "Three in a row. The queue is getting shorter." : run === 5 ? "Five clean tickets. I am moving you off the easy queue." : run === 10 ? "Ten in a row. I would let you near the core switch." : run + " in a row. Keep that rhythm.", true);
       if (Date.now() - chatAt > 15000 && Math.random() < 0.35) { chatAt = Date.now(); say(GOOD, true); }
     },
@@ -1974,6 +1991,10 @@ const NPC = (() => {
       if (G.mode === "sprint") return say(G.ok + " in sixty seconds. " + (G.ok && G.ok === S.bestSprint ? "That is a new record on the board." : "Speed comes from the cheat row."), true);
       const r = G.ok / answered;
       say(r >= 0.9 ? "Excellent shift. That goes on the board." : r >= 0.6 ? "Solid shift. Look at the review list before you go." : "Rough shift. The review list shows what to practise next.", true);
+    },
+    game(g, r) {
+      if (g === "cr") return say(r.best ? "New cheat row record. Pin that sheet above the rack." : r.qok === 3 ? "Chart built and read right. That is the whole trick, on paper." : "Chart built. Read the columns twice, the quiz is where it counts.", true);
+      if (g === "bc") return say(r.best ? "New best on the block catcher. The address plan is safe with you." : r.score >= 50 ? "Quick hands. Block sizes are turning into reflex." : "Block sizes first, then speed. The speed comes by itself.", true);
     },
     lesson() { say(["Lesson done. Now five tickets while it is fresh.", "Good. Theory is done, the tickets are next."], true); }
   };
