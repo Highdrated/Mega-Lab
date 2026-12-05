@@ -1250,7 +1250,8 @@ const BOOK = [
   { id: "gate", no: CASEX.gate.no, t: CASEX.gate.t, who: "quillon", needs: CASEX.gate.needs },
   { id: "owner", no: CASEX.owner.no, t: CASEX.owner.t, who: "ysolde", needs: CASEX.owner.needs },
   { id: "pin", no: CASEX.pin.no, t: CASEX.pin.t, who: "corwen", needs: CASEX.pin.needs },
-  { id: "quill", no: CASEX.quill.no, t: CASEX.quill.t, who: "ysolde", needs: CASEX.quill.needs }
+  { id: "quill", no: CASEX.quill.no, t: CASEX.quill.t, who: "ysolde", needs: CASEX.quill.needs },
+  { id: "almanac", no: CASEX.almanac.no, t: CASEX.almanac.t, who: "corwen", needs: CASEX.almanac.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -1341,7 +1342,7 @@ function nGlass() {
 }
 function kPanelEnter() { const k = K.pid + "|" + K.panel, e = k !== K.panelShown; K.panelShown = k; return e ? " enter" : ""; }
 function kSavebar() { return K.saving === "busy" ? `<div class="pbar busy"><span class="spin"></span>Saving...</div>` : K.saving === "ok" ? `<div class="pbar ok"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#107c10" stroke-width="1.6"><circle cx="7" cy="7" r="6"/><path d="M4 7.2l2 2 4-4.4"/></svg>Changes saved</div>` : ""; }
-function kSave(fn) { if (K.saving === "busy") return; const k = K; K.saving = "busy"; snd("save"); nGlass(); kLater(k, () => { K.saving = "ok"; fn(); nRender(); kLater(k, () => { if (K.saving === "ok") { K.saving = null; if (cur === "case") nGlass(); } }, 2600); }, 700); }
+function kSave(fn) { if (K.saving === "busy") return; const k = K, g = K.sg = (K.sg || 0) + 1; K.saving = "busy"; snd("save"); nGlass(); kLater(k, () => { K.saving = "ok"; fn(); nRender(); kLater(k, () => { if (K.saving === "ok" && K.sg === g) { K.saving = null; if (cur === "case") nGlass(); } }, 2600); }, 700); }
 function sinTable(rows, title) {
   const q = norm(K.fq), list = rows.filter(r => !K.fon || !q || norm(r.u + " " + r.upn).includes(q));
   const det = K.sel && rows.find(r => r.id === K.sel);
@@ -3610,6 +3611,130 @@ NC.quill = {
     return false;
   }
 };
+const XCDIR = [["corwen", "Corwen Fallowmere", "User · corwen@halcyon.guild"], ["wren", "Wren Thistlewyn", "User · wren@halcyon.guild"], ["pell", "Pell Ambrevale", "User · pell@halcyon.guild"], ["tobrin", "Tobrin Reedmere", "User · tobrin@halcyon.guild"], ["odric", "Odric Pennowyn", "User · odric@halcyon.guild"], ["treasury", "Treasury", "Microsoft 365 group · 5 members"], ["couriers", "Couriers", "Security group · 4 members"]];
+const XAUTH = [["none", "None"], ["basic", "Basic authentication"], ["sm", "SiteMinder"], ["entra", "Microsoft Entra OAuth 2.0 Client credentials"], ["oidc", "OIDC Client Credentials (Any identity provider)"]];
+const XGAL = [["ew", "Enterprise Websites", "Index webpages from your own websites."], ["conf", "Confluence Cloud", "Index pages and blog posts from Confluence."], ["ado", "Azure DevOps Work Items", "Index work items from Azure DevOps."], ["sf", "Salesforce CRM", "Index accounts, contacts and cases."], ["afs", "Azure File Share", "Index files from an Azure file share."], ["sps", "SharePoint Server", "Index sites from SharePoint Server."]];
+const almName = id => XCDIR.find(d => d[0] === id)[1];
+NC.almanac = {
+  gid: "copilot",
+  letter: "Keeper, the Treasury keeps its coin rates in the Rate Book, our own website at https://ratebook.halcyon.guild. It is not in SharePoint, so Copilot cannot answer from it. Please let Copilot read it, and call it Rate Book in the answers. The site asks for a user name and password: the reader account is ratebook.reader, and its password is in the steward's strongbox. Let only me, Wren and Pell try it first. If it goes well, the whole household gets it.",
+  first: "Look before you change: the Copilot pages are open. Find where outside data comes in.",
+  nothingT: "Not on this page", nothingP: "This page is real, but this case is played under Copilot in the Microsoft 365 admin center.",
+  kline: "Copilot now answers from the Rate Book for the whole household, after a test with three clerks.",
+  closedH: "A book beyond the walls", closedP: "You connected the Rate Book with the Enterprise Websites connector, Basic authentication and a limited audience of three. After the test you ended the staged rollout. Its results show to Everyone, and the full crawl reads it again every day.",
+  goals: [
+    { id: "test", t: "Let Copilot read the Rate Book, for Corwen, Wren and Pell only. Then answer Corwen.", w: "Copilot > Connectors > Gallery > Enterprise Websites: Display name Rate Book, the URL, Basic authentication with ratebook.reader, Rollout to limited audience with Corwen, Wren and Pell, Create. This connector shows its results to Everyone.", s: ["s43"] },
+    { id: "open", t: "Open the Rate Book to the whole household. Then answer Quillon.", w: "Copilot > Connectors > Your Connections > Staged Rollout column > Edit > End Staging > Remove. The full crawl runs every day; the incremental crawl every 15 minutes, with sitemap crawling only.", s: ["s43"] }
+  ],
+  hints: {
+    test: ["Copilot reads outside data through connectors. Look under Copilot in the admin center.", "Gallery > Enterprise Websites. The Rate Book asks for a user name and password, so pick the matching authentication type.", "Turn on Rollout to limited audience and add the three clerks. For Corwen's question, Custom setup > Users shows who sees the results."],
+    open: ["A staged rollout ends where the connection is listed.", "Your Connections > the Staged Rollout column > Edit > End Staging.", "For Quillon: a new Enterprise Websites setup shows the crawl defaults under Custom setup > Sync."]
+  },
+  init() { return { pid: "m365", item: "cop.overview", ctab: "gal", gq: "", pane: null, ptab: "get", cs: false, f: this.blank(), conn: null, t1: false, q2: false, ct: "", qt: "", endD: false }; },
+  blank() { return { name: "Enterprise Websites", url: "", sm: false, sub: false, auth: "none", un: "", pw: "", lim: false, aud: [] }; },
+  form: {
+    test: () => K.t1 ? `<form class="tform" data-kf="ct"><label for="kxct">Reply to Corwen · who will see it</label><div><input id="kxct" data-kv="ct" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ct)}"><button class="btn solid">Send</button></div></form>` : "",
+    open: () => K.q2 ? `<form class="tform" data-kf="qt"><label for="kxqt">Reply to Quillon · how often in full</label><div><input id="kxqt" data-kv="qt" autocomplete="off" spellcheck="false" placeholder="how often" value="${esc(K.qt)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "ct") {
+      const v = norm(K.ct); if (!v) return;
+      if (/^(to )?(the )?(everyone|everybody|all|all users|every user|the whole household|whole household|all of them)( in the (household|organisation|organization))?$/.test(v) || /^everyone\b/.test(v)) { nLog("info", "Sent to Corwen: " + K.ct.trim()); nComplete("test"); nSay("corwen", "Everyone, then. Good that we keep nothing secret in the Rate Book. Wren found the silver rate in Copilot in one try. Please open it to the whole household.", 1200); return; }
+      nBad(/access|permission|can open|only|who could|sign|password/.test(v) ? "Not for this connector. The Enterprise Websites connector shows its results to Everyone, not only to people who can open the site." : "Not quite. Custom setup > Users shows who sees the results.", "The Enterprise Websites cloud connector supports search permissions visible to Everyone only. Keep secrets off a site you connect this way.", "x_perm");
+      return;
+    }
+    if (f === "qt") {
+      const v = norm(K.qt); if (!v) return;
+      if (/^(once )?(every|each|a|per|once a|once per|once every) ?(day|24 hours|twenty-four hours)$|^daily$|^(every|each) day$|^once a day$|^(the )?full crawl( runs)? (every|each|once a) day$/.test(v)) { nLog("info", "Sent to Quillon: " + K.qt.trim()); nComplete("open"); nSay("quillon", "Every day, then. Changes from the morning show up by the next day.", 1200); return; }
+      nBad(/15|fifteen/.test(v) ? "Every 15 minutes is the incremental crawl, and only with sitemap crawling. Quillon asked about the full crawl." : "Not quite. Custom setup > Sync shows the full crawl.", "By default the full crawl runs every day. The incremental crawl runs every 15 minutes, and only with sitemap crawling.", "x_sync");
+    }
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.pane = null; K.endD = false; }
+    if (k !== "m365.cop.connectors") return null;
+    const tabs = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de">${[["conn", "Your Connections"], ["gal", "Gallery"]].map(t => `<button class="${K.ctab === t[0] ? "on" : ""}" data-k="xtab:${t[0]}">${t[1]}</button>`).join("")}</div>`;
+    const bar = K.pane ? "" : kSavebar().replace('class="pbar', 'style="margin:0 0 12px;max-width:520px" class="pbar');
+    let body;
+    if (K.ctab === "conn") body = K.conn ? `<table class="t"><tr><th>Name</th><th>Connector</th><th>Staged Rollout</th></tr><tr><td>Rate Book</td><td>Enterprise Websites</td><td>${K.conn.staged ? `Staged <button class="pbtn" style="margin-left:8px;padding:3px 10px" data-k="xedit">Edit</button>` : "—"}</td></tr></table>` : `<p class="note">No connections yet. New ones come from the Gallery.</p>`;
+    else {
+      const n = norm(K.gq), hits = XGAL.filter(g => !n || norm(g[1]).includes(n));
+      body = `<input id="kxgq" class="psearch" style="margin-bottom:12px" placeholder="Search connectors" value="${esc(K.gq)}" autocomplete="off" spellcheck="false">${hits.length ? `<div class="pcards">${hits.map(g => `<div class="pcard"><b>${esc(g[1])}</b><p>${esc(g[2])}</p><button class="pbtn" data-k="xg:${g[0]}">Select</button></div>`).join("")}</div>` : `<p class="note">Nothing matches "${esc(K.gq)}".</p>`}<p class="note">The Gallery holds many more connectors. Only these are shown in this case.</p>`;
+    }
+    return `<div class="crumb">Copilot  ›  Connectors</div><h4>Connectors</h4><p class="sub">Copilot connectors bring outside data into Copilot and search.</p>${tabs}${bar}${body}${this.pane()}`;
+  },
+  pane() {
+    if (!K.pane) { if (K.panel === "xpane") K.panel = null; return ""; }
+    K.panel = "xpane";
+    const bar = kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar');
+    if (K.pane === "edit") {
+      return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Staged rollout</h5><div class="u">Rate Book · Enterprise Websites</div></div><div class="pb">${bar}<div class="setting"><b>Limited audience</b><p>Only these people see the Rate Book in Copilot and search.</p><div class="pchips">${K.conn.aud.map(x => `<span class="fchip">${esc(almName(x))}</span>`).join("")}</div></div><p class="note">You can widen or narrow the audience here. That part is real, but not simulated in this case.</p></div><div class="pf"><button class="pbtn pri" data-k="xend">End Staging</button><button class="pbtn" data-k="xclose">Close</button></div></div>`;
+    }
+    const F = K.f, au = F.lim ? `<div style="margin-top:8px"><button class="pbtn" data-k="xpk">Add users or groups</button>${F.aud.length ? `<div class="pchips">${F.aud.map(x => `<span class="fchip">${esc(almName(x))}<button class="xrm" data-k="xrm:${x}" title="Remove">×</button></span>`).join("")}</div>` : `<p class="note" style="margin:8px 0 0">No users or groups added.</p>`}<p class="note" style="margin:8px 0 0">You can add up to 100 users and 15 Microsoft 365 groups.</p></div>` : "";
+    const cred = F.auth === "basic" ? `<div style="margin:8px 0 0 24px;display:grid;gap:8px"><input id="kxun" data-kv="f.un" class="psearch" style="width:100%" placeholder="Username" autocomplete="off" spellcheck="false" value="${esc(F.un)}"><input id="kxpw" data-kv="f.pw" type="password" class="psearch" style="width:100%" placeholder="Password" autocomplete="new-password" value="${esc(F.pw)}"></div>` : F.auth !== "none" ? `<p class="note" style="margin:8px 0 0 24px">Its fields are real, but not simulated in this case.</p>` : "";
+    const T = [["get", "Get started"], ["users", "Users"], ["content", "Content"], ["sync", "Sync"]];
+    const tabs = K.cs ? `<div class="ptabs">${T.map(t => `<button class="${K.ptab === t[0] ? "on" : ""}" data-k="xpt:${t[0]}">${t[1]}</button>`).join("")}</div>` : "";
+    let body;
+    if (K.ptab === "users") body = `<div class="setting"><b>Access permissions</b><p>The Enterprise Websites cloud connector supports search permissions visible to Everyone only.</p><div class="subopts radios" style="margin-left:0"><label><input type="radio" checked disabled>Everyone</label></div></div>`;
+    else if (K.ptab === "content") body = `<p class="note">Content holds URLs to exclude, site settings and properties. It is real, but not simulated in this case.</p>`;
+    else if (K.ptab === "sync") body = `<div class="setting"><b>Incremental crawl</b><p>Every 15 mins. Only with sitemap crawling.</p></div><div class="setting"><b>Full crawl</b><p>Every day.</p></div><p class="note">These are the defaults. Changing them is real, but not simulated in this case.</p>`;
+    else body = `<div class="setting"><b>Display name</b><p>A display name identifies each citation in Copilot.</p><input id="kxname" data-kv="f.name" class="psearch" style="width:100%" autocomplete="off" spellcheck="false" value="${esc(F.name)}"></div><div class="setting"><b>Add website URLs to index</b><input id="kxurl" data-kv="f.url" class="psearch" style="width:100%" placeholder="https://" autocomplete="off" spellcheck="false" value="${esc(F.url)}"><div class="subopts" style="margin:8px 0 0"><label><input type="checkbox" data-k="xsm" ${F.sm ? "checked" : ""}>Use sitemap for crawling</label><label><input type="checkbox" data-k="xsub" ${F.sub ? "checked" : ""}>Index only pages under the specified subdirectory</label></div></div><div class="setting"><b>Provide authentication type</b>${kRadios("kxauth", XAUTH, F.auth, "xau")}${cred}</div><div class="setting"><span class="tog${F.lim ? " on" : ""}" data-k="xlim"><i></i>Rollout to limited audience</span>${au}</div>`;
+    return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>Enterprise Websites</h5><div class="u">Copilot · Connectors · Gallery</div>${tabs}</div><div class="pb">${bar}${body}</div><div class="pf"><button class="pbtn pri" data-k="xcreate" ${K.saving === "busy" ? "disabled" : ""}>Create</button>${K.cs ? "" : `<button class="pbtn" data-k="xcs">Custom setup</button>`}<button class="pbtn" data-k="xclose">Cancel</button></div></div>`;
+  },
+  dlg() {
+    if (K.endD) return `<div class="dlg"><div><h6>End staging for Rate Book?</h6><p>When you remove staged rollout, the connection results start appearing to all users in the organization who have access.</p><div class="row"><button class="pbtn" data-k="xendno">Cancel</button><button class="pbtn pri" data-k="xendok">Remove</button></div></div></div>`;
+    if (K.pk !== "x") return "";
+    const n = norm(K.pkq), hits = n ? XCDIR.filter(d => norm(d[1] + " " + d[2]).includes(n)) : [];
+    return `<div class="dlg"><div class="pickd"><h6>Add users or groups</h6><input id="kpkq" class="psearch" style="width:100%" placeholder="Search for a user or group" value="${esc(K.pkq)}" autocomplete="off" spellcheck="false"><div class="picks">${!n ? `<p class="note">Type a name to search.</p>` : hits.length ? hits.map(d => `<label class="pk"><input type="checkbox" data-k="xgx:${d[0]}" ${K.pkSel.includes(d[0]) ? "checked" : ""}><span><b>${esc(d[1])}</b><em>${esc(d[2])}</em></span></label>`).join("") : `<p class="note">Nothing matches "${esc(K.pkq)}".</p>`}</div><div class="row"><span class="note" style="margin:0 auto 0 0">${K.pkSel.length} selected</span><button class="pbtn" data-k="xgcancel">Cancel</button><button class="pbtn pri" data-k="xgok" ${K.pkSel.length ? "" : "disabled"}>Add</button></div></div></div>`;
+  },
+  act(a) {
+    if (a.startsWith("xtab:")) { K.ctab = a.slice(5); K.pane = null; return true; }
+    if (a.startsWith("xg:")) {
+      if (a !== "xg:ew") { nLog("info", "That connector is real, but not simulated here. The Rate Book is a website."); return false; }
+      K.pane = "new"; K.ptab = "get"; K.cs = false; K.f = this.blank(); K.saving = null; K.focus = "kxname"; return true;
+    }
+    if (a === "xclose") { K.pane = null; K.panel = null; K.saving = null; return true; }
+    if (a === "xcs") { K.cs = true; K.ptab = "users"; return true; }
+    if (a.startsWith("xpt:")) { K.ptab = a.slice(4); return true; }
+    if (a === "xsm") { K.f.sm = !K.f.sm; return true; }
+    if (a === "xsub") { K.f.sub = !K.f.sub; return true; }
+    if (a.startsWith("xau:")) { K.f.auth = a.slice(4); if (K.f.auth === "basic") K.focus = "kxun"; return true; }
+    if (a === "xlim") { K.f.lim = !K.f.lim; return true; }
+    if (a === "xpk") { K.pk = "x"; K.pkSel = K.f.aud.slice(); K.pkq = ""; K.focus = "kpkq"; return true; }
+    if (a.startsWith("xgx:")) { const g = a.slice(4); K.pkSel = K.pkSel.includes(g) ? K.pkSel.filter(x => x !== g) : [...K.pkSel, g]; return true; }
+    if (a === "xgcancel") { K.pk = null; return true; }
+    if (a === "xgok") { K.f.aud = K.pkSel.slice(); K.pk = null; return true; }
+    if (a.startsWith("xrm:")) { K.f.aud = K.f.aud.filter(g => g !== a.slice(4)); return true; }
+    if (a === "xedit") { K.pane = "edit"; K.saving = null; return true; }
+    if (a === "xend") {
+      if (!K.done.includes("test")) { nLog("info", "Vigil: Corwen has not heard back about the test yet. Nothing changed."); return false; }
+      K.endD = true; return true;
+    }
+    if (a === "xendno") { K.endD = false; return true; }
+    if (a === "xendok") { K.endD = false; kSave(() => { K.conn.staged = false; K.pane = null; K.panel = null; nLog("info", "Staged rollout ended. The Rate Book's results start to appear to all users in the household."); kLater(K, () => { K.q2 = true; nLog("say", CAST.quillon[0] + ": Keeper, the Rate Book changes with every morning's trade. How often does Copilot read the whole site again?"); }, 1200); }); return true; }
+    if (a === "xcreate") {
+      if (K.saving === "busy") return false;
+      if (K.conn) { nLog("info", "Vigil: the Rate Book is already connected. Nothing changed."); return false; }
+      const F = K.f, nm = norm(F.name), u = F.url.trim().toLowerCase().replace(/\/+$/, "");
+      if (K.ptab !== "get" && K.cs) { K.ptab = "get"; }
+      if (!nm) { nLog("info", "Give the connection a display name first."); K.focus = "kxname"; return true; }
+      if (nm !== "rate book") { nLog("info", "Vigil: Corwen asked for the name Rate Book, so people know where the answer came from. Nothing changed."); K.focus = "kxname"; return true; }
+      if (!u) { nLog("info", "Add the website URL to index first."); K.focus = "kxurl"; return true; }
+      if (!/^https?:\/\//.test(u)) { nLog("info", "Type the full address, starting with https://."); K.focus = "kxurl"; return true; }
+      if (u !== "https://ratebook.halcyon.guild") { nLog("info", "Vigil: that is not the Rate Book's address. Nothing changed."); K.focus = "kxurl"; return true; }
+      if (F.auth === "none") return nBad("None is for public sites only. The Rate Book asks for a user name and password, so nothing could be read.", "Pick Basic authentication and type the reader account. Nothing changed.", "x_auth"), true;
+      if (F.auth !== "basic") return nBad(XAUTH.find(x => x[0] === F.auth)[1] + " needs a client ID and secret from an identity provider. The Rate Book asks for a plain user name and password.", "Pick Basic authentication. Nothing changed.", "x_auth"), true;
+      if (norm(F.un) !== "ratebook.reader" && norm(F.un) !== "ratebook.reader@halcyon.guild") { nLog("info", F.un.trim() ? "Vigil: that is not the reader account Corwen named. Nothing changed." : "Type the username first."); K.focus = "kxun"; return true; }
+      if (!F.pw) { nLog("info", "Type the password first."); K.focus = "kxpw"; return true; }
+      if (!F.lim) return nBad("Without Rollout to limited audience, Create would publish the Rate Book to everyone at once. Corwen asked for a test with three clerks first.", "Turn on Rollout to limited audience and add Corwen, Wren and Pell. Nothing changed.", "x_stage"), true;
+      if (!F.aud.length) { nLog("info", "Add the people who test it first."); return true; }
+      const want = ["corwen", "wren", "pell"], extra = F.aud.filter(x => !want.includes(x)), gone = want.filter(x => !F.aud.includes(x));
+      if (extra.length || gone.length) return nBad(extra.length ? extra.map(almName).join(" and ") + (extra.length > 1 ? " are" : " is") + " not one of the three testers." + (extra.includes("treasury") ? " The Treasury group holds five people." : "") : gone.map(almName).join(" and ") + (gone.length > 1 ? " are" : " is") + " missing from the test.", "Add Corwen, Wren and Pell only. Nothing changed.", "x_who"), true;
+      kSave(() => { K.conn = { staged: true, aud: F.aud.slice() }; K.pane = null; K.panel = null; K.ctab = "conn"; nLog("info", "Rate Book is connected and staged for Corwen, Wren and Pell. Copilot starts to read the site."); kLater(K, () => { K.t1 = true; nLog("say", CAST.corwen[0] + ": Wren already asks Copilot about the silver rate. Before we open it to all: once it is live, who will see the Rate Book's answers?"); }, 1200); });
+      return true;
+    }
+    return false;
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -3636,6 +3761,7 @@ document.addEventListener("input", e => {
   if (t.id === "kwhere") { K.wq = t.value; return; }
   if (t.id === "kraq") { K.aq = t.value; K.asel = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kraq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kwsq" && K.wz) { K.wz.q = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kwsq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "kxgq") { K.gq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kxgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kpkq") { K.pkq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kpkq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kname" && K.ed) { K.ed.name = t.value; return; }
   if (t.id === "kfil" || t.id === "kexs") { if (t.id === "kfil") K.fq = t.value; else K.ed.q = t.value; const id = t.id, pos = t.selectionStart; nGlass(); const n = $("#" + id); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
@@ -3992,7 +4118,7 @@ document.addEventListener("keydown", e => {
   if (CB.id === "ledger" && C.launcher) { C.launcher = false; return renderGlass(); }
   if (CB.id !== "ledger" && K && K.id === CB.id && K.launcher) { K.launcher = false; return nGlass(); }
 });
-const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq"];
+const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq"];
 document.addEventListener("keydown", e => {
   const el = e.target; if (!TYPE_IDS.includes(el.id)) return;
   if ((e.key.length === 1 && !e.ctrlKey && !e.metaKey) || e.key === "Backspace" || e.key === "Enter") snd("key");

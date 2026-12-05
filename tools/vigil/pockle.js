@@ -103,8 +103,10 @@ const PSK = { noconn: "connect", connect: "connect", tconn: "connect", site: "si
 
 const sample = { "vigil.v1": JSON.stringify({ lit: [], seen: [], sl: 40, read: ["tenant0", "tenant1"], miss: [{ id: "typed:{\"g\":\"tenant\",\"l\":2}", kind: "typed", g: "tenant", t: TYPED.tenant[2].q, ref: { g: "tenant", l: 2 }, at: 1, st: 0, due: 1 }], skin: "paper" }) };
 const NOU = (k, v) => v && typeof v === "object" && !Array.isArray(v) && "q" in v && "why" in v && (!v.u || v.u === "oops") && Object.keys(v).every(x => ["u", "q", "o", "a", "why"].includes(x)) ? [v.q, v.o, v.a, v.why] : k === "u" && v === "oops" ? undefined : v;
+const PK = j => { if (j.includes("~")) throw new Error("~ is reserved in the Pockle bank"); return j.replace(/Microsoft 365 admin center/g, "~M").replace(/Microsoft Entra/g, "~E"); };
 const bank = `(() => {
-const O = ${JSON.stringify(OOPS, NOU)}, K = ${JSON.stringify(PSK)}, X = ${JSON.stringify(CASEC, NOU)}, CARDS = ${JSON.stringify(cards)};
+const W = { M: "Microsoft 365 admin center", E: "Microsoft Entra" }, T = v => typeof v === "string" ? v.replace(/~([ME])/g, (_, k) => W[k]) : Array.isArray(v) ? v.map(T) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, T(x)])) : v;
+const O = T(${PK(JSON.stringify(OOPS, NOU))}), K = ${JSON.stringify(PSK)}, X = T(${PK(JSON.stringify(CASEC, NOU))}), CARDS = T(${PK(JSON.stringify(cards))});
 const card = v => typeof v === "number" ? CARDS[v] : v;
 POCKET.register({
   id: "vigil",
