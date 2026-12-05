@@ -1,13 +1,13 @@
-const CACHE = "workshop-v163";
+const CACHE = "workshop-v164";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./css/launcher.css?v=16",
+  "./css/launcher.css?v=17",
   "./js/traffic.config.js?v=1",
   "./js/track.js?v=1",
   "./js/sync.js?v=3",
   "./js/labs.config.js?v=30",
-  "./js/launcher.js?v=23",
+  "./js/launcher.js?v=24",
   "./js/station.js?v=8",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
