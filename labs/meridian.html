@@ -878,7 +878,7 @@ function winExec(n,a,first,data,type,c,w,nl){
   if(!/^(automatic|manual|disabled|automaticdelayedstart)$/i.test(st))return{ret:{err:"Set-Service: Cannot bind parameter 'StartupType'. Valid values: Automatic, AutomaticDelayedStart, Manual, Disabled."}};
   
   const norm={automatic:'Automatic',manual:'Manual',disabled:'Disabled',automaticdelayedstart:'AutomaticDelayedStart'}[st.toLowerCase()];
-  r.items.forEach(k=>{W.svcs[k].start=norm;winEv(w,h,'System',7040,'Information','Service Control Manager',`The start type of the ${W.svcs[k].display} service was changed to ${norm}.`)});
+  const ST={Automatic:'auto start',AutomaticDelayedStart:'auto start',Manual:'demand start',Disabled:'disabled'};r.items.forEach(k=>{const old=W.svcs[k].start;W.svcs[k].start=norm;if(ST[old]!==ST[norm])winEv(w,h,'System',7040,'Information','Service Control Manager',`The start type of the ${W.svcs[k].display} service was changed from ${ST[old]||'demand start'} to ${ST[norm]}.`)});
   return{ret:{out:'',ev:{k:'winstart',host:h,svcs:r.items,start:norm}}};
  }
  if(n==='Get-WinEvent'){
