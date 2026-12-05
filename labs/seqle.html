@@ -892,12 +892,12 @@ const NPC=(()=>{
   Subqueries:['A subquery that returns several rows where one is expected: SQLite takes the first, other databases refuse.','Run the inner query alone first. See what list it makes.'],
   'Changing data':['On a real database a wrong UPDATE is live at once. Run it as a SELECT first.','Write the WHERE before the SET. Professionals do.'],
   streak:{3:'Three clean in a row. The stoves are warm now.',5:'Five in a row. The night shift is watching you.',8:'Eight in a row. Bix polishes a glass just for you.',12:'Twelve. The regulars have started to whisper your name.'},
-  idle:['The soup is still warm. Take your time.','Bix wipes the same glass for the third time.','The air recyclers hum. Somewhere a fork drops.','Stuck? The Lesson button sits right above the question.','A ship docks outside. Its lights sweep across the tables.'],
+  idle:['The soup is still warm. Take your time.','Bix wipes the same glass for the third time.','The air recyclers hum. Somewhere a fork drops.','Stuck? The Lesson button sits right above the question.','A ship docks outside. Its lights sweep across the tables.','Pipwen hums while she chops. Same three notes, every night.','A regular orders the usual without looking up. Bix already knows.'],
   served:['Plate up. Another station glows again.','The dining room is a little brighter now.','Bell rings. Service!']
  };
  const DAY=[[5,'Morning, chef. The prep crew is still yawning.'],[12,'Afternoon, chef. The lunch plates are drying.'],[18,'Evening, chef. The candles are lit for service.'],[23,'Night shift, chef. Only the regulars and the stars are out.']];
  const tod=()=>{const h=new Date().getHours();return DAY[h<5||h>=23?3:h<12?0:h<18?1:2][1]};
- let last=0,lastLine='',hideT,streak=0;
+ let last=0,lastLine='',hideT,streak=0;const H={};
  const pick=a=>{let x=a[Math.floor(Math.random()*a.length)];if(a.length>1&&x===lastLine)x=a[(a.indexOf(x)+1)%a.length];lastLine=x;return x};
  function show(text,mood){
   comms(text,mood);
@@ -924,9 +924,13 @@ const NPC=(()=>{
    streak=0;const cat=RULES[d.r]&&RULES[d.r].cat;say(pick(L[cat]&&Math.random()<.7?L[cat]:L.wrong),'think',true);
   },
   served(m){say(m||pick(L.served),'happy',true)},
-  noWhere(v,live){say(live?v+' with no WHERE: every row in the table changed. Here the larder resets each run. A real database keeps the damage.':v+' with no WHERE hits every row. On a real database there is no undo.','stern',true)},
+  noWhere(v,live){const tale=v==='DELETE'?['The bistro on Deck 2 ran DELETE with no WHERE. They took orders on paper for a week.','A DELETE with no WHERE empties the whole table. The backup was six hours old that night.']:['An UPDATE with no WHERE once set every price on Deck 2 to 4.50. Busy evening, short-lived joy.','UPDATE with no WHERE rewrites every row. Nobody can tell which values were right before.'];say((live?v+' with no WHERE: every row in the table changed. Here the larder resets each run. ':v+' with no WHERE hits every row. ')+pick(tale),'stern',true)},
+  habit(code){const q=stripSql(code).replace(/'(?:[^']|'')*'/g,"''"),parts=q.split(';').map(x=>x.trim()).filter(Boolean);
+   if(!H.b&&/^\s*(begin|begin transaction)\b/i.test(parts[0]||'')&&parts.some(x=>/^(update|delete)\b/i.test(x))){H.b=1;say('BEGIN first. If the change looks wrong, ROLLBACK and nobody ever knows.','happy',true);return}
+   if(H.s)return;const w=x=>(x.match(/\bwhere\b([\s\S]*)$/i)||['',''])[1].replace(/\s+/g,' ').trim().toLowerCase();
+   for(let i=1;i<parts.length;i++){if(/^(update|delete)\b/i.test(parts[i])&&w(parts[i])&&parts.slice(0,i).some(x=>/^select\b/i.test(x)&&w(x)===w(parts[i]))){H.s=1;say('You ran the WHERE as a SELECT first. That habit has saved more tables than any backup.','happy',true);return}}},
   ambient(){
-   const el=$('hcap');if(!el)return;const lines=['Deck 3 dims its lights for the night cycle.','A ship drifts past the window, slow and silver.','The espresso machine hisses behind the bar.','Table 6 laughs at something the chef said.','Steam rolls off a fresh bowl of Nebula Soup.','The candle on table 2 leans toward the vent.','Rain of micrometeors ticks softly on the dome.'];
+   const el=$('hcap');if(!el)return;const lines=['Deck 3 dims its lights for the night cycle.','A ship drifts past the window, slow and silver.','The espresso machine hisses behind the bar.','Table 6 laughs at something the chef said.','Steam rolls off a fresh bowl of Nebula Soup.','The candle on table 2 leans toward the vent.','Rain of micrometeors ticks softly on the dome.','A cargo drone hums past with tomorrow\'s vegetables.','Someone at the bar argues about JOINs. Bix pretends not to listen.'];
    let i=Math.floor(Math.random()*lines.length);const set=()=>{el.textContent=lines[i++%lines.length]};set();
    setInterval(()=>{if(document.hidden||S.stage!=='dining')return;el.classList.add('fade');setTimeout(()=>{set();el.classList.remove('fade')},650)},24000);
   }
@@ -1243,7 +1247,7 @@ function runNow(){
  drawOut();const st=drawSteps();
  const e=parseErr(r.err,code);
  if(e){sc.className='er';sc.textContent=(e.line?'Line '+e.line+': ':'')+e.msg;comms(e.why||e.msg,'worry');return}
- const nw=noWhere(code,true);if(nw&&nw!==lastNoWhere)NPC.noWhere(nw,true);lastNoWhere=nw;
+ const nw=noWhere(code,true);if(nw&&nw!==lastNoWhere)NPC.noWhere(nw,true);else if(!nw)NPC.habit(code);lastNoWhere=nw;
  const all=st.every(Boolean)&&sameRes(r.res,expFor(t),isOrdered(t.solution));
  sc.className=all?'ok':'';sc.textContent=all?'Ticket matches. Served.':(r.res?r.res.rows.length+' rows · ':'')+st.filter(Boolean).length+' of '+st.length+' steps done';
  if(all)docked();

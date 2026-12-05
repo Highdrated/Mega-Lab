@@ -1743,7 +1743,7 @@ function run(raw){
       const nc=addCommit(text.slice(0,14),tip.type,tip.parents.slice(1)); nc.msg=text; nc.t=Date.now();
       S.commitFiles[nc.id]=content; S.snapshots[S.head]=content; unstageAll();
       w('['+esc(S.head)+' '+nc.id+'] '+esc(text),'ok');
-      w('the last commit was replaced: same parent, new id','dim');
+      w('the last commit was replaced by a new one on the same parent','dim');
       if(was) NPCG.amendPushed=true;
       return after(c);
     }
@@ -2040,6 +2040,7 @@ function run(raw){
     }
     const stagedOnly=files.filter(f=>g.st.some(x=>x[0]===f)&&!g.un.some(x=>x[0]===f));
     if(stagedOnly.length===files.length&&stagedOnly.length){ w('nothing changed: git restore copies the STAGED version back, and your edit is staged','warn'); w('unstage first with <b>git restore --staged '+esc(files[0])+'</b> or <b>git reset</b>, then restore','dim'); return; }
+    if(!files.some(f=>g.now[f]!==g.ix[f])) return after('git restore '+files.join(' '));
     files.forEach(f=>{ rn.children[f]={type:'file',content:g.ix[f]}; });
     S.flags.restored=true;
     w('restored '+files.map(esc).join(', ')+' to '+(S.staged?'its staged':'its last committed')+' state','ok');

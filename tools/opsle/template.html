@@ -84,6 +84,10 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .shead span { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
 .needs { display: grid; gap: 4px; margin-top: 8px; }
+.first { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 13px; padding: 13px 14px; margin: 0 0 14px; }
+.first h3 { margin: 0 0 4px; font-size: 15px; }
+.first p { margin: 0; font-size: 13px; color: var(--muted); }
+.first .need span:last-child { color: var(--good); }
 .need { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-family: var(--mono); padding: 6px 9px; border-radius: 8px; background: var(--panel2); text-decoration: none; color: var(--text); }
 .need span:last-child { color: var(--bad); white-space: nowrap; }
 .need.ok span:last-child { color: var(--good); }
@@ -127,6 +131,7 @@ html.hid * { animation-play-state: paused !important; }
 
   <section class="screen on" id="home">
     <div class="welcome"><img src="img/junie/junie-wrench.webp" alt=""><div>Small real jobs that chain your labs together. Each stage opens when you have finished the lessons it needs. You do the work on your <b>Mac</b>; Opsle keeps the plan and the checklist.</div><p class="jsay" id="jsay"></p></div>
+    <div class="first" id="first" hidden></div>
     <div class="sect"><span>Missions</span><span id="count"></span></div>
     <div class="list" id="list"></div>
     <div class="links">
@@ -163,14 +168,19 @@ try { const r = lsGet(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2000); }
 const JL = {
-  first: ["Hi, I'm Junie. Each mission opens once you finish its lab lessons. Tap one to see what it needs."],
+  first: ["Hi, I'm Junie. Missions open once you finish their lab lessons. The green card shows where to start."],
   back: ["Welcome back. Your checklists are where you left them.", "Back again. The tickets did not solve themselves."],
   morning: ["Morning. Coffee first, then a mission.", "Early shift. Good time for a clean stage."],
   late: ["Late shift. Finish one stage, then log off.", "It is late. Commit your work before you stop."],
   locked: ["That stage needs its lessons first. Learn it, then build it.", "Locked for now. The lab lessons above open it."],
   open: ["Read the whole stage before you type anything.", "Tick a step only after you did it on your Mac.", "Keep a terminal and VS Code side by side."],
   done: ["Stage done. Did your output match the box? Real ops always check.", "Nice. Check the result, then move on. That is the habit.", "Stage closed. Somebody at Ashvale just got their answer."],
-  mission: ["Mission complete. That is a real tool you built, not a quiz.", "All stages done. Put that in your notes for an interview."]
+  mission: ["Mission complete. That is a real tool you built, not a quiz.", "All stages done. Put that in your notes for an interview."],
+  fast: ["That was quick ticking. Did each step really run on your Mac? The checklist only helps if it's true.", "Ticks are promises to yourself. Run it, see the output, then tick."],
+  "ticket-triage": ["Bryndel will read that over coffee and finally know which site to visit first.", "Bryndel says thanks. He stopped counting tickets by hand."],
+  "site-status": ["Nyxa put the board on the big screen in the NOC. Green looks good up there.", "Nyxa noticed. A board that tells the truth saves her a dozen calls."],
+  "onboarding-intake": ["HR stopped emailing spreadsheets. That alone is worth the branch and the tests.", "Clean data in, clean accounts out. The new starters will never know."],
+  "ops-portal": ["The portal answers /health. Check it after every deploy, every time.", "A container, a health route, a remote. That is how small apps ship for real."]
 };
 let jLast = "";
 const jl = k => { const a = JL[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === jLast); jLast = x; return x; };
@@ -228,6 +238,17 @@ function paintHome() {
     return '<button class="mis ' + (st === "locked" ? "locked" : "") + '" data-i="' + i + '"><img class="mban" src="img/opsle/mission-' + esc(m.id) + '.webp" alt="" onerror="this.remove()"><div class="h"><strong>' + esc(m.title) + '</strong><span class="st ' + (st === "done" ? "done" : st === "ready" ? "go" : "") + '">' + lbl + " · " + n + "/" + m.stages.length + "</span></div><p>" + inl(m.story) + "</p>" + chainHtml(m) + "</button>";
   }).join("");
   $("list").querySelectorAll(".mis").forEach(b => b.onclick = () => openMission(+b.dataset.i));
+  paintFirst(ready);
+}
+function paintFirst(ready) {
+  const box = $("first");
+  if (ready || MISSIONS.some(m => m.stages.some((_, i) => S.stages[skey(m, i)]))) { box.hidden = true; return; }
+  let best = null;
+  MISSIONS.forEach(m => { const miss = m.stages[0].needs.filter(n => !needMet(n)); if (!best || miss.length < best.miss.length) best = { m, miss }; });
+  if (!best || !best.miss.length) { box.hidden = true; return; }
+  const links = best.miss.map(n => { const b = BANK[n.lab]; return '<a class="need" href="' + esc(b ? b.href : "#") + '"><span>' + esc(labName(n.lab)) + " · " + esc(unitName(n.lab, n.unit)) + "</span><span>open lesson</span></a>"; }).join("");
+  box.innerHTML = "<h3>Your first step</h3><p>" + esc(best.m.title) + " is closest. Finish " + (best.miss.length === 1 ? "this lesson" : "these " + best.miss.length + " lessons") + ", then come back. Its first stage opens by itself.</p><div class=\"needs\">" + links + "</div>";
+  box.hidden = false;
 }
 
 let CUR = null, OPEN = -1;
@@ -237,6 +258,12 @@ function openMission(i) {
   const first = m.stages.findIndex((_, j) => stageState(m, j) !== "done");
   OPEN = first;
   show("mission"); paintMission();
+}
+const TICK = { at: [], warned: 0 };
+function tickPace(on) {
+  if (!on) return;
+  const now = Date.now(); TICK.at = TICK.at.filter(x => now - x < 6000); TICK.at.push(now);
+  if (TICK.at.length >= 3 && now - TICK.warned > 120000) { TICK.warned = now; TICK.at = []; junie(jl("fast")); }
 }
 function paintMission() {
   scan(); rail();
@@ -263,14 +290,14 @@ function paintMission() {
   $("stages").querySelectorAll(".stage").forEach(el => {
     const i = +el.dataset.i, k = skey(m, i), s = m.stages[i];
     el.querySelector(".shead").onclick = () => { OPEN = OPEN === i ? -1 : i; paintMission(); };
-    el.querySelectorAll(".mstep").forEach(b => b.onclick = () => { if (stageState(m, i) !== "ready") return; const t = S.ticks[k] = S.ticks[k] || []; t[+b.dataset.j] = !t[+b.dataset.j]; save(); paintMission(); });
+    el.querySelectorAll(".mstep").forEach(b => b.onclick = () => { if (stageState(m, i) !== "ready") return; const t = S.ticks[k] = S.ticks[k] || []; t[+b.dataset.j] = !t[+b.dataset.j]; save(); tickPace(t[+b.dataset.j]); paintMission(); });
     el.querySelectorAll(".mhint").forEach(h => h.querySelector("button").onclick = () => { h.innerHTML = inl(s.hints[+h.dataset.h]); });
     const d = el.querySelector(".sdone");
     if (d) d.onclick = () => {
       S.stages[k] = true; S.xp += 60;
       let msg = "Stage done. +60 xp";
       if (missionState(m) === "done" && !S.done[m.id]) { S.done[m.id] = true; S.xp += 100; msg = "Mission complete. +160 xp"; }
-      save(); toast(msg); setTimeout(() => junie(jl(/^Mission/.test(msg) ? "mission" : "done")), 2300); OPEN = i + 1 < m.stages.length ? i + 1 : -1; paintMission();
+      save(); toast(msg); setTimeout(() => junie(jl(/^Mission/.test(msg) ? "mission" : JL[m.id] && Math.random() < 0.6 ? m.id : "done")), 2300); OPEN = i + 1 < m.stages.length ? i + 1 : -1; paintMission();
     };
   });
 }

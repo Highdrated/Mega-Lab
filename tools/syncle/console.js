@@ -188,6 +188,7 @@ function submitLine() {
   const tin = $("tin"); tin.classList.remove("sent"); void tin.offsetWidth; tin.classList.add("sent");
   const res = exec(src);
   scrollCon();
+  crewHabit(src, res);
   if (R.gate) { R.gateHist.push(src); checkGate(res); }
   else if (R.phase === "recall") checkRecall(res);
   else if (R.phase === "practice") checkPractice(res);

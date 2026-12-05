@@ -706,6 +706,51 @@ function jwPractice(ok) {
   const n = R.pstreak;
   return n === 3 || n === 5 || n === 10 ? jwPick("streak" + n) : jwPick("ok");
 }
+const CREW = { at: 0, said: [], chatAt: Date.now() };
+const CREW_HABITS = [
+  [/^(?!.*-WhatIf)(?=.*(\||foreach|ForEach-Object|%\s*\{)).*\b(Update|Remove|Set|Revoke|New)-Mg\w+/i, "Lorcan", "A bulk change without -WhatIf. Last spring a script like that touched 400 accounts before anyone looked.", true],
+  [/-Confirm:\$false/i, "Lorcan", "-Confirm:$false removes the last question. Keep it for scripts you already tested with -WhatIf.", true],
+  [/Connect-MgGraph\b.*Directory\.ReadWrite\.All/i, "Lorcan", "Directory.ReadWrite.All is the master key. Ask for the narrowest scope that does the job.", true],
+  [/Set-ExecutionPolicy\b.*\b(Unrestricted|Bypass)\b/i, "Lorcan", "Unrestricted runs any script, signed or not. RemoteSigned is enough on a Mac.", true],
+  [/ConvertTo-SecureString\b.*-AsPlainText/i, "Lorcan", "That password now sits in your history file in plain text. Use Read-Host -AsSecureString.", true],
+  [/^Remove-MgUser\b(?!.*-WhatIf)/i, "Elowen", "Deleted users wait 30 days in the recycle bin. Still, check the name twice. The angry call comes to me.", true],
+  [/-WhatIf\b/i, "Lorcan", "-WhatIf first. That dry run is why my phone stays quiet at night.", false],
+  [/Connect-MgGraph\b(?!.*ReadWrite).*-Scopes\b/i, "Lorcan", "Read-only scopes for looking. Least privilege, and the auditors smile.", false],
+  [/^Revoke-MgUserSignInSession\b/i, "Lorcan", "Block, then revoke. Without the revoke, open sessions keep working for a while.", false],
+  [/^Disconnect-(MgGraph|ExchangeOnline)\b/i, "Elowen", "Signed out at the end. Tidy desk, tidy token.", false],
+  [/\(Get-MgUser\b.*-All\b.*\)\.Count/i, "Elowen", "Counted with -All. HR's numbers and ours finally match.", false],
+  [/^Get-MgContext\b/i, "Lorcan", "Checking who you are signed in as before changing things. Good reflex.", false]
+];
+const CREW_CHAT = [
+  ["Elowen", "Printer on floor three is jammed again. Not your ticket, just venting."],
+  ["Lorcan", "MFA prompts are spiking this morning. Probably the new phones."],
+  ["Elowen", "Someone named a group 'test test final'. We will find them."],
+  ["Lorcan", "Reminder: Friday changes need a rollback plan. Or a very good reason."],
+  ["Elowen", "Coffee machine rebooted itself. Unlike our users."],
+  ["Lorcan", "Audit log export is running. If Graph feels slow, that's me."],
+  ["Elowen", "New starters on Monday. Three accounts, three laptops, one very long morning."]
+];
+function crewSay(who, line, warn) {
+  const box = $("crew"), msg = $("crewMsg"); if (!box || !msg) return;
+  CREW.at = Date.now();
+  msg.classList.add("fade");
+  setTimeout(() => { msg.innerHTML = "<b>" + esc(who) + "</b>" + esc(line); box.classList.toggle("warn", !!warn); msg.classList.remove("fade"); }, 260);
+}
+function crewHabit(src, res) {
+  const t = String(src || "").trim(); if (!t) return;
+  for (const [re, who, line, warn] of CREW_HABITS) {
+    if (!re.test(t)) continue;
+    if (!warn && res && res.error) return;
+    if (!warn && CREW.said.indexOf(line) >= 0) return;
+    if (!warn && Date.now() - CREW.at < 15000) return;
+    CREW.said.push(line); crewSay(who, line, warn); return;
+  }
+}
+setInterval(() => {
+  if (document.hidden || R.view === "corridor") return;
+  const now = Date.now();
+  if (now - JW.key > 45000 && now - CREW.at > 300000 && now - CREW.chatAt > 300000) { CREW.chatAt = now; const c = CREW_CHAT[Math.floor(Math.random() * CREW_CHAT.length)]; crewSay(c[0], c[1], false); }
+}, 30000);
 setInterval(() => {
   if (document.hidden || R.view !== "corridor") return;
   const now = Date.now();
