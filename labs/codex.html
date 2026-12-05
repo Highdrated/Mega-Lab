@@ -1092,7 +1092,6 @@ groups:[
  {r:"r64", w:"Target 31 · Spell VI · the star log", c:"JSON.stringify(list) · JSON.parse(text) || []", d:"Storing lists: JSON.stringify and parse", n:"localStorage only stores text. JSON.stringify turns an array into text, JSON.parse turns it back. || [] gives an empty list when nothing was saved yet. Learned in Target 31: Spell VI: the star log.", x:"<p id=\"o\"></p>\n<script>\n  const text = JSON.stringify([\"Comet\", \"Owl\"]);\n  const back = JSON.parse(text);\n  document.querySelector(\"#o\").textContent = back.length + \" notes: \" + text;\n<\/script>"}
 ]}
 ]});
-/*PASSLE-RULEBOOK-START*/
 DATA.push({
 id:"passle", sigil:"PS", name:"Passle rulebook", sub:"Rules from Passle School", color:"#9c6b1f",
 blurb:"Every rule you learn in Passle School lands here, sorted by category. Locked entries open up as you learn them.",
@@ -1237,7 +1236,6 @@ groups:[
  {"r":"pz86","w":"Special XXX · Opening hours","c":"new DateInterval('P1D') · new DatePeriod($start, $interval, 6) · foreach ($period as $day) · ->setTime(0, 0)","d":"DatePeriod and DateInterval","n":"DateInterval describes a length: P1D one day, PT2H two hours, P1M one month (P = period, T before time parts). DatePeriod repeats an interval from a start date; foreach gives each date. A number as the third argument counts repeats after the start, so 6 gives 7 dates. Learned in Special XXX · Opening hours.","x":"<?php\n\ndeclare(strict_types=1);\n\n$start = new DateTimeImmutable('2026-10-26');\nforeach (new DatePeriod($start, new DateInterval('P1D'), 3) as $day) {\n    echo $day->format('D j M') . PHP_EOL;\n}"}
 ]}
 ]});
-/*PASSLE-RULEBOOK-END*/
 const LAB_LINKS = {
   junos: { label: "Junle", href: "junle.html" },
   python: { label: "Pyle", href: "pyle.html" },
@@ -2351,6 +2349,8 @@ DATA.forEach(vol => {
   });
 });
 
+const SPELL = [[/licenc/g, "licens"], [/(colo|behavio|favo|hono|labo|neighbo|flavo|armo)ur/g, "$1r"], [/centre/g, "center"], [/(catalo|dialo|analo)gue/g, "$1g"], [/defenc/g, "defens"], [/offenc/g, "offens"], [/programme/g, "program"], [/grey/g, "gray"], [/enrolment/g, "enrollment"], [/enrol(?!l)/g, "enroll"], [/cancell/g, "cancel"], [/travell/g, "travel"], [/modell/g, "model"], [/labell/g, "label"], [/analys/g, "analyz"], [/isation/g, "ization"], [/(authori|organi|recogni|customi|synchroni|prioriti|initiali|minimi|maximi|optimi|standardi|normali|saniti|seriali|utili|categori|summari|visuali|reali|apologi|finali|memori|capitali|emphasi)s/g, "$1z"]];
+const spell = s => SPELL.reduce((t, [re, to]) => t.replace(re, to), s.toLowerCase());
 const FLAT = [];
 DATA.forEach(vol => {
   vol.groups.forEach(g => {
@@ -2358,7 +2358,7 @@ DATA.forEach(vol => {
       FLAT.push({
         key: vol.id + "::" + g.t + "::" + entry.c,
         vol: vol, group: g.t, entry: entry,
-        hay: (entry.c + " " + entry.d + " " + (entry.n || "") + " " + g.t + " " + vol.name).toLowerCase()
+        hay: spell(entry.c + " " + entry.d + " " + (entry.n || "") + " " + g.t + " " + vol.name)
       });
     });
   });
@@ -2370,7 +2370,7 @@ GLOSSARY.forEach(item => {
     key: "glossary::" + item.vol + "::" + item.c,
     vol: vol, group: "Glossary", glossary: true,
     entry: { c: item.c, d: item.d, n: item.n },
-    hay: (item.c + " " + item.d + " " + item.n + " glossary " + vol.name).toLowerCase()
+    hay: spell(item.c + " " + item.d + " " + item.n + " glossary " + vol.name)
   });
 });
 
@@ -2695,11 +2695,11 @@ function renderGlossary(){
 }
 
 function renderSearch(q){
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = spell(q).split(/\s+/).filter(Boolean);
   const hits = FLAT.filter(i => terms.every(t => i.hay.indexOf(t) !== -1));
   hits.sort((a, b) => {
-    const sa = a.entry.c.toLowerCase().indexOf(terms[0]) !== -1 ? 0 : 1;
-    const sb = b.entry.c.toLowerCase().indexOf(terms[0]) !== -1 ? 0 : 1;
+    const sa = spell(a.entry.c).indexOf(terms[0]) !== -1 ? 0 : 1;
+    const sb = spell(b.entry.c).indexOf(terms[0]) !== -1 ? 0 : 1;
     return sa - sb;
   });
   pageEl.style.setProperty("--vc", "var(--accent)");

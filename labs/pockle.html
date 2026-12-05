@@ -228,6 +228,23 @@ body.ext .pane.on { display: block; }
 .day .cnt { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .day .cnt.due { color: var(--warn); font-weight: 600; }
 .empty img { width: 96px; height: 96px; object-fit: contain; }
+.welcome { position: relative; overflow: hidden; }
+.welcome > * { position: relative; }
+.welcome::before { content: ""; position: absolute; top: -40%; bottom: -40%; left: -35%; width: 45%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 15%, transparent), transparent); animation: lairglow 16s ease-in-out infinite alternate; pointer-events: none; }
+.welcome .junie { animation: breathe 5.5s ease-in-out infinite; }
+.welcome .junie.sleep { animation-duration: 9s; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04) translateY(-1px); } }
+@keyframes lairglow { from { transform: translateX(0); } to { transform: translateX(300%); } }
+.say { grid-column: 1 / -1; margin: 0; padding-top: 7px; border-top: 1px dashed var(--line); font-family: var(--serif); font-size: 14px; line-height: 1.45; color: var(--text); }
+.say b { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+.say:empty { display: none; }
+.fb .say { margin-top: 8px; border-top: 0; padding-top: 0; font-size: 13.5px; }
+.result .say { margin-top: 10px; border-top: 0; text-align: center; color: var(--muted); }
+html.hid .welcome::before, html.hid .welcome .junie { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .welcome::before { display: none; }
+  .welcome .junie, .fbrow img.good { animation: none; }
+}
 </style>
 </head>
 <body>
@@ -241,7 +258,7 @@ body.ext .pane.on { display: block; }
   <div class="rail"><span id="rank">Cadet</span><div class="bar"><i id="xpbar"></i></div><span><b id="xp">0</b> xp · <b id="streak">0</b>d</span></div>
 
   <section class="screen on" id="home">
-    <div class="welcome"><img class="junie" id="welcomeImg" src="img/pockle/dragon-night.webp" alt=""><div id="welcomeTxt"></div></div>
+    <div class="welcome"><img class="junie" id="welcomeImg" src="img/pockle/dragon-night.webp" alt=""><div id="welcomeTxt"></div><p class="say" id="say" aria-live="polite"></p></div>
     <div class="bring" id="bring" hidden>
       <p><b>Your lab progress lives on the device where you studied.</b> Pick one:</p>
       <div class="bacts"><button class="chipbtn on" id="tryAllBtn">Open every lab</button><button class="chipbtn" id="howBring">Bring my progress</button></div>
@@ -291,6 +308,7 @@ body.ext .pane.on { display: block; }
         <div><b id="resStreak">0</b><span>day streak</span></div>
       </div>
       <div class="msg" id="resMsg"></div>
+      <p class="say" id="resSay"></p>
       <div class="actions">
         <button class="btn main" id="againBtn">Again</button>
         <button class="btn" id="homeBtn">Home</button>
@@ -2013,6 +2031,38 @@ POCKET.register({
 
 </script>
 <script>
+POCKET.register({
+  id: "pyle-car",
+  name: "Lounge car",
+  topic: "Python",
+  href: "pyle-car/index.html",
+  keys: ["lounge-car-visits"],
+  units: [
+    { id: "bill", title: "Table 3: names, sums and errors" }
+  ],
+  done: function (get) {
+    try { return Number(get("lounge-car-visits")) >= 1 ? ["bill"] : []; } catch (e) { return []; }
+  },
+  sample: { "lounge-car-visits": "2" },
+  sampleDone: ["bill"],
+  cards: [
+    { u: "bill", q: "What does this print?", code: "drinks = 3\nprice = 4\nprint(drinks * price)", o: ["12", "drinks * price", "7"], a: 0, why: "print() shows the result, not the sum you typed. 3 times 4 is 12." },
+    { u: "bill", q: "What does this print?", code: "print(8 / 2)", o: ["4", "4.0", "8 / 2"], a: 1, why: "A single / always gives a float, even when it divides evenly." },
+    { u: "bill", q: "What does this print?", code: "print(9 // 2)", o: ["4.5", "5", "4"], a: 2, why: "// divides and drops the part after the point. It does not round up." },
+    { u: "bill", q: "What happens?", code: "print(\"Total: \" + 12)", o: ["Total: 12", "TypeError (crash)", "SyntaxError (crash)"], a: 1, why: "Plus joins two strings only. Text plus a number raises TypeError. An f-string mixes both." },
+    { u: "bill", q: "What does this print?", code: "print(2 + 3 * 4)", o: ["14", "20", "24"], a: 0, why: "Times goes before plus: 3 * 4 is 12, then 2 more. Brackets would change that." },
+    { u: "bill", q: "Which line is a valid name for the bill?", o: ["3drinks = 14", "total_bill = 14", "total bill = 14"], a: 1, why: "Lower case, words joined by underscores. A name cannot start with a digit or hold a space." },
+    { u: "bill", q: "What happens?", code: "Total = 14\nprint(total)", o: ["14", "NameError (crash)", "Total"], a: 1, why: "Capitals count. Total and total are two names, and total was never made." },
+    { u: "bill", q: "What does this print?", code: "tip = 2\ntip = 5\nprint(tip)", o: ["2", "7", "5"], a: 2, why: "Read = as now holds. The second line replaces the 2, so tip holds 5." },
+    { u: "bill", q: "What happens?", code: "print(10 / 0)", o: ["0", "10", "ZeroDivisionError (crash)"], a: 2, why: "No number can be divided by zero. Python stops instead of guessing." },
+    { u: "bill", q: "A traceback fills the terminal. Which line do you read first?", o: ["The first one", "The last one", "The longest one"], a: 1, why: "The last line names the error and why. Then find the line number just above it." },
+    { u: "bill", q: "You edit order.py but do not save. Then you run python order.py. What runs?", o: ["The old file on disk", "The new code on screen", "Nothing, it refuses"], a: 0, why: "python reads the file from disk. Save with Ctrl S first, then run." },
+    { u: "bill", q: "The bill is 12. Why store price and drinks instead of writing print(12)?", o: ["print(12) is not valid Python", "A new price then fixes the bill by itself", "Stored names make Python run faster"], a: 1, why: "A typed answer hides how you got it. With stored names, change one price and the sum follows." }
+  ]
+});
+
+</script>
+<script>
 
 POCKET.register({
   id: "passle",
@@ -3655,7 +3705,7 @@ const TNAME = { fill: "fill the gap", build: "build it", order: "put in order", 
 function slowFor(c) { return SLOW_BY[c.t] || SLOW; }
 const DRAGON_OF = {
   "junos-oops": "night", "junle": "night", "junos-lab": "night", "subnle-pocket": "night", "shelle": "night", "git-lab": "night",
-  "pyle": "jade", "pyle-pocket": "jade", "sleeple": "jade", "modle": "jade",
+  "pyle": "jade", "pyle-pocket": "jade", "sleeple": "jade", "pyle-car": "jade", "modle": "jade",
   "passle": "ember", "seqle": "ember",
   "hexle": "pearl", "webble": "pearl", "spelle": "pearl", "rebble": "pearl"
 };
@@ -3676,6 +3726,53 @@ function today() { const d = new Date(); return Math.floor((d - d.getTimezoneOff
 
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 function getter(k) { const v = lsGet(k); if (v == null) return null; try { return JSON.parse(v); } catch (e) { return v; } }
+
+const DNAME = { night: "Night", jade: "Jade", ember: "Ember", pearl: "Pearl" };
+const NPC = (() => {
+  let n = null; try { n = JSON.parse(lsGet("pockle.npc")); } catch (e) {}
+  n = n && typeof n === "object" ? n : {};
+  const now = Date.now(), o = { v: (n.v || 0) + 1, gap: n.last ? (now - n.last) / 864e5 : null };
+  lsSet("pockle.npc", JSON.stringify({ v: o.v, last: now }));
+  return o;
+})();
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const LINES = {
+  first: ["New face in the lair. Start with Today's reviews: three short warm-ups."],
+  morning: ["Early. The lair is quiet and the cards are fresh.", "Morning. Ten cards before the coffee goes cold?"],
+  day: ["Afternoon. A short run now keeps tonight free.", "Midday. Five minutes here beats an hour of rereading."],
+  evening: ["Evening. One mix, then the cards can rest too.", "The lamps are on. A calm run before dinner?"],
+  late: ["Late again. A few cards, then sleep. Tired answers stick badly.", "The lair lamps are low. Keep it short tonight."],
+  back: ["Back already. Short and often beats long and rare.", "Again? Good. Little and often is how it sticks."],
+  done: ["Today's reviews are done. Anything more is a bonus.", "Nothing is waiting today. Play if you like; it all counts."],
+  away: n => "You were away " + n + " days. Some cards slipped. Mistakes first?",
+  streak: n => n >= 7 ? n + " days running. That is how commands end up in your fingers." : n + " days in a row. The whole lair noticed.",
+  due: n => n + (n === 1 ? " card is" : " cards are") + " due. Left alone, they fade.",
+  miss: n => n + " misses wait under Mistakes. Fix them while they are fresh."
+};
+const RUN_LINES = { 3: "Three clean in a row. Keep that pace.", 6: "Six straight. This is what fluency feels like.", 10: "Ten in a row. You are answering, not guessing." };
+const MISS_LINES = {
+  night: ["Two misses. On a live system, this is where you stop and read twice.", "Slow down. A typo on a real box costs more than a miss here."],
+  jade: ["Two misses. Trace it line by line, the way Python does.", "Easy. Python reads top to bottom. Do the same."],
+  ember: ["Two misses. On a real database, this is when you test on a copy.", "Slow down. A rushed query in production has no undo."],
+  pearl: ["Two misses. Read it the way the browser does, top to bottom.", "Easy. In real work you would check it in the browser first."]
+};
+const sayHtml = (d, line) => line ? "<b>" + DNAME[d] + "</b> " + esc(line) : "";
+let homeSaid = null;
+function homeLine() {
+  if (homeSaid) return homeSaid;
+  const h = new Date().getHours(), tod = h < 5 || h >= 23 ? "late" : h < 12 ? "morning" : h < 18 ? "day" : "evening";
+  const due = dueCards(POOL).length, miss = missCards(POOL).length, streak = (S.last === today() || S.last === today() - 1) ? S.streak : 0;
+  const dl = dayLabs(), dayDone = dl.length && dl.every(l => S.day.done.includes(l.b.id));
+  if (!S.xp && NPC.v <= 1) return homeSaid = LINES.first[0];
+  if (NPC.gap != null && NPC.gap >= 3) { const g = Math.floor(NPC.gap); NPC.gap = null; return homeSaid = LINES.away(g); }
+  const c = [pick(LINES[tod])];
+  if (tod === "late") c.push(pick(LINES.late));
+  if (streak >= 3) c.push(LINES.streak(streak));
+  if (dayDone) c.push(pick(LINES.done)); else if (due) c.push(LINES.due(due));
+  if (miss >= 5) c.push(LINES.miss(miss));
+  if (NPC.gap != null && NPC.gap < 0.125 && NPC.v > 1) { c.push(pick(LINES.back)); NPC.gap = null; }
+  return homeSaid = pick(c);
+}
 
 const OPEN_LABS = ["junos-oops", "junle", "junos-lab"];
 let POOL = [], LABSTATE = [];
@@ -3791,9 +3888,12 @@ function paintHome() {
   $("allBtn").classList.toggle("on", !!S.all);
   if (!unlockedLabs.length) {
     $("welcomeImg").src = dragonImg("night"); $("welcomeImg").classList.add("sleep");
+    $("say").innerHTML = "";
     $("welcomeTxt").innerHTML = "Nothing to quiz yet. Finish a lesson in any lab and its cards show up here. On another device? Use <b>Send to phone</b> in the Workshop and scan the code.";
   } else {
-    $("welcomeImg").src = dragonImg(topDragon(dueCards(POOL).length ? dueCards(POOL) : POOL)); $("welcomeImg").classList.remove("sleep");
+    const wd = topDragon(dueCards(POOL).length ? dueCards(POOL) : POOL);
+    $("welcomeImg").src = dragonImg(wd); $("welcomeImg").classList.remove("sleep");
+    $("say").innerHTML = sayHtml(wd, homeLine());
     const openN = POOL.filter(c => OPEN_LABS.includes(c.lab)).length, doneN = POOL.length - openN;
     const doneLabs = unlockedLabs.filter(l => !OPEN_LABS.includes(l.b.id)).length;
     if (S.all) $("welcomeTxt").innerHTML = "Every lab is open: <b>" + POOL.length + " cards</b> to try. Lessons you have not done yet may ask things you have not learned. Tap only, no typing.";
@@ -3841,7 +3941,7 @@ function start(mode, cards, label) {
   if (mode === "sprint") {
     R.left = 60; $("timerBar").style.transition = "none"; $("timerBar").style.width = "100%";
     requestAnimationFrame(() => { $("timerBar").style.transition = "width 1s linear"; });
-    R.timer = setInterval(() => { R.left--; $("timerBar").style.width = (R.left / 60 * 100) + "%"; if (R.left <= 0) finish(); }, 1000);
+    tickStart();
   }
   $("dots").innerHTML = cards.map(() => "<i></i>").join("");
   show("drill"); render();
@@ -4009,6 +4109,17 @@ function settle(c, right, extra) {
   if (guess) R.guesses++;
   const gain = right ? (guess ? 5 : 10) : 2; R.xp += gain; S.xp += gain;
   if (right) R.ok++; else R.miss.push(c);
+  let say = "";
+  if (!sprint) {
+    R.run = right && !guess ? (R.run || 0) + 1 : 0; R.missRun = right ? 0 : (R.missRun || 0) + 1;
+    const d = dragonOf(c.lab);
+    if (R.i - (R.saidAt == null ? -9 : R.saidAt) >= 3) {
+      if (RUN_LINES[R.run]) say = RUN_LINES[R.run];
+      else if (R.missRun === 2) say = pick(MISS_LINES[d]);
+      else if (right && guess && !R.saidGuess) { say = "An honest guess. It comes back tomorrow, and that is fair."; R.saidGuess = true; }
+      if (say) { R.saidAt = R.i; say = '<p class="say">' + sayHtml(d, say) + '</p>'; }
+    }
+  }
   bumpStreak(); save(); paintRail();
   const g = $("guessBtn"); if (g) g.disabled = true;
   const dot = $("dots").children[R.i]; if (dot) dot.className = right ? (guess ? "on" : "good") : "bad";
@@ -4020,7 +4131,7 @@ function settle(c, right, extra) {
     : !wasM && mastered(c) ? " Mastered." : "";
   const fb = $("fb"); fb.classList.add("on");
   fb.innerHTML = '<div class="fbrow"><div><span class="verdict ' + (right ? (guess ? "warn" : "good") : "bad") + '">' + verdict + '</span>' + inl(c.why) + note
-    + (extra ? '<div style="margin-top:6px">' + extra + '</div>' : "")
+    + (extra ? '<div style="margin-top:6px">' + extra + '</div>' : "") + say
     + '<div style="margin-top:6px"><a href="' + esc(c.href) + '">revisit in ' + esc(c.labName) + '</a></div></div><img class="' + (right && !guess ? "good" : "bad") + '" src="' + dragonImg(dragonOf(c.lab), true) + '" alt=""></div>';
   $("nextBtn").textContent = R.i + 1 < R.cards.length ? "Next" : "Finish";
   $("nextBtn").classList.add("on");
@@ -4035,8 +4146,9 @@ function advance() {
   render();
 }
 $("nextBtn").onclick = advance;
-$("quitBtn").onclick = () => { if (R && R.i > 0 || (R && R.answered)) finish(); else { stopTimer(); R = null; paintHome(); show("home"); } };
+$("quitBtn").onclick = () => { if (R && R.i > 0 || (R && R.answered)) finish(); else { stopTimer(); R = null; homeSaid = null; paintHome(); show("home"); } };
 
+function tickStart() { R.timer = setInterval(() => { R.left--; $("timerBar").style.width = (R.left / 60 * 100) + "%"; if (R.left <= 0) finish(); }, 1000); }
 function stopTimer() { if (R && R.timer) { clearInterval(R.timer); R.timer = null; } }
 function finish() {
   stopTimer(); if (!R) return;
@@ -4044,6 +4156,7 @@ function finish() {
   let msg = "", cls = "good";
   if (R.mode === "sprint") {
     if (R.ok > S.best) { S.best = R.ok; msg = "New best."; } else msg = "Best is " + S.best + ".";
+    R.line = msg === "New best." ? "New best. The whole lair heard that one." : "Not a best this time. Every sprint makes the next one quicker.";
     save();
   } else {
     const acc = answered ? R.ok / answered : 0;
@@ -4053,6 +4166,14 @@ function finish() {
     if (R.guesses) msg += " " + R.guesses + " guess" + (R.guesses > 1 ? "es" : "") + " come" + (R.guesses > 1 ? "" : "s") + " back tomorrow.";
   }
   const topD = topDragon(R.cards.slice(0, Math.max(answered, 1)));
+  if (R.mode !== "sprint" && answered) {
+    const acc = R.ok / answered, hr = new Date().getHours();
+    R.line = acc >= .7 && (hr >= 23 || hr < 5) ? "Good. Now sleep; that is what makes the cards stick."
+      : acc >= .9 ? pick(["Clean. Come back tomorrow and do it faster.", "A clean run. That one goes in the lair's book."])
+      : acc >= .7 ? "Solid. The misses come back first, so they will not stay misses."
+      : "A rough run is still useful. Now we know what to reread.";
+  }
+  $("resSay").innerHTML = sayHtml(topD, R.line || "");
   $("resImg").src = (R.mode !== "sprint" && answered && R.ok / answered >= .9 && topD === "night") ? "img/pockle/dragon-night-cheer.webp" : dragonImg(topD);
   $("resNum").textContent = R.ok;
   $("resSub").textContent = R.mode === "sprint" ? "right in 60 seconds" : "correct of " + answered;
@@ -4072,8 +4193,8 @@ function finish() {
   } else $("againBtn").textContent = "Again";
   R.done = true; show("result");
 }
-$("againBtn").onclick = () => { if (R && R.mode === "daily") { R = null; paintHome(); show("home"); return; } const m = R ? R.mode : "mix", lab = R && R.mode === "solo" && LABSTATE.find(l => l.b.name === R.label); scan(); if (lab) { const l = LABSTATE.find(x => x.b.id === lab.b.id); start("solo", pickMix(l.cards, 10), l.b.name); } else go(m); };
-$("homeBtn").onclick = () => { R = null; paintHome(); show("home"); };
+$("againBtn").onclick = () => { if (R && R.mode === "daily") { R = null; homeSaid = null; paintHome(); show("home"); return; } const m = R ? R.mode : "mix", lab = R && R.mode === "solo" && LABSTATE.find(l => l.b.name === R.label); scan(); if (lab) { const l = LABSTATE.find(x => x.b.id === lab.b.id); start("solo", pickMix(l.cards, 10), l.b.name); } else go(m); };
+$("homeBtn").onclick = () => { R = null; homeSaid = null; paintHome(); show("home"); };
 
 function missBody(c) {
   const code = t => '<div class="code">' + hl(t) + '</div>';
@@ -4154,7 +4275,13 @@ $("sendBtn").onclick = () => MegaSync.send().catch(e => toast("send failed: " + 
 MegaSync.listen(() => { S = Object.assign({ xp: 0, streak: 0, last: null, theme: "orbital", off: [], cards: {}, best: 0, recall: true }, load()); setTheme(THEMES.includes(S.theme) ? S.theme : "orbital"); paintRecall(); paintHome(); });
 
 window.addEventListener("storage", () => { if ($("home").classList.contains("on")) paintHome(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && $("home").classList.contains("on")) paintHome(); });
+let hidAt = 0;
+document.addEventListener("visibilitychange", () => {
+  document.documentElement.classList.toggle("hid", document.hidden);
+  if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 20 * 6e4) homeSaid = null;
+  if (R && R.mode === "sprint" && !R.done) { if (document.hidden) stopTimer(); else if (!R.timer) tickStart(); }
+  if (!document.hidden && $("home").classList.contains("on")) paintHome();
+});
 
 setTheme(THEMES.includes(S.theme) ? S.theme : "orbital");
 paintRecall();

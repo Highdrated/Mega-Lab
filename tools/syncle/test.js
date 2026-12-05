@@ -7,8 +7,8 @@ for(const m of MEMORIES.filter(x=>SOL[x.id])){
   const wctx=G.makeCtx(m.setup); for(const w of m.watch){PS.run(w.code,wctx);}
   const ts=m.trace.setup||m.setup; const tctx=G.makeCtx(ts); const cmd=G.fillTpl(m.trace.tpl,G.gapsOf(m.trace.tpl)); let tr=PS.run(cmd,tctx); for(const a of (m.trace.after||[])) PS.run(a,tctx);
   const tok=G.verdict(m.trace.check,ts,tctx,tr);
-  const rctx=G.makeCtx(m.recall.setup); let rr; for(const c of SOL[m.id]) rr=PS.run(c,rctx); const rok=G.verdict(m.recall.check,m.recall.setup,rctx,rr);
-  const wctx2=G.makeCtx(m.recall.setup); let wr; for(const c of WRONG[m.id]) wr=PS.run(c,wctx2); const wok=G.verdict(m.recall.check,m.recall.setup,wctx2,wr);
+  const rctx=G.makeCtx(m.recall.setup); let rr; for(const c of SOL[m.id]) rr=PS.run(c,rctx); const rok=G.verdict(m.recall.check,m.recall.setup,rctx,rr,SOL[m.id]);
+  const wctx2=G.makeCtx(m.recall.setup); let wr; for(const c of WRONG[m.id]) wr=PS.run(c,wctx2); const wok=G.verdict(m.recall.check,m.recall.setup,wctx2,wr,WRONG[m.id]);
   console.log(m.id.padEnd(9),'trace',tok,'recall',rok,'wrongRejected',!wok, tr.error?('TRACE ERR '+tr.error.text()):'' , rr&&rr.error?('REC ERR '+rr.error.text()):'');
   if(!tok||!rok||wok) fail++;
 }

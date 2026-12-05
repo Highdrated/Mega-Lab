@@ -42,7 +42,7 @@ const MEMORIES = [
   ],
   trace: { ask: "Connect so you can read users, and nothing more.", tpl: "Connect-MgGraph -Scopes [[User.Read.All]] -NoWelcome", after: ["Get-MgUser -Top 3"], check: { fn: (ctx) => hasScope(ctx, "User.Read.All") && !hasScope(ctx, "User.ReadWrite.All") }, wrong: "The scope should let you read users and nothing more." },
   traceHints: ["Scopes read like Resource.Action.Range. Which resource are we reading?", "The resource is User, the action is Read, the range is All.", "Shape: User.____.All", "Answer: User.Read.All"],
-  recall: { ask: "You need to read users and groups this session. The group scope is Group.Read.All. Connect with both, without the welcome text.", setup: "none", check: { fn: (ctx) => hasScope(ctx, "User.Read.All") && hasScope(ctx, "Group.Read.All") && !hasScope(ctx, "User.ReadWrite.All") }, wrong: "Connect with both read scopes." },
+  recall: { ask: "You need to read users and groups this session. The group scope is Group.Read.All. Connect with both, without the welcome text.", setup: "none", check: { fn: (ctx) => hasScope(ctx, "User.Read.All") && hasScope(ctx, "Group.Read.All") && !hasScope(ctx, "User.ReadWrite.All") && !!ctx.mg.quiet }, wrong: "Connect with both read scopes, and add -NoWelcome so the welcome text stays away." },
   recallHints: ["One -Scopes parameter can take several scopes.", "Separate them with a comma.", "Connect-MgGraph -Scopes ____,____ -NoWelcome", "Connect-MgGraph -Scopes User.Read.All,Group.Read.All -NoWelcome"],
   real: ["Open Terminal and type pwsh", "Install-Module Microsoft.Graph -Scope CurrentUser   (once per machine)", "Connect-MgGraph -Scopes User.Read.All", "Sign in with your admin account in the browser window"],
   cheat: [["Connect-MgGraph -Scopes User.Read.All -NoWelcome", "Sign in to Graph, read-only"], ["Connect-MgGraph -Scopes User.ReadWrite.All", "Sign in with permission to change users"], ["Disconnect-MgGraph", "Sign out when you are done"]]
@@ -304,7 +304,7 @@ const MEMORIES = [
   ],
   trace: { ask: "How many people work in Operations?", tpl: "(Get-MgUser -All -Filter \"department eq 'Operations'\").[[Count]]", check: { out: "(Get-MgUser -All -Filter \"department eq 'Operations'\").Count" }, wrong: "Count what the filter returns." },
   traceHints: ["Which property tells you how many items a list holds?", "It is a property of the whole result, not of one user.", ".C____", "Answer: .Count"],
-  recall: { ask: "Security wants to know: how many guest accounts are in the tenant?", setup: "read", check: { fn: (ctx, res) => { const v = res.out.length === 1 ? res.out[0] : null; return v === 3 || (v && v.Count === 3); } }, wrong: "Filter on guests, get every page, count them." },
+  recall: { ask: "Security wants to know: how many guest accounts are in the tenant?", setup: "read", check: { fn: (ctx, res, hist) => { const v = res.out.length === 1 ? res.out[0] : null; const last = (hist || []).slice(-1)[0] || ""; return (v === 3 || (v && v.Count === 3)) && /Get-MgUser\b/i.test(last) && /-All\b/i.test(last); } }, wrong: "Filter on guests, get every page with -All, count them. Type the command, not just the number." },
   recallHints: ["Guests are users whose userType is Guest.", "Filter, -All, then count.", "(Get-MgUser -All -Filter \"userType eq '_____'\").Count", "(Get-MgUser -All -Filter \"userType eq 'Guest'\").Count"],
   real: ["(Get-MgUser -All).Count", "(Get-MgUser).Count", "If the second one says 100, that is the page limit you just learned about"],
   cheat: [["(Get-MgUser -All).Count", "Total accounts"], ["(Get-MgUser -All -Filter \"...\").Count", "How many match"]]
@@ -396,6 +396,7 @@ const ERR_HELP = [
   [/Insufficient privileges|403/i, "You are connected, but your token has no scope that allows this. Reconnect with the scope that fits, for changes usually User.ReadWrite.All."],
   [/You must call the Connect-ExchangeOnline/i, "Exchange is a separate door. Run Connect-ExchangeOnline first."],
   [/positional parameter cannot be found that accepts argument 'False'|positional parameter cannot be found that accepts argument 'True'/i, "A switch takes its value glued on with a colon: -AccountEnabled:$false. With a space, PowerShell sees $false as a separate, unexpected argument."],
+  [/positional parameter cannot be found that accepts argument '[^']*@/i, "Graph cmdlets take no bare values. Name the user: -UserId name@" + DOMAIN + "."],
   [/Boolean parameters accept only Boolean/i, "false without $ is just text. Switches want $true or $false."],
   [/value expression following/i, "PowerShell could not read the right side of the comparison. True and false need a $ in front: $true, $false."],
   [/does not exist or one of its queried/i, "Graph found nobody with that exact name. Check the UPN spelling: firstname.lastname@" + DOMAIN + "."],

@@ -2702,6 +2702,8 @@ DATA.forEach(vol => {
   });
 });
 
+const SPELL = [[/licenc/g, "licens"], [/(colo|behavio|favo|hono|labo|neighbo|flavo|armo)ur/g, "$1r"], [/centre/g, "center"], [/(catalo|dialo|analo)gue/g, "$1g"], [/defenc/g, "defens"], [/offenc/g, "offens"], [/programme/g, "program"], [/grey/g, "gray"], [/enrolment/g, "enrollment"], [/enrol(?!l)/g, "enroll"], [/cancell/g, "cancel"], [/travell/g, "travel"], [/modell/g, "model"], [/labell/g, "label"], [/analys/g, "analyz"], [/isation/g, "ization"], [/(authori|organi|recogni|customi|synchroni|prioriti|initiali|minimi|maximi|optimi|standardi|normali|saniti|seriali|utili|categori|summari|visuali|reali|apologi|finali|memori|capitali|emphasi)s/g, "$1z"]];
+const spell = s => SPELL.reduce((t, [re, to]) => t.replace(re, to), s.toLowerCase());
 const FLAT = [];
 DATA.forEach(vol => {
   vol.groups.forEach(g => {
@@ -2709,7 +2711,7 @@ DATA.forEach(vol => {
       FLAT.push({
         key: vol.id + "::" + g.t + "::" + entry.c,
         vol: vol, group: g.t, entry: entry,
-        hay: (entry.c + " " + entry.d + " " + (entry.n || "") + " " + g.t + " " + vol.name).toLowerCase()
+        hay: spell(entry.c + " " + entry.d + " " + (entry.n || "") + " " + g.t + " " + vol.name)
       });
     });
   });
@@ -2721,7 +2723,7 @@ GLOSSARY.forEach(item => {
     key: "glossary::" + item.vol + "::" + item.c,
     vol: vol, group: "Glossary", glossary: true,
     entry: { c: item.c, d: item.d, n: item.n, x: item.x },
-    hay: (item.c + " " + item.d + " " + item.n + " glossary " + vol.name).toLowerCase()
+    hay: spell(item.c + " " + item.d + " " + item.n + " glossary " + vol.name)
   });
 });
 
@@ -3032,11 +3034,11 @@ function renderGlossary(){
 }
 
 function renderSearch(q){
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = spell(q).split(/\s+/).filter(Boolean);
   const hits = FLAT.filter(i => terms.every(t => i.hay.indexOf(t) !== -1));
   hits.sort((a, b) => {
-    const sa = a.entry.c.toLowerCase().indexOf(terms[0]) !== -1 ? 0 : 1;
-    const sb = b.entry.c.toLowerCase().indexOf(terms[0]) !== -1 ? 0 : 1;
+    const sa = spell(a.entry.c).indexOf(terms[0]) !== -1 ? 0 : 1;
+    const sb = spell(b.entry.c).indexOf(terms[0]) !== -1 ? 0 : 1;
     return sa - sb;
   });
   pageEl.style.setProperty("--vc", "var(--accent)");

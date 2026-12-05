@@ -182,6 +182,11 @@ main{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:0}
 .wick p.say{animation:sayin .4s ease-out}
 @keyframes sayin{from{opacity:.2}to{opacity:1}}
 html.hid *{animation-play-state:paused!important}
+.mainc{position:relative;isolation:isolate;overflow-x:clip}
+.mainc.night::after{content:"";position:absolute;left:0;right:0;top:0;height:170px;z-index:-1;pointer-events:none;background:radial-gradient(1.2px 1.2px at 7% 28%,rgba(205,215,255,.6),transparent),radial-gradient(1px 1px at 19% 62%,rgba(205,215,255,.5),transparent),radial-gradient(1.4px 1.4px at 33% 18%,rgba(205,215,255,.55),transparent),radial-gradient(1px 1px at 52% 44%,rgba(205,215,255,.45),transparent),radial-gradient(1.2px 1.2px at 68% 22%,rgba(205,215,255,.6),transparent),radial-gradient(1px 1px at 81% 58%,rgba(205,215,255,.5),transparent),radial-gradient(1.3px 1.3px at 93% 30%,rgba(205,215,255,.55),transparent);animation:nstar 7s ease-in-out infinite alternate}
+.mainc.night::before{content:"";position:absolute;top:-30px;left:-140px;width:140px;height:90px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(240,160,70,.16),transparent);animation:sentry 64s linear infinite 4s}
+@keyframes nstar{from{opacity:.3}to{opacity:.9}}
+@keyframes sentry{0%{transform:translateX(0)}45%,100%{transform:translateX(calc(100vw + 140px))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:1100px){.exam span{display:none}}
 @media (max-width:860px){.app{height:auto}main{grid-template-columns:1fr}.rail{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:8px 10px}.rb{min-width:74px;flex:none}.rsep{width:1px;height:auto;margin:8px 4px}.mainc{min-height:75vh}.pane{padding:20px}.roads{padding:14px 20px 0}.wick{padding:12px 20px}}
@@ -529,7 +534,7 @@ const L5=[
  {t:'The vault',b:'Builds on: Control or data.',f:['<b>Key Vault</b> stores secrets, keys and certificates, so apps don\'t keep them in config files.','Like storage, it has two planes: the <b>control plane</b> manages the vault itself, the <b>data plane</b> reads and writes what\'s inside.','Each plane has its own access control. Managing the vault doesn\'t have to mean reading its secrets.'],
   s:{q:'Which Azure service stores secrets, keys and certificates?',a:['key vault','azure key vault'],show:'Key Vault'},
   c:{q:'Someone can change the vault\'s network settings. Can they read its secrets?',o:['Not by itself: that\'s the control plane, secrets are the data plane','Yes, the two always go together','Only on weekends'],r:0,why:'Two planes, two permissions. Keep them apart.'}},
- {t:'Two permission models',b:'Builds on: The vault.',f:['The older model is <b>vault access policy</b>. The recommended one is <b>Azure role-based access control</b> (Azure RBAC).','With access policies, anyone who can edit the vault can add a policy of their own. A Contributor, for example, can grant themselves access to the secrets.','With Azure RBAC, only roles that may write role assignments can hand out access, like Owner or User Access Administrator. A Contributor can manage the vault but can\'t read or grant secrets.'],
+ {t:'Two permission models',b:'Builds on: The vault.',f:['The older model is <b>vault access policy</b>. The recommended one is <b>Azure role-based access control</b> (Azure RBAC).','With access policies, anyone who can edit the vault can add a policy of their own. A Contributor, for example, can grant themselves access to the secrets.','With Azure RBAC, only roles that may write role assignments can hand out access: Owner, User Access Administrator or Role Based Access Control Administrator. A Contributor can manage the vault but can\'t read or grant secrets.'],
   s:{q:'Which permission model does Microsoft recommend for Key Vault?',a:['azure rbac','rbac','azure role-based access control','role-based access control','azure role based access control'],show:'Azure RBAC'},
   c:{q:'A vault uses access policies. A developer has Contributor on it. What can they do?',o:['Give themselves access to every secret','Nothing inside the vault, ever','Only read secret names'],r:0,why:'Contributor can write access policies, and an access policy is the key to the data.'}},
  {t:'Key Vault roles',b:'Builds on: Two permission models.',f:['<b>Key Vault Reader</b> sees names and metadata, not secret values. <b>Key Vault Secrets User</b> reads secret values.','<b>Secrets Officer</b> manages secrets. <b>Key Vault Administrator</b> can do everything on the data plane.','Switching a vault to Azure RBAC means its access policies stop counting. Give the roles first, or apps break.'],
@@ -949,6 +954,20 @@ function endPanel(p){p.innerHTML=`<div class="kicker">End of the demo</div><h2>T
     <ul class="facts"><li><b>Vault, part two</b>: secret rotation, Defender for Key Vault and secret scanning.</li><li><b>Walls</b>: storage, SQL and networking. Raiders: a public blob, open RDP.</li><li><b>Towers</b>: VMs, containers and AI agents. Raider: a prompt injection on an agent.</li><li><b>Watchtower</b>: Defender for Cloud, Sentinel and Security Copilot. You see the raids coming.</li></ul>
     <div class="next"><button class="ghost" id="bk" type="button">Back to the report</button></div>`;$('bk').onclick=()=>render();wick(`<b>Wick:</b> ${SK.length-S.lit.length} lanterns still unlit. One night at a time.`)}
 
+const WHY=[
+ [/standing .*took the whole tenant/,'This is how real tenants fall. One standing admin, one stolen session cookie, and the raider owns everything. PIM would have made him ask first.'],
+ [/activates without approval/,'The stolen session already had MFA. Approval is the one step a thief can\'t bring along.'],
+ [/nobody can approve anything/,'Approvals with nobody left to approve lock out the whole castle. Keep a named approver.'],
+ [/emergency access/i,'Lock in your break-glass accounts and one bad policy keeps everyone out, you included.'],
+ [/couldn't sign in, because/,'A policy that locks out your own people gets switched off by Monday. Report-only first, then On.'],
+ [/consent to any app/,'Consent phishing needs no password. One click on Accept is enough.'],
+ [/leaked secret still works/,'A leaked secret works until you delete it. A new secret beside the old one changes nothing.'],
+ [/payroll container/,'Least privilege isn\'t tidiness. Here it would have kept every pay slip private.'],
+ [/purged it straight away/,'Without purge protection, deleted can mean gone for good. Turn it on. It can\'t be turned off again, and that is the point.'],
+ [/Contributor can edit access policies/,'Under access policies, whoever can edit the vault can hand himself the secrets. Azure RBAC closes that door.'],
+ [/read every secret|read billing-db-password/,'One stolen app credential, a vault open to the internet, and the secrets walk out the gate.']
+];
+function wickWhy(R){const m=R.waves.filter(v=>!v.held).map(v=>v.msg).concat(R.checks.filter(c=>c.k!=='held').map(c=>c.m));for(const x of m){const w=WHY.find(y=>y[0].test(x));if(w)return '<b>Wick:</b> '+w[1]}return ''}
 function renderReport(p){
   setNight(false);
   const C=CH[S.ch],R=S.report;if(!R){S.stage='console';render();return}
@@ -965,7 +984,7 @@ function renderReport(p){
   <div class="next"><button class="ghost" id="again" type="button">${R.win?'Replay the night':'Back to '+C.backTo}</button>${R.win?`<button class="btn" id="end">${CH[S.ch+1]?'Start day '+(S.ch+1):'What comes next'}</button>`:''}</div>`;
   $('again').onclick=()=>{S.stage='console';S.edit=null;save();render()};
   if($('end'))$('end').onclick=()=>CH[S.ch+1]?startDay(S.ch+1):endPanel(p);
-  wick(R.win?C.winWick:C.failWick);
+  wick(R.win?C.winWick:wickWhy(R)||C.failWick);
 }
 const WICK={5:['<b>Wick:</b> New part of the citadel. The Vault keeps what the Gatehouse protects.','<b>Wick:</b> Watch who can rewrite the rules, not just who can open the door.','<b>Wick:</b> Reader sees the labels. Secrets User reads the letters.','<b>Wick:</b> A wall is a second layer, never the only one.','<b>Wick:</b> Last one today. Deleted isn\'t gone, unless someone purges it.'],1:['<b>Wick:</b> Read the three facts, then type the answer from memory. Typing it is what makes it stick.','<b>Wick:</b> This builds on the spray. A spray brings a password, the gate rule decides what happens next.','<b>Wick:</b> One control, scoped wide. Remember who\'s outside the scope.','<b>Wick:</b> Report-only is how real admins test. It just doesn\'t stop anyone.','<b>Wick:</b> Last one today. Old doors are easy to forget.'],2:['<b>Wick:</b> Last night was about who gets in. Tonight is about what they can do once they\'re in.','<b>Wick:</b> Eligible is the word to remember. It\'s a key you have to collect each time.','<b>Wick:</b> MFA proves who you are. Approval proves someone else agrees.','<b>Wick:</b> Small keys open small doors. That\'s the whole idea.','<b>Wick:</b> Last one today. Every rule needs one sealed exception.'],3:['<b>Wick:</b> New night, new trick. Nobody guesses or steals anything tonight.','<b>Wick:</b> Delegated is the user\'s reach. Application is the whole castle.','<b>Wick:</b> Verified publisher, selected permissions. Two filters, both matter.','<b>Wick:</b> The low impact list is a promise: anything on it, users may hand out.','<b>Wick:</b> Last one today. Closing the door doesn\'t evict whoever is already inside.'],4:['<b>Wick:</b> Tonight the target isn\'t a person. It\'s an app with a password in its pocket.','<b>Wick:</b> One resource, one identity: system. Shared across many: user-assigned.','<b>Wick:</b> An identity with no role is a key to an empty room.','<b>Wick:</b> Managing the vault and opening the vault are two different keys.','<b>Wick:</b> Last one today. Hand out keys to one room, not the whole castle.']};
 const CH={

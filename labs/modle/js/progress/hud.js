@@ -42,9 +42,13 @@ export function updateRail() {
   const rd = el("railDue"), rdn = el("railDueN");
   if (rd && rdn) {
     const s = summary(allSkillKeys());
-    const n = s.due + Math.min(4, s.fresh);
+    const fresh = s.due ? 0 : Math.min(4, s.fresh);
+    const n = s.due || fresh;
     rdn.textContent = n;
-    rd.classList.toggle("hot", n > 0);
+    const w = el("railDueW");
+    if (w) w.textContent = s.due ? "due" : fresh ? "new" : "due";
+    rd.title = s.due ? "reviews due today" : fresh ? "new puzzles waiting in Drill" : "nothing due";
+    rd.classList.toggle("hot", s.due > 0);
   }
   const rs = el("railStreak");
   if (rs) {

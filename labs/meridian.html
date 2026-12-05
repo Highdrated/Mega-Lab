@@ -274,9 +274,14 @@ details.ex.why[open]{border-left-color:var(--ok)}
 .hero .tw{animation:twinkle 5s ease-in-out infinite}
 .hero .tw:nth-of-type(odd){animation-duration:7s;animation-delay:-2s}
 @keyframes twinkle{50%{opacity:.2}}
-.hid .shipt i,.hid .svc.down i,.hid .hero .tw{animation-play-state:paused}
-@media (max-width:820px){#crewb{left:16px;right:16px;margin:0 auto;top:10px}#crewb.low{top:auto;bottom:10px}}
-@media (prefers-reduced-motion:reduce){.shipt i,.svc.down i,.hero .tw{animation:none}#crewb{transition:none}}
+.hero:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,236,190,.10),transparent);animation:beam 38s linear infinite 6s}
+@keyframes beam{0%{transform:translateX(0)}22%,100%{transform:translateX(360%)}}
+.hid .shipt i,.hid .svc.down i,.hid .hero .tw,.hid .hero:after{animation-play-state:paused}
+#crewd{display:none}
+#term .crewl{font-family:var(--sans);font-style:italic;font-size:12px;opacity:.85;border-left:2px dotted var(--gold);padding-left:8px;margin:2px 0 8px;white-space:normal}
+#term .crewl b{font-style:normal;color:var(--gold);font-weight:600;margin-right:4px}
+@media (max-width:820px){#crewb{display:none}#crewd{display:flex;order:4;width:100%;box-sizing:border-box;gap:8px;align-items:flex-start;min-height:60px;padding:8px 2px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.4;color:var(--ink)}#crewd .face{width:26px;height:26px;font-size:9px}#crewd .mt{display:block;font-size:10.5px;color:var(--mute)}#crewd p{margin:1px 0 0}#crewd.idle p{color:var(--mute);font-style:italic}#crewd.flash{border-top-color:var(--gold)}}
+@media (prefers-reduced-motion:reduce){.shipt i,.svc.down i,.hero .tw,.hero:after{animation:none}.hero:after{display:none}#crewb{transition:none}}
 </style>
 </head>
 <body data-theme="promenade">
@@ -609,6 +614,7 @@ const CMDLETS={
  'Restart-Service':{params:{'-Name':'winsvc','-Force':'switch','-PassThru':'switch'},pos:'-Name'},
  'Set-Service':{params:{'-Name':'winsvc','-StartupType':'starttype'},pos:'-Name'},
  'Get-WinEvent':{params:{'-LogName':'winlog','-MaxEvents':'int','-FilterHashtable':'str'},pos:'-LogName'},
+ 'Get-EventLog':{params:{'-LogName':'winlog','-Newest':'int','-EntryType':'str','-InstanceId':'int','-Source':'str'},pos:'-LogName'},
  'Get-Volume':{params:{},pos:null},
  'Get-PSDrive':{params:{'-Name':'str'},pos:'-Name'},
  'Get-ChildItem':{params:{'-Path':'str','-Recurse':'switch','-File':'switch'},pos:'-Path'},
@@ -622,11 +628,12 @@ const CMDLETS={
  'Test-NetConnection':{params:{'-ComputerName':'vm','-Port':'port'},pos:'-ComputerName'},
  'Test-Connection':{params:{'-TargetName':'vm','-Count':'int'},pos:'-TargetName'},
  'ssh':{params:{},pos:'target',syn:'ssh [user@]host'},
- 'ping':{params:{},pos:'vm',syn:'ping <host>'}
+ 'ping':{params:{},pos:'vm',syn:'ping <host>'},
+ 'nslookup':{params:{},pos:'vm',syn:'nslookup <name> [server]'}
 };
 const PALIAS={'?':'Where-Object',where:'Where-Object',select:'Select-Object',sort:'Sort-Object',fl:'Format-List',ft:'Format-Table',measure:'Measure-Object'};
-const PROPS={service:['Name','DisplayName','Status','StartType','PSComputerName'],winevent:['TimeCreated','Id','LevelDisplayName','ProviderName','Message','LogName'],volume:['DriveLetter','FriendlyName','FileSystemType','DriveType','HealthStatus','OperationalStatus','SizeRemaining','Size'],psdrive:['Name','Used (GB)','Free (GB)','Provider','Root'],file:['Mode','LastWriteTime','Length','Name','FullName'],hotfix:['Source','Description','HotFixID','InstalledBy','InstalledOn'],dnsrec:['Name','Type','TTL','Section','IPAddress','Server'],vmguest:['Name','State','IPAddress','OSFullName'],question:['VM','Text','Options'],snap:['VM','Name','Description','Created','SizeGB','PowerState'],stat:['MetricId','Timestamp','Value','Unit','Instance'],cd:['Parent','Name','IsoPath','HostDevice','RemoteDevice'],rule:['Name','Enabled','Type','VMs','Cluster'],vm:['Name','PowerState','NumCpu','MemoryGB','VMHost','Guest','Datastore','Id'],host:['Name','ConnectionState','PowerState','NumCpu','CpuUsageMhz','CpuTotalMhz','MemoryUsageGB','MemoryTotalGB','Version','Parent'],ds:['Name','FreeSpaceGB','CapacityGB','State'],cluster:['Name','HAEnabled','DrsEnabled','VMHosts'],event:['CreatedTime','UserName','FullFormattedMessage']};
-const DEFCOLS={service:['Status','Name','DisplayName'],winevent:['TimeCreated','Id','LevelDisplayName','Message'],volume:['DriveLetter','FriendlyName','FileSystemType','DriveType','HealthStatus','OperationalStatus','SizeRemaining','Size'],psdrive:['Name','Used (GB)','Free (GB)','Provider','Root'],file:['Mode','LastWriteTime','Length','Name'],hotfix:['Source','Description','HotFixID','InstalledBy','InstalledOn'],dnsrec:['Name','Type','TTL','Section','IPAddress'],vmguest:['State','IPAddress','OSFullName'],question:['VM','Text'],snap:['Name','Description','PowerState'],stat:['MetricId','Timestamp','Value','Unit','Instance'],cd:['IsoPath','HostDevice','RemoteDevice'],rule:['Name','Enabled','Type','VMs'],vm:['Name','PowerState','NumCpu','MemoryGB'],host:['Name','ConnectionState','PowerState','NumCpu','CpuUsageMhz','CpuTotalMhz','MemoryUsageGB','MemoryTotalGB','Version'],ds:['Name','FreeSpaceGB','CapacityGB'],cluster:['Name','HAEnabled','DrsEnabled'],event:['CreatedTime','UserName','FullFormattedMessage']};
+const PROPS={service:['Name','DisplayName','Status','StartType','PSComputerName'],winevent:['TimeCreated','Id','LevelDisplayName','ProviderName','Message','LogName'],eventlog:['Index','Time','EntryType','Source','InstanceID','EventID','Message','MachineName'],volume:['DriveLetter','FriendlyName','FileSystemType','DriveType','HealthStatus','OperationalStatus','SizeRemaining','Size'],psdrive:['Name','Used (GB)','Free (GB)','Provider','Root'],file:['Mode','LastWriteTime','Length','Name','FullName'],hotfix:['Source','Description','HotFixID','InstalledBy','InstalledOn'],dnsrec:['Name','Type','TTL','Section','IPAddress','Server'],vmguest:['Name','State','IPAddress','OSFullName'],question:['VM','Text','Options'],snap:['VM','Name','Description','Created','SizeGB','PowerState'],stat:['MetricId','Timestamp','Value','Unit','Instance'],cd:['Parent','Name','IsoPath','HostDevice','RemoteDevice'],rule:['Name','Enabled','Type','VMs','Cluster'],vm:['Name','PowerState','NumCpu','MemoryGB','VMHost','Guest','Datastore','Id'],host:['Name','ConnectionState','PowerState','NumCpu','CpuUsageMhz','CpuTotalMhz','MemoryUsageGB','MemoryTotalGB','Version','Parent'],ds:['Name','FreeSpaceGB','CapacityGB','State'],cluster:['Name','HAEnabled','DrsEnabled','VMHosts'],event:['CreatedTime','UserName','FullFormattedMessage']};
+const DEFCOLS={service:['Status','Name','DisplayName'],winevent:['TimeCreated','Id','LevelDisplayName','Message'],eventlog:['Index','Time','EntryType','Source','InstanceID','Message'],volume:['DriveLetter','FriendlyName','FileSystemType','DriveType','HealthStatus','OperationalStatus','SizeRemaining','Size'],psdrive:['Name','Used (GB)','Free (GB)','Provider','Root'],file:['Mode','LastWriteTime','Length','Name'],hotfix:['Source','Description','HotFixID','InstalledBy','InstalledOn'],dnsrec:['Name','Type','TTL','Section','IPAddress'],vmguest:['State','IPAddress','OSFullName'],question:['VM','Text'],snap:['Name','Description','PowerState'],stat:['MetricId','Timestamp','Value','Unit','Instance'],cd:['IsoPath','HostDevice','RemoteDevice'],rule:['Name','Enabled','Type','VMs'],vm:['Name','PowerState','NumCpu','MemoryGB'],host:['Name','ConnectionState','PowerState','NumCpu','CpuUsageMhz','CpuTotalMhz','MemoryUsageGB','MemoryTotalGB','Version'],ds:['Name','FreeSpaceGB','CapacityGB'],cluster:['Name','HAEnabled','DrsEnabled'],event:['CreatedTime','UserName','FullFormattedMessage']};
 const VC='vcenter.meridian.local';
 
 function wvalues(kind){
@@ -837,7 +844,7 @@ function winInit(w,h){
 function winEv(w,h,log,id,lvl,src,msg,when){winInit(w,h).ev[log].push([when||'10/11/2026 '+hhmm(w.clock)+':00',id,lvl,src,msg])}
 function winSvcSet(w,h,n,st){const W=winInit(w,h),s=W.svcs[n];if(!s||s.status===st)return;s.status=st;winEv(w,h,'System',7036,'Information','Service Control Manager',`The ${s.display} service entered the ${st==='Running'?'running':'stopped'} state.`)}
 function winOk(w,n){const v=w.vms[n];if(!v||v.os!=='windows')return true;const r=winRole(n);if(!r)return true;const W=winInit(w,n);return W.svcs[r]&&W.svcs[r].status==='Running'}
-const WIN_CMDS=['Get-Service','Start-Service','Stop-Service','Restart-Service','Set-Service','Get-WinEvent','Get-Volume','Get-PSDrive','Get-ChildItem','Remove-Item','Get-HotFix','Test-Path','Restart-Computer','Resolve-DnsName','Get-Date'];
+const WIN_CMDS=['Get-Service','Start-Service','Stop-Service','Restart-Service','Set-Service','Get-WinEvent','Get-EventLog','Get-Volume','Get-PSDrive','Get-ChildItem','Remove-Item','Get-HotFix','Test-Path','Restart-Computer','Resolve-DnsName','Get-Date'];
 const WIN_ONLY_HINT='That command runs on a Windows server. Connect first: Enter-PSSession <server>, or send it with Invoke-Command -ComputerName <server> -ScriptBlock { ... }.';
 function fhParse(v){const o={};String(v||'').replace(/^@\{|\}$/g,'').split(';').forEach(kv=>{const i=kv.indexOf('=');if(i<0)return;const k=kv.slice(0,i).trim().toLowerCase(),val=kv.slice(i+1).trim();o[k]=val.split(',').map(x=>unq(x.trim()))});return o}
 const GB=x=>(Math.round(x*100)/100)+' GB';
@@ -886,6 +893,23 @@ function winExec(n,a,first,data,type,c,w,nl){
   lg.forEach(L=>sawSet(c,'winlog',h+':'+L));if(ids)ids.forEach(i=>sawSet(c,'winid',h+':'+i));
   if(!rows.length)return{ret:{err:'Get-WinEvent: No events were found that match the specified selection criteria.'}};
   return{data:rows,type:'winevent',note:'Newest first. Read the first error in time, not only the latest one.'};
+ }
+ if(n==='Get-EventLog'){
+  const want=unq(a.named['-logname']||a.pos||'');if(!want)return{ret:{err:'Get-EventLog: Cannot process command because of one or more missing mandatory parameters: LogName.'}};
+  const L=Object.keys(W.ev).find(k=>k.toLowerCase()===want.toLowerCase());if(!L)return{ret:{err:`Get-EventLog: The event log '${want}' on computer '.' does not exist.`}};
+  const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],QF={Information:0x40000000,Warning:0x80000000,Error:0xC0000000,Critical:0xC0000000};
+  const iid=e=>e[3]==='Service Control Manager'?QF[e[2]]+e[1]:e[3]==='EventLog'||e[3]==='User32'?0x80000000+e[1]:e[1];
+  const et=e=>L==='Security'?(/fail/i.test(e[4])?'FailureAudit':'SuccessAudit'):e[2]==='Critical'?'Error':e[2];
+  const tk=t=>String(t).replace(/^(\d+)\/(\d+)\/(\d+) (.*)$/,'$3$2$1 $4');
+  let rows=W.ev[L].slice().sort((x,y)=>tk(x[0])<tk(y[0])?1:-1).map((e,i,all)=>({_t:'eventlog',Index:48210+all.length-i,Time:String(e[0]).replace(/^(\d+)\/(\d+)\/\d+ (\d+:\d+).*$/,(m,d,mo,t)=>MO[+mo-1]+' '+d+' '+t),EntryType:et(e),Source:e[3],InstanceID:iid(e),EventID:e[1],Message:e[4],MachineName:h+'.meridian.local'}));
+  const types=a.named['-entrytype']?unq(a.named['-entrytype']).split(',').map(x=>x.trim().toLowerCase()):null;
+  if(types){const ok=['error','information','failureaudit','successaudit','warning'];const bad=types.find(x=>!ok.includes(x));if(bad)return{ret:{err:`Get-EventLog: Cannot validate argument on parameter 'EntryType'. The argument "${bad}" does not belong to the set "Error,Information,FailureAudit,SuccessAudit,Warning".`}};rows=rows.filter(r=>types.includes(r.EntryType.toLowerCase()))}
+  const ins=a.named['-instanceid']?String(a.named['-instanceid']).split(',').map(Number):null;if(ins)rows=rows.filter(r=>ins.includes(r.InstanceID));
+  if(a.named['-source']){const sp=unq(a.named['-source']);rows=rows.filter(r=>wild(sp,r.Source))}
+  if(a.named['-newest'])rows=rows.slice(0,+a.named['-newest']);
+  sawSet(c,'winlog',h+':'+L);if(ins)rows.forEach(r=>sawSet(c,'winid',h+':'+r.EventID));
+  if(!rows.length)return{ret:{err:'Get-EventLog: No matches found',note:ins?'For classic sources such as Service Control Manager, InstanceID carries extra bits: event 7040 is InstanceID 1073748864. Filter on the event ID with Get-WinEvent -FilterHashtable instead.':null}};
+  return{data:rows,type:'eventlog',note:'Newest first. <code>Get-EventLog</code> is the older cmdlet: it exists in Windows PowerShell 5.1, which a remote session on a server gives you, but not in PowerShell 7. <code>Get-WinEvent</code> works in both.'};
  }
  if(n==='Get-Volume'){sawSet(c,'winvol',h);return{data:Object.entries(W.vol).map(([d,v])=>({_t:'volume',DriveLetter:d,FriendlyName:'',FileSystemType:'NTFS',DriveType:'Fixed',HealthStatus:v.free<1?'Warning':'Healthy',OperationalStatus:'OK',SizeRemaining:GB(v.free),Size:GB(v.size)})),type:'volume'}}
  if(n==='Get-PSDrive'){sawSet(c,'winvol',h);const want=unq(a.named['-name']||a.pos||'C').replace(':','').toUpperCase();const v=W.vol[want];if(!v)return{ret:{err:`Get-PSDrive: Cannot find drive. A drive with the name '${want}' does not exist.`}};return{data:[{_t:'psdrive',Name:want,'Used (GB)':Math.round((v.size-v.free)*100)/100,'Free (GB)':Math.round(v.free*100)/100,Provider:'FileSystem',Root:want+':\\'}],type:'psdrive'}}
@@ -1078,6 +1102,18 @@ function netExec(nl,c,w){
  if(n==='Connect-VIServer'){if(!/^vcenter(\.meridian\.local)?$/i.test(a.pos))return{err:`Connect-VIServer: Could not resolve the requested VC server '${a.pos}'.`};c.vc=true;return{out:`Name                    Port  User\n----                    ----  ----\n${VC}  443   MERIDIAN\\kaatje`,note:'Connected to vCenter, which manages every host and VM on the ship. PowerCLI commands now go through it.'}}
  if(n==='Disconnect-VIServer'){c.vc=false;return{out:''}}
  const host=x=>x.toLowerCase().replace(/\.meridian\.local$/,'');
+ if(n==='nslookup'){
+  const ps=String(a.pos||'').split(' ').filter(Boolean);if(!ps.length)return{err:'nslookup: interactive mode is not simulated here. Give a name: nslookup <name> [server]'};
+  const nm=ps[0].toLowerCase().replace(/\.meridian\.local\.?$/,''),sv=host(ps[1]||'dns-01'),ip=x=>w.hosts[x]?w.hosts[x].ip:w.vms[x]?'10.4.8.'+(20+w.vms[x].vmid):null,sip=ip(sv);
+  if(!sip)return{err:`*** Can't find server address for '${ps[1]}':`};
+  const v=w.vms[sv],up=v&&v.on&&!v.paused&&w.hosts[v.host].state==='Connected'&&winOk(w,sv)&&/^dns-/.test(sv);
+  sawSet(c,'resolve',sv+':'+(up?'ok':'fail'));
+  if(!up)return{out:`DNS request timed out.\n    timeout was 2 seconds.\nServer:  UnKnown\nAddress:  ${sip}\n\nDNS request timed out.\n    timeout was 2 seconds.\nDNS request timed out.\n    timeout was 2 seconds.\n*** Request to UnKnown timed-out`,note:`Nothing answered on ${sv} port 53. <b>Server: UnKnown</b> only means nslookup could not look up the server's own name.`};
+  const tip=w.vms[nm]?'10.4.8.'+(20+w.vms[nm].vmid):w.hosts[nm]?w.hosts[nm].ip:nm==='vcenter'?'10.4.0.10':null;
+  const head=`Server:  ${sv}.meridian.local\nAddress:  ${sip}\n\n`;
+  if(!tip)return{out:head+`*** ${sv}.meridian.local can't find ${ps[0]}: Non-existent domain`};
+  return{out:head+`Name:    ${nm}.meridian.local\nAddress:  ${tip}`,note:'nslookup asks one server and shows which one answered. <code>Resolve-DnsName name -Server x</code> does the same in PowerShell and gives you an object.'};
+ }
  if(n==='ping'||n==='Test-Connection'){const t=host(a.pos);const up=w.hosts[t]?true:w.vms[t]?(w.vms[t].on&&!w.vms[t].paused&&w.hosts[w.vms[t].host].state==='Connected'):null;if(up===null)return{err:`Ping request could not find host ${a.pos}. Please check the name and try again.`};return{out:`Pinging ${t}.meridian.local with 32 bytes of data:\n`+Array(4).fill(up?'Reply: bytes=32 time<1ms TTL=64':'Request timed out.').join('\n'),ev:{k:'ping',t,up}}}
  if(n==='Test-NetConnection'){const t=host(a.pos),p=+(a.named['-port']||0);const v=w.vms[t];if(!v&&!w.hosts[t])return{err:`Test-NetConnection: Name resolution of ${a.pos} failed.`};let ok;if(w.hosts[t])ok=[22,443,902].includes(p);else{const up=v.on&&!v.paused&&w.hosts[v.host].state==='Connected',s=svcOfVm(t);ok=up&&(p===22&&v.os==='ubuntu'||(v.os==='windows'?(p===3389||p===5985&&winInit(w,t).svcs.WinRM.status==='Running'||(p===53&&winRole(t)==='DNS'||p===445&&winRole(t)!=='DNS'||[88,389].includes(p)&&winRole(t)==='NTDS')&&winOk(w,t)):s&&s.port===p))}
   if(ok&&w.vms[t]){const s=svcOfVm(t);if(s&&s.port===p){see(c,{});c.saw.svc[s.id]=svcUp(w,s)}}
@@ -1618,7 +1654,7 @@ const TICKETS={
    const W=winInit(w,'ad-dc-02');Object.assign(W.time,{domhier:false,tools:true,toolsOffset:421,offset:421});
    W.ev.System.push(['10/11/2026 05:58:03',1,'Information','Microsoft-Windows-Kernel-General','The system time has changed to 10/11/2026 06:05:04 from 10/11/2026 05:58:03. Change Reason: An application or system component changed the time.']);
    W.ev.System.push(['10/11/2026 06:20:00',36,'Warning','Microsoft-Windows-Time-Service','The time service has not synchronized the system time for 86400 seconds because none of the time service providers provided a usable time stamp.']);
-   W.ev.System.push(['08/11/2026 16:40:12',7040,'Information','Service Control Manager','The start type of the VMware Tools service was changed from auto start to auto start. (VMware Tools upgraded to 12.4, defaults restored)']);
+   W.ev.System.push(['08/11/2026 16:40:12',7040,'Information','Service Control Manager','The start type of the VMware Tools service was changed from demand start to auto start. (VMware Tools upgraded to 12.4, defaults restored)']);
    ['mara.quill','tobin.hart','ines.fallow','mara.quill','oren.vale'].forEach((u,i)=>W.ev.Security.push([`10/11/2026 07:${String(12+i*6).padStart(2,'0')}:40`,4771,'Information','Microsoft-Windows-Security-Auditing',`Kerberos pre-authentication failed. Account Name: ${u}. Service Name: krbtgt/MERIDIAN.LOCAL. Client Address: ::ffff:10.4.9.${40+i}. Failure Code: 0x25. Pre-Authentication Type: 2.`]));
    const W1=winInit(w,'ad-dc-01');W1.ev.Security.push(['10/11/2026 07:20:02',4624,'Information','Microsoft-Windows-Security-Auditing','An account was successfully logged on. Account Name: linnea.morrow. Logon Type: 3.']);
    w.events.push({t:'08:11',e:'ad-dc-02',u:'MERIDIAN\\odran',m:'Task: Upgrade VMware Tools completed (12.4)'});
@@ -2081,6 +2117,7 @@ function run2(line,confirmed){
   if(res.note)termEx('info','What this tells you',res.note);
  }
  const nmsg=react(c,w,svcBefore);
+ if(!T.sandbox)CREWV.cmd(line,res);
  if(nmsg){tone(620,.08);setTimeout(()=>tone(830,.1),90);setTimeout(()=>{$('tk-left').scrollTop=1e9},0)}
  if(c.collateral&&c.collateral.length&&!T.sandbox){const ids=c.collateral;c.collateral=[];ids.forEach(id=>{const sv=SVCS.find(x=>x.id===id),k='collateral:'+id;if(!c.failed[k]){c.failed[k]=1;fail('collateral',`Took down ${sv.name} without warning its owner.`,'A service went down because of your action and its owner found out from their users, not from you. Before any change, check what else runs there, and tell the owner first.');termEx('bad','What this would mean for real',`${esc(sv.name)} went down because of what you just did. On a real ship that is a second incident, caused by the person fixing the first one.`)}})}
  const after=stepIdx();
@@ -2196,10 +2233,22 @@ window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
 
 const CREWV=(()=>{
  const NK='meridian.npc';let ns={v:0,last:0};try{ns=Object.assign(ns,JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){}
- const el=$('crewb');let shownAt=0,hideT=0,idleT=0,clean=0;const recent=[];
+ const el=$('crewb');let shownAt=0,hideT=0,idleT=0,clean=0,termAt=0;const recent=[];
+ const dock=document.createElement('div');dock.id='crewd';dock.setAttribute('aria-live','polite');document.querySelector('header.top').appendChild(dock);
+ const phone=()=>matchMedia('(max-width:820px)').matches;
+ const REST=[['odran','Odran is at the rail, reading the night shift log.'],['tamsin','Tamsiel hums at the comms board, one ear on the relay.'],['linnea','Lunelle counts plates in the galley and glances at the screens.']];
+ function rest(){const r=REST[Math.floor(Math.random()*REST.length)];dock.className='idle';dock.innerHTML=`<span class="face">${face(r[0])}</span><div><span class="mt">${esc(CREW[r[0]].name)}</span><p>${esc(r[1])}</p></div>`}
+ function sayPhone(who,lines,react){
+  const t=Array.isArray(lines)?rand(lines):lines;
+  dock.className='flash';dock.innerHTML=`<span class="face">${face(who)}</span><div><span class="mt">${esc(CREW[who].name)} · ${esc(CREW[who].role)}</span><p>${esc(t)}</p></div>`;
+  clearTimeout(hideT);hideT=setTimeout(()=>dock.classList.remove('flash'),1800);
+  const tm=$('term'),r=dock.getBoundingClientRect(),tr=tm&&tm.getBoundingClientRect();
+  if(react&&r.bottom<8&&tr&&tr.height&&tr.top<innerHeight&&Date.now()-termAt>4000){termAt=Date.now();const d=document.createElement('div');d.className='crewl';d.innerHTML=`<b>${esc(CREW[who].name.split(' ')[0])}</b>${esc(t)}`;tm.appendChild(d);tm.scrollTop=1e9}
+ }
  const rand=a=>{const f=a.filter(x=>!recent.includes(x)),p=f.length?f:a,l=p[Math.floor(Math.random()*p.length)];recent.push(l);if(recent.length>16)recent.shift();return l};
  function say(who,lines,react,delay){
   if(document.hidden||!CREW[who])return;const now=Date.now();if(!react&&now-shownAt<20000)return;shownAt=now;
+  if(phone())return delay?setTimeout(()=>sayPhone(who,lines,react),delay):sayPhone(who,lines,react);
   const go=()=>{const a=document.activeElement,r=a&&/INPUT|TEXTAREA/.test(a.tagName)?a.getBoundingClientRect():null;el.classList.toggle('low',!!r&&r.top<140);
    el.innerHTML=`<span class="face">${face(who)}</span><div><span class="mt">${esc(CREW[who].name)} · ${esc(CREW[who].role)}</span><p>${esc(Array.isArray(lines)?rand(lines):lines)}</p></div>`;
    el.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>el.classList.remove('on'),5400)};
@@ -2219,6 +2268,28 @@ const CREWV=(()=>{
  };
  const STEP={cmdb:['Good. Now you know what lives there.','CMDB checked. Now nothing surprises you.'],scope:['Scoped. Now we know how big this is.','Good. You know who is hit and who is not.'],hypo:['A hypothesis. Now go and prove it.','Written down. Now find the output that backs it up.'],isolate:['That is the culprit. Nice evidence.','Found it, and you can prove it. Good.'],fix:['Fixed. Now prove it works.','Change done. Check it from the service side.'],verify:['Verified. I can see it on my side too.','Confirmed. Now write it down while it is fresh.']};
  const IDLE=['Stuck? Read the last output line again. It usually tells you.','Junie has hints if you need one. No shame in asking.','Try a Get- command. Reading never breaks anything.'];
+ const GOOD=[
+  [/^cmdb \S+/i,'odran','CMDB first. Now you know who else lives on that host.'],
+  [/^Test-NetConnection \S+ -Port \d+/i,'odran','A port check. Ping only says the machine is awake, not that the service is.'],
+  [/^Resolve-DnsName \S+ -Server \S+/i,'tamsin','Asking each half of the pair. A pair can hide a dead twin for weeks.'],
+  [/^nslookup \S+/i,'tamsin','Old nslookup. Half the crew learned on it, and it still tells the truth.'],
+  [/^Get-EventLog /i,'odran','The old log reader. Fine inside a server session. On your own PowerShell 7 it is gone.'],
+  [/^Get-WinEvent .*-FilterHashtable/i,'odran','Filtered at the source. Much faster than pulling the whole log through Where-Object.'],
+  [/^w32tm \/query/i,'odran','Time first. Kerberos allows five minutes of drift, then logons start failing.'],
+  [/^Set-VMHost .*-State Maintenance/i,'seraphine','Maintenance mode first. That is how a host gets patched without anyone on deck noticing.'],
+  [/^(Get-VM .*\| )?New-Snapshot/i,'odran','A snapshot is a way back, not a backup. Delete it when the change is done. One left for weeks once filled a datastore and froze every VM on it.'],
+  [/^Shutdown-VMGuest/i,'odran','Shutdown-VMGuest lets the guest close its files. That is the polite way.'],
+  [/^Get-HotFix/i,'odran','Checking what changed. Most incidents start with a patch or a setting.'],
+  [/^Test-Path .*Reboot(Pending|Required)/i,'odran','Checking for a pending reboot before you plan one. Good habit.']
+ ];
+ const BAD=[
+  [/^Remove-Snapshot/i,'odran','Snapshot gone and merged. Watch the datastore free space come back.'],
+  [/^Set-Service .*-StartupType Disabled/i,'odran','Disabled is a strong word. Write down why in the ticket, or the next engineer will undo it.']
+ ];
+ const CHAT=[['odran','A fan bearing is singing in the engine room again. I will look after this watch.'],['tamsin','Relay three is chattering. Solar weather, nothing for you.'],['linnea','The galley printer works today. Nobody touch it.'],['seraphine','We pass the Halden light at midnight. Keep the queue short until then.'],['odran','Someone left a snapshot on the old cargo VM. Eight weeks old. I am deleting it.'],['tamsin','Guest wifi peaked at dinner. Everyone wants to post the sunset.'],['linnea','Dinner service starts soon. The till screens must stay up.']];
+ const said=new Set();let keyAt=0;
+ document.addEventListener('keydown',()=>{keyAt=Date.now()},{passive:true});
+ setInterval(()=>{if(document.hidden||Date.now()-keyAt<15000||Math.random()<.5)return;const r=CHAT[Math.floor(Math.random()*CHAT.length)];say(r[0],r[1])},180000);
  function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(S.view==='tickets'&&S.cur&&!S.cur.recordOk&&cur()&&!cur().sandbox)say(cur().npc,IDLE);else if(S.view==='school')say('tamsin',['Take your time with the reading. The tickets use every page.','The figures are worth a second look. They are the ship as it really is.'])},100000)}
  ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,poke,{passive:true}));
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
@@ -2227,6 +2298,7 @@ const CREWV=(()=>{
  clock();setInterval(clock,45000);
  const now=Date.now(),first=!ns.v,away=ns.last&&now-ns.last>20*3600e3,h=new Date().getHours();
  ns.v++;ns.last=now;try{localStorage.setItem(NK,JSON.stringify(ns))}catch(e){}
+ if(CREW.odran&&CREW.tamsin&&CREW.linnea)rest();
  setTimeout(()=>{if(first)say('seraphine','Welcome aboard. I am Seraphine, the captain. Start in the School. The crew will bring you tickets.');
   else if(away)say('seraphine',['Welcome back aboard. The ship held course while you were away.','Good to see you on deck again. The queue is waiting.']);
   else if(h<5)say('tamsin','Night watch. Only the comms board and you are awake.');
@@ -2240,6 +2312,7 @@ const CREWV=(()=>{
    if(clean>=4&&clean<6){clean=6;return say('seraphine','Four steps and not one mistake. That is how a senior works.',true)}
    if(STEP[kind]&&Math.random()<.6)say(T.npc,STEP[kind],true)},
   closed(fails){clean=0;say('seraphine',fails?['Ticket closed. The ship runs a little smoother because of you.','Closed and recorded. The debrief shows what a senior would do.']:'Closed without a single mistake. I have put that in the log.',true,600)},
+  cmd(line,res){if(!res||res.fail)return;if(res.ev&&res.ev.k==='winreboot'&&/^ad-dc/.test(res.ev.host)&&!said.has('dc'))return said.add('dc'),say('seraphine','One domain controller at a time, and only when the other answers. On the old ship both rebooted together and nobody could log on for twelve minutes.',true,900);const b=!res.err&&BAD.find(x=>x[0].test(line)),g=!res.err&&GOOD.find(x=>x[0].test(line)),m=b||g;if(!m||said.has(m[2]))return;said.add(m[2]);say(m[1],m[2],true,b?900:500)},
   lesson(){say(Math.random()<.5?'odran':'tamsin',['Lesson logged. The tickets will use exactly this.','Good. Theory first is how this crew works.'],true)}
  };
 })();
