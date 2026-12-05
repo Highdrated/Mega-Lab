@@ -2,6 +2,26 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-05-1 · Codex · Recipes hero
+- file: `labs/img/codex/vol-recipes.webp`
+- why: every Codex volume opens with a painted banner, but Recipes (17 whole tasks) opens on bare text.
+- size: 1600x280, no transparency (WEBP, like the other `vol-*.webp` banners)
+- existing art to match: the ten volume banners share one backdrop: a tall misty grey library with shelves on both sides, arched windows at the back and a reading desk with an open book in the middle, almost monochrome. On the left third sits one bold, colourful inked fantasy emblem (a coiled green serpent for Python, a carved treasure chest for SQL, a cracked orange world-tree egg for Git, a violet jewelled compass rose for HTML and CSS) with a soft coloured glow behind it. Clean dark ink outlines, saturated flat-shaded colour on the emblem only.
+- positive: wide banner, tall misty grey library interior, bookshelves on both sides fading into fog, arched windows at the back, a reading desk with an open book in the centre, nearly monochrome grey backdrop; on the left third a single bold inked fantasy emblem: a small brass alchemist's cauldron on three clawed feet with a rolled parchment recipe tied with red cord leaning against it and a thin curl of teal steam, clean dark ink outlines, rich copper, teal and cream colours, a soft warm copper glow behind the emblem, the rest of the scene muted, plenty of empty space on the right
+- negative: text, letters, runes, logo, watermark, people, hands, food, kitchen, modern objects, photo, 3d render, cartoon face, frame, border, cluttered right side, second emblem
+- placing: `renderRecipes` in `labs/codex.html` calls `pageHead("Recipes", ...)` without the fourth `art` argument; pass `"img/codex/vol-recipes.webp"` there (same as the volumes do at the `pageHead(...)` call near `vol.groups.length + " sections, "`). Add the file to nothing else; Codex is not precached.
+- status: todo
+
+## 2026-12-05-2 · Codex · Glossary hero
+- file: `labs/img/codex/vol-glossary.webp`
+- why: the Glossary (72 terms) is the only other Codex page with no banner; it should match Recipes and the volumes.
+- size: 1600x280, no transparency
+- existing art to match: same as 2026-12-05-1 (misty grey library backdrop, one colourful inked emblem on the left third with a coloured glow).
+- positive: wide banner, tall misty grey library interior, bookshelves on both sides fading into fog, arched windows at the back, a reading desk with an open book in the centre, nearly monochrome grey backdrop; on the left third a single bold inked fantasy emblem: a heavy old lexicon standing upright with a brass clasp and corner guards, a long dark-blue quill crossed in front of it and a small round inkwell at its foot, clean dark ink outlines, deep blue, brass and ivory colours, a soft blue glow behind the emblem, the rest of the scene muted, plenty of empty space on the right
+- negative: text, letters, readable writing, runes, logo, watermark, people, hands, modern objects, photo, 3d render, cartoon face, frame, border, cluttered right side, second emblem
+- placing: `pageHead("Glossary", ...)` in `labs/codex.html` gets `"img/codex/vol-glossary.webp"` as its fourth argument.
+- status: todo
+
 ## 2026-12-04-1 · Modle · painted helper cat (needs her yes first)
 - file: `labs/img/modle/cat-helper.webp`
 - why: the helper in the bottom-right corner is a flat cartoon cat made of simple shapes, while the home hero above it is a painted cat; the two do not look like the same character.
