@@ -213,7 +213,6 @@
   }
   #editor::placeholder { color: #bcab88; }
 
-  /* ---- the dungeon ---- */
   #dungeon-wrap {
     flex: 1;
     position: relative;
@@ -396,10 +395,27 @@
     72% { opacity: 0.62; }
     100% { opacity: 0.85; }
   }
-  body.tab-hidden #ember { animation-play-state: paused; }
+  #dungeon-wrap::after {
+    content: "";
+    position: absolute;
+    left: 12px; right: 24px; top: 0; bottom: 16px;
+    pointer-events: none;
+    z-index: 3;
+    background-image: radial-gradient(circle, rgba(255,214,150,0.5) 0 1px, transparent 1.7px),
+                      radial-gradient(circle, rgba(255,214,150,0.3) 0 1px, transparent 1.7px);
+    background-size: 150px 190px, 97px 131px;
+    background-position: 0 0, 41px 63px;
+    animation: motes 34s linear infinite;
+  }
+  @keyframes motes { to { background-position: 24px -190px, -18px -131px; } }
+  body.tab-hidden #ember, body.tab-hidden #dungeon-wrap::after { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) {
     #ember { animation: none; opacity: 0.8; }
+    #dungeon-wrap::after { animation: none; }
     #junie-say { transition: none; transform: none; }
+  }
+  @media (min-width: 1280px) {
+    main { grid-template-columns: minmax(340px, 520px) 1fr 1fr; }
   }
   @media (max-width: 940px) {
     main { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); }
@@ -415,7 +431,7 @@
     .pane { border-right: none; border-bottom: 1px solid var(--hair); }
     #editor { margin: 0 24px 16px; }
     #dungeon-wrap { padding: 0 24px 16px; }
-    #ember { left: 24px; }
+    #ember, #dungeon-wrap::after { left: 24px; }
     #junie-say { left: 24px; right: 24px; top: -38px; max-width: none; font-size: 11px; padding: 6px 10px; }
   }
 </style>
@@ -503,16 +519,9 @@
 <footer id="log"></footer>
 
 <script>
-/* ================================================================
-   SPELLE — learn JavaScript by commanding a hero through dungeons
-   Levels: # wall · . floor · @ hero · K key · C chest · E stairs
-   D door (opens if the hero holds the key)
-================================================================ */
-
 const R = (label, re) => ({ label, test: (code, res) => re.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")) });
 const G = (label, fn) => ({ label, test: (code, res) => fn(res, code) });
 
-/* ---------------- SIMULATION (pure, testable) ---------------- */
 function simulate(levelRows, code) {
   const grid = levelRows.map(r => r.split(""));
   let hx = 0, hy = 0;
@@ -599,7 +608,6 @@ function simulate(levelRows, code) {
   return { actions, held, reachedExit, error, endX: hx, endY: hy, ops };
 }
 
-/* ---------------- CURRICULUM ---------------- */
 const MODULES = [
 {
   id: "lesson0",
@@ -707,7 +715,7 @@ move("right", steps);  ← use the jar's contents</div>
       starter: "",
       level: ["########", "#@...E.#", "########"],
       reqs: [
-        R("declares let steps = 4", /let\s+steps\s*=\s*4/),
+        R("declares steps = 4 (let or const)", /(let|const)\s+steps\s*=\s*4\b/),
         R("move uses the variable", /move\(\s*["'`]right["'`]\s*,\s*steps\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -720,7 +728,7 @@ move("right", steps);  ← use the jar's contents</div>
       starter: "",
       level: ["#######", "#@....#", "#.....#", "#.....#", "#.....#", "#....E#", "#######"],
       reqs: [
-        R("declares let steps = 2", /let\s+steps\s*=\s*2/),
+        R("declares steps = 2 (let or const)", /(let|const)\s+steps\s*=\s*2\b/),
         G("every move uses the variable", (res, code) => {
           const moves = code.match(/move\([^)]*\)/g) || [];
           return moves.length >= 4 && moves.every(m => /,\s*steps\s*\)/.test(m));
@@ -739,7 +747,7 @@ move("dir", 3);   ← "dir" in quotes: the TEXT dir. Nonsense!</div>
       starter: "",
       level: ["#####", "#@..#", "#...#", "#...#", "#E..#", "#####"],
       reqs: [
-        R('declares let dir = "down"', /let\s+dir\s*=\s*["'`]down["'`]/),
+        R('declares dir = "down" (let or const)', /(let|const)\s+dir\s*=\s*["'`]down["'`]/),
         R("move uses the variable dir", /move\(\s*dir\s*,\s*3\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -763,7 +771,7 @@ move("dir", 3);   ← "dir" in quotes: the TEXT dir. Nonsense!</div>
       starter: "",
       level: ["############", "#@.......E.#", "############"],
       reqs: [
-        R("uses a for loop", /for\s*\(\s*let\s+i\s*=\s*0\s*;\s*i\s*<\s*8\s*;\s*(i\+\+|\+\+i|i\s*\+=\s*1|i\s*=\s*i\s*\+\s*1)\s*\)/),
+        R("uses a for loop that runs 8 times", /for\s*\(\s*let\s+(\w+)\s*=\s*(0\s*;\s*\1\s*<\s*8|1\s*;\s*\1\s*<=\s*8)\s*;\s*(\1\+\+|\+\+\1|\1\s*\+=\s*1|\1\s*=\s*\1\s*\+\s*1)\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'for (let i = 0; i < 8; i++) {\n  move("right");\n}'
@@ -801,7 +809,7 @@ move("dir", 3);   ← "dir" in quotes: the TEXT dir. Nonsense!</div>
       starter: "",
       level: ["##########", "#@.......#", "########E#", "##########"],
       reqs: [
-        R("uses a while loop with look", /while\s*\(\s*look\(\s*["'`]right["'`]\s*\)\s*!==?\s*["'`]wall["'`]\s*\)/),
+        R("uses a while loop with look", /while\s*\(\s*(look\(\s*["'`]right["'`]\s*\)\s*!==?\s*["'`]wall["'`]|["'`]wall["'`]\s*!==?\s*look\(\s*["'`]right["'`]\s*\))\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'while (look("right") !== "wall") {\n  move("right");\n}\nmove("down");'
@@ -822,7 +830,7 @@ move("dir", 3);   ← "dir" in quotes: the TEXT dir. Nonsense!</div>
       starter: "",
       level: ["######", "#@#..#", "#.#..#", "#..E.#", "######"],
       reqs: [
-        R("uses if with look", /if\s*\(\s*look\(\s*["'`]right["'`]\s*\)\s*===?\s*["'`]wall["'`]\s*\)/),
+        R("uses if with look", /if\s*\(\s*(look\(\s*["'`]right["'`]\s*\)\s*===?\s*["'`]wall["'`]|["'`]wall["'`]\s*===?\s*look\(\s*["'`]right["'`]\s*\))\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'if (look("right") === "wall") {\n  move("down", 2);\n  move("right", 2);\n}'
@@ -880,7 +888,7 @@ stride();</div>
       starter: "",
       level: ["########", "#@...E.#", "########"],
       reqs: [
-        R("defines function stride", /function\s+stride\s*\(\s*\)\s*\{/),
+        R("defines function stride", /function\s+stride\s*\(\s*\)\s*\{|(let|const)\s+stride\s*=\s*(function\s*)?\(\s*\)\s*(=>|\{)/),
         G("calls it at least twice", (res, code) => (code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "").match(/stride\s*\(\s*\)(?!\s*\{)/g) || []).length >= 2),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -898,8 +906,8 @@ dash("down");</div>
       starter: "",
       level: ["######", "#@...#", "#....#", "#....#", "#...E#", "######"],
       reqs: [
-        R("defines function dash(dir)", /function\s+dash\s*\(\s*dir\s*\)\s*\{/),
-        R("the body uses move(dir, 3)", /move\(\s*dir\s*,\s*3\s*\)/),
+        R("defines function dash with a parameter", /function\s+dash\s*\(\s*\w+\s*\)\s*\{/),
+        R("the body moves 3 steps in that direction", /function\s+dash\s*\(\s*(\w+)\s*\)\s*\{[^}]*move\(\s*\1\s*,\s*3\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'function dash(dir) {\n  move(dir, 3);\n}\ndash("right");\ndash("down");'
@@ -917,9 +925,9 @@ if (blocked("right")) { ... }</div>
       starter: "",
       level: ["######", "#@#..#", "#.#..#", "#..E.#", "######"],
       reqs: [
-        R("defines function blocked(dir)", /function\s+blocked\s*\(\s*dir\s*\)\s*\{/),
-        R("returns a look comparison", /return\s+look\(\s*dir\s*\)\s*===?\s*["'`]wall["'`]/),
-        R("if uses blocked(...)", /if\s*\(\s*blocked\(\s*["'`]right["'`]\s*\)\s*\)/),
+        R("defines function blocked with a parameter", /function\s+blocked\s*\(\s*\w+\s*\)\s*\{/),
+        R("returns a look comparison", /function\s+blocked\s*\(\s*(\w+)\s*\)\s*\{\s*return\s+(look\(\s*\1\s*\)\s*===?\s*["'`]wall["'`]|["'`]wall["'`]\s*===?\s*look\(\s*\1\s*\))/),
+        R("if uses blocked(...)", /if\s*\(\s*!?\s*blocked\(\s*["'`]right["'`]\s*\)\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'function blocked(dir) {\n  return look(dir) === "wall";\n}\nif (blocked("right")) {\n  move("down", 2);\n  move("right", 2);\n}'
@@ -937,11 +945,11 @@ if (blocked("right")) { ... }</div>
               0        1        2
 path[0]   ← the first item ("right")</div>
 <div class="teach">Counting starts at <b>0</b> — the oldest gotcha in programming. <code>path[1]</code> is the SECOND item.</div>
-<p><em>Quest:</em> store the route in an array, then walk it by index: <code>move(path[0]);</code> <code>move(path[1]);</code> <code>move(path[2]);</code></p>`,
+<p><em>Quest:</em> store the route in an array, then walk it by index: <code>move(path[0]);</code> <code>move(path[1]);</code> <code>move(path[2]);</code> One more step down reaches the stairs.</p>`,
       starter: "",
       level: ["######", "#@...#", "###..#", "###E.#", "######"],
       reqs: [
-        R("declares an array of directions", /let\s+path\s*=\s*\[\s*["'`]right["'`]\s*,\s*["'`]right["'`]\s*,\s*["'`]down["'`]/),
+        R("declares an array of directions", /(let|const)\s+path\s*=\s*\[\s*["'`]right["'`]\s*,\s*["'`]right["'`]\s*,\s*["'`]down["'`]/),
         R("moves by index (path[0] ... path[2])", /move\(\s*path\[0\]\s*\)[\s\S]*move\(\s*path\[2\]\s*\)/),
         G("the hero walks the route", res => res.actions.filter(a => a.type === "move").length >= 3)
       ],
@@ -958,8 +966,8 @@ path[0]   ← the first item ("right")</div>
       starter: "",
       level: ["#######", "#@....#", "#.....#", "#...E.#", "#######"],
       reqs: [
-        R("loops to path.length", /i\s*<\s*path\.length/),
-        R("moves with path[i]", /move\(\s*path\[\s*i\s*\]\s*\)/),
+        R("loops to path.length", /for\s*\(\s*let\s+\w+\s*=\s*0\s*;\s*\w+\s*<\s*path\.length/),
+        R("moves with path[i]", /for\s*\(\s*let\s+(\w+)\s*=[\s\S]*move\(\s*path\[\s*\1\s*\]\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'let path = ["right", "right", "down", "down", "right"];\nfor (let i = 0; i < path.length; i++) {\n  move(path[i]);\n}'
@@ -974,8 +982,8 @@ path.push("down");</div>
       starter: "",
       level: ["######", "#@...#", "#....#", "#..E.#", "######"],
       reqs: [
-        R("starts from an empty array", /let\s+path\s*=\s*\[\s*\]/),
-        G("pushes at least 4 items", (res, code) => (code.match(/path\.push\(/g) || []).length >= 4),
+        R("starts from an empty array", /(let|const)\s+path\s*=\s*\[\s*\]/),
+        G("pushes at least 4 items", (res, code) => (code.match(/path\.push\(([^)]*)\)/g) || []).reduce((n, m) => n + (m.match(/["'`]\w+["'`]/g) || []).length, 0) >= 4),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'let path = [];\npath.push("right");\npath.push("right");\npath.push("down");\npath.push("down");\nfor (let i = 0; i < path.length; i++) {\n  move(path[i]);\n}'
@@ -998,7 +1006,7 @@ hero.hp     ← 10</div>
       starter: "",
       level: ["#####", "#@E.#", "#####"],
       reqs: [
-        R("object with name and hp", /let\s+hero\s*=\s*\{[^}]*name\s*:\s*["'`]kaatje["'`][^}]*hp\s*:\s*10[^}]*\}/),
+        R("object with name and hp", /(let|const)\s+hero\s*=\s*\{(?=[^}]*\bname\s*:\s*["'`]kaatje["'`])(?=[^}]*\bhp\s*:\s*10\b)[^}]*\}/),
         G('the hero says their name', res => res.actions.some(a => a.type === "say" && a.text === "kaatje")),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1013,7 +1021,7 @@ hero.hp     ← 10</div>
       starter: "",
       level: ["#####", "#@E.#", "#####"],
       reqs: [
-        R("subtracts from hero.hp", /hero\.hp\s*=\s*hero\.hp\s*-\s*3/),
+        R("subtracts from hero.hp", /hero\.hp\s*(=\s*hero\.hp\s*-\s*3|-=\s*3)\b/),
         G("announces 7", res => res.actions.some(a => a.type === "say" && a.text === "7")),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1028,7 +1036,7 @@ move(plan.dir, plan.steps);</div>
       starter: "",
       level: ["########", "#@...E.#", "########"],
       reqs: [
-        R("plan object with dir and steps", /let\s+plan\s*=\s*\{[^}]*dir\s*:\s*["'`]right["'`][^}]*steps\s*:\s*4[^}]*\}/),
+        R("plan object with dir and steps", /(let|const)\s+plan\s*=\s*\{(?=[^}]*\bdir\s*:\s*["'`]right["'`])(?=[^}]*\bsteps\s*:\s*4\b)[^}]*\}/),
         R("move reads from the plan", /move\(\s*plan\.dir\s*,\s*plan\.steps\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1063,7 +1071,7 @@ const dash = (dir) => move(dir, 3);    ← the arrow way
       starter: "",
       level: ["######", "#@...#", "#....#", "#....#", "#...E#", "######"],
       reqs: [
-        R("const dash = (dir) => ...", /const\s+dash\s*=\s*\(?\s*dir\s*\)?\s*=>/),
+        R("const dash = (dir) => ...", /const\s+dash\s*=\s*(\(\s*\w+\s*\)|\w+)\s*=>/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'const dash = (dir) => move(dir, 3);\ndash("right");\ndash("down");'
@@ -1079,7 +1087,7 @@ const dash = (dir) => move(dir, 3);    ← the arrow way
       starter: "",
       level: ["######", "#@...#", "#....#", "#..E.#", "######"],
       reqs: [
-        R("uses .forEach with an arrow callback", /\.forEach\(\s*\(?\s*dir\s*\)?\s*=>/),
+        R("uses .forEach with an arrow callback", /\.forEach\(\s*(\(\s*\w+\s*\)|\w+)\s*=>/),
         G("no for loop this time", (res, code) => !/for\s*\(/.test(code)),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1118,7 +1126,7 @@ const dash = (dir) => move(dir, 3);    ← the arrow way
       starter: "",
       level: ["#####", "#@E.#", "#####"],
       reqs: [
-        R("uses .repeat(i)", /\.repeat\(\s*i\s*\)/),
+        R("uses .repeat(i)", /\.repeat\(\s*\w+\s*\)/),
         G("says *, **, ***", res => ["*","**","***"].every(t => res.actions.some(a => a.type === "say" && a.text === t))),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1142,7 +1150,7 @@ const dash = (dir) => move(dir, 3);    ← the arrow way
       starter: "",
       level: ["#####", "#@E.#", "#####"],
       reqs: [
-        R("the d20 incantation", /Math\.floor\(\s*Math\.random\(\s*\)\s*\*\s*20\s*\)\s*\+\s*1/),
+        R("the d20 incantation", /Math\.floor\(\s*Math\.random\(\s*\)\s*\*\s*20\s*\)\s*\+\s*1|1\s*\+\s*Math\.floor\(\s*Math\.random\(\s*\)\s*\*\s*20\s*\)/),
         G('announces "rolled <n>"', res => res.actions.some(a => a.type === "say" && /^rolled \d+$/.test(a.text))),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1183,7 +1191,7 @@ say(\`hp: \${hero.hp}\`);      ← template literal
       starter: "",
       level: ["########", "#@.#####", "##.#####", "##..####", "###.####", "###..###", "####.###", "####E###", "########"],
       reqs: [
-        R("a sentinel while on here()", /while\s*\(\s*here\(\s*\)\s*!==?\s*["'`]stairs["'`]\s*\)/),
+        R("a sentinel while on here()", /while\s*\(\s*(here\(\s*\)\s*!==?\s*["'`]stairs["'`]|["'`]stairs["'`]\s*!==?\s*here\(\s*\))\s*\)/),
         R("chooses with look inside", /if\s*\(\s*look\(/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
@@ -1203,7 +1211,7 @@ let f = 1;                       ← facing right
       level: ["##########", "#@.......#", "########.#", "#........#", "#.########", "#......E.#", "##########"],
       reqs: [
         R("turns with modular arithmetic (% 4)", /%\s*4/),
-        R("a sentinel while on here()", /while\s*\(\s*here\(\s*\)\s*!==?\s*["'`]stairs["'`]\s*\)/),
+        R("a sentinel while on here()", /while\s*\(\s*(here\(\s*\)\s*!==?\s*["'`]stairs["'`]|["'`]stairs["'`]\s*!==?\s*here\(\s*\))\s*\)/),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
       hint: 'const dirs = ["up", "right", "down", "left"];\nlet f = 1;\nwhile (here() !== "stairs") {\n  if (look(dirs[(f + 1) % 4]) !== "wall") {\n    f = (f + 1) % 4;\n    move(dirs[f]);\n  } else if (look(dirs[f]) !== "wall") {\n    move(dirs[f]);\n  } else {\n    f = (f + 3) % 4;\n  }\n}'
@@ -1269,7 +1277,6 @@ let f = 1;                       ← facing right
 }
 ];
 
-/* ================= STATE ================= */
 const state = { mod: 0, drill: 0, passed: {}, missed: {}, speed: 160, custom: null };
 const SPEEDS = [[160, "1×"], [55, "3×"], [22, "8×"]];
 let speedIdx = 0;
@@ -1279,10 +1286,11 @@ function cycleSpeed() {
   document.getElementById("speedbtn").textContent = SPEEDS[speedIdx][1];
 }
 function key(m, d) { return MODULES[m].id + ":" + d; }
+function firstOpen(m) { const i = MODULES[m].drills.findIndex((_, d) => !state.passed[key(m, d)]); return i < 0 ? 0 : i; }
+function resumeAt() { const m = MODULES.findIndex((_, i) => MODULES[i].drills.some((_, d) => !state.passed[key(i, d)])); state.mod = m < 0 ? 0 : m; state.drill = firstOpen(state.mod); }
 function save() { try { localStorage.setItem("spelle-lab", JSON.stringify({ passed: state.passed })); } catch (e) {} }
 function load() { try { const s = JSON.parse(localStorage.getItem("spelle-lab")); if (s) state.passed = s.passed || {}; } catch (e) {} }
 
-/* ================= DOM ================= */
 const $ = id => document.getElementById(id);
 const editor = $("editor");
 let animTimer = null;
@@ -1313,7 +1321,6 @@ function cellSize(cols, rows) {
   return Math.max(34, Math.min(64, Math.floor(Math.min(w / cols, h / rows))));
 }
 
-/* render level; visited = Set("x,y") for fog; heroPos = {x,y} */
 function renderDungeon(levelRows, heroPos, removed, opened, visited) {
   const grid = $("grid");
   const rows = levelRows.map(r => r.split(""));
@@ -1426,7 +1433,6 @@ function buildNav() {
   });
 }
 
-/* ================= CASTING ================= */
 let stepCtx = null;
 
 function newRunCtx(drill, code) {
@@ -1517,7 +1523,7 @@ function stepCast() {
 function finishCast(code, res) {
   finishCastInner(code, res);
   const ok = [...document.querySelectorAll("#reqs li")].every(li => li.className === "pass");
-  JUNIE.cast(res, ok && !res.error);
+  JUNIE.cast(res, ok && !res.error, code);
 }
 function finishCastInner(code, res) {
   const cur = currentDrill();
@@ -1626,6 +1632,7 @@ function saveCode() {
       const data = JSON.parse(decodeURIComponent(escape(atob(answer.trim()))));
       state.passed = data.passed || {};
       save();
+      resumeAt();
       renderDrill();
       log(`<em>RESTORED</em> — the grimoire remembers.`);
     } catch (e) {
@@ -1710,6 +1717,10 @@ const JUNIE = (() => {
       "The step count must be a number, without quotes. \"5\" in quotes is text."
     ],
     idle: [
+      "A rat just ran past the stairs. It did not look impressed.",
+      "Water drips somewhere to the left. Drip, drip: a loop with no exit.",
+      "The east torch flickers. Someone upstairs left a door open.",
+      "I heard the hero mutter move, move, move in their sleep.",
       "Stuck? The hint button pins an answer to the brief. Reading it is allowed.",
       "Quiet down here. Write one line and cast it. Small steps are fine.",
       "Tip: cast after every two lines. Then you know which line broke.",
@@ -1750,10 +1761,55 @@ const JUNIE = (() => {
     setTimeout(() => say(line, true), 900);
     idle();
   }
-  function drillStart() { fails = 0; }
-  function cast(res, allPass) {
+  const CHAP = {
+    motion: "Walls do not argue. Count the tiles first, then cast.",
+    variables: "Jars. A name for a value, so you change it in one place.",
+    loops: "Loops are why the hero never gets tired. I get tired just watching.",
+    conditions: "This room changes. Your spell must look before it walks.",
+    functions: "Name a spell once, cast it many times. Real code is mostly that.",
+    arrays: "A list in one jar. Remember: the first item is number 0.",
+    objects: "One jar with labelled pockets. Every web page is full of these.",
+    modern: "Modern runes. This is how JavaScript is written today.",
+    nested: "A loop inside a loop. Go slow: the inner one runs all the way, every time.",
+    runes: "The rune shelf. Math, random and text tools the language gives you.",
+    algorithms: "No route in the spell at all. The hero decides. This is the deep end.",
+    delve: "The Delve. No hand-holding below this point."
+  };
+  let lastMod = null;
+  const HAB = [
+    { k: "fe", fail: true, t: c => /\.forEach\(\s*move\s*\)/.test(c), line: "forEach(move) also hands move the index. The first call becomes move(\"right\", 0). Wrap it: dir => move(dir)." },
+    { k: "eval", t: c => /\beval\s*\(|new\s+Function\s*\(/.test(c), line: "eval runs any text as code. On a real site, that is how a stranger's text becomes your code. Never feed it input." },
+    { k: "var", t: c => /(^|[\s;{(])var\s+\w/.test(c), line: "var still works, but it leaks out of blocks and loops. Modern code uses let and const." },
+    { k: "eq", t: c => /[^=!<>]==[^=]|!=[^=]/.test(c), line: "== converts types first, so \"0\" == 0 is true. Use === and that surprise never happens." },
+    { k: "const", ok: true, t: c => /\bconst\s/.test(c) && !/\blet\s/.test(c), line: "const where nothing changes. Whoever reads this later knows that jar stays shut." },
+    { k: "strict", ok: true, t: c => /===|!==/.test(c), line: "Triple equals. No type surprises. That habit saves real bugs." },
+    { k: "fn", ok: true, t: c => { const m = c.match(/function\s+(\w+)|const\s+(\w+)\s*=\s*(\(|\w+\s*=>)/); const n = m && (m[1] || m[2]); return !!n && (c.match(new RegExp("\\b" + n + "\\s*\\(", "g")) || []).length >= 3; }, line: "Written once, cast many times. When it needs a fix, you fix it in one place." }
+  ];
+  const habSeen = {};
+  function habit(code, allPass) {
+    const c = String(code || "").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+    for (const h of HAB) {
+      if (habSeen[h.k] || (h.ok && !allPass) || (h.fail && allPass)) continue;
+      if (!h.t(c)) continue;
+      if (h.ok && Math.random() < 0.6) continue;
+      habSeen[h.k] = 1;
+      return h.line;
+    }
+    return null;
+  }
+  function drillStart() {
+    fails = 0;
+    if (state.custom || state.mod === lastMod) return;
+    const first = lastMod === null;
+    lastMod = state.mod;
+    const line = CHAP[MODULES[state.mod].id];
+    if (!first && line) setTimeout(() => say(line), 1200);
+  }
+  function cast(res, allPass, code) {
     idle();
     const err = res.error || "";
+    const hl = allPass || !err || /second argument/.test(err) ? habit(code, allPass) : null;
+    if (hl) { if (allPass) { if (fails === 0) streak++; else streak = 0; } else { fails++; streak = 0; } say(hl, true); return; }
     if (allPass) {
       if (fails === 0) { streak++; say(streak >= 3 && streak % 3 === 0 ? pick("streak") : pick("pass"), true); }
       else { streak = 0; say(pick("after"), true); }
@@ -1776,11 +1832,10 @@ const JUNIE = (() => {
 })();
 document.addEventListener("visibilitychange", () => document.body.classList.toggle("tab-hidden", document.hidden));
 
-/* ================= WIRING ================= */
 $("chapsel").addEventListener("change", e => {
   state.custom = null;
   state.mod = parseInt(e.target.value);
-  state.drill = 0;
+  state.drill = firstOpen(state.mod);
   renderDrill();
 });
 editor.addEventListener("input", () => JUNIE.poke());
@@ -1799,6 +1854,7 @@ editor.addEventListener("keydown", e => {
 });
 
 load();
+resumeAt();
 renderDrill();
 </script>
 <script src="data/links.js" data-lab="spelle"></script>

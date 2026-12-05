@@ -438,14 +438,19 @@ kbd{font-family:var(--mono);font-size:10px;opacity:.7}
 #jbub img{width:38px;height:auto;flex:none}
 .logo i{display:inline-block;animation:ldot 4s ease-in-out infinite}
 @keyframes ldot{0%,100%{opacity:1}50%{opacity:.35}}
-body.hid .jn img,body.hid .jnhero,body.hid .logo i{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.logo i{animation:none}#jbub{transition:none}}
+.rack{display:inline-flex;gap:3px;align-self:center;padding:3px 4px;border:1px solid var(--line);border-radius:4px}
+.rack b{width:4px;height:4px;border-radius:50%;background:var(--ok,#3a9a5b);opacity:.35;animation:led 2.6s steps(1) infinite}
+.rack b:nth-child(2){animation-duration:1.7s;animation-delay:-.6s;background:var(--acc)}
+.rack b:nth-child(3){animation-duration:3.9s;animation-delay:-1.9s}
+@keyframes led{0%,100%{opacity:.35}12%{opacity:1}24%{opacity:.35}61%{opacity:.9}66%{opacity:.35}}
+body.hid .jn img,body.hid .jnhero,body.hid .logo i,body.hid .rack b{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.logo i,.rack b{animation:none}#jbub{transition:none}}
 
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="logo" id="logo" title="Workshop home"><span>Rebble<i>.</i></span><small>vol. IX · rebuild</small></div>
+  <div class="logo" id="logo" title="Workshop home"><span>Rebble<i>.</i></span><span class="rack" aria-hidden="true" title=""><b></b><b></b><b></b></span><small>vol. IX · rebuild</small></div>
   <div class="sep"></div>
   <div class="pills" id="pills"></div>
   <div class="grow"></div>
@@ -605,8 +610,24 @@ const JNPC = (() => {
     wrong: ['Not quite. The hint under the question is the shortcut.', 'Junie looks puzzled. Try once more.', 'Close. Read the question one more time.'],
     streak: { 3: 'Three in a row. Junie fetches a fresh pencil for you.', 5: 'Five in a row. The blueprint is filling up.', 8: 'Eight in a row. Junie is doing a little victory swim.' },
     fails: ['Red checks are free here. On a real server they would be angry users.', 'Read the first red check only. Fix it, then check again.', 'Every builder breaks a stage. The small line under the check says what is missing.'],
-    idle: ['Junie rolls up a blueprint and waits.', 'The drafting lamp hums. Take your time.', 'Junie sharpens a pencil to a perfect point.', 'Stuck? The hints in the brief go one step at a time.', 'Somewhere a server fan spins up, then settles.']
+    idle: ['The plotter in the corner prints a long blue sheet, line by line.', 'Someone down the hall reboots a switch. The workshop lights flicker once.', 'The little rack lights blink. Everything is calm.', 'Junie rolls up a blueprint and waits.', 'The drafting lamp hums. Take your time.', 'Junie sharpens a pencil to a perfect point.', 'Stuck? The hints in the brief go one step at a time.', 'Somewhere a server fan spins up, then settles.']
   };
+  const HAB = [
+    { k: 'xss', t: (P) => /(echo|print)\s+(\$_(GET|POST|REQUEST|COOKIE)|(["'])[^;]*?\4\s*\.\s*\$_(GET|POST|REQUEST|COOKIE)|"[^"]*\{?\$_(GET|POST|REQUEST|COOKIE))/.test(P), line: 'You echo $_GET straight into the page. Someone sends a link with a script in it, and it runs for every visitor. That is XSS.' },
+    { k: 'sql', t: (P) => /\b(query|exec|prepare)\s*\(\s*(["'])[^"']*\b(SELECT|INSERT|UPDATE|DELETE)\b[^"']*\2\s*\.\s*\$/i.test(P) || /\b(query|exec)\s*\(\s*"[^"]*\b(SELECT|INSERT|UPDATE|DELETE)\b[^"]*\$\w/i.test(P), line: 'SQL glued from strings. One quote in the input and a stranger writes your query. prepare() and execute() keep data out of the SQL.' },
+    { k: 'md5', t: (P) => /\b(md5|sha1)\s*\(/.test(P) && /pass/i.test(P), line: 'md5 and sha1 are cracked in seconds on a gaming card. Passwords get password_hash and password_verify.' },
+    { k: 'errs', t: (P) => /ini_set\s*\(\s*['"]display_errors['"]\s*,\s*['"]?(1|on|true)/i.test(P), line: 'display_errors on. On a live server every visitor would see your file paths and queries. Log errors instead.' },
+    { k: 'lock', t: (P) => /file_put_contents\s*\(/.test(P) && !/LOCK_EX|flock\s*\(/.test(P), line: 'file_put_contents without LOCK_EX. Two saves in the same second can wipe each other out.' },
+    { k: 'inner', t: (P, J) => !/escapeHtml\s*\(/.test(J) && /\.innerHTML\s*\+?=\s*`[^`]*\$\{(?![^}]*\b(esc|escapeHtml)\w*\s*\()[^}]*\}/.test(J), line: 'Data in innerHTML without escapeHtml. One note titled <img onerror=...> runs code on every screen that shows it.' },
+    { k: 'eval', t: (P, J) => /\beval\s*\(/.test(J + P), line: 'eval runs any text as code. Fed with user input, it hands a stranger your keyboard.' },
+    { k: 'hsc', ok: true, t: (P) => /htmlspecialchars\s*\(/.test(P), line: 'htmlspecialchars on the way out. A name like <script> shows up as text, not as code.' },
+    { k: 'ph', ok: true, t: (P) => /password_hash\s*\(|password_verify\s*\(/.test(P), line: 'password_hash and password_verify. A stolen users.json gives away no readable password.' },
+    { k: 'prep', ok: true, t: (P) => /->prepare\s*\(/.test(P) && /->execute\s*\(/.test(P), line: 'Prepared statements. The data never becomes part of the SQL, so injection has nowhere to go.' },
+    { k: 'lk', ok: true, t: (P) => /LOCK_EX|flock\s*\(/.test(P), line: 'A lock on the file. Two people saving at once both keep their work.' },
+    { k: 'code', ok: true, t: (P) => /http_response_code\s*\(\s*4\d\d/.test(P), line: 'A real 4xx status. The browser and every tool know it failed without reading the text.' },
+    { k: 'esc', ok: true, t: (P, J) => /escapeHtml\s*\(/.test(J), line: 'escapeHtml before innerHTML. Whatever people type stays text on the screen.' }
+  ];
+  const seen = {};
   const DAY = ['Late shift. Junie keeps the lamp on for you.', 'Morning. Fresh paper on the drafting table.', 'Afternoon. Good light for careful work.', 'Evening. The workshop is quiet, a good time to build.'];
   const tod = () => { const h = new Date().getHours(); return DAY[h < 5 || h >= 23 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]; };
   let last = 0, lastLine = '', hideT, idleT, streak = 0;
@@ -634,7 +655,19 @@ const JNPC = (() => {
       streak = 0; const st = BP().stages.find((x) => (x.drills || []).includes(d)), why = st && WHY[st.title];
       say(why && Math.random() < .7 ? why : pick(L.wrong), 'think', true);
     },
-    fails() { say(pick(L.fails), 'worry'); }
+    fails() { say(pick(L.fails), 'worry'); },
+    habit(fs, ok) {
+      const php = [], js = [];
+      Object.keys(fs || {}).forEach((p) => { const v = String(fs[p] || ''); if (/\.php$/.test(p)) php.push(v); else if (/\.m?js$/.test(p)) js.push(v); else if (/\.html?$/.test(p)) js.push((v.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || []).join('\n')); });
+      const P = php.join('\n').replace(/\/\*[\s\S]*?\*\/|(^|\s)(\/\/|#)[^\n]*/g, ' '), J = js.join('\n').replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/[^\n]*/g, ' ');
+      for (const h of HAB) {
+        if (seen[h.k] || (h.ok && !ok)) continue;
+        let hit = false; try { hit = h.t(P, J); } catch (e) {}
+        if (!hit || (h.ok && Math.random() < 0.5)) continue;
+        seen[h.k] = 1; say(h.line, h.ok ? 'cheer' : 'worry', true); return true;
+      }
+      return false;
+    }
   };
 })();
 
@@ -1256,7 +1289,8 @@ async function check() {
   $('#checkBtn').disabled = false;
   box.innerHTML = checksHtml(tests, res);
   const fails = res.filter((r) => !r.ok).length;
-  if (fails) { sfx.bad(); JNPC.fails(); setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
+  const habSaid = JNPC.habit(snapshot, !fails);
+  if (fails) { sfx.bad(); if (!habSaid) JNPC.fails(); setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
   sfx.pass();
   if (S.mode === 'grand') { for (let g = 1; g <= (BP().grandStage || 13); g++) touch(g); } else touch(n);
   if (S.mode === 'hunt') { S.hunt[key(n)] = Date.now(); save(); renderBrief(); bugsFoundModal(n, st.bugs || []); return; }

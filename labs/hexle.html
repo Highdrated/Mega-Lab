@@ -88,7 +88,14 @@ body[data-theme=grove] #ambient .petal:nth-child(3n){top:62%}
 body[data-theme=grove] #ambient .petal:nth-child(4n){top:84%}
 body[data-theme=grove] #ambient .petal:nth-child(5n){top:14%}
 @keyframes firefly{0%{opacity:0;transform:translate(0,0)}20%{opacity:.8;transform:translate(2vw,-3vh)}45%{opacity:.15;transform:translate(-1vw,-6vh)}70%{opacity:.9;transform:translate(3vw,-2vh)}100%{opacity:0;transform:translate(0,-9vh)}}
-body.tab-hidden #ambient .petal,body.tab-hidden #junie{animation-play-state:paused}
+body.tab-hidden #ambient .petal,body.tab-hidden #junie,body.tab-hidden #ambient .gull{animation-play-state:paused}
+#ambient .gull{position:absolute;left:-40px;width:22px;height:8px;display:none;opacity:.5;animation:gull 46s linear infinite}
+#ambient .gull::before,#ambient .gull::after{content:"";position:absolute;top:0;width:11px;height:8px;border-top:2px solid var(--ink2);border-radius:50% 50% 0 0}
+#ambient .gull::before{left:0}#ambient .gull::after{right:0}
+#ambient .gull+.gull{animation-duration:61s;animation-delay:-23s;transform:scale(.75)}
+body[data-hb="1"] #ambient .gull{display:block}
+@keyframes gull{0%{transform:translate(0,0)}25%{transform:translate(28vw,-14px)}50%{transform:translate(56vw,6px)}75%{transform:translate(84vw,-10px)}100%{transform:translate(110vw,0)}}
+@media (prefers-reduced-motion:reduce){#ambient .gull{display:none!important}}
 @media (prefers-reduced-motion:reduce){#ambient .petal{display:none}}
 .spark{position:fixed;z-index:60;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none;background:#0f8fa8;animation:spark .7s ease-out forwards}
 body[data-theme=grove] .spark{background:#e2a64b;box-shadow:0 0 6px 1px rgba(226,166,75,.75)}
@@ -1836,7 +1843,7 @@ TARGETS.push(
   {k:'type',r:'r68',q:'Make a const called now with the current date',ph:'const now = …;',test:/^const\s+now\s*=\s*new\s+Date\(\s*\);?$/i,ans:'const now = new Date();',h:'const now = new Date();'},
   {k:'fix',r:'r68',q:'Fix the bug: Date() without new gives text',bug:'const now = Date();',test:/^const\s+now\s*=\s*new\s+Date\(\s*\);?$/i,ans:'const now = new Date();',h:'Add new.'}
  ],
- review:[{k:'type',r:'r60',rv:1,q:'Review: an empty function called tick',ph:'function tick() {}',test:/^function\s+tick\s*\(\s*\)\s*\{\s*\}$/i,ans:'function tick() {}',h:'function tick() {}'}]},
+ review:[{k:'type',r:'r60',rv:1,q:'Review: an empty function called tick',ph:'function …',test:/^function\s+tick\s*\(\s*\)\s*\{\s*\}$/i,ans:'function tick() {}',h:'function tick() {}'}]},
 
 {id:'s-garden',name:'Spell IX · the herb catalogue',after:32,plot:6,spell:true,rules:['r69','r70'],
  starter:skelJ('Herbalist Garden',shell('Herbalist Garden','    <img src="img/garden.png" alt="A glass greenhouse full of herbs">\n    <ul id="herbs"></ul>\n    <p id="total"></p>\n')),css:MHEAD,js:'',
@@ -2018,7 +2025,7 @@ TARGETS.push(
  ],
  drills:[
   {k:'pick',r:'r79',q:'In the state + render pattern, what do you change when a spell is added?',o:['The li elements directly','The state array, then call render()','The HTML file','The CSS'],a:1,h:'Data first.'},
-  {k:'type',r:'r79',q:'An empty function called render',ph:'function render() {}',test:/^function\s+render\s*\(\s*\)\s*\{\s*\}$/,ans:'function render() {}',h:'function render() {}'},
+  {k:'type',r:'r79',q:'An empty function called render',ph:'function …',test:/^function\s+render\s*\(\s*\)\s*\{\s*\}$/,ans:'function render() {}',h:'function render() {}'},
   {k:'pick',r:'r79',q:'Why start render() with list.textContent = ""?',o:['To speed it up','So old items are not shown twice','It is required syntax','To delete the state'],a:1,h:'Redraw from scratch.'},
   {k:'type',r:'r80',q:'Keep every spell except the one whose id equals id',ph:'spells = spells.filter(…);',test:/^spells\s*=\s*spells\.filter\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\.id\s*!==\s*id\s*\);?$/,ans:'spells = spells.filter((spell) => spell.id !== id);',h:'filter with !==.'},
   {k:'pick',r:'r80',q:'Why not use the text as the id?',o:['Text is too long','Two spells can have the same text','ids must be numbers','It is slower'],a:1,h:'Unique means unique.'},
@@ -2378,7 +2385,7 @@ function drillsFor(t){
 const SEASONS={spring:{n:'Spring',line:'Petals on the wind.',m:[3,4,5]},summer:{n:'Summer',line:'Warm rain on the roofs.',m:[6,7,8]},autumn:{n:'Autumn',line:'Maple leaves on the path.',m:[9,10,11]},winter:{n:'Winter',line:'Snow on the village.',m:[12,1,2]}};
 const season=()=>{const m=new Date().getMonth()+1;return Object.keys(SEASONS).find(k=>SEASONS[k].m.includes(m))};
 function inkGreet(){const h=new Date().getHours(),se=SEASONS[season()];return (h<6?'Late ink. The village sleeps.':h<12?'Morning. The ink stone is wet.':h<18?'Afternoon. Fresh paper on the desk.':'Evening. Lanterns along the path.')+' '+se.line}
-function ambient(){let a=$('ambient');if(!a){a=document.createElement('div');a.id='ambient';a.setAttribute('aria-hidden','true');a.innerHTML='<div class="wash"></div>'+Array.from({length:14},(_,i)=>'<i class="petal" style="left:'+(4+i*7+(i%3)*3)+'%;animation-duration:'+(16+(i*7)%11)+'s;animation-delay:-'+(i*2.3).toFixed(1)+'s;transform:scale('+(.7+(i%4)*.15)+')"></i>').join('');document.body.prepend(a)}a.style.setProperty('--inkbg',ART_I.backdrop?'url('+ART_I.backdrop+')':'none');a.className=season();if(S.theme==='ink'&&!ambient.hi){ambient.hi=1;comms(inkGreet())}}
+function ambient(){let a=$('ambient');if(!a){a=document.createElement('div');a.id='ambient';a.setAttribute('aria-hidden','true');a.innerHTML='<div class="wash"></div><i class="gull" style="top:9%"></i><i class="gull" style="top:15%"></i>'+Array.from({length:14},(_,i)=>'<i class="petal" style="left:'+(4+i*7+(i%3)*3)+'%;animation-duration:'+(16+(i*7)%11)+'s;animation-delay:-'+(i*2.3).toFixed(1)+'s;transform:scale('+(.7+(i%4)*.15)+')"></i>').join('');document.body.prepend(a)}a.style.setProperty('--inkbg',ART_I.backdrop?'url('+ART_I.backdrop+')':'none');a.className=season();if(S.theme==='ink'&&!ambient.hi){ambient.hi=1;comms(inkGreet())}}
 const MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let typT,sparkAt=0;const cw={};
 function caretXY(ta){const cs=getComputedStyle(ta),f=cs.font;if(!cw[f]){const c=document.createElement('canvas').getContext('2d');c.font=f;cw[f]=c.measureText('MMMMMMMMMM').width/10}
@@ -2393,11 +2400,13 @@ function typeFx(e){document.body.classList.add('typing');clearTimeout(typT);typT
     d.addEventListener('animationend',()=>d.remove());document.body.appendChild(d)}}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea')){typeFx(e);if(wPose==='calm'||wPose==='write')witchPose('write',1500)}},true);
 function gainFx(m,from,to){if(!MOTION||!(to>from))return;const b=m.querySelector('b').getBoundingClientRect(),g=document.createElement('span');g.className='gain';g.textContent='+'+(to-from)+'%';g.style.left=(b.left+b.width/2)+'px';g.style.top=(b.top-4)+'px';g.addEventListener('animationend',()=>g.remove());document.body.appendChild(g);m.classList.remove('shine');void m.offsetWidth;m.classList.add('shine')}
-function go(v){if(v!=='tourney'&&typeof tnTick!=='undefined'){clearInterval(tnTick);tnTick=null}S.stage=v;save();render();const vw=document.querySelector('.view.on');if(vw&&MOTION){vw.classList.remove('enter');void vw.offsetWidth;vw.classList.add('enter');setTimeout(()=>vw.classList.remove('enter'),900)}}
+function tnOpen(){return (S.learned||[]).includes('r4')||!!(S.done||{})[1]||!!(S.tny&&S.tny.runs)}
+function go(v){if(v==='tourney'&&!tnOpen()){comms('The fair opens after your first CSS lesson: Path welcome sign. Learn the style block first.');v='school'}if(v!=='tourney'&&typeof tnTick!=='undefined'){clearInterval(tnTick);tnTick=null}S.stage=v;save();render();const vw=document.querySelector('.view.on');if(vw&&MOTION){vw.classList.remove('enter');void vw.offsetWidth;vw.classList.add('enter');setTimeout(()=>vw.classList.remove('enter'),900)}}
 function render(){
-  if(document.body)document.body.dataset.stage=S.stage;
+  if(S.stage==='tourney'&&!tnOpen())S.stage='school';
+  if(document.body){document.body.dataset.stage=S.stage;document.body.dataset.hb=(TARGETS[S.t]||{}).hb?'1':''}
   const vw=(S.stage==='practice'||S.stage==='trial')?'school':S.stage;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+vw));
-  document.querySelectorAll('.stg').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.stage);if(b.dataset.v==='school')b.classList.toggle('done',schoolDone(S.t));if(b.dataset.v==='target')b.classList.toggle('done',!!S.done[S.t])});
+  document.querySelectorAll('.stg').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.stage);if(b.dataset.v==='school')b.classList.toggle('done',schoolDone(S.t));if(b.dataset.v==='target')b.classList.toggle('done',!!S.done[S.t]);if(b.dataset.v==='tourney'){const o=tnOpen();b.disabled=!o;b.title=o?'Tourney: quick CSS rounds':'Opens after your first CSS lesson (Path welcome sign)'}});
   const sel=$('tsel');sel.innerHTML='';let og=null,ogn='';TARGETS.forEach((tg,i)=>{const gn=tg.hb?'Harbour · chapter II':tg.project?'Grimoire projects':tg.spell?'Spells · JavaScript':tg.master!=null?'Master editions':'Village plates';if(gn!==ogn){og=document.createElement('optgroup');og.label=gn;sel.appendChild(og);ogn=gn}const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+tg.name;o.title='Target '+(i+1)+' of '+TARGETS.length+': '+tg.name;o.disabled=i>maxT()&&!(tg.master!=null&&S.done[tg.master])&&!(tg.after!=null&&S.done[tg.after]);og.appendChild(o)});sel.value=S.t;sel.title=sel.selectedIndex>=0?sel.options[sel.selectedIndex].title:'';
   updDue();if(S.sess&&!sessT){sessTick()}sessBar();
   if(!THEMES[S.theme])S.theme='grove';{const hw=$('hwitch');if(hw){hw.dataset.pose='';if(S.theme==='ink'&&typeof witchSet==='function')witchSet(typeof wPose==='string'?wPose:'calm');else hw.src=art('witch')}}document.body.dataset.theme=S.theme;$('theme').textContent=TH().name;$('junie').src=art('drone');ambient();if(typeof ambSync==='function')ambSync();
@@ -3161,6 +3170,49 @@ function reviewCode(code,css,js){
   }
   return out.sort((a,b)=>(a.sev===b.sev?0:a.sev==='fix'?-1:1));
 }
+const HX_REAL={
+ alt:'No alt on that image. A screen reader just says "image" and a blind visitor misses what you meant. Describe it.',
+ label:'A field without a label. A screen reader user hears "edit text" and has to guess what to type.',
+ lang:'No lang on html. A screen reader may read English words with the wrong accent.',
+ charset:'No charset. On a real server, é and ü can turn into strange symbols.',
+ onclick:'onclick in the HTML. It works, but strict sites block inline script for safety, and then it silently does nothing.',
+ defer:'A script in the head without defer runs before the page exists. On a slow phone, the page also shows up later.',
+ innerhtml:'innerHTML with text from a visitor runs it as HTML. On a real site that is XSS. textContent keeps text as text.',
+ eq:'== converts types first, so "0" == 0 is true. That kind of bug hides for months.',
+ var:'var leaks out of blocks. Old code is full of bugs from it. const and let keep things where you put them.',
+ headings:'Skipped heading level. Screen reader users jump through a page by headings, and a gap looks like a missing section.',
+ linktext:'"Click here" means nothing in a list of links. A screen reader user hears ten links all called "here".',
+ important:'!important wins today and fights you next month. Fix the selector instead.',
+ viewport:'No viewport meta. On a phone the page shows tiny, zoomed out, like a desktop page through a keyhole.',
+ h1:'Two h1 titles. Search engines and screen readers expect one main title per page.',
+ ids:'The same id twice. getElementById and label for= only ever find the first one.'
+};
+const HX_PRAISE=[
+ [c=>/<label\b/i.test(c),'Labels on the fields. A screen reader user knows what each box is for.'],
+ [c=>/<(main|nav|header|footer)\b/i.test(c),'header, main, footer: the page says what each part is. Screen readers can jump straight to main.'],
+ [c=>/<img\b[^>]*\balt="[^"]{8,}"/i.test(c),'A real alt text. Someone who cannot see the picture still gets it.'],
+ [c=>/<button\b[^>]*type=/i.test(c),'A button with a type. Nobody will submit the form by accident.'],
+ [(c,js)=>/\.textContent\s*=/.test(js||'')&&!/\.innerHTML\s*=/.test(js||''),'textContent, not innerHTML. Text from a visitor stays text. No XSS.']
+];
+const HX_CHAT_HB=['A gull just landed on the harbour rail and stared at your code.','The ferry bell rings twice. Someone is late again.','The tide is turning. The fishmonger is shouting prices.','Fog rolls in off the water. The lighthouse keeper lights the lamp early.'];
+const HX_CHAT=['The baker next door just opened her shutters.','A cat walks along the fence and ignores your page completely.','Wind in the herb garden. Everything smells like rosemary.'];
+let hxSaid={},hxSayAt=0,hxChatAt=Date.now();
+function hxNpcReview(list,code,js){
+  if(S.stage!=='target'||document.hidden)return;
+  const now=Date.now();if(now-hxSayAt<8000)return;
+  const fx=list.find(x=>HX_REAL[x.k]&&!hxSaid[x.k]&&!(x.k==='alt'&&x.sev!=='fix'));
+  if(fx){hxSaid[fx.k]=1;hxSayAt=now;setTimeout(()=>say(esc(HX_REAL[fx.k]),7000),2200);return}
+  if(list.some(x=>x.sev==='fix')||Math.random()<.5)return;
+  const p=HX_PRAISE.find((x,i)=>!hxSaid['p'+i]&&x[0](code,js));
+  if(p){hxSaid['p'+HX_PRAISE.indexOf(p)]=1;hxSayAt=now;setTimeout(()=>say(esc(p[1]),6000),2200)}
+}
+function hxChat(){
+  if(document.hidden||S.stage!=='target'||document.body.classList.contains('typing'))return;
+  const ae=document.activeElement;if(ae&&ae.tagName==='TEXTAREA'&&Date.now()-hxSayAt<60000)return;
+  if(Date.now()-hxChatAt<480000||Date.now()-hxSayAt<60000)return;hxChatAt=Date.now();
+  const pool=(TARGETS[S.t]||{}).hb?HX_CHAT_HB:HX_CHAT;say(esc(pool[Math.floor(Math.random()*pool.length)]),6000);
+}
+setInterval(()=>{if(!document.hidden)hxChat()},60000);
 function codeSig(x){let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return h}
 function logHabits(list,code,css,js){
   const sig=codeSig(String(code)+'|'+(css||'')+'|'+(js||''));S.revSig=S.revSig||{};if(S.revSig[S.t]===sig)return;S.revSig[S.t]=sig;
@@ -3173,7 +3225,7 @@ function habitStats(){const log=(S.habLog||[]).slice(-12),c={};log.forEach(e=>e.
   return {top:Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4),clean:Object.keys(S.clean||{}).length,run,n:log.length}}
 function renderReview(code,css,js,fresh){
   const el=$('review');if(!el)return;const list=reviewCode(code,css,js);S.rev=S.rev||{};S.rev[S.t]=list.length;
-  if(fresh)logHabits(list,code,css,js);
+  if(fresh){logHabits(list,code,css,js);hxNpcReview(list,code,js)}
   const fix=list.filter(x=>x.sev==='fix').length;
   if(!list.length){el.innerHTML='<div class="rvw ok"><small>Code review · clean build ✦</small>Clean. A senior developer would approve this.</div>'}
   else el.innerHTML='<div class="rvw"><small>Code review · '+list.length+' note'+(list.length>1?'s':'')+(fix?'':' · clean build ✦')+'</small><ul>'+list.slice(0,8).map(x=>'<li><span class="sev '+x.sev+'">'+(x.sev==='fix'?'Fix':'Tip')+'</span><span class="loc">'+x.file+':'+x.line+'</span>'+esc(x.msg)+'</li>').join('')+'</ul>'+(list.length>8?'<div class="hint0">…and '+(list.length-8)+' more.</div>':'')+'<div class="hint0">Fix notes break a good habit. Tips are polish. Fix them now, while the code is fresh: that is how habits stick.</div></div>';

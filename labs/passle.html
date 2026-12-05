@@ -11829,7 +11829,7 @@ const ROUXNPC=(()=>{
     Dates:['Store times in UTC and convert for display. Daylight saving bites everyone else.','DateTimeImmutable never changes behind your back.'],
     Testing:['A test that never fails proves nothing. Watch it go red once.'],
     Namespaces:['Two classes with one name clash without namespaces.'],
-    idle:['Roux sharpens a knife and waits.','The stockpot bubbles. No rush.','Roux licks a paw and glances at your screen.','Stuck? The Lesson button sits above the question.','A pan clatters in the scullery. Back to it when you are ready.']
+    idle:['A waiter pushes through the swing door with three plates and a grin.','The bread oven ticks as it cools. Somebody hums in the scullery.','A guest at table four asks for the wine list. Roux points at you.','Roux sharpens a knife and waits.','The stockpot bubbles. No rush.','Roux licks a paw and glances at your screen.','Stuck? The Lesson button sits above the question.','A pan clatters in the scullery. Back to it when you are ready.']
   };
   const DAY=['Late service. Roux keeps one eye open for you.','Bonjour. The bread is still warm from the oven.','Bon après-midi. Prep for tonight starts now.','Bonsoir. The first tickets are coming in.'];
   const tod=()=>{const h=new Date().getHours();return DAY[h<5||h>=23?0:h<12?1:h<18?2:3]};
@@ -11854,7 +11854,18 @@ const ROUXNPC=(()=>{
       N.visits=(N.visits||0)+1;N.last=now;keep();if(m){last=now;setTimeout(()=>show(m,gap>=2?'cheer':'happy'),1200)}
     },
     miss(d){const cat=RULES[d.r]&&RULES[d.r].cat;const t=pick(L[cat]&&Math.random()<.75?L[cat]:L.wrong);const r=$('droux');last=Date.now();if(r&&r.offsetParent){rouxSayAt('droux',t);comms(t)}else show(t,'stern')},
-    habit(h){say(/injection/.test(h)?"Glued SQL! A guest could type ' OR 1=1 -- and read every row. Prepare and bind.":'No WHERE on that statement. On a real database every row just changed.','stern',true)}
+    habit(h){say(/injection/.test(h)?"Glued SQL! A guest could type ' OR 1=1 -- and read every row. Prepare and bind.":/XSS/.test(h)?'Raw from the request to the page. A guest puts a script in the link and it runs for every diner. htmlspecialchars.':/password_hash/.test(h)?'md5 on a password? A stolen table is cracked before dessert. password_hash, always.':'No WHERE on that statement. On a real database every row just changed.','stern',true)},
+    praise(files){
+      const all=Object.keys(files||{}).filter(p=>/\.php$/.test(p)).map(p=>stripC(String(files[p]))).join('\n');
+      const P=[
+        ['hsc',/htmlspecialchars\s*\(/,'htmlspecialchars on everything a guest can touch. Nobody slips a script onto my menu.'],
+        ['prep',/->\s*prepare\s*\([\s\S]*->\s*execute\s*\(/,'Prepared and bound. The order ticket never becomes part of the SQL. Bien.'],
+        ['ph',/password_(hash|verify)\s*\(/,'password_hash. Even if the safe is stolen, the recipes stay secret.'],
+        ['lock',/LOCK_EX|flock\s*\(/,'A lock on the file. Two waiters writing at once, and neither order is lost.'],
+        ['strict',/declare\s*\(\s*strict_types\s*=\s*1/,'strict_types on top. A wrong type shouts at you now, not at a guest later.']
+      ];
+      N.pr=N.pr||{};for(const [k,re,line] of P){if(N.pr[k]===today()||!re.test(all))continue;if(Math.random()<.5)return;N.pr[k]=today();keep();setTimeout(()=>say(line,'cheer',true),4600);return}
+    }
   };
 })();
 function kitchenAmbience(){
@@ -13058,6 +13069,8 @@ function habits(files){
     if(/\?>\s*$/.test(s)&&!outside.trim())out.push(p+': pure PHP file, drop the closing ?>');
     if(/->\s*(?:query|exec|prepare)\s*\(\s*(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\s*\.|"(?:\\.|[^"\\])*\$[A-Za-z_{])/.test(c))out.push(p+': SQL glued to a variable invites SQL injection, use prepare() with :placeholders');
     c.replace(/->\s*(?:query|exec|prepare)\s*\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g,(m,q,sql)=>{if(sql.split(';').some(x=>/^\s*(UPDATE|DELETE)\b/i.test(x)&&!/\bWHERE\b/i.test(x)))out.push(p+': UPDATE or DELETE without WHERE changes every row');return m});
+    if(/(<\?=|\becho\b|\bprint\b)\s*\$_(GET|POST|REQUEST|COOKIE)\b/.test(c))out.push(p+': a request value printed raw is XSS, wrap it in htmlspecialchars()');
+    if(/\b(md5|sha1)\s*\(\s*\$\w*pass/i.test(c))out.push(p+': md5 or sha1 on a password cracks in seconds, use password_hash()');
   });
   return out;
 }
@@ -13083,7 +13096,7 @@ function evaluate(k,files){
   if(now===-1){
     S.hunted=S.hunted||{};
     const first=S.mode==='master'?!S.mastered[tg.id]:(S.mode==='hunt'?!S.hunted[tg.id]:!S.done[tg.id]);S.done[tg.id]=true;if(S.mode==='master')S.mastered[tg.id]=true;if(S.mode==='hunt')S.hunted[tg.id]=true;if(S.mode!=='hunt')S.built[tg.id]={out:r.out,files,mode:S.mode};save();
-    if(first){earn(5);if(S.mode==='hunt')questEvent('hunt',1);else questEvent('plate',1);const got=pay((40+8*Math.max(0,plateNo(tg)))*cashMult()*(1+.25*lvlOf('somm')),'plate',$('meter'));rouxSay(pickLine('done'));sfx.target();finale(tg,got);pose($('hroux'),'cheer',2600);pose($('rmini'),'cheer',2600);comms(tg.name+' matches. Send it to the kitchen.');render()}
+    if(first){earn(5);if(S.mode==='hunt')questEvent('hunt',1);else questEvent('plate',1);const got=pay((40+8*Math.max(0,plateNo(tg)))*cashMult()*(1+.25*lvlOf('somm')),'plate',$('meter'));rouxSay(pickLine('done'));sfx.target();finale(tg,got);if(S.mode!=='hunt')ROUXNPC.praise(files);pose($('hroux'),'cheer',2600);pose($('rmini'),'cheer',2600);comms(tg.name+' matches. Send it to the kitchen.');render()}
   }
 }
 function renderHelp(){
