@@ -14,10 +14,12 @@ POCKET.register({
     {"id":"d1","title":"Berth D · Managed Google Play and work profiles"},
     {"id":"d2","title":"Berth D · Company Android devices"},
     {"id":"e1","title":"Berth E · Intune roles"},
-    {"id":"e2","title":"Berth E · Scope tags and approval"}
+    {"id":"e2","title":"Berth E · Scope tags and approval"},
+    {"id":"f1","title":"Berth F · Compliance rules"},
+    {"id":"f2","title":"Berth F · Actions and access"}
   ],
   done: function (get) {
-try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
+try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
 },
   sample: {
     "enrolle.v1": "{\"done\":{\"l0\":true,\"l1\":true,\"l2\":true,\"l3\":true,\"l4\":true,\"l5\":true,\"l6\":true,\"l7\":true,\"b0\":true,\"b1\":true,\"b2\":true},\"plates\":11,\"streak\":1,\"lastDay\":\"\",\"mistakes\":[],\"theme\":\"drafting\",\"current\":\"b3\"}"
@@ -69,6 +71,27 @@ try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || t
     {"u":"e2","q":"What does Multi Admin Approval guard against?","o":["Slow devices","One stolen admin account wiping the fleet","Users who forget their password"],"a":1,"why":"A second admin must approve, so one account alone can't do the damage."},
     {"u":"e2","q":"Which change can an access policy protect?","o":["Opening a report","Reading a device's name","Wiping a device"],"a":2,"why":"Apps, scripts and device actions like wipe, retire and delete can be protected."},
     {"u":"e2","q":"An admin asks to retire a phone. She is in the approver group. Can she approve it herself?","o":["Yes, she is in the group","No, another approver must","Yes, if she is a Global Administrator"],"a":1,"why":"Nobody approves their own request. A different admin in the approver group does."},
-    {"u":"e2","q":"The approver group must be which kind of group?","o":["A distribution list","A Microsoft 365 group","A security group"],"a":2,"why":"Only a security group works as the approver group."}
+    {"u":"e2","q":"The approver group must be which kind of group?","o":["A distribution list","A Microsoft 365 group","A security group"],"a":2,"why":"Only a security group works as the approver group."},
+    {"u":"f1","q":"What is a compliance policy?","o":["A set of rules a device must meet","A list of apps to install","A licence for Intune"],"a":0,"why":"Rules like a minimum OS version or a password. Intune checks each device against them."},
+    {"u":"f1","q":"A device breaks a rule in its compliance policy. How is it marked?","o":["Retired","Noncompliant","Unenrolled"],"a":1,"why":"It is marked noncompliant. One word, no hyphen."},
+    {"u":"f1","q":"Which part of compliance does every device in the tenant get?","o":["Device compliance policies","Enrolment restrictions","Compliance policy settings"],"a":2,"why":"The settings are tenant-wide. Device compliance policies go to groups, one platform each."},
+    {"u":"f1","q":"A device has no compliance policy assigned. By default, how does it count?","o":["Compliant","Not compliant","Not evaluated"],"a":0,"why":"The default is Compliant. That is an open door."},
+    {"u":"f1","q":"Which value closes the gap for devices with no policy?","o":["In grace period","Not compliant","Not evaluated"],"a":1,"why":"Set Mark devices with no compliance policy assigned as to Not compliant."},
+    {"u":"f1","q":"What is the default compliance status validity period?","o":["7 days","14 days","30 days"],"a":2,"why":"30 days. You can set it from 1 to 120."},
+    {"u":"f1","q":"Where are the tenant-wide compliance settings?","o":["Devices > Compliance > Create policy","Endpoint security > Device compliance > Compliance policy settings","Tenant administration > Roles"],"a":1,"why":"Endpoint security, then Device compliance, then Compliance policy settings."},
+    {"u":"f1","q":"You need rules for Windows and for macOS. How many device compliance policies?","o":["One for both","Two, one per platform","None, the tenant-wide settings cover it"],"a":1,"why":"Each device compliance policy is for one platform."},
+    {"u":"f1","q":"On which wizard tab do you set the rules, like a minimum OS version?","o":["Compliance settings","Basics","Assignments"],"a":0,"why":"Compliance settings holds the rules. Basics is only the name."},
+    {"u":"f1","q":"An Android Enterprise policy needs one more choice besides the platform. Which?","o":["An enrolment token","A Profile type","A scope tag"],"a":1,"why":"Pick a Profile type, like a personally-owned work profile."},
+    {"u":"f2","q":"Which action does every compliance policy have built in?","o":["Send email to end user","Add device to retire list","Mark device noncompliant"],"a":2,"why":"You can't remove it. You can only change its schedule."},
+    {"u":"f2","q":"When does Mark device noncompliant run if you leave it alone?","o":["After 30 days","Right away, at 0 days","After 1 day"],"a":1,"why":"It is set to 0 days, so the device is marked at once."},
+    {"u":"f2","q":"The crew needs three days to fix a ship before it is marked. What do you change?","o":["The schedule of Mark device noncompliant","The validity period","Remove the default action"],"a":0,"why":"Set its schedule to 3 days. That time is called a grace period."},
+    {"u":"f2","q":"How long can a grace period be at most?","o":["30 days","120 days","365 days"],"a":2,"why":"The schedule goes from 0 to 365 days."},
+    {"u":"f2","q":"Add device to retire list has run. Is the device retired?","o":["Yes, right away","No, the user must retire it","No, an admin retires it from the list"],"a":2,"why":"It only lands on a list. An admin retires it under Retire noncompliant devices."},
+    {"u":"f2","q":"What must you make before Send email to end user can work?","o":["A notification message","A retire list","A scope tag"],"a":0,"why":"The email needs words. Make them under Notifications > Create notification."},
+    {"u":"f2","q":"Intune marks a device noncompliant. What blocks it from the mail?","o":["The compliance policy itself","Conditional Access in Entra","An enrolment restriction"],"a":1,"why":"Intune marks the device. Conditional Access in Entra blocks it."},
+    {"u":"f2","q":"Which Grant control lets only compliant devices in?","o":["Require multifactor authentication","Block access","Require device to be marked as compliant"],"a":2,"why":"It uses the status that Intune sets."},
+    {"u":"f2","q":"Does Require device to be marked as compliant block Intune enrolment?","o":["Yes","No"],"a":1,"why":"No. Enrolment is how a new device becomes compliant."},
+    {"u":"f2","q":"Which mode should a new Conditional Access policy start in?","o":["On","Report-only","Off"],"a":1,"why":"Report-only shows what the policy would do. Switch it to On when the results look right."},
+    {"u":"f2","q":"Who do you leave out of a compliance Conditional Access policy?","o":["The break-glass accounts","All admins","Guests"],"a":0,"why":"Break-glass accounts are for emergencies. They must always get in."}
   ]
 });

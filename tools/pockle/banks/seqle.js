@@ -108,7 +108,7 @@ try { var s = get("seqle.v1"); if (!s || typeof s !== "object" || !s.done || typ
     {"u":"regulars","q":"What does this return?","code":"SELECT COALESCE(NULL, 0);","o":["0","''","An error","NULL"],"a":0,"why":"COALESCE returns its first non-NULL value."},
     {"u":"regulars","q":"After a LEFT JOIN, which gives 0 for a guest with no orders?","o":["COUNT(*)","MAX(o.id)","COUNT(o.id)","SUM(o.qty)"],"a":2,"why":"COUNT(column) skips NULLs; COUNT(*) counts the row."},
     {"u":"regulars","q":"What is NULL + 1?","o":["1","NULL","0","An error"],"a":1,"why":"NULL means unknown."},
-    {"u":"regulars","q":"NOT IN with a list that contains a NULL returns...","o":["Every row","Only NULL rows","An error","No rows at all"],"a":3,"why":"A classic NOT IN trap."},
+    {"u":"regulars","q":"NOT IN with a list that contains a NULL returns...","o":["Every row","Only NULL rows","An error","No rows at all"],"a":3,"why":"A comparison with NULL is never true. So NOT IN can never pass, and no rows come back."},
     {"u":"winter","q":"Which types does Seqle teach for columns?","o":["STRING, NUMBER, FLOAT","CHAR, INT, DOUBLE","TEXT, INTEGER, REAL","TEXT, NUMBER, BOOL"],"a":2,"why":"Name each column with its type."},
     {"u":"winter","q":"Spot the bug.","code":"CREATE TABLE winter (\n  name TEXT\n  price REAL\n);","o":["Needs a semicolon inside","Missing comma between columns","Nothing","REAL is not a type"],"a":1,"why":"Column definitions are separated by commas."},
     {"u":"winter","q":"How do you add two rows in one INSERT?","o":["Two VALUES keywords","VALUES ('a', 1; 'b', 2)","VALUES ('a', 1) AND ('b', 2)","VALUES ('a', 1), ('b', 2)"],"a":3,"why":"One bracket per row."},

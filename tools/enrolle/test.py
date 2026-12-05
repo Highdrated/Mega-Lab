@@ -15,6 +15,7 @@ def play(pg, w, h, first):
     tag = f"{w}x{h}"
     lessons = pg.evaluate("ENROLLE.LESSONS.map(l=>({id:l.id,berth:l.berth.id,n:l.berth.lessons.length,pos:l.berth.lessons.indexOf(l),checks:l.checks.map(c=>({a:c.a,n:c.o.length})),drills:l.drills.map(d=>d.a)}))")
     assert [l["id"] for l in lessons if l["berth"] == "E"] == ["e0", "e1", "e2", "e3", "e4", "e5", "e6"]
+    assert [l["id"] for l in lessons if l["berth"] == "F"] == ["f0", "f1", "f2", "f3", "f4", "f5", "f6"]
     for l in lessons:
         for c in l["checks"]:
             assert c["n"] == 4 and 0 <= c["a"] < 4, l["id"]
@@ -96,13 +97,34 @@ with sync_playwright() as p:
             assert "BERTH E" in pg.inner_text(".head .label").upper() and "ROLES AND APPROVALS" in pg.inner_text(".berths").upper()
             assert pg.locator(".berths .berth").count() == 7
             assert pg.inner_text("#planName") == "Pinnace HY-05"
-            assert "BERTH F" in pg.inner_text(".berths .later").upper()
             pg.click('.berth[data-id="e5"]')
             pg.click("#bNext")
             wrong = (pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'e5').checks[0].a") + 1) % 4
             pg.click(f'.opt[data-i="{wrong}"]')
             assert "Not this one" in pg.inner_text(".note") and pg.is_disabled("#bNext")
             assert "e5:0" in pg.evaluate("ENROLLE.state().mistakes")
+            pg.click('.picker button[data-berth="F"]')
+            assert "BERTH F" in pg.inner_text(".head .label").upper() and "COMPLIANCE AND ACCESS" in pg.inner_text(".berths").upper()
+            assert pg.locator(".berths .berth").count() == 7
+            assert pg.inner_text("#planName") == "Corvette HY-06"
+            assert "BERTH G" in pg.inner_text(".berths .later").upper()
+            pb = pg.evaluate("(() => { const p = document.querySelector('.picker'), r = p.getBoundingClientRect(); return [...p.querySelectorAll('button')].every(x => { const q = x.getBoundingClientRect(); return q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1; }) && p.scrollWidth <= p.clientWidth + 1; })()")
+            assert pb, "berth picker with six letters stays inside the rail"
+            pg.click('.berth[data-id="f3"]')
+            pg.click("#bNext")
+            wrong = (pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'f3').checks[1].a") + 1) % 4
+            pg.keyboard.press(str(pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'f3').checks[0].a") + 1)); pg.click("#bNext")
+            pg.click(f'.opt[data-i="{wrong}"]')
+            assert "Not this one" in pg.inner_text(".note") and pg.is_disabled("#bNext")
+            assert "f3:1" in pg.evaluate("ENROLLE.state().mistakes")
+            pg.click('.berth[data-id="f5"]')
+            pg.click("#bNext"); pg.keyboard.press(str(pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'f5').checks[0].a") + 1)); pg.click("#bNext")
+            pg.keyboard.press(str(pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'f5').checks[1].a") + 1)); pg.click("#bNext")
+            pg.type("#typeIn", "Require device to be marked as compliant"); assert pg.is_enabled("#bNext"); pg.click("#bNext")
+            pg.type("#typeIn", "Report only"); assert pg.is_disabled("#bNext"), "Report only without the hyphen is not the real mode name"
+            pg.fill("#typeIn", ""); pg.type("#typeIn", "report-only"); assert pg.is_enabled("#bNext")
+            f = pg.evaluate("ENROLLE.LESSONS.filter(l => l.berth.id === 'F').map(l => [l.id, l.checks.length, l.drills.map(d => d.show)])")
+            assert all((x[0] == "f6" and x[1] == 6 and x[2] == []) or (x[1] == 2 and x[2] in ([True, False], [True, True])) for x in f), f
             old = {"done": {"l0": True, "l1": True}, "plates": 60, "streak": 2, "lastDay": "2026-12-1", "mistakes": ["l1:0"], "theme": "drafting", "current": "l2"}
             pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old)
             pg.reload()
@@ -113,7 +135,7 @@ with sync_playwright() as p:
             assert pg.evaluate("Object.keys(ENROLLE.state().done).length") == 0
             for i in range(1, 8):
                 assert pg.is_disabled(f'.berth[data-id="l{i}"]')
-            for x in "BCDE":
+            for x in "BCDEF":
                 assert pg.is_disabled(f'.picker button[data-berth="{x}"]')
         ctx.close()
     b.close()

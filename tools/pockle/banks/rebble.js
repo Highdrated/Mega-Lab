@@ -122,7 +122,7 @@ POCKET.register({
     {"u":"s13","q":"A real config file was shared in a zip. What now?","o":["Delete the zip, done","Treat the secrets as leaked and rotate them","Rename the file","Nothing, zips are private"],"a":1,"why":"Once shared, assume they are out."},
     {"u":"s13","q":"Which line keeps api/config.php out of git?","o":["git ignore config.php","api/config.php in .gitignore","# api/config.php in config.php","chmod 600 api/config.php"],"a":1,"why":".gitignore lists one path per line."},
     {"u":"s13","q":"What does time() - filemtime($cacheFile) give?","o":["The current time","The age of the cache file in seconds","The file size","The TTL"],"a":1,"why":"filemtime gives the time the file was last written. Now minus that time is its age."},
-    {"u":"s13","q":"TTL 120, cache file 30 seconds old. The next request…","o":["Rebuilds (MISS)","Fails","Gets the cached file (HIT)","Waits 90 seconds"],"a":2,"why":"30 < 120."},
+    {"u":"s13","q":"TTL 120, cache file 30 seconds old. The next request…","o":["Rebuilds (MISS)","Fails","Gets the cached file (HIT)","Waits 90 seconds"],"a":2,"why":"The file is 30 seconds old. The TTL is 120, so the file is still fresh and gets served."},
     {"u":"s13","q":"isset($_GET['refresh']) is true for…","o":["api/data.php","Both","api/data.php?refresh=1","Neither"],"a":2,"why":"The refresh button skips the cache."},
     {"u":"s13","q":"What does define('CACHE_TTL', 120); create?","o":["A constant readable everywhere after require","A variable $CACHE_TTL","A function","A cookie"],"a":0,"why":"Use it as CACHE_TTL, no $."},
     {"u":"s14","q":"Add $a to the end of $alerts (short form):","o":["$alerts[] = $a;","$alerts += $a;","$alerts.push($a);","$alerts = $a;"],"a":0,"why":"[] = push onto the list."},
