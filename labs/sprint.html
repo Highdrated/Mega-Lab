@@ -68,7 +68,12 @@ p{margin:0 0 12px}
 .hud .time{font-family:var(--mono); font-size:13px; color:var(--muted)}
 .card{animation:rise .18s ease-out}
 @keyframes rise{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
-@media (prefers-reduced-motion:reduce){.card{animation:none} *{transition:none !important}}
+.call{min-height:22px; margin:-8px 0 12px; font-size:14px; color:var(--muted)}
+.call b{font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--accent); margin-right:8px}
+.call.crowd b{color:var(--hot)}
+.call.fresh{animation:rise .25s ease-out}
+.home-call{margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){.card,.call.fresh{animation:none} *{transition:none !important}}
 .q{font-size:21px; font-weight:600; margin:8px 0 16px; line-height:1.35}
 .opts{display:grid; gap:8px}
 .opt{display:grid; grid-template-columns:28px 1fr; align-items:baseline; text-align:left; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:2px; transition:border-color .12s, background .12s}
@@ -154,6 +159,44 @@ const fits = (c, v) => (Array.isArray(c.a) ? c.a : [c.a]).some(a => norm(a) === 
 const ARROW = '<svg viewBox="0 0 10 18"><path d="M5 1v14M1.5 11.5L5 15.5l3.5-4"/></svg>';
 
 let G = null, timer = null, onKey = null;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const CALLS = {
+  go: [["Official", "Clock is live. Ninety seconds."], ["Official", "Lane is open. Go."], ["Official", "Flag is down. Ninety seconds on the board."]],
+  c3: [["Stands", "Three in a row. The stands lean in."], ["Stands", "Combo building. Someone starts clapping."]],
+  c5: [["Official", "Combo x5. The board lights up."], ["Official", "Top multiplier. The timing desk looks up."]],
+  c8: [["Stands", "Eight straight. The whole grandstand is up."], ["Stands", "Eight in a row. They are chanting your exam code."]],
+  broke: [["Stands", "A groan from the stands. Read it, then go again."], ["Official", "Combo broken. The clock is held while you read."]],
+  miss: [["Official", "Clock held. Read the answer; it comes back first next run."], ["Official", "Stopped clock. Take the right answer with you."]],
+  typed: [["Official", "Typed from memory. That is the real exam skill."], ["Official", "Clean command. The timing desk nods."]],
+  t30: [["Official", "Thirty seconds."], ["Official", "Thirty on the board. Keep it clean."]],
+  t10: [["Stands", "Ten seconds. The crowd counts it down."]]
+};
+function callHtml(n, sp, text){ n.className = "call" + (sp === "Stands" ? " crowd" : ""); n.innerHTML = ""; n.appendChild(el("b", "", sp)); n.appendChild(document.createTextNode(text)); }
+function call(k){
+  if (!G) return;
+  G.call = pick(CALLS[k]);
+  const n = document.querySelector("#col .call"); if (!n) return;
+  callHtml(n, G.call[0], G.call[1]); void n.offsetWidth; n.classList.add("fresh");
+}
+function callLine(){ const n = el("div", "call"); if (G && G.call) callHtml(n, G.call[0], G.call[1]); return n; }
+function tick(){
+  $("clockBar").style.transform = "scaleX(" + Math.min(1, Math.max(0, G.t) / RUN) + ")";
+  $("clock").classList.toggle("low", G.t <= 15);
+  const t = document.querySelector("#col .hud .time"); if (t) t.textContent = Math.ceil(Math.max(0, G.t)) + " s";
+  if (!G.at30 && G.t <= 30){ G.at30 = true; call("t30"); }
+  if (!G.at10 && G.t <= 10){ G.at10 = true; call("t10"); }
+}
+function homeCall(){
+  const h = new Date().getHours();
+  if (!S.runs) return "First time on the track. The official waves you to the line.";
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if (S.streak >= 3 && S.lastDay === dayKey(new Date())) return "Day " + S.streak + " in a row. The regulars know your lane now.";
+  if (S.streak >= 2 && S.lastDay === dayKey(y)) return "Run today and it is day " + (S.streak + 1) + " in a row. The regulars saved your seat.";
+  if (h < 5 || h >= 23) return "Late session. One short run, then sleep.";
+  if (h < 12) return "Morning. The track is still cool.";
+  if (h < 18) return "Afternoon heat on the track. Stay sharp.";
+  return "Floodlights on. Last runs of the day.";
+}
 
 function touchStreak(){
   const now = new Date(), today = dayKey(now);
@@ -186,6 +229,7 @@ function home(){
   col.appendChild(el("div", "label", "90 seconds · three exams · one score"));
   col.appendChild(el("h1", "", "Sprint"));
   col.appendChild(el("p", "lead", "Answer as many cards as you can before the clock runs out. Pick an answer, put steps in order, or type the command. The clock stops while you read what you got wrong."));
+  const hc = el("p", "call home-call"); callHtml(hc, "Official", homeCall()); hc.classList.add("home-call"); col.appendChild(hc);
   const pick = el("div", "pick");
   [["all", "ALL THREE", "Mixed run"]].concat(Object.keys(EXAMS).map(x => [x, "EXAM " + EXAMS[x].code, EXAMS[x].name])).forEach(([id, c, n]) => {
     const b = el("button");
@@ -206,7 +250,8 @@ function home(){
 function start(){
   G = {t:RUN, score:0, combo:0, top:0, right:0, total:0, used:new Set(), missed:[], paused:false, card:null};
   clearInterval(timer);
-  timer = setInterval(() => { if (!G || G.paused) return; G.t -= 0.1; if (G.t <= 0) finish(); else chrome(G.card); }, 100);
+  timer = setInterval(() => { if (!G || G.paused || document.hidden) return; G.t -= 0.1; if (G.t <= 0) finish(); else tick(); }, 100);
+  G.call = pick(CALLS.go);
   next();
 }
 
@@ -240,6 +285,7 @@ function hud(col){
 
 function resolve(card, ok, note, text){
   G.total++; G.paused = true;
+  const was = G.combo;
   if (ok){
     G.combo++; G.top = Math.max(G.top, G.combo); G.right++;
     G.score += POINTS[card.t] * Math.min(G.combo, 5);
@@ -252,6 +298,10 @@ function resolve(card, ok, note, text){
     note.className = "note bad"; note.textContent = text + " " + card.why;
   }
   save();
+  const ck = ok ? ({3: "c3", 5: "c5", 8: "c8"}[G.combo] || (card.t === "type" && !G.typedSaid ? "typed" : "")) : was >= 3 ? "broke" : !G.missSaid ? "miss" : "";
+  if (ck === "typed") G.typedSaid = true;
+  if (ck === "miss") G.missSaid = true;
+  if (ck) call(ck);
   const col = $("col"), old = col.querySelector(".hud"), tmp = el("div"); hud(tmp); col.replaceChild(tmp.firstChild, old);
   chrome(card);
   const foot = col.querySelector(".foot");
@@ -268,6 +318,7 @@ function resolve(card, ok, note, text){
 function show(card){
   const col = $("col"); col.innerHTML = "";
   hud(col);
+  col.appendChild(callLine());
   const box = el("div", "card");
   box.appendChild(el("div", "label", card.t === "mc" ? "Pick one · keys 1 to 4" : card.t === "order" ? "Put in order · click or keys 1 to " + card.s.length : "Type it · it checks as you type"));
   box.appendChild(el("p", "q", card.q));
@@ -370,6 +421,9 @@ function finish(){
   } else if (g.total){
     col.appendChild(el("p", "lead", "Nothing missed. Clean run."));
   }
+  const fc = el("p", "call home-call");
+  callHtml(fc, "Official", record ? "New record. They are repainting the board." : !g.missed.length && g.total >= 5 ? "Not one miss. The official checks the tape twice." : g.total < 5 ? "Short run. The stands are still filing in." : "Run logged. The misses go to the front of the queue.");
+  fc.classList.add("home-call"); col.appendChild(fc);
   const row = el("div", "row");
   const again = el("button", "btn primary", "Run again"); again.id = "bAgain"; again.onclick = start;
   const back = el("button", "btn", "Change exam"); back.id = "bHome"; back.onclick = home;
