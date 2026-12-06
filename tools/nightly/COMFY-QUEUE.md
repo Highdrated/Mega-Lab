@@ -2,6 +2,26 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-06-1 · Codex Microsoft · Recipes hero
+- file: `labs/img/mscodex/vol-recipes.webp`
+- why: all ten MS Codex volumes open with a white hexagon corridor banner; Recipes (10 whole tasks) opens on bare text.
+- size: 1600x280, no transparency (WEBP, like the other `vol-*.webp` banners)
+- existing art to match: the ten banners are one bright white corridor of hexagonal cells, thin grey wireframe edges, pale blue light at the far end, one floating geometric object in the left third inside a hexagon frame with a thin blue outline (three white doors for Connect), clean geometric 3D illustration, soft shadows, white and pale grey with a single blue accent.
+- positive: wide banner, a bright white corridor built from hexagonal cells, thin grey wireframe edges, pale blue glow from the far end, in the left third a hexagon frame with a thin blue outline holding one floating geometric object: a white stone lectern with an open book whose pages are plain ruled lines, three small white cubes stacked beside it like steps of a task, clean geometric 3D illustration, soft shadows, white and pale grey palette with a single pale blue accent, calm empty space on the right third
+- negative: text, letters, numbers, logo, watermark, brand marks, people, faces, hands, dark background, fantasy forest, food, kitchen, clutter, photo, harsh contrast, second object
+- placing: `pageHead("Recipes", ...)` at about line 2990 of `labs/mscodex.html` gets `"img/mscodex/vol-recipes.webp"` as its fourth argument, the same way the volumes pass `"img/mscodex/vol-" + vol.id + ".webp"`.
+- status: todo
+
+## 2026-12-06-2 · Codex Microsoft · Glossary hero
+- file: `labs/img/mscodex/vol-glossary.webp`
+- why: the Glossary (42 terms) is the other MS Codex page with no banner; it should match Recipes and the volumes.
+- size: 1600x280, no transparency
+- existing art to match: same as 2026-12-06-1 (white hexagon corridor, one object in a blue-outlined hexagon on the left third).
+- positive: wide banner, a bright white corridor built from hexagonal cells, thin grey wireframe edges, pale blue glow from the far end, in the left third a hexagon frame with a thin blue outline holding one floating geometric object: a row of white index cards standing in a slim white box, one card lifted and tilted toward the viewer, its face blank, clean geometric 3D illustration, soft shadows, white and pale grey palette with a single pale blue accent, calm empty space on the right third
+- negative: text, letters, readable writing, logo, watermark, brand marks, people, faces, hands, dark background, fantasy forest, clutter, photo, harsh contrast, second object
+- placing: `pageHead("Glossary", ...)` at about line 3020 of `labs/mscodex.html` gets `"img/mscodex/vol-glossary.webp"` as its fourth argument.
+- status: todo
+
 ## 2026-12-05-1 · Codex · Recipes hero
 - file: `labs/img/codex/vol-recipes.webp`
 - why: every Codex volume opens with a painted banner, but Recipes (17 whole tasks) opens on bare text.

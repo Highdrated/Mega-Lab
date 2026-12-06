@@ -2104,7 +2104,7 @@ const TICKETS = [
     outro: "Committed and recorded. acc-sw-01 is in the ledger: root secured, named, staff on ten, the server where it belongs. Clean work. Others will come to you now.",
     done: "Root is secured, the switch is named, VLAN staff exists and the server port is in it.",
     steps: [
-      { id: "console", t: "Plug into the console", why: "A factory-new switch has no IP address, so the console is the only way in. Click the rack, then plug a console cable into a console port: RJ-45 on the back, or mini-USB on the front.", c: [], ok: () => !!(st.plugged && isConsole(st.plugged)) },
+      { id: "console", t: "Plug into the console", why: "A factory-new switch has no IP address, so the console is the only way in. Click the rack. Then plug a console cable into a console port: RJ-45 on the back, or mini-USB on the front.", c: [], ok: () => !!(st.plugged && isConsole(st.plugged)) },
       { id: "login", t: "Log in", why: "A factory-default Junos box has one account: root, with no password. 'Amnesiac' means it has no hostname yet.", c: ["root"], ok: () => ["shell", "oper", "conf", "pw1", "pw2", "exitq", "delq"].includes(st.sess) || st.seenCli },
       { id: "cli", t: "Start the Junos CLI", why: "root lands in the FreeBSD shell (the % prompt), not in Junos. Junos commands only work after you start the CLI.", c: ["cli"], ok: () => st.seenCli },
       { id: "rootauth", t: "Secure root", why: "Junos refuses to commit anything until root has a password. Enter configuration mode and set one. It asks twice and only stores a hash. Commit to make it real.", c: ["configure", "set system root-authentication plain-text-password", "commit"], ok: () => hasRootAuth(st.active) },
@@ -2234,7 +2234,7 @@ const ACT2 = [
       { id: "b8", t: "Commit confirmed, then confirm", why: "commit confirmed 5 applies the change but rolls it back after 5 minutes unless you commit again. If the change locks you out, the switch heals itself. Still in? Then commit once more to keep it.", c: ["commit confirmed 5", "commit"], ok: () => withDev("bwa", () => (st.cfmOk || 0) > (st.tkStart || 0) && !st.cfm && [...st.active.values()].some((x) => x.k === "root-login" && x.v === "deny")) }
     ] },
   { id: "011", title: "LOST SCREEN", giver: "odile", dev: "ggr",
-    intro: "Tansy again, and the butter seal is cracked. 'Since the cellar flooded and was mopped, the kitchen screen shows nothing. The cook is shouting orders up the stairs like the old days. The cleaners swear they put every cable back.' Find out where that screen really is, and fix it so it stays fixed.",
+    intro: "Tansy again, and the butter seal is cracked. 'Since the cellar flooded and was mopped, the kitchen screen shows nothing. The cook is shouting orders up the stairs like the old days. The cleaners swear they put every cable back.' Find out where that screen really is. Then fix it so it stays fixed.",
     outro: "Port 22, not port 20. The cleaners were honest, just not careful. Next time a cable moves, you will find it in a minute: names and MAC addresses do not lie.",
     done: "The kitchen screen is found on ge-0/0/22. That port is now labelled for the kitchen, and the empty old port is disabled.",
     setup: () => { st.links = st.links || {}; delete st.links["ge-0/0/20"]; st.links["ge-0/0/22"] = "kds-kitchen"; },
@@ -3377,7 +3377,7 @@ const CONCEPTS = {
         rows: [["VLAN", "MAC ADDRESS", "PORT"], ["staff", "52:54:00:1a:2b:3c", "ge-0/0/4.0"], ["cameras", "00:1b:4f:24:8c:2c", "ge-0/0/20.0"]] }
     ] } },
   history: { title: "Every commit is remembered",
-    body: ["<c>show system commit</c> lists every commit, newest first: 0 is the current one, 1 the one before, with who made it.", "<c>rollback 1</c> loads version 1 into your candidate. Nothing changes until you commit; <c>show | compare</c> first shows what would.", "Or fix by hand: delete the wrong line, set the right one, commit both together."],
+    body: ["<c>show system commit</c> lists every commit, newest first, with who made it. 0 is the current one, 1 is the one before.", "<c>rollback 1</c> loads version 1 into your candidate. Nothing changes until you commit; <c>show | compare</c> first shows what would.", "Or fix by hand: delete the wrong line, set the right one, commit both together."],
     dia: { items: [
       { t: "box", id: "c0", x: 20, y: 20, w: 200, h: 58, label: "0 · intern", sub: "current, broken", tone: "red" },
       { t: "box", id: "c1", x: 20, y: 98, w: 200, h: 58, label: "1 · root", sub: "yours, working", tone: "ok" },
@@ -3388,7 +3388,7 @@ const CONCEPTS = {
       { t: "arrow", from: "cand", to: "act", label: "commit", tone: "ok" }
     ] } },
   deliface: { title: "Clean a port in one line",
-    body: ["<c>delete interfaces &lt;port&gt;</c> removes everything under that port at once: mode, VLAN and description. After commit it is back to factory defaults.", "When a device moves, configure the new port first, then clean the old one, so the ledger always matches the room."],
+    body: ["<c>delete interfaces &lt;port&gt;</c> removes everything under that port at once: mode, VLAN and description. After commit it is back to factory defaults.", "When a device moves, set up the new port first. Then clean the old one. That way the ledger always matches the room."],
     dia: { items: [
       { t: "box", id: "a", x: 10, y: 80, w: 250, h: 120, label: "ge-0/0/30", mono: true, sub: "access · sensors · \"damp sensor\"", tone: "amber" },
       { t: "box", id: "b", x: 400, y: 80, w: 230, h: 120, label: "ge-0/0/30", mono: true, sub: "factory default" },
@@ -4391,7 +4391,7 @@ addEventListener("pointermove", (e) => {
 addEventListener("pointerup", (e) => {
   if (!dragging) return;
   if (dragging.moved && !dragging.carry) release(e.clientX, e.clientY);
-  else if (!dragging.carry) { dragging.carry = true; status("Cable in hand. Click a port to plug it in, walk around with Front / Rear, or click the cable again to put it back."); }
+  else if (!dragging.carry) { dragging.carry = true; status("Cable in hand. Click a port to plug it in. Front / Rear walks you around the rack. Click the cable again to put it back."); }
 });
 const FINE = matchMedia("(pointer: fine)").matches;
 if (FINE) document.body.classList.add("cur");

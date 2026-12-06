@@ -553,7 +553,7 @@ const DATA = [
       "n": "The filter runs at Microsoft, so it is fast. No result means no match, not an error."
      },
      {
-      "c": "Get-MgUser -Filter \"startswith(displayName,'Aiko')\"",
+      "c": "Get-MgUser -Filter \"startswith(displayName,'Aldrith')\"",
       "d": "Find users whose name starts with something",
       "n": "Great when you are not sure of the exact spelling of a sign-in name."
      },
@@ -1810,7 +1810,7 @@ const AUG = {
   "lab": "primary"
  },
  "script::Safety and error handling": {
-  "concept": "A script that changes 22 accounts should act like a careful person. It tries one first, keeps going when one fails, and writes down what happened. That is three tools. Select-Object -First 1 for the test run. try / catch with -ErrorAction Stop so one failing user does not stop the other 21. A [pscustomobject] log exported to CSV so tomorrow you can read exactly who is OK and who needs a fix. Your rename log showed Aiko failing and the other 11 succeeding, which is this pattern working exactly as intended.",
+  "concept": "A script that changes 22 accounts should act like a careful person. It tries one first, keeps going when one fails, and writes down what happened. That is three tools. Select-Object -First 1 for the test run. try / catch with -ErrorAction Stop so one failing user does not stop the other 21. And a [pscustomobject] log, exported to CSV. Tomorrow it tells you exactly who is OK and who needs a fix. In your rename log, Aldrith failed and the other 11 went through. That is this pattern working as intended.",
   "figure": "preview CSV -> test 1 user -> run all (try/catch) -> log.csv\n  nothing      one change    everyone else,         receipt\n  changes                    errors recorded",
   "traps": [
    "Pasting a long script line by line, then Ctrl+C. The remaining lines still run. Wrap it in & { }.",
@@ -1846,7 +1846,7 @@ const AUG = {
   ]
  },
  "tap::What a TAP is": {
-  "concept": "A password proves who you are with something you know. MFA adds something you have, like the Authenticator app. But a brand-new user, or someone with a new phone, has no app set up yet. So how do they prove who they are the first time? The Temporary Access Pass solves that chicken-and-egg problem. You, as admin, create a short code with an expiry time and hand it over in person or by phone. Entra treats that code as a strong sign-in. So the user can log in and right away register the Authenticator app or a passkey. After the lifetime ends, the code is useless. Even if it ends up on a sticky note, nobody can use it tomorrow.",
+  "concept": "A password proves who you are with something you know. MFA adds something you have, like the Authenticator app. But a brand-new user, or someone with a new phone, has no app set up yet. So how do they prove who they are the first time? The Temporary Access Pass solves that chicken-and-egg problem. As admin, you create a short code that expires. You hand it over in person or by phone. Entra treats that code as a strong sign-in. So the user can log in and right away register the Authenticator app or a passkey. After the lifetime ends, the code is useless. Even if it ends up on a sticky note, nobody can use it tomorrow.",
   "figure": "  admin creates TAP --hands over code--> user signs in with TAP\n         |                                        |\n   lifetime 480 min                     registers Authenticator\n         |                                        |\n   expires by itself                normal MFA sign-in from now on",
   "traps": [
    "Sending the TAP in an email to the same mailbox the user cannot open yet. Hand it over in person, by phone or via the manager.",
@@ -1865,7 +1865,7 @@ const AUG = {
   ]
  },
  "tap::Real-life example": {
-  "concept": "This is a real session, with the name changed. Three small mistakes happened in a row, and each one teaches something that comes back in every PowerShell job. First, two pasted commands stuck together on one line. PowerShell could not tell where one ended and the next began. Second, because that line failed, the variable $u was never filled, and the next command complained about an empty UserId. The error was not about TAP at all: it was about the failed line before it. Third, the pass was created fine. But the output table was wider than the window, so the code itself was cut off. A TAP is shown only once, and only one can exist. So the fix was to remove it and create it again. This time the output went through Select-Object TemporaryAccessPass, so only the code was printed.",
+  "concept": "This is a real session, with the name changed. Three small mistakes happened in a row, and each one teaches something that comes back in every PowerShell job. First, two pasted commands stuck together on one line. PowerShell could not tell where one ended and the next began. Second, that line failed, so the variable $u was never filled. The next command then complained about an empty UserId. The error was not about TAP at all: it was about the failed line before it. Third, the pass was created fine. But the output table was wider than the window, so the code itself was cut off. A TAP is shown only once, and only one can exist. So the fix was to remove it and create it again. This time the output went through Select-Object TemporaryAccessPass, so only the code was printed.",
   "figure": "  $u = \"..\"Connect-MgGraph   -> ParserError (two commands, one line)\n          |\n  $u is empty               -> 'UserId is an empty string'\n          |\n  $u = \"jpe@..\"             -> fixed\n          |\n  New-...TAP                -> created, code off-screen\n          |\n  Remove-...TAP + New-... | Select-Object TemporaryAccessPass\n          |\n  Rq4#mT9z                  -> hand it to Jan",
   "traps": [
    "Reading the last error only. 'Empty string' was caused by the line before it, not by the TAP command.",
@@ -1959,7 +1959,7 @@ const AUG = {
   "lab": "case:graphlogin"
  },
  "sharepoint::Org-wide teams": {
-  "concept": "An org-wide team is a team whose member list follows the whole tenant: every active account is in it, automatically. Behind every team sits a Microsoft 365 group. If that group is also your all@ mailing list, the team's sync decides who gets all@ mail. That explains three things that look like magic. New accounts appear in all@ within minutes, added by Microsoft Teams Services. A blocked account can disappear from it, usually at night, removed by the Teams and Channels Service. And after the account is unblocked it is not reliably added back, so someone silently stops getting company mail. You cannot always see it on the group: ResourceProvisioningOptions can be empty on older teams. The audit log shows it every time.",
+  "concept": "An org-wide team follows the whole tenant. Every active account is a member, automatically. Behind every team sits a Microsoft 365 group. If that group is also your all@ mailing list, the team's sync decides who gets all@ mail. That explains three things that look like magic. New accounts appear in all@ within minutes, added by Microsoft Teams Services. A blocked account can disappear from it, usually at night, removed by the Teams and Channels Service. And when the account is unblocked, it is not always added back. So someone quietly stops getting company mail. You cannot always see it on the group: ResourceProvisioningOptions can be empty on older teams. The audit log shows it every time.",
   "figure": "  account created    --- minutes later --->  ADDED to all@     by Microsoft Teams Services\n  account blocked    --- some night ------>  REMOVED from all@ by Teams And Channels Service\n  account unblocked  --- nothing reliable ->  still missing  ->  add back by hand\n\n  how to prove it:  audit log -> InitiatedBy.App -> ModifiedProperties Group.DisplayName",
   "traps": [
    "Looking for a dynamic rule. MembershipRule is empty: the team, not the group, manages membership.",
@@ -2329,7 +2329,7 @@ const RECIPES = [
  {
   "vol": "exchange",
   "t": "Primary address won't change",
-  "why": "The rename said OK, the new address is on the mailbox, but mail still goes out from the old one. Swap SMTP: and smtp: yourself.",
+  "why": "The rename said OK. The new address is on the mailbox. But mail still goes out from the old one. Swap SMTP: and smtp: yourself.",
   "steps": [
    {
     "c": "Get-Mailbox jorin.pellam.security@ashvale.com | Select-Object -Expand EmailAddresses",

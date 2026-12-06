@@ -202,7 +202,7 @@ body.work #where{visibility:hidden}
           <p id="brief"></p>
           <div id="ed"><div id="gut" aria-hidden="true"></div><div id="edbox"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor, order.py"></textarea></div></div>
           <div id="sbar"><span id="pos">Ln 1, Col 1</span><span>Spaces: 4</span><span>UTF-8</span><span>Python 3</span></div>
-          <div id="tpan"><div id="thead"><b>Terminal</b><span>bash</span></div><div id="term" aria-live="polite"></div><div id="tline"><span class="ps">guest@lounge-car:~/orders$</span><input id="tin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Terminal"></div></div>
+          <div id="tpan"><div id="thead"><b>Terminal</b><span>bash</span></div><div id="term" aria-live="polite"></div><div id="tline"><span class="ps">guest@lounge-car:~/lounge-car/orders$</span><input id="tin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Terminal"></div></div>
           <div id="foot2" hidden><button id="run">Run</button><button id="back">Lesson</button></div>
         </div>
       </div></div>
@@ -484,11 +484,12 @@ function edSync(){const c=$("code"),v=c.value;$("hl").innerHTML=hlPy(v);$("hl").
  $("gut").innerHTML=Array.from({length:n},(_,i)=>i+1===ln?"<b>"+(i+1)+"</b>":i+1).join("\n");$("gut").scrollTop=c.scrollTop;
  $("edbox").style.setProperty("--ln",ln-1-c.scrollTop/(parseFloat(getComputedStyle(c).lineHeight)||1));$("pos").textContent="Ln "+ln+", Col "+col;$("dirty").classList.toggle("on",v!==saved)}
 function tPrint(html){const t=$("term");t.innerHTML+=html;t.scrollTop=t.scrollHeight;const lines=t.innerHTML.split("\n");if(lines.length>60)t.innerHTML=lines.slice(-60).join("\n")}
-function tCmd(cmd){const c=cmd.trim();tPrint('<span class="ps">guest@lounge-car:~/orders$</span> '+esc(cmd)+"\n");if(!c)return;tHist.push(c);tIdx=tHist.length;
+function tCmd(cmd){const c=cmd.trim();tPrint('<span class="ps">guest@lounge-car:~/lounge-car/orders$</span> '+esc(cmd)+"\n");if(!c)return;tHist.push(c);tIdx=tHist.length;
  const p=c.split(/\s+/);
  if((p[0]==="python"||p[0]==="python3")&&p[1]==="order.py"){run();return}
- if(p[0]==="python"||p[0]==="python3"){tPrint(p[1]?"python: can't open file '"+esc(p[1])+"': [Errno 2] No such file or directory\n":"The interactive shell is not installed in this car. Run a file instead: python order.py\n");return}
+ if(p[0]==="python"||p[0]==="python3"){tPrint(p[1]?esc(p[0])+": can't open file '"+esc(p[1].startsWith("/")?p[1]:"/home/guest/lounge-car/orders/"+p[1])+"': [Errno 2] No such file or directory\n":"The interactive shell is not installed in this car. Run a file instead: python order.py\n");return}
  if(c==="clear"){$("term").innerHTML="";return}
+ if(p[0]==="cd"){if(p[1]&&!["~/lounge-car/orders","/home/guest/lounge-car/orders","."].includes(p[1]))tPrint("This terminal stays in ~/lounge-car/orders, next to order.py.\n");return}
  if(c==="ls"){tPrint("order.py\n");return}
  if(c==="pwd"){tPrint("/home/guest/lounge-car/orders\n");return}
  if(c==="cat order.py"){tPrint(esc(saved)+(saved.endsWith("\n")||!saved?"":"\n"));return}
@@ -562,7 +563,7 @@ const shelf=[
   {t:"string",k:"type",d:"Text, written between quotes. Plus joins two strings; it cannot join a string and a number.",ex:"name = \"Brasswick\"\nprint(\"Hello \" + name)",out:"Hello Brasswick",slip:["Joining text and a number.","print(\"Total: \" + 12)","TypeError: can only concatenate str (not \"int\") to str"],tip:"An f-string mixes both: f\"Total: {12}\"."},
   {t:"print()",k:"function",d:"Shows a value in the terminal. It does not store or change anything. Once printed, the value is gone from view, unless a name holds it.",ex:"tip = 2\nprint(tip)\nprint(tip * 3)",out:"2\n6"},
   {t:"expression",k:"noun",d:"Anything Python can work out to a single value: a number, a name, or a calculation built from them.",ex:"price = 4\ndrinks = 3\nprint(price * drinks + 2)",out:"14"},
-  {t:"traceback",k:"noun",d:"Python's report when a line fails. It lists where it went wrong, top to bottom. The last line names the error and says why.",ex:"Traceback (most recent call last):\n  File \"order.py\", line 3\n    print(totl)\nNameError: name 'totl' is not defined",tip:"Read the last line first, then the line number above it."}]},
+  {t:"traceback",k:"noun",d:"Python's report when a line fails. It lists where it went wrong, top to bottom. The last line names the error and says why.",ex:"Traceback (most recent call last):\n  File \"/home/guest/lounge-car/orders/order.py\", line 3, in <module>\n    print(totl)\nNameError: name 'totl' is not defined",tip:"Read the last line first, then the line number above it."}]},
  {book:"Reference",items:[
   {t:"Arithmetic",k:"operators",d:"Python follows the usual order: brackets first, then times and divide, then plus and minus.",ex:"print(2 + 3 * 4)\nprint((2 + 3) * 4)",out:"14\n20",tip:"When in doubt, add brackets. They cost nothing and make intent clear."},
   {t:"Naming rules",k:"conventions",d:"Lower case, words joined by underscores, no spaces, never starting with a digit. Python treats Total and total as two different names.",ex:"total_bill = 14\ntip_amount = 2",slip:["Starting a name with a digit.","3drinks = 3","SyntaxError: invalid decimal literal"]},
@@ -819,7 +820,7 @@ function run(){
   const t=tasks[ti],src=saved;
   let html="",res=null,err=null;
   try{res=interpret(src);html+=esc(res.text)}
-  catch(e){html+=esc(e.out||"");if(e.kind==="LabLimit"){err=e;html+='<span class="sys"># Line '+e.line+" uses "+esc(e.message)+". That is real Python, but this car's small interpreter stops there.\n# It knows names, sums, comparisons, f-strings, print, str, int, float, bool, len, abs and round.</span>\n"}else{err=e;html+='<span class="err">'+(e.kind==="SyntaxError"||e.kind==="IndentationError"?'  File "order.py", line '+e.line+"\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n":'Traceback (most recent call last):\n  File "order.py", line '+e.line+", in &lt;module&gt;\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n")+esc(e.kind+": "+e.message)+"</span>\n"}}
+  catch(e){html+=esc(e.out||"");if(e.kind==="LabLimit"){err=e;html+='<span class="sys"># Line '+e.line+" uses "+esc(e.message)+". That is real Python, but this car's small interpreter stops there.\n# It knows names, sums, comparisons, f-strings, print, str, int, float, bool, len, abs and round.</span>\n"}else{err=e;html+='<span class="err">'+(e.kind==="SyntaxError"||e.kind==="IndentationError"?'  File "/home/guest/lounge-car/orders/order.py", line '+e.line+"\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n":'Traceback (most recent call last):\n  File "/home/guest/lounge-car/orders/order.py", line '+e.line+", in &lt;module&gt;\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n")+esc(e.kind+": "+e.message)+"</span>\n"}}
   tPrint(html);
   const runs=!!res,out=runs&&res.text.trim()===t.expect;
   const uniq=runs?[...new Set(res.assigned)]:[];
