@@ -68,6 +68,72 @@ def play(pg, w, h, first):
             pg.click("#bNext")
     return lessons
 
+
+def exam_check(pg, w, h, first):
+    tag = f"{w}x{h} exam"
+    pg.evaluate("localStorage.clear()"); pg.reload()
+    assert pg.locator("#bExam").count() == 0 and "OPENS WHEN BERTHS A TO G ARE DONE" in pg.inner_text(".berths .later").upper(), "the exam is locked in a fresh lab"
+    old = {"done": {l: True for l in pg.evaluate("ENROLLE.LESSONS.map(l => l.id)")}, "plates": 900, "streak": 3, "lastDay": "2026-12-1", "mistakes": [], "theme": "drafting", "current": "g6"}
+    pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old)
+    pg.reload()
+    assert pg.evaluate("JSON.stringify(ENROLLE.state().exam)") == '{"best":null,"last":null,"runs":0}', "an old save without exam fields gets the defaults"
+    assert "NOT TAKEN YET" in pg.inner_text(".berths .later").upper() and pg.inner_text("#bExam") == "Take the exam"
+    ty = pg.evaluate("ENROLLE.EXAM_TY.every(x => ENROLLE.LESSONS.some(l => l.berth.id === x[0] && l.drills.some(d => d.a === x[2])))")
+    assert ty, "every typed exam answer is a drill answer taught in its own berth"
+    def sit(right, shot):
+        pg.click("#bExam")
+        assert "DOCK 1 EXAM" in pg.inner_text(".head .label").upper() and pg.is_disabled("#bExam") and pg.inner_text("#bExam") == "In progress"
+        overflow(pg, tag + " brief")
+        if shot: pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{w}x{h}-exam-brief.png")
+        pg.click("#bNext")
+        qs = pg.evaluate("ENROLLE.run().lesson.qs.map(q => ({k:q.kind, a:q.a, b:q.berth}))")
+        assert len(qs) == 18 and sum(q["k"] == "q" for q in qs) == 14 and sum(q["k"] == "t" for q in qs) == 4
+        assert all(sum(q["b"] == b and q["k"] == "q" for q in qs) == 2 for b in "ABCDEFG"), "two picks from every berth"
+        tb = [q["b"] for q in qs if q["k"] == "t"]
+        assert len(set(tb)) == 4, "the four typed questions come from four different berths"
+        assert len({q["a"] for q in qs if q["k"] == "q"}) > 1, "answers are not always in the same position"
+        assert "LEFT" in pg.inner_text(".head .label").upper()
+        for i, q in enumerate(qs):
+            assert not pg.is_visible(".foot .btn.ghost"), "no Brindle hints in the exam"
+            assert pg.is_disabled("#bNext"), ("lock waits for an answer", i)
+            overflow(pg, f"{tag} q{i}")
+            if q["k"] == "q":
+                pick = q["a"] if right or i % 2 else (q["a"] + 1) % 4
+                pg.keyboard.press(str(pick + 1))
+                assert pg.locator(".opt.ok, .opt.bad").count() == 0 and pg.locator(".opt.sel").count() == 1, "no right or wrong shown during the exam"
+                if shot and i < 3: pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{w}x{h}-exam-q.png")
+                pg.click("#bNext")
+            else:
+                pg.type("#typeIn", q["a"].upper() if right else "not it")
+                if shot: pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{w}x{h}-exam-t.png")
+                pg.press("#typeIn", "Enter")
+        overflow(pg, tag + " done")
+        if shot: pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{w}x{h}-exam-done-{right}.png")
+        return qs
+    sit(True, first)
+    assert "PASSED: 1000 OF 1000" in pg.inner_text(".big").upper() and "SCALED SCORE" in pg.inner_text(".body").upper()
+    assert pg.locator(".xrow div.full").count() == 7
+    st = pg.evaluate("ENROLLE.state()")
+    assert st["exam"] == {"best": 1000, "last": 1000, "runs": 1} and st["mistakes"] == [] and st["plates"] == 990
+    assert pg.inner_text("#bExam") == "Sit it again" and pg.is_enabled("#bExam")
+    qs = sit(False, first)
+    st = pg.evaluate("ENROLLE.state()")
+    assert "NOT YET" in pg.inner_text(".big").upper() and st["exam"]["best"] == 1000 and st["exam"]["last"] < 700 and st["exam"]["runs"] == 2
+    want = sum(1 for i, q in enumerate(qs) if q["k"] == "q" and i % 2 == 0)
+    assert len(st["mistakes"]) == want and want > 0, (st["mistakes"], want)
+    assert pg.locator(".xmiss code").count() == 4 and "REPAIR BAY" in pg.inner_text(".body").upper()
+    pg.reload()
+    assert pg.evaluate("ENROLLE.state().exam.runs") == 2 and "BEST 1000 OF 1000" in pg.inner_text(".berths .later").upper()
+    pg.click("#bExam"); pg.click("#bNext")
+    pg.evaluate("ENROLLE.run().end = Date.now() - 1")
+    pg.wait_for_timeout(1300)
+    assert "TIME RAN OUT" in pg.inner_text(".body").upper() and pg.evaluate("ENROLLE.state().exam.runs") == 3
+    pg.click("#bExam"); pg.click("#bNext")
+    pg.click('.picker button[data-berth="C"]')
+    assert not pg.evaluate("!!ENROLLE.run().exam") and "BERTH C" in pg.inner_text(".head .label").upper(), "leaving the exam goes back to the berths"
+    pg.wait_for_timeout(1300)
+    assert "BERTH C" in pg.inner_text(".head .label").upper(), "a left exam's clock does not pull the page back"
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for n, (w, h) in enumerate(SIZES):
@@ -108,7 +174,7 @@ with sync_playwright() as p:
             assert "BERTH F" in pg.inner_text(".head .label").upper() and "COMPLIANCE AND ACCESS" in pg.inner_text(".berths").upper()
             assert pg.locator(".berths .berth").count() == 7
             assert pg.inner_text("#planName") == "Corvette HY-06"
-            assert "DOCK 1 EXAM" in pg.inner_text(".berths .later").upper()
+            assert "DOCK 1 EXAM" in pg.inner_text(".berths .later").upper() and pg.locator("#bExam").count() == 1
             pb = pg.evaluate("(() => { const p = document.querySelector('.picker'), r = p.getBoundingClientRect(), b = [...p.querySelectorAll('button')]; return b.length === 7 && b.every(x => { const q = x.getBoundingClientRect(); return q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1 && q.top === b[0].getBoundingClientRect().top && x.scrollWidth <= x.clientWidth + 1; }) && p.scrollWidth <= p.clientWidth + 1; })()")
             assert pb, "berth picker with seven letters stays on one line inside the rail"
             pg.click('.berth[data-id="f3"]')
@@ -162,6 +228,14 @@ with sync_playwright() as p:
                 assert pg.is_disabled(f'.berth[data-id="l{i}"]')
             for x in "BCDEFG":
                 assert pg.is_disabled(f'.picker button[data-berth="{x}"]')
+        ctx.close()
+    for n, (w, h) in enumerate(SIZES):
+        ctx = b.new_context(viewport={"width": w, "height": h})
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.goto(url)
+        exam_check(pg, w, h, True)
         ctx.close()
     b.close()
 for f in flags:
