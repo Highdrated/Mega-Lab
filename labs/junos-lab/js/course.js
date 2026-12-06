@@ -225,7 +225,7 @@ function quickSession(){
     else if(v === "review"){
       var r = randomReviewQuestion();
       if(!r){ modalConfirm("Nothing to review yet", "Answer some guide quiz questions first — they become your review pool.", "OK"); return; }
-      modalChoice("Review \u00b7 " + r.g.title, r.q.q, r.q.opts.map(function(o, oi){ return { value: oi, label: o }; })).then(function(ans){
+      modalChoice("Review \u00b7 " + r.g.title, r.q.q, r.q.opts.map(function(o, oi){ return { value: oi, label: o }; }).sort(function(){ return Math.random() - 0.5; })).then(function(ans){
         if(ans === null) return;
         var right = ans === r.q.right;
         if(typeof SFX !== "undefined") (right ? SFX.ding : SFX.womp)();

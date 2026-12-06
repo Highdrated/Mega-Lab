@@ -881,6 +881,10 @@ body.theme-darkacademia .pg-sec-h{letter-spacing:.12em;}
   .resume-card{padding:18px 16px;}
   .resume-dom-name{font-size:11px;}
   .resume-dom-bar{width:54px;}
+  #tablet:not(.tablet-max){left:6px !important;right:6px !important;top:6px !important;width:auto !important;
+    height:auto !important;bottom:12px;min-width:0;resize:none;}
+  body:has(#cli.open:not(.floating)) #tablet:not(.tablet-max){bottom:calc(46vh + 6px);min-height:0;}
+  #tablet-grip, .tablet-drag-hint{display:none;}
 }
 
 /* ---------- JNCIA prep: shift panel, question runner, readiness ---------- */
@@ -998,3 +1002,26 @@ body.theme-darkacademia .pg-sec-h{letter-spacing:.12em;}
 #scen-intro{margin:0 0 10px;border:1px solid var(--line);border-radius:4px;padding:6px 10px;}
 #scen-intro summary{cursor:pointer;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
 #scen-intro-text{margin-top:6px;font-size:11.5px;line-height:1.6;color:var(--dim);}
+
+#noc-npc{position:fixed;right:14px;bottom:14px;z-index:7;max-width:300px;padding:8px 12px 9px;background:var(--panel);
+  border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  font-size:12px;line-height:1.45;color:var(--text);cursor:pointer;opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;}
+#noc-npc.show{opacity:1;transform:none;pointer-events:auto;}
+#noc-npc .noc-who{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:3px;}
+#noc-npc .noc-who b{color:var(--green);font-weight:600;}
+#noc-npc .noc-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:noc-pulse 2.4s ease-in-out infinite;}
+@keyframes noc-pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+@keyframes jl-led{0%,100%{opacity:1;}46%{opacity:1;}50%{opacity:.45;}54%{opacity:1;}78%{opacity:.6;}80%{opacity:1;}}
+rect.port.up{animation:jl-led 2.3s linear infinite;}
+rect.port.up:nth-of-type(3n){animation-duration:1.7s;animation-delay:-.4s;}
+rect.port.up:nth-of-type(3n+1){animation-duration:3.1s;animation-delay:-1.1s;}
+rect.port.up:nth-of-type(5n){animation-duration:1.3s;}
+body.noc-hidden rect.port.up, body.noc-hidden #noc-npc .noc-dot{animation-play-state:paused;}
+@media (max-width: 560px){
+  #noc-npc{left:8px;right:8px;max-width:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  rect.port.up, #noc-npc .noc-dot{animation:none;}
+  #noc-npc{transition:none;transform:none;}
+}

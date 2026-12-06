@@ -131,6 +131,12 @@ table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vert
 .plan .cap{display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--muted); padding-top:6px}
 .helper .who{font-weight:600; margin:2px 0 6px}
 .helper p{margin:0; font-size:14px; color:var(--muted)}
+.plan .scan{stroke:var(--accent); stroke-width:.6; stroke-dasharray:2 3; opacity:0; animation:scan 26s linear infinite 3s}
+@keyframes scan{0%{transform:translateX(4px); opacity:0}3%{opacity:.55}34%{transform:translateX(256px); opacity:.55}37%,100%{transform:translateX(256px); opacity:0}}
+.quay p{margin:4px 0 0; font-size:13px; color:var(--muted); font-style:italic; min-height:2.9em; transition:opacity .6s}
+.quay p.fade{opacity:0}
+html.hid .plan .scan{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.plan .scan{animation:none; opacity:0}}
 .bay{align-self:end; border-top:1px solid var(--line); padding-top:14px}
 .bay p{margin:2px 0 10px; font-size:13px; color:var(--muted)}
 .bay .btn{width:100%}
@@ -202,6 +208,7 @@ table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vert
           <polygon class="part" data-p="7" points="56,79 100,82 82,106 64,106"/>
           <path class="dim" d="M20 116h225M20 113v6M245 113v6M132.5 114v4"/>
           <text x="118" y="111" id="planTag">HY-01</text>
+          <line class="scan" x1="0" y1="8" x2="0" y2="108"/>
         </svg>
         <div class="cap"><span id="planName">Cutter HY-01</span><span id="planCount">0 / 8</span></div>
       </div>
@@ -211,7 +218,7 @@ table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vert
       <div class="who">Brindle</div>
       <p id="helperText"></p>
     </div>
-    <div></div>
+    <div class="quay"><div class="label">On the quay</div><p id="quayText"></p></div>
     <div class="bay">
       <div class="label">Repair bay</div>
       <p id="bayText"></p>
@@ -1518,13 +1525,103 @@ const LESSONS_F = [
  }
 ];
 
+const LESSONS_G = [
+ {
+  id: "g0", title: "Hello at enrolment",
+  brief: "<p><strong>Windows Hello for Business</strong> lets people sign in to Windows with a PIN or biometrics instead of a password.</p><p>Intune has one <strong>tenant-wide</strong> Hello policy. It is applied when a device <strong>enrols</strong>, on every enrolled Windows device:</p><p><code>Devices &gt; Enrollment &gt; Windows tab &gt; Enrollment options &gt; Windows Hello for Business</code></p><table class=\"sheet\"><tr><th>Configure Windows Hello for Business</th><th>What happens</th></tr><tr><td>Enabled</td><td>You set the rules.</td></tr><tr><td>Disabled</td><td>Users can't set up Hello.</td></tr><tr><td>Not configured</td><td>Hello settings already on devices don't change.</td></tr></table>",
+  checks: [
+   {q: "When does the tenant-wide Hello policy reach a ship?", o: ["Every eight hours", "When the ship enrols", "When the crew changes a PIN", "Only after a restart"], a: 1, hint: "Look at where the setting lives.", why: "It sits under Enrollment: Intune applies it when a Windows device enrols."},
+   {q: "The policy says Not configured. What happens to Hello settings already on ships?", o: ["They are removed", "They turn to Disabled", "They don't change", "They reset to the defaults"], a: 2, hint: "Not configured means hands off.", why: "Not configured leaves existing Windows Hello for Business settings as they are."}
+  ],
+  drills: [
+   {p: "Type the name of the setting at the top of the policy.", a: "Configure Windows Hello for Business", show: true, hint: "Starts with Configure."},
+   {p: "From memory: the value that leaves Hello settings on devices alone.", a: "Not configured", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "g1", title: "PIN and TPM rules",
+  brief: "<p>Builds on the last lesson: once Configure Windows Hello for Business is <strong>Enabled</strong>, the rules below appear.</p><table class=\"sheet\"><tr><th>Setting</th><th>Default</th></tr><tr><td>Use a Trusted Platform Module (TPM)</td><td>Required (the other choice is Preferred)</td></tr><tr><td>Lowercase letters, Uppercase letters, Special characters in PIN</td><td>Not allowed (the others are Allowed and Required)</td></tr><tr><td>Remember PIN history</td><td>The last 5 PINs can't be used again</td></tr></table>",
+  checks: [
+   {q: "What is the default for Use a Trusted Platform Module (TPM)?", o: ["Preferred", "Not configured", "Disabled", "Required"], a: 3, hint: "The stricter one.", why: "Required is the default. Preferred is the other choice."},
+   {q: "By default, how many old PINs can't be used again?", o: ["The last 5", "None", "The last 3", "The last 10"], a: 0, hint: "Remember PIN history.", why: "Remember PIN history blocks the last 5 PINs by default."}
+  ],
+  drills: [
+   {p: "Type the TPM setting.", a: "Use a Trusted Platform Module (TPM)", show: true, hint: "TPM sits in brackets at the end."},
+   {p: "From memory: the default value of the TPM setting.", a: "Required", show: false, hint: "One word."}
+  ]
+ },
+ {
+  id: "g2", title: "Account protection profiles",
+  brief: "<p>The tenant-wide policy only acts at enrolment. For ships that are already enrolled, you use a profile here, with Platform <strong>Windows</strong>:</p><p><code>Endpoint security &gt; Account protection</code></p><table class=\"sheet\"><tr><th>Profile</th><th>What it covers</th></tr><tr><td>Account protection</td><td>Windows Hello for Business and Credential Guard</td></tr><tr><td>Local admin password solution (Windows LAPS)</td><td>One local admin account per device</td></tr><tr><td>Local user group membership</td><td>Add, remove or replace members of built-in local groups</td></tr></table>",
+  checks: [
+   {q: "Ships enrolled last year need Hello settings now. What do you use?", o: ["The tenant-wide enrolment policy", "A compliance policy", "An Account protection profile", "An enrolment restriction"], a: 2, hint: "The enrolment policy has already done its job.", why: "After enrolment, use the Account protection profile under Endpoint security &gt; Account protection."},
+   {q: "Which profile changes who sits in the local Administrators group?", o: ["Local user group membership", "Account protection", "Local admin password solution (Windows LAPS)", "Windows Hello for Business"], a: 0, hint: "Members of local groups.", why: "Local user group membership adds, removes or replaces members of built-in local groups."}
+  ],
+  drills: [
+   {p: "Type the path to the profiles.", a: "Endpoint security > Account protection", show: true, hint: "A space on both sides of the arrow."},
+   {p: "From memory: the profile that edits local groups.", a: "Local user group membership", show: false, hint: "Four words, starts with Local."}
+  ]
+ },
+ {
+  id: "g3", title: "Windows LAPS: one account, one directory",
+  brief: "<p><strong>Windows LAPS</strong> manages the password of <strong>one local admin account per device</strong> and backs it up. The <strong>Backup Directory</strong> must match how the ship is joined, and it is one or the other, never both:</p><table class=\"sheet\"><tr><th>Backup Directory</th><th>For ships that are</th></tr><tr><td>Cloud (Microsoft Entra ID)</td><td>Entra joined or hybrid joined</td></tr><tr><td>On-premises (Active Directory)</td><td>Domain joined</td></tr></table><p>For Entra joined ships, first set <strong>Enable Local Administrator Password Solution (LAPS)</strong> to Yes in Entra, under <code>Identity &gt; Devices &gt; Overview &gt; Device settings</code>.</p>",
+  checks: [
+   {q: "How many local admin accounts does Windows LAPS manage on one ship?", o: ["Two", "One", "Every admin account", "Up to five"], a: 1, hint: "Singular.", why: "LAPS supports only one account per device."},
+   {q: "The ships are Entra joined. Where must the LAPS backup go?", o: ["On-premises Active Directory", "Both directories", "Microsoft Entra ID", "Nowhere, it stays on the ship"], a: 2, hint: "Match the join type.", why: "Entra joined devices back up to the cloud, Microsoft Entra ID. LAPS uses one directory, not both."}
+  ],
+  drills: [
+   {p: "Type the Entra setting you turn on first.", a: "Enable Local Administrator Password Solution (LAPS)", show: true, hint: "LAPS sits in brackets at the end."},
+   {p: "From memory: the Backup Directory type for Entra joined ships. One word.", a: "Cloud", show: false, hint: "Not on-premises."}
+  ]
+ },
+ {
+  id: "g4", title: "Read and rotate the password",
+  brief: "<p>Builds on the last lesson: once LAPS has backed up a password, you can read it and change it.</p><table class=\"sheet\"><tr><th>Job</th><th>Where</th></tr><tr><td>Read it</td><td>Devices &gt; All devices &gt; the ship &gt; Monitor &gt; Local admin password. Only when it is backed up to Entra ID.</td></tr><tr><td>Change it now</td><td>The ship's ... menu &gt; Rotate Local admin password. One ship at a time, never a bulk action.</td></tr><tr><td>Who may read it</td><td>The built-in Entra role Cloud Device Administrator</td></tr></table>",
+  checks: [
+   {q: "Ships back up LAPS to on-premises Active Directory. Can you read the password in Intune?", o: ["Yes, under Local admin password", "Only with Global Administrator", "Yes, after a rotation", "No, only when it is backed up to Entra ID"], a: 3, hint: "Where does Intune look?", why: "Intune shows the password only when the account is backed up to Microsoft Entra ID."},
+   {q: "Forty ships need a new password today. What is true?", o: ["Pick them all and use a bulk action", "Rotate Local admin password works one ship at a time", "Delete and re-enrol them", "Change the Backup Directory"], a: 1, hint: "Not a bulk action.", why: "Rotate Local admin password can't be used as a bulk action."}
+  ],
+  drills: [
+   {p: "Type the device action that sets a new password now.", a: "Rotate Local admin password", show: true, hint: "Only the R and the L are capitals."},
+   {p: "From memory: the built-in Entra role that can read the password.", a: "Cloud Device Administrator", show: false, hint: "Three words, starts with Cloud."}
+  ]
+ },
+ {
+  id: "g5", title: "Local group membership",
+  brief: "<p>The <strong>Local user group membership</strong> profile edits the built-in local groups, like Administrators. Each rule has an action:</p><table class=\"sheet\"><tr><th>Action</th><th>What it does</th></tr><tr><td>Add (Update)</td><td>Adds your members. Everyone else stays.</td></tr><tr><td>Remove (Update)</td><td>Removes your members. Everyone else stays.</td></tr><tr><td>Add (Replace)</td><td>The group holds only your list. Everyone else is removed.</td></tr></table><p>If one group gets both a Replace and an Update action, <strong>Replace wins</strong>.</p>",
+  checks: [
+   {q: "Add the deck officers to local Administrators and touch nobody else. Which action?", o: ["Add (Replace)", "Remove (Update)", "Add (Update)", "Remove (Replace)"], a: 2, hint: "Update leaves the others alone.", why: "Add (Update) adds members and leaves everyone else in the group."},
+   {q: "One group gets an Add (Replace) and an Add (Update) action. What happens?", o: ["Add (Update) wins", "Add (Replace) wins", "The newest policy wins", "Neither applies, it is a conflict"], a: 1, hint: "Replace is stronger.", why: "Replace wins, and Intune does not count it as a conflict."}
+  ],
+  drills: [
+   {p: "Type the action that leaves only your list in the group.", a: "Add (Replace)", show: true, hint: "Replace sits in brackets."},
+   {p: "From memory: the action that adds members and keeps everyone else.", a: "Add (Update)", show: false, hint: "Add, then a word in brackets."}
+  ]
+ },
+ {
+  id: "g6", title: "Berth inspection",
+  brief: "<p>Six questions on Windows Hello for Business, Windows LAPS and local groups.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Where is the tenant-wide Windows Hello for Business policy?", o: ["Endpoint security &gt; Account protection", "Devices &gt; Enrollment &gt; Windows tab &gt; Enrollment options &gt; Windows Hello for Business", "Devices &gt; Compliance &gt; Create policy", "Tenant administration &gt; Roles"], a: 1, hint: "It acts at enrolment.", why: "Under Enrollment, because it is applied when Windows devices enrol."},
+   {q: "What is the default for Use a Trusted Platform Module (TPM)?", o: ["Preferred", "Disabled", "Not configured", "Required"], a: 3, hint: "The stricter one.", why: "Required by default. Preferred is the other choice."},
+   {q: "Which profile manages the password of one local admin account per ship?", o: ["Local admin password solution (Windows LAPS)", "Local user group membership", "Account protection", "A compliance policy"], a: 0, hint: "Password.", why: "Local admin password solution (Windows LAPS), under Endpoint security &gt; Account protection."},
+   {q: "Entra joined ships: what must be on in Entra before LAPS can back up?", o: ["Security defaults", "Enable Local Administrator Password Solution (LAPS)", "Multi Admin Approval", "Require device to be marked as compliant"], a: 1, hint: "A device setting in Entra.", why: "Set Enable Local Administrator Password Solution (LAPS) to Yes under Identity &gt; Devices &gt; Overview &gt; Device settings."},
+   {q: "Only your list may stay in local Administrators. Which action?", o: ["Add (Update)", "Remove (Update)", "Add (Replace)", "Any of them"], a: 2, hint: "Everyone else goes.", why: "Add (Replace) works like a restricted group: members not in the policy are removed."},
+   {q: "Which built-in Entra role can read a LAPS password?", o: ["Helpdesk Operator", "Intune Read Only Operator", "Application Developer", "Cloud Device Administrator"], a: 3, hint: "A device role in Entra.", why: "Cloud Device Administrator can read the password when it is backed up to Entra ID."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
+
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
   {id:"C", name:"Enroll Apple devices", ship:"Sloop HY-03", lessons:LESSONS_C, outro:"You know the push certificate, the personal options, ADE and its token."},
   {id:"D", name:"Enroll Android devices", ship:"Barge HY-04", lessons:LESSONS_D, outro:"You know Managed Google Play, the work profile, the three company types and the bulk methods."},
   {id:"E", name:"Roles and approvals", ship:"Pinnace HY-05", lessons:LESSONS_E, outro:"You can pick the smallest role, assign it to the right groups, tag what admins see and ask for a second admin."},
-  {id:"F", name:"Compliance and access", ship:"Corvette HY-06", lessons:LESSONS_F, outro:"You can set the tenant-wide rules, build a policy per platform, choose actions and block what is not compliant."}
+  {id:"F", name:"Compliance and access", ship:"Corvette HY-06", lessons:LESSONS_F, outro:"You can set the tenant-wide rules, build a policy per platform, choose actions and block what is not compliant."},
+  {id:"G", name:"Hello, LAPS and local admins", ship:"Frigate HY-07", lessons:LESSONS_G, outro:"You can set Hello at enrolment and after it, back up and rotate a local admin password, and edit local groups without surprises."}
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
@@ -1577,6 +1674,44 @@ function touchStreak(){
 }
 
 function say(text){ $("helperText").textContent = text; }
+const STORY = [
+  [/three days to fix|noncompliant run|Mark device noncompliant/i, "Last winter a policy with no grace period marked the owner's phone at once. He lost his mail mid-voyage."],
+  [/touch nobody on day one|Report-only/i, "A policy once went straight to On and locked out the whole night shift. Report-only first, always."],
+  [/LAPS|local admin/i, "Before LAPS, one shared admin password opened every ship in the yard. One leak, every hull."],
+  [/Multi Admin Approval|approve/i, "One tired admin once wiped forty ships with a single click. A second pair of eyes stops that."],
+  [/wipe|retire/i, "A wipe sent to a personal phone once took a rigger's family photos with it. Retire takes only the yard's data."],
+  [/scope tag|South Dock|North Dock/i, "Without scope tags, the South Dock desk could reset North Dock ships. And one night it did."],
+  [/role/i, "A standing admin account was phished here last spring. Every ship got a strange script that night. Smallest role, only when needed."],
+  [/no compliance policy|no compliance policy assigned/i, "A ship with no policy counts as compliant by default. One sailed into the mail with no PIN at all."],
+  [/TPM|PIN|Hello/i, "A PIN tied to the TPM never leaves the ship. A password can be phished from anywhere."]
+];
+const PRAISE = [
+  [/touch nobody on day one|Report-only/i, "Report-only first. You read the sign-in log before anyone is locked out. That is the habit."],
+  [/three days to fix/i, "A grace period. The crew gets time to fix a ship before the gate closes."],
+  [/Multi Admin Approval/i, "Two keys for the big levers. Good."],
+  [/LAPS/i, "One password per ship, rotated. That is how a yard should run."],
+  [/only needs to look|only manage|only see/i, "Least privilege. The job gets what it needs and nothing more."]
+];
+const told = new Set();
+function yardLine(list, q){ const s = list.find(x => x[0].test(q)); if (!s || told.has(s[1])) return ""; told.add(s[1]); return s[1]; }
+const QUAY = {
+  any:["Gulls over Dock 2. Someone dropped a sandwich.","The crane on Berth B swings a hull plate into place.","A tug sounds twice in the outer harbour.","The tide is turning. The berths creak a little.","A rigger whistles while she coils rope on the quay.","Two welders argue about tea. The tea wins.","A courier drops a crate of new laptops at the gatehouse."],
+  am:["Morning fog on the slipway. The yard lamps are still on.","The first shift clocks in. Kettles everywhere."],
+  pm:["The evening tide comes in grey and slow.","Lamps come on along the breakwater, one by one."]
+};
+(function quay(){
+  const p = $("quayText"); if (!p) return;
+  let keyAt = 0, last = "";
+  document.addEventListener("keydown", () => { keyAt = Date.now(); }, {passive:true});
+  document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
+  const pick = () => { const h = new Date().getHours(), pool = QUAY.any.concat(h < 10 ? QUAY.am : h >= 18 ? QUAY.pm : []); let x; do x = pool[Math.floor(Math.random() * pool.length)]; while (x === last && pool.length > 1); last = x; return x; };
+  p.textContent = pick();
+  setInterval(() => {
+    if (document.hidden || Date.now() - keyAt < 20000) return;
+    p.classList.add("fade");
+    setTimeout(() => { p.textContent = pick(); p.classList.remove("fade"); }, 600);
+  }, 75000);
+})();
 
 function renderChrome(){
   $("sPlates").textContent = S.plates;
@@ -1612,7 +1747,7 @@ function renderChrome(){
     if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
     berths.appendChild(b);
   });
-  const later = el("div", "later", '<div class="label">Next builds</div><div>Berth G · Windows Hello, LAPS, local admins</div>');
+  const later = el("div", "later", '<div class="label">Next builds</div><div>Dock 1 exam · a timed inspection over all berths</div>');
   berths.appendChild(later);
   const built = view.lessons.filter(l => S.done[l.id]).length, lit = Math.round(built / view.lessons.length * 8);
   document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", +p.dataset.p < lit));
@@ -1666,7 +1801,7 @@ function renderStage(){
           } else S.plates += 5;
           save(); renderChrome();
           next.disabled = false; next.focus();
-          say(run.tried ? "Right in the end. It waits in the Repair bay for one more pass." : "Clean. On to the next one.");
+          say(run.tried ? "Right in the end. It waits in the Repair bay for one more pass." : yardLine(PRAISE, c.q) || "Clean. On to the next one.");
         } else {
           b.classList.add("bad"); b.disabled = true;
           note.className = "note bad"; note.textContent = "Not this one. " + c.hint;
@@ -1676,7 +1811,8 @@ function renderStage(){
             if (!S.mistakes.includes(key)) S.mistakes.push(key);
             save(); renderChrome();
           }
-          say(c.hint);
+          const tale = yardLine(STORY, c.q);
+          say(c.hint + (tale ? " " + tale : ""));
         }
       };
       opts.appendChild(b);

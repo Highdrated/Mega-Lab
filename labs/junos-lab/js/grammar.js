@@ -163,9 +163,15 @@ function buildTrie(specs){
 function trieWalk(root, tokens, dev){
   let bestErr = null;
   function fail(node, i){
-    if(!bestErr || bestErr.at <= i)
-      bestErr = { err: `syntax error: "${tokens[i]}"`, at: i,
+    if(!bestErr || bestErr.at <= i){
+      const tok = tokens[i];
+      if(/^\d+$/.test(tok || "") && node.phs.some(p => p.ph === "vlanid")){
+        bestErr = { err: `Value ${tok} is not within range (1..4094) at '${tok}'`, at: i, expecting: [] };
+        return;
+      }
+      bestErr = { err: `syntax error: "${tok}"`, at: i,
         expecting: [...Object.keys(node.lits), ...node.phs.map(p => `<${p.label}>`)] };
+    }
   }
   function step(node, i, keys){
     if(i === tokens.length) return { node, keys };

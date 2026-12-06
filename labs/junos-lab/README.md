@@ -13,6 +13,7 @@ No build step, no dependencies — open `index.html` in a browser.
 | `js/sound.js` | Synthesized sound effects (Web Audio, no files): ticks, plugs, drops, commit chime, objective dings, fanfare, sound on/off toggle |
 | `js/notes.js` | Notes for Claude — a scratchpad for bugs and ideas between sessions; shared by every lab on the Mega Lab origin, exports a markdown briefing |
 | `js/ops.js` | Operations layer — SNMP-style monitoring screen and night-shift incident simulations (pager, diagnosis, debrief) |
+| `js/noc.js` | Odrin, the senior network engineer: short in-world reactions to the commands typed (compare, commit check, commit confirmed, blind commits, root and plain-text passwords) |
 | `js/rank.js` | Rank/XP progression — career ladder (Trainee NOC Technician → Datacenter Chief Architect), fed by tickets, contracts, quiz mastery, and mock exams |
 | `js/course.js` | JNCIA learning path, quiz-mastery tracking, next-up cards, the 15-minute session ritual |
 | `js/mockexam.js` | Timed mock exam engine — weighted toward past mistakes, per-domain scoring |

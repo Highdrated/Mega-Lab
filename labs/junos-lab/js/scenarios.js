@@ -1863,6 +1863,7 @@ scenGroupSelect.onchange = () => {
 };
 function pickScenario(i){
   currentScenario = SCENARIOS[i] || SCENARIOS[0];
+  try{ localStorage.setItem("junoslab-scen-current", currentScenario.id); }catch(e){}
   currentTicket = null;
   prepHandsFired = null;
   hintRunReset();
@@ -1984,7 +1985,13 @@ function boot(){
   if(saved && saved.devices && saved.devices.length){
     modalConfirm("Resume previous lab?", "An autosaved lab from your last session is available. Resume it, or start fresh?", "Resume")
       .then(yes => {
-        if(yes) loadLab(saved);
+        if(yes){
+          loadLab(saved);
+          let sid = null;
+          try{ sid = localStorage.getItem("junoslab-scen-current"); }catch(e){}
+          const si = sid ? SCENARIOS.findIndex(x => x.id === sid) : -1;
+          if(si > 0 && currentScenario === SCENARIOS[0]) pickScenario(si);
+        }
         else if(yes === false){ try{ localStorage.removeItem(LS_AUTOSAVE); }catch(e){} }
       });
   }

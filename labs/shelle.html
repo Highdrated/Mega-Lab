@@ -160,8 +160,14 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .npc.show{opacity:1;transform:none}
 .npc b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#e9b44c;margin-bottom:2px}
 .npc.warn b{color:#f1866a}
-html.hid .watch i{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.watch i{animation:none;opacity:.8}.npc,.watch span{transition:none}}
+.npc{position:static;max-width:none;flex:none;min-height:56px;border-radius:0;border-width:0 0 1px;box-shadow:none;background:#26292c;opacity:.6;transform:none}
+.npc.show{opacity:1}
+@media (max-width:520px){.npc{min-height:74px;font-size:12px}}
+.tbar{overflow:hidden}
+.tbar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(233,180,76,.07) 50%,transparent);transform:translateX(-110%);animation:lamp 27s linear 4s infinite}
+@keyframes lamp{0%{transform:translateX(-110%)}22%{transform:translateX(360%)}100%{transform:translateX(360%)}}
+html.hid .watch i,html.hid .tbar::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.watch i{animation:none;opacity:.8}.npc,.watch span{transition:none}.tbar::after{display:none}}
 @media (max-width:520px){.watch span{display:none}.tbar .ttl{font-size:11px}}
 
 @media (max-width:1180px){
@@ -211,7 +217,7 @@ html.hid .watch i{animation-play-state:paused}
     <section class="brief" id="brief"></section>
     <section class="term" id="term">
       <div class="tbar"><div class="lights"><span></span><span></span><span></span></div><div class="ttl">zsh — user@mbp — 120×32</div><div class="watch" aria-hidden="true"><i></i><span id="watchTxt">harbor watch</span></div></div>
-      <div class="npc" id="npc" role="status" aria-live="polite"><b>Wenna · harbor watch</b><span id="npcTxt"></span></div>
+      <div class="npc" id="npc" role="status" aria-live="polite"><b>Wenna · harbor watch</b><span id="npcTxt">All quiet on the quay.</span></div>
       <div class="screen" id="screen"><div id="scroll"></div><div class="ln" id="live"></div></div>
       <textarea id="ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     </section>
@@ -220,7 +226,26 @@ html.hid .watch i{animation-play-state:paused}
 </div>
 
 <script>
-const PROMPT = "user@mbp ~ % ";
+const SCEN_DIR = {files: "~/Projects/station-site", search: "~/Projects/station-site", procs: "~/Projects/station-site", compose: "~/Projects/station-site", ship: "~/Projects/it-dashboard"};
+function cdTo(d, arg){
+  const t = (arg || "~").replace(/(.)\/+$/, "$1");
+  if (t === "~" || t === "~/") return "~";
+  if (t === "-") return d;
+  let out = t.startsWith("~/") || t.startsWith("/") ? (t.startsWith("/Users/user") ? "~" + t.slice(11) : t) : d;
+  const rest = t.startsWith("~/") || t.startsWith("/") ? [] : t.split("/");
+  for (const g of rest){
+    if (!g || g === ".") continue;
+    if (g === ".."){ out = out === "~" ? "/Users" : out.replace(/\/[^\/]*$/, "") || "/"; continue; }
+    out = out + "/" + g;
+  }
+  return out || "~";
+}
+function promptStr(){
+  let d = S.fdir || "~";
+  if (S.list){ const st = S.list[S.idx]; d = st ? st.dir || "~" : (S.scen && S.scen.endDir) || "~"; }
+  const leaf = d === "~" || d === "/" ? d : d.split("/").pop();
+  return "user@mbp " + leaf + " % ";
+}
 const CONT = "> ";
 
 const LS_LA = "total 32\ndrwxr-xr-x   8 user    staff   256 Oct 19 18:40 .\ndrwxr-xr-x   5 user    staff   160 Oct 12 09:02 ..\n-rw-r--r--   1 user    staff    94 Oct 12 09:02 .env\ndrwxr-xr-x  12 user    staff   384 Oct 19 18:40 .git\n-rw-r--r--   1 user    staff   612 Oct 18 21:15 README.md\n-rw-r--r--   1 user    staff   418 Oct 18 21:15 deploy.sh\n-rw-r--r--   1 user    staff   803 Oct 17 14:22 docker-compose.yml\ndrwxr-xr-x   4 user    staff   128 Oct 19 18:40 logs\ndrwxr-xr-x   6 user    staff   192 Oct 19 18:31 src\n";
@@ -621,6 +646,11 @@ function cmdKey(words){
   for (const n of [3, 2, 1]){ const k = w.slice(0, n).join(" "); if (w.length >= n && (PARAMS[k] || MANUAL_PARAMS[k] || n === 1)) return k; }
   return w[0];
 }
+SCEN.forEach(sc => {
+  let d = SCEN_DIR[sc.id] || "~";
+  sc.steps.forEach(st => { st.dir = d; const m = st.cmd.match(/^cd(?:\s+(\S+))?$/); if (m) d = cdTo(d, m[1]); });
+  sc.endDir = d;
+});
 (function buildDict(){
   EXTRA_CMDS.forEach(n => KNOWN.set(n.toLowerCase(), n));
   Object.keys(MANUAL_PARAMS).forEach(k => PARAMS[k] = MANUAL_PARAMS[k].slice());
@@ -678,7 +708,7 @@ const S = {
   last: "", yank: null, lastArg: null,
   search: null, meta: false,
   used: new Set(), assisted: false, pasted: false, revealed: false, misses: 0,
-  t0: 0, focused: false, vars: new Set(),
+  t0: 0, focused: false, fdir: "~",
   session: {clean: 0, done: 0, wpmSum: 0, wpmN: 0, streak: 0}
 };
 
@@ -733,7 +763,7 @@ function classify(s){
 function renderLine(text, opt){
   opt = opt || {};
   const cls = classify(text);
-  let html = '<span class="p">' + esc(PROMPT) + "</span>";
+  let html = '<span class="p">' + esc(promptStr()) + "</span>";
   let run = "", runCls = null;
   const flush = () => { if (run) html += runCls ? '<span class="' + runCls + '">' + esc(run) + "</span>" : esc(run); run = ""; };
   for (let i = 0; i <= text.length; i++){
@@ -919,7 +949,7 @@ function curStep(){ return S.list ? S.list[S.idx] || null : null; }
 
 function cnorm(s){ return norm(s).replace(/'/g, '"'); }
 function caseRec(id){ if (!store.cases) store.cases = {}; if (!store.cases[id]) store.cases[id] = {solved: 0, best: 0, last: 0}; return store.cases[id]; }
-function newCase(c){ return {c, found: new Set(), facts: new Set(), vars: new Set(), cmds: 0, hints: 0, solving: false, tried: new Set(), closed: false}; }
+function newCase(c){ return {c, found: new Set(), facts: new Set(), cmds: 0, hints: 0, solving: false, tried: new Set(), closed: false}; }
 
 function caseHit(t){
   const n = cnorm(t), f = S.case.facts;
@@ -939,7 +969,7 @@ function caseFind(ids){
   });
 }
 
-function caseRun(t, m){
+function caseRun(t){
   const k = S.case;
   const hit = caseHit(t);
   if (!hit && builtin(t)) return;
@@ -954,7 +984,6 @@ function caseRun(t, m){
     const bad = unknownCommand(t);
     if (bad) notRecognized(bad);
     else {
-      if (m){ k.vars.add("$" + m[1]); S.vars.add("$" + m[1]); }
       print('<span class="dim">(no results)</span>');
     }
   }
@@ -1183,10 +1212,9 @@ function run(line){
   const t = line.trim();
   addHist(line);
   S.hIdx = hist.length;
-  const m = t.match(/^\$([\w]+)\s*=/);
   if (!t) return;
   npcHabit(t);
-  if (S.case){ caseRun(t, m); return; }
+  if (S.case){ caseRun(t); return; }
   if (builtin(t)) return;
   const st = curStep();
   if (st){
@@ -1200,7 +1228,6 @@ function run(line){
         resetStep();
         return;
       }
-      if (m) S.vars.add("$" + m[1]);
       const out = typeof st.out === "function" ? st.out() : st.out;
       if (out) printText(out);
       finishStep();
@@ -1211,10 +1238,10 @@ function run(line){
     if (bad) notRecognized(bad);
     else {
       const d = firstDiff(t, st.cmd);
-      const pad = " ".repeat(PROMPT.length + d.i);
+      const P = promptStr(), pad = " ".repeat(P.length + d.i);
       if (store.mode === "ghost" || S.revealed){
         coach("not quite. First difference at column " + (d.i + 1) + ":");
-        print('<span class="dim">' + esc(PROMPT) + "</span>" + esc(d.typed) + "\n" + '<span class="coach">' + pad + "^</span>\n" + '<span class="coach">' + " ".repeat(PROMPT.length - 10) + "expected: </span><span class=\"ok\">" + esc(d.want) + "</span>");
+        print('<span class="dim">' + esc(P) + "</span>" + esc(d.typed) + "\n" + '<span class="coach">' + pad + "^</span>\n" + '<span class="coach">' + " ".repeat(P.length - 10) + "expected: </span><span class=\"ok\">" + esc(d.want) + "</span>");
       } else {
         coach("not quite. Correct up to column " + d.i + ": <b>" + esc(d.want.slice(0, d.i)) + "</b>…");
       }
@@ -1227,7 +1254,7 @@ function run(line){
   }
   const bad = unknownCommand(t);
   if (bad){ notRecognized(bad); return; }
-  if (m) S.vars.add("$" + m[1]);
+  if (/^cd(\s|$)/.test(t)) S.fdir = cdTo(S.fdir || "~", t.split(/\s+/)[1]);
   for (const sc of SCEN) for (const s2 of sc.steps){
     if ([s2.cmd].concat(s2.alt || []).some(w => norm(w) === norm(t))){ const out = typeof s2.out === "function" ? s2.out() : s2.out; if (out) printText(out); return; }
   }
@@ -1241,7 +1268,7 @@ function wpmNow(len){
 
 let lastLen = 0;
 function finishStep(){
-  const key = stepKey();
+  const key = stepKey(), doneCmd = S.list[S.idx] && S.list[S.idx].cmd;
   const r = rec(key);
   const clean = S.misses === 0 && !S.assisted && !S.pasted && !S.revealed;
   r.done++;
@@ -1268,7 +1295,7 @@ function finishStep(){
     coach('<span class="ok">✓ ' + esc(S.scen.name) + " complete.</span> " + c + "/" + n + " steps have a clean run. Press <b>Enter</b> on an empty line or pick the next scenario.");
   }
   stats();
-  npcStep(clean, ss.streak, S.idx >= S.list.length);
+  npcStep(clean, ss.streak, S.idx >= S.list.length, doneCmd);
   newStep();
   renderRail();
 }
@@ -1610,7 +1637,7 @@ setTheme(load(KEY_THEME, "day"));
 renderKeys();
 document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === store.mode));
 const NPC_KEY = "shelle.npc";
-const NPC = {st: load(NPC_KEY, {visits: 0, last: 0}), at: 0, prio: 0, t: 0, recent: [], key: Date.now(), idleAt: 0, miss: 0};
+const NPC = {st: load(NPC_KEY, {visits: 0, last: 0}), at: 0, prio: 0, t: 0, recent: [], key: Date.now(), idleAt: 0, chatAt: Date.now(), miss: 0, said: []};
 const NPC_LINES = {
   first: ["I'm Wenna. I keep the harbor watch and the station server. Type, and I'll keep an eye on the quay."],
   back: ["Back on the quay. The station server kept your seat warm.", "There you are. The beacon has been blinking for you.", "Good to see you again. Your history is still in the up arrow."],
@@ -1642,15 +1669,39 @@ const NPC_LINES = {
   clue: ["Good find. Ask what this clue rules out.", "That's evidence, not a guess. Keep collecting.", "Ask yourself two things: what changed, and since when?"],
   solved: ["Case closed. Evidence first, then the fix. That's how real incidents end.", "Solved. On a real night shift you'd write that cause in the ticket."],
   wrong: ["Not that one. Which clue does it contradict?", "Check the clues again. One of them rules that answer out."],
-  idle: ["Still there? The cursor is waiting on the quay.", "Take your time. The boats don't leave without you.", "A short break is fine. Click the terminal when you're back."]
+  idle: ["Still there? The cursor is waiting on the quay.", "Take your time. The boats don't leave without you.", "A short break is fine. Click the terminal when you're back."],
+  chatter: ["The night ferry sounded twice. Twice means late again.", "Ostrel from the fish market asked if the server sells herring. Only logs, I said.", "Fog rolling in. The beacon earns its keep tonight.", "A cargo crane went quiet. Probably lunch, not an outage.", "The station server's fan just spun up. Someone is running a big grep.", "Gulls on the antenna again. The ping times are fine, though.", "Tide's turning. A good moment to run one more scenario."],
+  miss_files: ["On a real disk a typo in rm or mv hits the file next to it. Read the path again.", "Permissions are digits for a reason. One wrong digit opens the file to everyone."],
+  miss_search: ["A pattern that is slightly off matches nothing, or everything. Check it before you pipe it anywhere.", "Quotes matter around patterns. Without them, zsh expands the * before grep ever sees it."],
+  miss_procs: ["Wrong PID, wrong process. Last winter someone killed the ticket database instead of a dev server.", "Read the PID from the output, don't retype it from memory."],
+  miss_remote: ["A wrong path in scp or rsync drops files in the wrong folder on a live server.", "The colon after the host matters. Without it, scp copies to a local file named after the server."],
+  miss_net: ["One wrong digit in an address and you are testing somebody else's server.", "Flags are case-sensitive. curl -i and curl -I print different things."],
+  miss_docker: ["A typo in the container name hits a different container. docker ps first.", "Port order is host:container. Swap them and nothing answers."],
+  miss_compose: ["compose commands run against the file in this folder. Wrong folder, wrong stack.", "Service names come from the compose file. Check them with docker compose ps."],
+  miss_ship: ["On a real deploy, a wrong path in -v mounts an empty folder over your data.", "Small typo, big outage. That's why we curl after every change."]
 };
-const NPC_STATUS = ["harbor watch · beacon lit", "tide 2.1 m and rising", "night ferry at the north pier", "station · 203.0.113.20 · up", "gulls on the cargo cranes", "fog light on the breakwater", "harbor watch · all quiet"];
+const NPC_STEP = [
+  [/^find .* -delete$/, "You looked with find before adding -delete. That order is the whole habit."],
+  [/rsync .*--dry-run/, "Dry run first. That's how you avoid syncing an empty folder over the live site."],
+  [/^chmod 600 \.env$/, "600 on .env. Now only you can read the secrets."],
+  [/^lsof -i :\d+$/, "Checking who holds the port before you kill anything. Good watch."],
+  [/^docker pull nginx:1\.27$/, "Pinned version. latest can change under you on a Friday night."],
+  [/^docker compose down$/, "Down without -v. The database volume survives for next time."],
+  [/^ssh-keygen -t ed25519/, "Ed25519 key, labelled. Keep the private half on this Mac only."],
+  [/^curl -I /, "Status line first. It tells you if the problem is the server or the page."],
+  [/^kill \d+$/, "Plain kill first. The process gets a chance to close its files cleanly."]
+];
+const NPC_STATUS = ["harbor watch · beacon lit", "tide 2.1 m and rising", "night ferry at the north pier", "station · 203.0.113.20 · up", "gulls on the cargo cranes", "fog light on the breakwater", "harbor watch · all quiet", "wind northwest, 4 knots", "fishing boats coming in", "station load 0.42 · calm"];
 const NPC_HABITS = [
   [/\bchmod\s+(-R\s+)?777\b/, "Careful. 777 lets every user and process write there. On a server that's an open door. Use 755 or 600."],
   [/\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/, "rm -rf has no undo and no Trash. On a real Mac, check the path twice before Enter."],
   [/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b/, "Piping a download into sh runs code you haven't read. Save it, read it, then run it."],
   [/StrictHostKeyChecking=no/i, "Turning off host key checks hides a swapped server. That warning protects you."],
-  [/\bsudo\s+(chmod|chown)\s+-R\b/, "sudo with -R touches every file inside that folder. One wrong path, and the whole tree changes owner."]
+  [/\bsudo\s+(chmod|chown)\s+-R\b/, "sudo with -R touches every file inside that folder. One wrong path, and the whole tree changes owner."],
+  [/\bkill\s+-9\b/, "kill -9 gives the program no chance to save. Try a plain kill first."],
+  [/\bdocker compose down\b.*\s-v\b/, "down -v deletes the volumes too. On a real stack, that's the database gone."],
+  [/\b(ssh|scp|rsync)\b.*\broot@/, "Logging in as root over SSH: one stolen key owns the whole server. Use admin, then sudo."],
+  [/\bdocker\s+(run|pull)\b.*:latest\b/, "latest moves under you. Pin a version tag so tomorrow runs what today ran."]
 ];
 function npcPick(pool){
   const list = NPC_LINES[pool] || [];
@@ -1680,10 +1731,13 @@ function npcHabit(t){
 }
 function npcMiss(unknown){
   NPC.miss++;
-  if (NPC.miss === 1 || NPC.miss % 3 === 0) npcSay(npcPick(unknown ? "unknown" : "miss"), {force: true});
+  const own = S.scen && NPC_LINES["miss_" + S.scen.id];
+  if (NPC.miss === 1 || NPC.miss % 3 === 0) npcSay(npcPick(unknown ? "unknown" : own && Math.random() < 0.6 ? "miss_" + S.scen.id : "miss"), {force: true});
 }
-function npcStep(clean, streak, done){
+function npcStep(clean, streak, done, cmd){
   NPC.miss = 0;
+  const good = cmd && NPC_STEP.find(x => x[0].test(cmd));
+  if (good && !done && NPC.said.indexOf(good[1]) < 0){ NPC.said.push(good[1]); npcSay(good[1], {force: Date.now() - NPC.at > 6000}); return; }
   if (done){ npcSay(npcPick("scen"), {force: true}); return; }
   if (!clean){ const why = S.revealed ? "revealed" : S.pasted ? "pasted" : S.assisted ? "assisted" : null; if (why) npcSay(npcPick(why), {force: true}); return; }
   if (streak === 3 || streak === 5 || streak === 10){ npcSay(npcPick("streak" + streak), {force: true}); return; }
@@ -1704,6 +1758,7 @@ function npcTick(){
   if (document.hidden) return;
   const now = Date.now();
   if (now - NPC.key > 150000 && now - NPC.idleAt > 300000 && now - NPC.at > 20000){ NPC.idleAt = now; npcSay(npcPick("idle")); }
+  else if (now - NPC.key > 45000 && now - NPC.chatAt > 360000 && now - NPC.at > 45000){ NPC.chatAt = now; npcSay(npcPick("chatter")); }
   const w = $("watchTxt");
   if (w && Math.random() < 0.5){ w.style.opacity = "0"; setTimeout(() => { w.textContent = NPC_STATUS[Math.floor(Math.random() * NPC_STATUS.length)]; w.style.opacity = ""; }, 600); }
 }

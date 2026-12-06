@@ -224,6 +224,7 @@ body.gd-on #gd{display:flex;}
 #term{flex:1;}
 #log{flex:1;overflow-y:auto;padding:12px 14px;font-size:12px;line-height:1.65;background:var(--void);min-height:0;}
 #log div{margin-bottom:3px;word-break:break-word;}
+#log div.pre{white-space:pre-wrap;}
 #log .cmd{color:var(--cyan);}
 #log .err{color:var(--red);}
 #log .ok{color:var(--green);}
@@ -400,8 +401,14 @@ body.det #comms{top:auto;bottom:56px;}
 @keyframes beacon{0%,100%{opacity:.15}10%{opacity:1}30%{opacity:.3}}
 @keyframes sweep{to{transform:translateX(320%)}}
 body.day #canvas::before{display:none;}
-html.hid #canvas::before,html.hid .beacons i{animation-play-state:paused;}
-@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}}
+.skyway{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.shuttle{position:absolute;top:16%;left:0;width:100%;height:4px;transform:translateX(-100%);animation:shuttle 61s linear 9s infinite;}
+.shuttle::before{content:'';position:absolute;right:3px;top:1px;width:34px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(224,164,88,.55));}
+.shuttle::after{content:'';position:absolute;right:0;top:0;width:4px;height:4px;border-radius:50%;background:#e0a458;box-shadow:0 0 6px #e0a458;}
+@keyframes shuttle{0%{transform:translateX(-100%);opacity:0}1%{opacity:.85}17%{opacity:.85}19%{transform:translateX(100%);opacity:0}100%{transform:translateX(100%);opacity:0}}
+body.day .shuttle{display:none;}
+html.hid #canvas::before,html.hid .beacons i,html.hid .shuttle{animation-play-state:paused;}
+@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}.shuttle{display:none;}}
 
 @media(max-width:860px){
   #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}
@@ -409,6 +416,22 @@ html.hid #canvas::before,html.hid .beacons i{animation-play-state:paused;}
   body.det #cases{flex:0 0 auto;max-height:190px;}
   body.det #casebrief{max-height:none;flex:1 1 auto;}
   body.det #term{flex:1 1 320px;}
+}
+@media(max-width:600px){
+  html,body{height:auto;}
+  body{overflow-x:hidden;overflow-y:visible;}
+  #stage{display:flex;flex-direction:column;flex:none;}
+  #left,#right{display:contents;}
+  #mission,#cases,#casebrief{order:1;}
+  #comms{order:2;position:relative;top:auto;right:auto;max-width:none;min-height:80px;opacity:.6;transform:none;box-shadow:none;}
+  #comms.show{opacity:1;}
+  body.det #comms{bottom:auto;}
+  #term,body.det #term{order:3;flex:none;height:min(64vh,470px);}
+  #graph{order:4;flex:none;height:250px;}
+  #graph.sz-s{flex:none;height:170px;}
+  #graph.sz-l{flex:none;height:420px;}
+  #deck{order:5;flex:none;height:360px;}
+  body.det #casebrief{max-height:none;}
 }
 </style>
 </head>
@@ -463,7 +486,7 @@ html.hid #canvas::before,html.hid .beacons i{animation-play-state:paused;}
   </div>
 
   <div id="right">
-    <div id="comms" role="status" aria-live="polite"><b>VARRO · DECK CHIEF</b><span id="comms-txt"></span></div>
+    <div id="comms" role="status" aria-live="polite"><b>VARRO · DECK CHIEF</b><span id="comms-txt">Channel open.</span></div>
     <div class="panel" id="casebrief">
       <div class="phead"><span id="cb-title">CASE</span><span class="val" id="cb-meta"></span></div>
       <div id="cb-body"></div>
@@ -481,7 +504,7 @@ html.hid #canvas::before,html.hid .beacons i{animation-play-state:paused;}
           </span>
         </span>
       </div>
-      <div id="canvas"><svg id="svg" preserveAspectRatio="xMinYMid meet"></svg><div class="beacons" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div id="canvas"><svg id="svg" preserveAspectRatio="xMinYMid meet"></svg><div class="skyway" aria-hidden="true"><div class="shuttle"></div></div><div class="beacons" aria-hidden="true"><i></i><i></i><i></i></div></div>
     </div>
 
     <div class="panel" id="term">
@@ -639,7 +662,7 @@ function sameMap(a,b){
 }
 
 function w(html,cls){
-  if(cls==='err') NPCG.err=true;
+  if(cls&&/(^| )err( |$)/.test(cls)){ NPCG.err=true; NPCG.lastErr=html; }
   const d=document.createElement('div');
   if(cls)d.className=cls;
   d.innerHTML=html; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
@@ -685,6 +708,16 @@ function drawGraph(){
     lbl.setAttribute('fill',LANE_COLORS[b.lane%4]);lbl.setAttribute('font-size','10');
     lbl.setAttribute('font-family','IBM Plex Mono');lbl.setAttribute('font-weight','600');
     lbl.textContent=name; svg.appendChild(lbl);
+  });
+  const perTag={};
+  Object.entries(S.tags||{}).forEach(([name,id])=>{
+    const t=byId[id]; if(!t)return;
+    const k=perTag[id]=(perTag[id]||0)+1;
+    const lbl=document.createElementNS(NS,'text');
+    lbl.setAttribute('x',colX(t.col)+24);lbl.setAttribute('y',laneY(t.lane)-12-(k-1)*11);
+    lbl.setAttribute('fill',pal().dim);lbl.setAttribute('font-size','9.5');
+    lbl.setAttribute('font-family','IBM Plex Mono');
+    lbl.textContent='tag: '+name; svg.appendChild(lbl);
   });
   headVal.textContent='HEAD → '+S.head+(S.conflict?' [CONFLICT]':'');
 }
@@ -772,25 +805,42 @@ function renderPanes(){
     p.state.toUpperCase()+'</span></div></div>').join('')
     :'<div class="empty">no flight plans filed — run: pr open &lt;branch&gt;</div>';
 
-  document.getElementById('pane-ref').innerHTML=
+  if(!renderPanes.ref) renderPanes.ref=document.getElementById('pane-ref').innerHTML=
     '<div class="refhead">FOLDERS &amp; FILES</div>'+refBlock([
       ['pwd','print working directory — where am I right now'],
       ['ls','list what is in this folder'],
+      ['ls -la','also hidden files like .gitignore and .git, with sizes'],
       ['cd &lt;folder&gt;','go into a folder'],
       ['cd ..','go back up one level'],
       ['mkdir &lt;name&gt;','make a new folder'],
+      ['mkdir -p a/b','make a folder and the folders in between'],
       ['touch &lt;file&gt;','create an empty file'],
-      ['write &lt;file&gt; &lt;text&gt;','put text into a file (stands in for a text editor)'],
+      ['write &lt;file&gt; &lt;text&gt;','put text into a file (lab helper, stands in for a text editor)'],
+      ['echo "text" &gt; &lt;file&gt;','the real shell way to put text in a file (&gt;&gt; appends)'],
       ['cat &lt;file&gt;','print a file&#39;s contents'],
       ['rm &lt;file&gt;','delete a file']
     ])+
     '<div class="refhead">LOCAL GIT</div>'+refBlock([
       ['git init','turn the current folder into a repository'],
-      ['git status','what changed, what is staged'],
+      ['git init -b main','turn the folder into a repo, first branch named main'],
+      ['git status','what changed, what is staged (-s for the short form)'],
+      ['git diff','what you changed but did not stage yet'],
+      ['git diff --staged','what the next commit will contain'],
+      ['git add &lt;file&gt;','stage one file'],
       ['git add .','stage all changes for the next commit'],
       ['git commit -m "msg"','save a snapshot'],
-      ['git log','list commits'],
-      ['git branch','list branches'],
+      ['git commit --amend -m "msg"','redo the last commit, only if not pushed yet'],
+      ['git log --oneline','list commits, one per line (--graph --all for every branch)'],
+      ['git show &lt;id&gt;','one commit and what it changed'],
+      ['git branch','list branches (-a with remote ones, -v with last commit)'],
+      ['git branch &lt;name&gt;','create a branch without switching'],
+      ['git branch -d &lt;name&gt;','delete a merged branch'],
+      ['git switch &lt;name&gt;','switch branches (newer than checkout)'],
+      ['git switch -c &lt;name&gt;','create a branch and switch to it'],
+      ['git rm --cached &lt;file&gt;','stop tracking a file, keep it on disk'],
+      ['git mv &lt;old&gt; &lt;new&gt;','rename a tracked file'],
+      ['git stash / git stash pop','park unfinished changes, bring them back'],
+      ['git tag v1.0','name the current commit, like a release'],
       ['git checkout -b &lt;name&gt;','create a branch and switch to it'],
       ['git checkout &lt;name&gt;','switch branches'],
       ['git merge &lt;name&gt;','bring a branch into this one'],
@@ -798,7 +848,9 @@ function renderPanes(){
     ])+
     '<div class="refhead">UNDOING THINGS</div>'+refBlock([
       ['git restore &lt;file&gt;','throw away uncommitted edits to a file'],
+      ['git restore --staged &lt;file&gt;','unstage one file (keeps your edits)'],
       ['git reset','unstage everything (keeps your edits)'],
+      ['git merge --abort','back out of a merge that went wrong'],
       ['git reset --soft HEAD~1','delete last commit, keep changes staged'],
       ['git reset --mixed HEAD~1','delete last commit, keep changes unstaged'],
       ['git reset --hard HEAD~1','delete last commit AND the changes — dangerous, no recovery'],
@@ -809,6 +861,7 @@ function renderPanes(){
       ['git remote add origin &lt;url&gt;','link to a remote server'],
       ['git remote -v','show linked remotes'],
       ['git push -u origin &lt;branch&gt;','upload a branch'],
+      ['git fetch','download remote changes without merging them'],
       ['git pull','download and merge remote changes'],
       ['pr open &lt;branch&gt;','file a pull request (lab helper)'],
       ['pr merge &lt;id&gt;','merge a pull request (lab helper)']
@@ -961,7 +1014,7 @@ const MISSIONS=[
 { name:'M-00 // GROUND CREW',
   steps:[
     {t:'There is no repository yet, just a folder. First, find out where you are. <b>pwd</b> means "print working directory".',
-     c:'pwd', m:'You are in your home folder, written as ~'},
+     c:'pwd', m:'Your home folder. On a Mac that is /Users/yourname, and the prompt shortens it to ~'},
     {t:'<b>ls</b> lists what is inside the current folder.',
      c:'ls', m:'Three folders here. Look at the FILES tab — the highlighted line is where you are standing.'},
     {t:'Move into Desktop with <b>cd</b> — "change directory".',
@@ -972,7 +1025,7 @@ const MISSIONS=[
     {t:'Step into it. Git only affects the folder you are standing in, so this matters.',
      c:'cd starfarer', m:'A very common beginner mistake is running git init in the wrong folder.'},
     {t:'Double-check your location before doing anything permanent.',
-     c:'pwd', m:'~/Desktop/starfarer — correct.'},
+     c:'pwd', m:'/Users/you/Desktop/starfarer: correct. The prompt shows the same place as ~/Desktop/starfarer.'},
     {t:'Now turn this ordinary folder into a repository with <b>git init</b>. It adds a hidden .git folder that records every version from here on.',
      c:'git init', m:'The folder icon in the FILES tab turns green — it is now a repo.'}
   ]},
@@ -982,7 +1035,7 @@ const MISSIONS=[
      c:'touch manifest.txt', m:'On a real machine you could also just make the file in a text editor.'},
     {t:'Check it landed.', c:'ls', m:''},
     {t:'Put something in it. <b>write</b> is a lab-only command. It stands in for opening the file and typing.',
-     c:'write manifest.txt route: Port Olisar', m:'Real workflow: open the file in an editor, type, save.'},
+     c:'write manifest.txt route: Port Olisar', m:'write is a lab helper. The real shell way: echo "route: Port Olisar" > manifest.txt (works here too).'},
     {t:'<b>cat</b> prints a file so you can see its contents without opening an editor.',
      c:'cat manifest.txt', m:''},
     {t:'<b>git status</b> is your instrument panel. Run it constantly — it is free and prevents mistakes.',
@@ -1117,7 +1170,7 @@ const MISSIONS=[
      c:'pr open hull-upgrade', m:'On GitHub this is a button on the website, not a git command.'},
     {t:'Review passed. Merge it — the server merges into main for you.', c:'pr merge 1',
      m:'branch → commit → push → PR → merge. This is the everyday professional loop.'},
-    {t:'Finally bring the merged main back down to your machine.', c:'git pull',
+    {t:'Finally bring the merged main down to your machine. The merge landed on main, so switch first: <b>git switch main</b>. Then pull.', c:'git pull',
      m:'You have now flown the whole loop, from empty folder to merged pull request.'}
   ]},
 { name:'M-11 // CLONE SOMEONE ELSE\'S',
@@ -1130,7 +1183,7 @@ const MISSIONS=[
     {t:'Clone made a new folder named after the repo, but you are still standing outside it. Step in.',
      c:'cd handbook', m:'Classic slip: running git commands right after a clone, still in the parent folder.'},
     {t:'Check where you are.',
-     c:'pwd', m:'~/Desktop/handbook: inside the cloned project.'},
+     c:'pwd', m:'/Users/you/Desktop/handbook: inside the cloned project.'},
     {t:'See what came down with it.', c:'ls', m:'Files you never wrote — they came from the server.'},
     {t:'Now the important bit: you did not just get the files, you got the whole history.',
      c:'git log', m:'Three commits made by someone else, now sitting on your machine. That is what makes clone different from just downloading a zip.'},
@@ -1168,7 +1221,7 @@ function checkMission(cmd){
   const want=MISSIONS[missionIdx].steps[stepIdx].c;
   const ok = want.includes('LAST')
     ? new RegExp('^'+want.replace('LAST','c\\d+').replace(/\s+/g,'\\s+')+'$','i').test(cmd.trim()) && lastRevertOk(cmd)
-    : norm(cmd)===norm(want)||norm(mcanon(cmd))===norm(want);
+    : norm(cmd)===norm(want)||norm(mcanon(cmd))===norm(want)||(/^git commit -m /.test(want)&&/^git commit\b/.test(cmd)&&!/--amend/.test(cmd)&&/(^|\s)-[a-z]*m\s/.test(cmd));
   if(!ok && want.includes('LAST') && /^git revert\s+c\d+$/i.test(cmd.trim()) && S.commits.some(x=>x.label==='revert '+cmd.trim().split(/\s+/)[2].toLowerCase())) w('that undid a different commit. Run git log and revert the top one.','warn');
   if(ok){
     stepIdx++;
@@ -1193,6 +1246,9 @@ function mcanon(s){
     .replace(/^git switch -c /,'git checkout -b ').replace(/^git switch (?!-)/,'git checkout ')
     .replace(/^git add (-A|--all)$/,'git add .')
     .replace(/^git (restore --staged \.|reset HEAD)$/,'git reset')
+    .replace(/^git init -b main$/,'git init')
+    .replace(/^git restore --staged [\w\-\.]+$/,'git reset')
+    .replace(/^git commit -am /,'git commit -m ')
     .replace(/^git checkout -- /,'git restore ')
     .replace(/^git push --set-upstream /,'git push -u ')
     .replace(/^(git reset --(?:soft|mixed|hard)) HEAD(?:~|\^)$/,'$1 HEAD~1')
@@ -1210,8 +1266,238 @@ function addCommit(label,type,extra){
   return c;
 }
 
+const HOME_ABS='/Users/you';
+const LAZY_MSG=/^\s*(wip|fix|fixes|stuff|asdf|test|update|changes|misc|\.|x|-)?\s*$/i;
+function absPath(p){ return HOME_ABS+(p.length?'/'+p.join('/'):''); }
+function nextLane(){ return Object.values(S.branches).reduce((m,b)=>Math.max(m,b.lane+1),0); }
+function gtoks(s){ return (String(s).match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>/^(["']).*\1$/.test(x)?x.slice(1,-1):x); }
+function forced(k){ return !!(S.part&&(k in S.part)); }
+function idxMap(){
+  const snap=S.snapshots[S.head]||{};
+  if(S.staged&&!S.part){
+    const now=repoFiles(), out={};
+    Object.keys(now).forEach(k=>{ if((k in snap)||!isIgnored(k)) out[k]=now[k]; });
+    return out;
+  }
+  const out=Object.assign({},snap);
+  if(S.staged&&S.part) Object.entries(S.part).forEach(([k,v])=>{ if(v===null) delete out[k]; else out[k]=v; });
+  return out;
+}
+function pinIndex(){
+  if(!S.staged){ S.part={}; S.staged=true; return; }
+  if(S.part) return;
+  const ix=idxMap(), snap=S.snapshots[S.head]||{}, p={};
+  Object.keys(ix).forEach(k=>{ if(snap[k]!==ix[k]) p[k]=ix[k]; });
+  Object.keys(snap).forEach(k=>{ if(!(k in ix)) p[k]=null; });
+  S.part=p;
+}
+function unstageAll(){ S.staged=false; S.part=null; }
+function tidyIndex(){ if(S.staged&&S.part&&sameMap(idxMap(),S.snapshots[S.head]||{})) unstageAll(); }
+function gitChanges(){
+  const snap=S.snapshots[S.head]||{}, ix=idxMap(), now=repoFiles();
+  const st=[], un=[], ut=[], ig=[];
+  [...new Set(Object.keys(snap).concat(Object.keys(ix)))].sort().forEach(k=>{
+    if((k in snap)===(k in ix)&&snap[k]===ix[k]) return;
+    st.push([k,!(k in snap)?'new file':!(k in ix)?'deleted':'modified']);
+  });
+  Object.keys(ix).sort().forEach(k=>{ if(!(k in now)) un.push([k,'deleted']); else if(now[k]!==ix[k]) un.push([k,'modified']); });
+  Object.keys(now).sort().forEach(k=>{ if(k in ix) return; if(isIgnored(k)&&!forced(k)) ig.push(k); else ut.push(k); });
+  const dels=st.filter(x=>x[1]==='deleted');
+  st.forEach(x=>{ if(x[1]!=='new file') return; const d=dels.find(y=>!y.used&&snap[y[0]]===ix[x[0]]&&ix[x[0]]); if(d){ d.used=true; x[1]='renamed'; x.from=d[0]; } });
+  return {st:st.filter(x=>!x.used),un,ut,ig,snap,ix,now};
+}
+function setTracked(map){
+  const rn=repoNode(); if(!rn) return;
+  Object.keys(S.snapshots[S.head]||{}).forEach(k=>{ if(rn.children[k]&&rn.children[k].type==='file') delete rn.children[k]; });
+  Object.entries(map||{}).forEach(([k,v])=>{ rn.children[k]={type:'file',content:v}; });
+}
+function commitById(id){ return S.commits.find(x=>x.id===id)||null; }
+function rev(s){
+  const m=String(s||'').match(/^(.+?)((?:~\d*|\^)*)$/); if(!m) return null;
+  const b=m[1]; let id=null;
+  if(b==='HEAD'||b==='@') id=S.branches[S.head]&&S.branches[S.head].tip;
+  else if(S.branches[b]) id=S.branches[b].tip;
+  else if(S.tags&&S.tags[b]) id=S.tags[b];
+  else if(/^origin\//.test(b)&&S.remote&&S.pushedBranches[b.slice(7)]) id=S.pushedBranches[b.slice(7)];
+  else if(commitById(b.toLowerCase())) id=b.toLowerCase();
+  if(!id) return null;
+  (m[2].match(/~\d*|\^/g)||[]).forEach(st=>{ let n=st==='^'||st==='~'?1:+st.slice(1); while(n-->0&&id){ const x=commitById(id); id=x&&x.parents[0]||null; } });
+  return id;
+}
+function decor(id){
+  const r=[];
+  if(S.branches[S.head]&&S.branches[S.head].tip===id) r.push('HEAD -&gt; '+esc(S.head));
+  Object.keys(S.branches).forEach(b=>{ if(b!==S.head&&S.branches[b].tip===id) r.push(esc(b)); });
+  if(S.remote) Object.keys(S.pushedBranches||{}).forEach(b=>{ if(S.pushedBranches[b]===id) r.push('origin/'+esc(b)); });
+  Object.keys(S.tags||{}).forEach(t=>{ if(S.tags[t]===id) r.push('tag: '+esc(t)); });
+  return r.length?' <span style="color:var(--cyan)">('+r.join(', ')+')</span>':'';
+}
+function author(){ const c=S.cfg||{}; return (c['user.name']||'you')+' <'+(c['user.email']||'you@example.com')+'>'; }
+function fmtDate(t){
+  const d=new Date(t), p=n=>String(n).padStart(2,'0'), o=-d.getTimezoneOffset();
+  return d.toDateString().slice(0,3)+' '+d.toDateString().slice(4,7)+' '+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' '+d.getFullYear()+' '+(o<0?'-':'+')+p(Math.floor(Math.abs(o)/60))+p(Math.abs(o)%60);
+}
+function diffOut(a,b,keys){
+  let any=false;
+  (keys||[...new Set(Object.keys(a).concat(Object.keys(b)))].sort()).forEach(k=>{
+    const ha=k in a, hb=k in b;
+    if((!ha&&!hb)||(ha&&hb&&a[k]===b[k])) return;
+    any=true;
+    w('<b>diff --git a/'+esc(k)+' b/'+esc(k)+'</b>','dim');
+    if(!ha) w('new file mode 100644','dim');
+    if(!hb) w('deleted file mode 100644','dim');
+    const o=ha?a[k]:'', n=hb?b[k]:'';
+    if(!o&&!n) return;
+    w('--- '+(ha?'a/'+esc(k):'/dev/null'),'dim');
+    w('+++ '+(hb?'b/'+esc(k):'/dev/null'),'dim');
+    w('<span style="color:var(--violet)">@@ -'+(o?'1':'0,0')+' +'+(n?'1':'0,0')+' @@</span>','dim');
+    if(o) w('<span style="color:var(--red)">-'+esc(o)+'</span>','pre');
+    if(n) w('<span style="color:var(--green)">+'+esc(n)+'</span>','pre');
+  });
+  return any;
+}
+function statusOut(){
+  w('On branch <b>'+esc(S.head)+'</b>','dim');
+  if(S.remote&&S.incoming){ w("Your branch is behind 'origin/"+esc(S.head)+"' by 1 commit, and can be fast-forwarded.",'warn'); w('  (use "git pull" to update your local branch)','dim pre'); }
+  const tip=S.branches[S.head]&&S.branches[S.head].tip;
+  if(!tip) w('No commits yet','dim');
+  if(S.conflict){
+    w('You have unmerged paths.','err');
+    w('  (fix conflicts and run "git commit")','dim pre');
+    w('Unmerged paths:','err');
+    w('  both modified:   '+esc(S.conflict.file),'err pre');
+    w('  fix the file, then run: <b>git add .</b>','dim pre');
+    return;
+  }
+  const g=gitChanges(), pad=s=>(s+':').padEnd(12,' ');
+  if(g.st.length){
+    w('Changes to be committed:','ok');
+    w('  (use "git restore --staged &lt;file&gt;..." to unstage)','dim pre');
+    g.st.forEach(x=>w('        '+pad(x[1])+(x.from?esc(x.from)+' -&gt; ':'')+esc(x[0]),'ok pre'));
+  }
+  if(g.un.length){
+    w('Changes not staged for commit:','warn');
+    w('  (use "git add &lt;file&gt;..." to update what will be committed)','dim pre');
+    w('  (use "git restore &lt;file&gt;..." to discard changes in working directory)','dim pre');
+    g.un.forEach(x=>w('        '+pad(x[1])+esc(x[0]),'warn pre'));
+  }
+  if(g.ut.length){
+    w('Untracked files:','warn');
+    w('  (use "git add &lt;file&gt;..." to include in what will be committed)','dim pre');
+    g.ut.forEach(k=>w('        '+esc(k),'warn pre'));
+  }
+  if(!g.st.length){
+    if(g.un.length) w('no changes added to commit (use "git add" and/or "git commit -a")','dim');
+    else if(g.ut.length) w('nothing added to commit but untracked files present (use "git add" to track)','dim');
+    else w(tip?'nothing to commit, working tree clean':'nothing to commit (create/copy files and use "git add" to track)','dim');
+  }
+  if(g.ig.length) w('('+g.ig.length+' file'+(g.ig.length>1?'s':'')+' ignored by .gitignore: '+g.ig.map(esc).join(', ')+')','dim');
+}
+function statusShort(){
+  if(S.conflict){ w('<span style="color:var(--red)">UU</span> '+esc(S.conflict.file),'pre'); return; }
+  const g=gitChanges(), map={};
+  g.st.forEach(x=>{ (map[x[0]]=map[x[0]]||[' ',' ']).from=x.from; map[x[0]][0]=x[1]==='new file'?'A':x[1]==='deleted'?'D':x[1]==='renamed'?'R':'M'; });
+  g.un.forEach(x=>{ (map[x[0]]=map[x[0]]||[' ',' '])[1]=x[1]==='deleted'?'D':'M'; });
+  Object.keys(map).sort().forEach(k=>w('<span style="color:var(--green)">'+map[k][0]+'</span><span style="color:var(--red)">'+map[k][1]+'</span> '+(map[k].from?esc(map[k].from)+' -&gt; ':'')+esc(k),'pre'));
+  g.ut.forEach(k=>w('<span style="color:var(--red)">??</span> '+esc(k),'pre'));
+}
+function logOut(args){
+  const one=/--oneline/.test(args), all=/--all/.test(args), graph=/--graph/.test(args);
+  const nm=args.match(/(?:^|\s)-(?:n\s*)?(\d+)(?=\s|$)/), n=nm?+nm[1]:Infinity;
+  const tips=(all?Object.values(S.branches).map(b=>b.tip):[S.branches[S.head]&&S.branches[S.head].tip]).filter(Boolean);
+  if(!tips.length){ w("fatal: your current branch '"+esc(S.head)+"' does not have any commits yet",'err'); return false; }
+  const list=S.commits.filter(x=>tips.some(t=>isAncestor(x.id,t))).reverse().slice(0,n);
+  list.forEach(x=>{
+    const id='<span style="color:var(--amber)">'+x.id+'</span>', msg=esc(x.msg||x.label), g=graph?'* ':'';
+    if(one){ w(g+id+decor(x.id)+' '+msg,'dim'); return; }
+    w(g+'commit '+id+decor(x.id),'dim');
+    if(x.parents.length>1) w('Merge: '+x.parents.join(' '),'dim');
+    w('Author: '+esc(author()),'dim');
+    if(x.t) w('Date:   '+esc(fmtDate(x.t)),'dim pre');
+    w('&nbsp;','dim');
+    w('    '+msg,'pre');
+    w('&nbsp;','dim');
+  });
+  return true;
+}
+function showOut(ref){
+  const id=rev(ref||'HEAD');
+  if(!id){ w("fatal: ambiguous argument '"+esc(ref||'HEAD')+"': unknown revision or path not in the working tree.",'err'); return false; }
+  const x=commitById(id);
+  w('commit <span style="color:var(--amber)">'+x.id+'</span>'+decor(x.id),'dim');
+  if(x.parents.length>1) w('Merge: '+x.parents.join(' '),'dim');
+  w('Author: '+esc(author()),'dim');
+  if(x.t) w('Date:   '+esc(fmtDate(x.t)),'dim pre');
+  w('&nbsp;','dim');
+  w('    '+esc(x.msg||x.label),'pre');
+  w('&nbsp;','dim');
+  if(x.parents.length<2) diffOut(x.parents[0]?(S.commitFiles[x.parents[0]]||{}):{},S.commitFiles[x.id]||{});
+  return true;
+}
+function lsOut(flags,target){
+  let node=cwdNode(), path=S.cwd.slice();
+  if(target){
+    const t=target.replace(/(.)\/+$/,'$1');
+    const segs=t.replace(/^~\/?/,'').split('/').filter(x=>x&&x!=='.');
+    const dest=/^~/.test(t)?[]:S.cwd.slice();
+    for(const g of segs){ if(g==='..'){ dest.pop(); continue; } dest.push(g); }
+    node=nodeAt(dest); path=dest;
+    if(!node){ w('ls: '+esc(target)+': No such file or directory','err'); return false; }
+    if(node.type==='file'){ w(esc(target),'dim'); return true; }
+  }
+  const all=/a/.test(flags), almost=/A/.test(flags), long=/l/.test(flags);
+  const kids=Object.assign({},node.children||{});
+  const isRepoRoot=S.repoPath&&S.repoPath.join('/')===path.join('/');
+  let names=Object.keys(kids);
+  if(isRepoRoot) names.push('.git');
+  if(!all&&!almost) names=names.filter(k=>k[0]!=='.');
+  names.sort((a,b)=>a.replace(/^\./,'').localeCompare(b.replace(/^\./,''))||a.localeCompare(b));
+  if(all&&!almost) names=['.','..'].concat(names);
+  const isDir=k=>k==='.'||k==='..'||k==='.git'||(kids[k]&&kids[k].type==='dir');
+  if(!long){
+    if(!names.length) return true;
+    w(names.map(k=>isDir(k)&&k!=='.'&&k!=='..'?'<span style="color:var(--cyan)">'+esc(k)+'</span>':esc(k)).join('   '),'pre');
+    return true;
+  }
+  const d=new Date(), mon=d.toDateString().slice(4,7), stamp=mon+' '+String(d.getDate()).padStart(2,' ')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const size=k=>{ if(k==='.'||k==='..') return 64+32*Object.keys(kids).length; if(k==='.git') return 384; const v=kids[k]; return v.type==='dir'?64+32*Object.keys(v.children||{}).length:(v.content?v.content.length+1:0); };
+  w('total '+names.length*8,'dim');
+  names.forEach(k=>{
+    const dir=isDir(k);
+    w((dir?'drwxr-xr-x':'-rw-r--r--')+'  '+(dir?' 3':' 1')+' you  staff  '+String(size(k)).padStart(5,' ')+' '+stamp+' '+(dir?'<span style="color:var(--cyan)">'+esc(k)+'</span>':esc(k)),'dim pre');
+  });
+  return true;
+}
+function holdsRepo(p){ return !!S.repoPath&&p.every((seg,i)=>S.repoPath[i]===seg)&&S.repoPath.length>=p.length; }
+function writeFile(name,text,append){
+  const n=cwdNode();
+  if(!n.children[name]) n.children[name]={type:'file',content:''};
+  if(n.children[name].type!=='file'){ w('zsh: is a directory: '+esc(name),'err'); return false; }
+  if(inRepo()&&S.staged) pinIndex();
+  n.children[name].content=append&&n.children[name].content?n.children[name].content+' '+text:text;
+  if(S.conflict && name===S.conflict.file && !append){
+    S.conflict=null; S.flags.conflictResolved=true; unstageAll();
+    w('conflict markers removed by hand — that is exactly how real git works','ok');
+    w('now run: git add . then git commit','dim');
+    return true;
+  }
+  w((append?'appended to ':'wrote to ')+esc(name),'dim');
+  return true;
+}
+function gitNorm(c){
+  return c
+    .replace(/^git reset (HEAD\S*|c\d+) (--soft|--mixed|--hard)$/i,'git reset $2 $1')
+    .replace(/^git merge ([\w\-\/]+) (--no-ff)$/i,'git merge $2 $1')
+    .replace(/^git push (origin \S+) (-u|--set-upstream)$/i,'git push -u $1')
+    .replace(/^git (switch|checkout) ([\w\-\/]+) (-c|-b)$/i,'git $1 $3 $2')
+    .replace(/^git status --short$/,'git status -s')
+    .replace(/^git diff --cached$/,'git diff --staged')
+    .replace(/^git version$/,'git --version')
+    .replace(/^git (rm|reset|restore|add|checkout) -- /,'git $1 ');
+}
+
 function run(raw){
-  const c=raw.trim().replace(/("[^"]*"|'[^']*')|\s+/g,(m,q)=>q||' '); if(!c) return;
+  let c=raw.trim().replace(/("[^"]*"|'[^']*')|\s+/g,(m,q)=>q||' '); if(!c) return;
   history.push(c); histPos=history.length;
   if(detective){
     w('<span class="cmd">'+esc(CASE_DIRS[curCase.id]||'~')+' &#9656; '+esc(c)+'</span>');
@@ -1220,204 +1506,393 @@ function run(raw){
   }
   wcmd(c);
   if(c==='clear'){ logEl.innerHTML=''; return; }
+  c=gitNorm(c);
 
-  if(c==='pwd'){ w(pathStr(S.cwd),'dim'); return after(c); }
+  if(c==='pwd'){ w(esc(absPath(S.cwd)),'dim'); return after(c); }
+  if(c==='whoami'){ w('you','dim'); return after(c); }
 
-  if(c==='ls'){
-    const n=cwdNode(); const kids=n.children||{};
-    const names=Object.keys(kids).sort();
-    if(!names.length) w('(empty)','dim');
-    else names.forEach(k=>w(kids[k].type==='dir'
-      ? '<span style="color:var(--cyan)">'+esc(k)+'/</span>'
-      : esc(k),'dim'));
+  let m=c.match(/^ls((?:\s+-[a-zA-Z]+)*)(?:\s+([\w\-\.\/~]+))?$/);
+  if(m){ if(!lsOut(m[1]||'',m[2])) return; return after(c); }
+
+  m=c.match(/^cd\s+(.+)$/);
+  if(m){
+    const t=m[1].trim().replace(/(.)\/+$/,'$1');
+    if(t==='/'||/^\/(?!Users\/you)/.test(t)){ w('cd: this lab only has your home folder ('+HOME_ABS+'). Try cd ~','warn'); return; }
+    const tt=t.replace(/^\/Users\/you\/?/,'~/').replace(/^~\/$/,'~');
+    if(tt==='~'){ S.cwd=[]; return after(c); }
+    if(tt==='-'){ w('cd -: the lab does not keep the previous folder. Use cd .. or cd ~','warn'); return; }
+    const segs=tt.replace(/^~\//,'').split('/').filter(x=>x&&x!=='.');
+    const dest=/^~\//.test(tt)?[]:S.cwd.slice();
+    for(const g of segs){
+      if(g==='..'){ if(!dest.length){ w('cd: '+HOME_ABS+' is as far up as this lab goes','warn'); return; } dest.pop(); continue; }
+      const n=nodeAt(dest);
+      if(!n.children[g]){ w('cd: no such file or directory: '+esc(t),'err'); return; }
+      if(n.children[g].type!=='dir'){ w('cd: not a directory: '+esc(t),'err'); return; }
+      dest.push(g);
+    }
+    S.cwd=dest; return after(c);
+  }
+  if(c==='cd'){ S.cwd=[]; return after(c); }
+
+  m=c.match(/^mkdir((?:\s+-p)?)((?:\s+[\w\-\.\/]+)+)$/);
+  if(m){
+    const deep=!!m[1].trim(), made=[];
+    for(const raw of m[2].trim().split(/\s+/)){
+      const segs=raw.split('/').filter(Boolean);
+      if(segs.length>1&&!deep){
+        let n=cwdNode(); for(const g of segs.slice(0,-1)){ n=n&&n.children&&n.children[g]; }
+        if(!n||n.type!=='dir'){ w('mkdir: '+esc(segs.slice(0,-1).join('/'))+': No such file or directory','err'); w('add -p to create the folders in between','dim'); return; }
+      }
+      let n=cwdNode(), fresh=false;
+      for(const g of segs){
+        if(!n.children[g]){ n.children[g]={type:'dir',children:{}}; fresh=true; }
+        else if(n.children[g].type!=='dir'){ w('mkdir: '+esc(raw)+': Not a directory','err'); return; }
+        n=n.children[g];
+      }
+      if(!fresh&&!deep){ w('mkdir: '+esc(raw)+': File exists','err'); return; }
+      if(fresh) made.push(raw);
+    }
+    if(S.repoPath && inRepo() && made.length) S.flags.nestedDir=true;
+    made.forEach(x=>w('created folder '+esc(x),'ok'));
     return after(c);
   }
 
-  let m=c.match(/^cd\s+(.+)$/);
-  if(m){
-    const t=m[1].trim().replace(/(.)\/+$/,'$1');
-    if(t==='..'){
-      if(!S.cwd.length){ w('already at home','warn'); return; }
-      S.cwd.pop(); w(pathStr(S.cwd),'dim'); return after(c);
-    }
-    if(t==='~'||t==='/'){ S.cwd=[]; w(pathStr(S.cwd),'dim'); return after(c); }
-    const segs=t.replace(/^~\//,'').split('/').filter(x=>x&&x!=='.');
-    const dest=/^~\//.test(t)?[]:S.cwd.slice();
-    for(const g of segs){
-      if(g==='..'){ if(!dest.length){ w('already at home','warn'); return; } dest.pop(); continue; }
-      const n=nodeAt(dest);
-      if(!n.children[g]){ w('cd: no such folder: '+esc(t),'err'); return; }
-      if(n.children[g].type!=='dir'){ w('cd: not a folder: '+esc(t),'err'); return; }
-      dest.push(g);
-    }
-    S.cwd=dest; w(pathStr(S.cwd),'dim'); return after(c);
-  }
-  if(c==='cd'){ S.cwd=[]; w(pathStr(S.cwd),'dim'); return after(c); }
-
-  m=c.match(/^mkdir\s+([\w\-\.]+)$/);
+  m=c.match(/^touch((?:\s+[\w\-\.]+)+)$/);
   if(m){
     const n=cwdNode();
-    if(n.children[m[1]]){ w('mkdir: '+esc(m[1])+' already exists','err'); return; }
-    n.children[m[1]]={type:'dir',children:{}};
-    if(S.repoPath && inRepo()) S.flags.nestedDir=true;
-    w('created folder '+esc(m[1]),'ok'); return after(c);
-  }
-
-  m=c.match(/^touch\s+([\w\-\.]+)$/);
-  if(m){
-    const n=cwdNode();
-    if(n.children[m[1]]){ w(esc(m[1])+' already exists','warn'); return after(c); }
-    n.children[m[1]]={type:'file',content:''};
-    w('created file '+esc(m[1]),'ok'); return after(c);
+    m[1].trim().split(/\s+/).forEach(f=>{
+      if(n.children[f]){ w(esc(f)+' already exists, only its timestamp changed','dim'); return; }
+      n.children[f]={type:'file',content:''};
+      w('created file '+esc(f),'ok');
+    });
+    return after(c);
   }
 
   m=c.match(/^write\s+([\w\-\.]+)\s+(.+)$/);
+  if(m){ if(!writeFile(m[1],m[2],false)) return; return after(c); }
+
+  m=c.match(/^echo(?:\s+(.*?))?\s*(>>?)\s*([\w\-\.]+)$/);
   if(m){
-    const n=cwdNode();
-    if(!n.children[m[1]]) n.children[m[1]]={type:'file',content:''};
-    if(n.children[m[1]].type!=='file'){ w(esc(m[1])+' is a folder','err'); return; }
-    n.children[m[1]].content=m[2];
-    S.staged=false;
-    if(S.conflict && m[1]===S.conflict.file){
-      S.conflict=null; S.flags.conflictResolved=true;
-      w('conflict markers removed by hand — that is exactly how real git works','ok');
-      w('now run: git add . then git commit','dim');
-      return after(c);
-    }
-    w('wrote to '+esc(m[1]),'dim'); return after(c);
+    const text=gtoks(m[1]||'').join(' ');
+    if(!writeFile(m[3],text,m[2]==='>>')) return;
+    return after(m[2]==='>'?'write '+m[3]+' '+text:c);
   }
+  m=c.match(/^echo(?:\s+(.*))?$/);
+  if(m){ w(esc(gtoks(m[1]||'').join(' '))||'&nbsp;','pre'); return after(c); }
 
   m=c.match(/^cat\s+([\w\-\.]+)$/);
   if(m){
     const n=cwdNode();
-    if(!n.children[m[1]]){ w('cat: no such file: '+esc(m[1]),'err'); return; }
+    if(!n.children[m[1]]){ w('cat: '+esc(m[1])+': No such file or directory','err'); return; }
     const f=n.children[m[1]];
-    if(f.type!=='file'){ w('cat: '+esc(m[1])+' is a folder','err'); return; }
+    if(f.type!=='file'){ w('cat: '+esc(m[1])+': Is a directory','err'); return; }
     if(m[1]==='notes.txt' && S.cwd.join('/')==='Documents') S.flags.readNotes=true;
     w(f.content?esc(f.content):'(empty file)','dim'); return after(c);
   }
 
-  m=c.match(/^rm\s+([\w\-\.]+)$/);
+  m=c.match(/^(mv|cp)\s+([\w\-\.]+)\s+([\w\-\.]+)$/);
   if(m){
-    const n=cwdNode();
-    if(!n.children[m[1]]){ w('rm: no such file','err'); return; }
-    delete n.children[m[1]]; S.staged=false; S.flags.rmUsed=true;
-    w('deleted '+esc(m[1]),'warn'); return after(c);
+    const n=cwdNode(), a=m[2], b=m[3];
+    if(!n.children[a]){ w(m[1]+': '+esc(a)+': No such file or directory','err'); return; }
+    if(n.children[a].type!=='file'){ w(m[1]+': the lab moves and copies files only','warn'); return; }
+    if(n.children[b]&&n.children[b].type==='dir'){ w(m[1]+': moving into a folder is not modelled here','warn'); return; }
+    if(inRepo()&&S.staged) pinIndex();
+    n.children[b]={type:'file',content:n.children[a].content};
+    if(m[1]==='mv') delete n.children[a];
+    return after(c);
   }
 
-  if(c==='git init'){
-    if(!S.cwd.length){ w('You are in your home folder. Make a project folder and cd into it first.','err'); return; }
-    if(S.repoPath){ w('Reinitialized existing repository','warn'); return; }
-    S.repoPath=S.cwd.slice(); S.inited=true;
-    S.branches={main:{tip:null,lane:0}}; S.head='main'; S.snapshots={};
-    w('Initialized empty Git repository in '+pathStr(S.cwd)+'/.git/','ok');
+  m=c.match(/^rm((?:\s+-[a-zA-Z]+)*)\s+([\w\-\.\/]+)$/);
+  if(m){
+    const fl=m[1]||'', name=m[2].replace(/(.)\/+$/,'$1'), n=cwdNode();
+    if(!n.children[name]){ if(/f/.test(fl)) return after(c); w('rm: '+esc(name)+': No such file or directory','err'); return; }
+    if(n.children[name].type==='dir'){
+      if(!/r/i.test(fl)){ w('rm: '+esc(name)+': is a directory','err'); return; }
+      if(holdsRepo(S.cwd.concat([name]))){ w('rm: '+esc(name)+' holds your repository. The lab keeps it.','warn'); w('On a real Mac this deletes the folder and its whole history. No Trash, no undo.','err'); return; }
+      delete n.children[name]; S.flags.rmUsed=true;
+      w('deleted folder '+esc(name)+' and everything in it','warn'); return after(c);
+    }
+    if(inRepo()&&S.staged) pinIndex();
+    delete n.children[name]; S.flags.rmUsed=true;
+    w('deleted '+esc(name),'warn'); return after(c);
+  }
+
+  if(c==='git --version'){ w('git version 2.47.1','dim'); return after(c); }
+  if(c==='git'||c==='git help'||c==='git --help'){
+    w('usage: git [--version] [--help] &lt;command&gt; [&lt;args&gt;]','dim');
+    w('start a working area: clone, init','dim');
+    w('work on the current change: add, mv, restore, rm','dim');
+    w('examine the history and state: diff, log, show, status','dim');
+    w('grow, mark and tweak your history: branch, commit, merge, reset, switch, tag','dim');
+    w('collaborate: fetch, pull, push','dim');
     return after(c);
+  }
+
+  m=c.match(/^git config(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||'').filter(x=>x!=='--global'&&x!=='--local');
+    const cfg=S.cfg||{};
+    if(t[0]==='--list'||t[0]==='-l'){ Object.keys(cfg).forEach(k=>w(esc(k+'='+cfg[k]),'dim')); if(S.remote) w('remote.origin.url='+esc(S.remote.url),'dim'); return after(c); }
+    if(t.length===1&&/^[\w]+\.[\w]+$/.test(t[0])){ if(cfg[t[0]]) w(esc(cfg[t[0]]),'dim'); return after(c); }
+    if(t.length===2&&/^[\w]+\.[\w]+$/.test(t[0])){ cfg[t[0]]=t[1]; S.cfg=cfg; return after(c); }
+    w('usage: git config --global user.name "Your Name"','err'); return;
+  }
+
+  m=c.match(/^git init(?:\s+(?:-b\s+|--initial-branch=)([\w\-\/]+))?$/);
+  if(m){
+    if(!S.cwd.length){ w('You are in your home folder. Make a project folder and cd into it first.','err'); return; }
+    if(S.repoPath){ w('Reinitialized existing Git repository in '+esc(absPath(S.repoPath))+'/.git/','warn'); return; }
+    const first=m[1]||(S.cfg&&S.cfg['init.defaultBranch'])||'main';
+    S.repoPath=S.cwd.slice(); S.inited=true;
+    S.branches={}; S.branches[first]={tip:null,lane:0}; S.head=first; S.snapshots={};
+    w('Initialized empty Git repository in '+esc(absPath(S.cwd))+'/.git/','ok');
+    if(!m[1]&&!(S.cfg&&S.cfg['init.defaultBranch'])) w('Real git calls this first branch master, unless you type git init -b main. This lab uses main, like GitHub.','dim');
+    return after('git init');
   }
 
   if(/^git |^resolve |^pr /.test(c) && !/^git clone/.test(c)){
-    if(!S.inited){ w('fatal: not a git repository — run <b>git init</b> inside a project folder','err'); return; }
-    if(!inRepo()){ w('fatal: not a git repository (you are at '+pathStr(S.cwd)+', repo is at '+pathStr(S.repoPath)+')','err'); return; }
+    if(!S.inited){ w('fatal: not a git repository (or any of the parent directories): .git','err'); w('run <b>git init</b> inside a project folder first','dim'); return; }
+    if(!inRepo()){ w('fatal: not a git repository (you are at '+esc(pathStr(S.cwd))+', repo is at '+esc(pathStr(S.repoPath))+')','err'); return; }
   }
 
-  if(c==='git status'){
-    w('On branch <b>'+S.head+'</b>','dim');
-    if(!S.commits.length) w('No commits yet','dim');
-    if(S.conflict){
-      w('You have unmerged paths.','err');
-      w('  both modified:   '+esc(S.conflict.file),'err');
-      w('  fix conflicts, then run: <b>git add .</b>','dim');
-    } else {
-      const now=repoFiles(), snap=S.snapshots[S.head]||{};
-      const changed=Object.keys(now).filter(k=>snap[k]!==now[k]&&!isIgnored(k));
-      const deleted=Object.keys(snap).filter(k=>!(k in now));
-      const ignoredNow=Object.keys(now).filter(k=>isIgnored(k));
-      if(!changed.length&&!deleted.length){ w(S.commits.length?'nothing to commit, working tree clean':'nothing to commit (create/copy files and use "git add" to track)','dim'); }
-      else if(S.staged){
-        w('Changes to be committed:','ok');
-        changed.forEach(k=>w('  '+(k in snap?'modified:   ':'new file:   ')+esc(k),'ok'));
-        deleted.forEach(k=>w('  deleted:    '+esc(k),'ok'));
-      } else {
-        const untracked=changed.filter(k=>!(k in snap));
-        const modified=changed.filter(k=>k in snap);
-        if(modified.length||deleted.length){
-          w('Changes not staged for commit:','warn');
-          modified.forEach(k=>w('  modified:   '+esc(k),'warn'));
-          deleted.forEach(k=>w('  deleted:    '+esc(k),'warn'));
-        }
-        if(untracked.length){
-          w('Untracked files:','warn');
-          untracked.forEach(k=>w('  '+esc(k),'warn'));
-        }
-        w('  use "git add ." to stage','dim');
-      }
-      if(ignoredNow.length) w('('+ignoredNow.length+' file'+(ignoredNow.length>1?'s':'')+' ignored by .gitignore: '+ignoredNow.map(esc).join(', ')+')','dim');
-    }
-    if(S.remote&&S.incoming) w('Your branch is behind origin/'+S.head+' — run <b>git pull</b>','warn');
-    return after(c);
-  }
+  if(c==='git status'){ statusOut(); return after(c); }
+  if(c==='git status -s'||c==='git status -sb'){ if(c==='git status -sb') w('## '+esc(S.head)+(S.pushedBranches[S.head]?'...origin/'+esc(S.head):''),'dim'); statusShort(); return after(c); }
 
-  if(/^git add( |$)/.test(c)){
-    if(S.conflict){ S.conflict=null; S.staged=true; w('conflict marked resolved and staged','ok'); return after(c); }
-    const now=repoFiles(), snap=S.snapshots[S.head]||{}, rn=repoNode();
-    const miss=c.split(/\s+/).slice(2).map(x=>x.replace(/^["']|["']$/g,'').replace(/^\.\//,'').replace(/\/$/,'')).find(x=>x&&x!=='.'&&x!=='*'&&x[0]!=='-'&&!(rn&&rn.children[x])&&!(x in snap));
-    if(miss){ w("fatal: pathspec '"+esc(miss)+"' did not match any files",'err'); return; }
-    if(sameMap(now,snap)){ w('nothing to add, working tree clean','dim'); return; }
-    S.staged=true;
-    const list=Object.keys(now).filter(k=>snap[k]!==now[k]&&!isIgnored(k));
-    if(!list.length){ w('nothing to add — everything changed is listed in .gitignore','warn'); S.staged=false; return; }
-    list.forEach(k=>w('staged: '+esc(k),'ok'));
-    return after(c);
-  }
-
-  m=c.match(/^git commit\s+-m\s+["'](.+)["']$/i);
+  m=c.match(/^git add(\s.*)?$/);
   if(m){
-    if(S.pendingMerge){
-      addCommit(m[1].slice(0,14),'merge',[S.pendingMerge]);
-      S.snapshots[S.head]=repoFiles(); S.pendingMerge=null; S.staged=false;
+    const args=gtoks(m[1]||''), force=args.some(x=>x==='-f'||x==='--force');
+    const paths=args.filter(x=>x[0]!=='-').map(x=>x.replace(/^\.\//,'').replace(/(.)\/$/,'$1'));
+    const bad=args.find(x=>x[0]==='-'&&!/^(-f|--force|-A|--all|-u|--update)$/.test(x));
+    if(bad){ w("error: this lab knows git add &lt;file&gt;, git add ., git add -A and git add -u",'err'); return; }
+    if(S.conflict){ S.conflict=null; S.staged=true; S.part=null; w('conflict marked resolved and staged','ok'); return after(c); }
+    const now=repoFiles(), snap=S.snapshots[S.head]||{}, rn=repoNode();
+    if(!paths.length&&!args.some(x=>/^(-A|--all|-u|--update)$/.test(x))){ w('Nothing specified, nothing added.','warn'); w("hint: Maybe you wanted to say 'git add .'?",'dim'); return; }
+    const miss=paths.find(x=>x!=='.'&&x!=='*'&&!(rn&&rn.children[x])&&!(x in snap));
+    if(miss){ w("fatal: pathspec '"+esc(miss)+"' did not match any files",'err'); return; }
+    if(args.some(x=>/^(-u|--update)$/.test(x))&&!paths.length){
+      pinIndex(); Object.keys(snap).forEach(k=>{ if(now[k]!==snap[k]) S.part[k]=(k in now)?now[k]:null; }); tidyIndex();
+      return after(c);
+    }
+    if(!paths.length||paths.includes('.')||paths.includes('*')){
+      if(sameMap(now,snap)){ w('nothing to add, working tree clean','dim'); return; }
+      const list=Object.keys(now).filter(k=>snap[k]!==now[k]&&!isIgnored(k)).concat(Object.keys(snap).filter(k=>!(k in now)));
+      if(!list.length){ w('nothing to add — everything changed is listed in .gitignore','warn'); return; }
+      if(S.part){ list.forEach(k=>{ S.part[k]=(k in now)?now[k]:null; }); tidyIndex(); }
+      else S.staged=true;
+      list.forEach(k=>w('staged: '+esc(k),'ok'));
+      return after(c);
+    }
+    const ign=paths.filter(k=>isIgnored(k)&&!(k in snap));
+    if(ign.length&&!force){
+      w('The following paths are ignored by one of your .gitignore files:','err');
+      ign.forEach(k=>w(esc(k),'err'));
+      w('hint: Use -f if you really want to add them.','dim');
+      return;
+    }
+    pinIndex();
+    paths.forEach(k=>{ S.part[k]=(k in now)?now[k]:null; });
+    tidyIndex();
+    paths.forEach(k=>w('staged: '+esc(k),'ok'));
+    return after(c);
+  }
+
+  m=c.match(/^git commit(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||''); let msg=null, all=false, amend=false, noedit=false, bad=null;
+    for(let i=0;i<t.length;i++){
+      const a=t[i];
+      if(a==='-m'||a==='--message'){ msg=t[++i]; if(msg==null) bad=a; }
+      else if(/^-[am]+$/.test(a)){ if(a.includes('a')) all=true; if(a.includes('m')){ msg=t[++i]; if(msg==null) bad=a; } }
+      else if(/^--message=/.test(a)) msg=a.slice(10);
+      else if(a==='--all') all=true;
+      else if(a==='--amend') amend=true;
+      else if(a==='--no-edit') noedit=true;
+      else bad=a;
+    }
+    if(bad){ w("error: switch '"+esc(bad)+"' needs a message or is not modelled here",'err'); w('use: git commit -m "what changed"','dim'); return; }
+    if(msg===null&&!(amend&&noedit)){ w('Real git would open your text editor now for the message.','err'); w('In this lab, put it on the line: git commit -m "what changed"','dim'); return; }
+    if(msg!==null&&!msg.trim()){ w('Aborting commit due to empty commit message.','err'); return; }
+    if(S.conflict){ w('error: Committing is not possible because you have unmerged files.','err'); w('hint: Fix them up in the work tree, then git add . and commit.','dim'); return; }
+    const step=guided&&missionIdx<MISSIONS.length?MISSIONS[missionIdx].steps[stepIdx]:null;
+    if(step&&/^git commit -m /.test(step.c)&&!amend&&LAZY_MSG.test(msg)){
+      w('Varro will not log that message. Say what changed, for example '+esc(step.c.replace(/^git commit -m /,''))+'.','warn'); return;
+    }
+    const snap=S.snapshots[S.head]||{}, now=repoFiles();
+    if(all){
+      pinIndex();
+      Object.keys(snap).forEach(k=>{ if(now[k]!==snap[k]) S.part[k]=(k in now)?now[k]:null; });
+      tidyIndex();
+    }
+    if(S.pendingMerge&&!amend){
+      if(!S.part) S.staged=true;
+      const mcont=idxMap();
+      const mc=addCommit(msg.slice(0,14),'merge',[S.pendingMerge]); mc.msg=msg; mc.t=Date.now();
+      S.snapshots[S.head]=mcont; S.commitFiles[mc.id]=mcont; S.pendingMerge=null; unstageAll();
+      w('['+esc(S.head)+' '+mc.id+'] '+esc(msg),'ok');
       w('merge commit created','ok'); return after(c);
     }
-    if(!S.staged){ w('nothing to commit — did you run <b>git add .</b>?','err'); return; }
-    addCommit(m[1].slice(0,14),'commit');
-    S.snapshots[S.head]=repoFiles(); S.staged=false;
-    w('['+S.head+'] '+esc(m[1]),'ok');
+    const g=gitChanges(), content=idxMap();
+    if(amend){
+      const tip=commitById(S.branches[S.head].tip);
+      if(!tip){ w('fatal: You have nothing to amend.','err'); return; }
+      const keep=Object.keys(S.branches).some(b=>b!==S.head&&S.branches[b].tip&&isAncestor(tip.id,S.branches[b].tip))||Object.values(S.tags||{}).includes(tip.id);
+      const was=S.pushedBranches[S.head]===tip.id;
+      S.branches[S.head].tip=tip.parents[0]||null;
+      if(!keep){ S.commits=S.commits.filter(x=>x!==tip); delete S.commitFiles[tip.id]; }
+      const text=msg||tip.msg||tip.label;
+      const nc=addCommit(text.slice(0,14),tip.type,tip.parents.slice(1)); nc.msg=text; nc.t=Date.now();
+      S.commitFiles[nc.id]=content; S.snapshots[S.head]=content; unstageAll();
+      w('['+esc(S.head)+' '+nc.id+'] '+esc(text),'ok');
+      w('the last commit was replaced by a new one on the same parent','dim');
+      if(was) NPCG.amendPushed=true;
+      return after(c);
+    }
+    if(!S.staged||!g.st.length){
+      w(g.un.length?'no changes added to commit (use "git add" and/or "git commit -a")':g.ut.length?'nothing added to commit but untracked files present (use "git add" to track)':'nothing to commit, working tree clean','err');
+      if(g.un.length||g.ut.length) w('stage first: <b>git add &lt;file&gt;</b> or <b>git add .</b>','dim');
+      if(S.staged) unstageAll();
+      return;
+    }
+    const root=!S.branches[S.head].tip;
+    const nc=addCommit(msg.slice(0,14),'commit'); nc.msg=msg; nc.t=Date.now();
+    S.commitFiles[nc.id]=content; S.snapshots[S.head]=content; unstageAll();
+    NPCG.lastCommitFiles=g.st.length;
+    if(/(password|passwd|secret|token|api[_-]?key)\s*[:=]/i.test(g.st.map(x=>content[x[0]]||'').join(' '))) NPCG.secret=true;
+    w('['+esc(S.head)+(root?' (root-commit)':'')+' '+nc.id+'] '+esc(msg),'ok');
+    w(' '+g.st.length+' file'+(g.st.length>1?'s':'')+' changed','dim');
     return after(c);
   }
-  if(/^git commit/.test(c)){ w('use: git commit -m "your message"','err'); return; }
 
-  if(c==='git branch'){
-    Object.keys(S.branches).forEach(b=>w((b===S.head?'* ':'&nbsp;&nbsp;')+esc(b),b===S.head?'ok':'dim'));
+  m=c.match(/^git diff(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||''), g=gitChanges();
+    if(t[0]==='--staged'&&t.length===1){ diffOut(g.snap,g.ix); return after(c); }
+    if(!t.length){ const a={}, b={}; Object.keys(g.ix).forEach(k=>{ a[k]=g.ix[k]; if(k in g.now) b[k]=g.now[k]; }); diffOut(a,b); return after(c); }
+    if(t.length===1&&rev(t[0])){
+      const a=S.commitFiles[rev(t[0])]||{}, b={};
+      Object.keys(a).concat(Object.keys(g.ix)).forEach(k=>{ if(k in g.now) b[k]=g.now[k]; });
+      diffOut(a,b); return after(c);
+    }
+    m=(t.length===1?t[0]:'').match(/^(.+?)\.\.\.?(.+)$/);
+    if(m&&rev(m[1])&&rev(m[2])){ diffOut(S.commitFiles[rev(m[1])]||{},S.commitFiles[rev(m[2])]||{}); return after(c); }
+    if(t.length===1&&(t[0] in g.ix)){ const a={}, b={}; a[t[0]]=g.ix[t[0]]; if(t[0] in g.now) b[t[0]]=g.now[t[0]]; diffOut(a,b); return after(c); }
+    w('this lab knows: git diff, git diff --staged, git diff HEAD, git diff main..branch','err'); return;
+  }
+
+  m=c.match(/^git show(?:\s+(\S+))?$/);
+  if(m){ if(!showOut(m[1])) return; return after(c); }
+
+  if(/^git log(\s|$)/.test(c)){ if(!logOut(c.slice(7))) return; return after(c); }
+
+  m=c.match(/^git branch(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||''), fl=t.filter(x=>x[0]==='-'), pos=t.filter(x=>x[0]!=='-');
+    const tipOf=b=>S.branches[b].tip;
+    if(fl.some(x=>/^-[dD]$|^--delete$/.test(x))){
+      const force=fl.includes('-D')||fl.includes('--force');
+      if(!pos.length){ w('fatal: branch name required','err'); return; }
+      for(const b of pos){
+        if(!S.branches[b]){ w("error: branch '"+esc(b)+"' not found",'err'); return; }
+        if(b===S.head){ w("error: Cannot delete branch '"+esc(b)+"' checked out at '"+esc(absPath(S.repoPath))+"'",'err'); return; }
+        if(!force&&tipOf(b)&&!isAncestor(tipOf(b),tipOf(S.head))){ w("error: the branch '"+esc(b)+"' is not fully merged.",'err'); w("If you are sure you want to delete it, run 'git branch -D "+esc(b)+"'.",'dim'); return; }
+        const was=tipOf(b); delete S.branches[b]; delete S.snapshots[b];
+        w('Deleted branch '+esc(b)+' (was '+(was||'empty')+').','ok');
+      }
+      return after(c);
+    }
+    if(fl.some(x=>/^-[mM]$|^--move$/.test(x))){
+      const from=pos.length>1?pos[0]:S.head, to=pos.length>1?pos[1]:pos[0];
+      if(!to){ w('fatal: branch name required','err'); return; }
+      if(!S.branches[from]){ w("error: refname refs/heads/"+esc(from)+" not found",'err'); return; }
+      if(from===to) return after(c);
+      if(S.branches[to]&&!fl.includes('-M')){ w("fatal: a branch named '"+esc(to)+"' already exists",'err'); return; }
+      S.branches[to]=S.branches[from]; delete S.branches[from];
+      if(S.snapshots[from]){ S.snapshots[to]=S.snapshots[from]; delete S.snapshots[from]; }
+      if(S.head===from) S.head=to;
+      return after(c);
+    }
+    if(!pos.length){
+      const verbose=fl.some(x=>/^-v+$/.test(x)), withRemote=fl.some(x=>/^(-a|--all|-r|--remotes)$/.test(x)), onlyRemote=fl.some(x=>/^(-r|--remotes)$/.test(x));
+      const bad=fl.find(x=>!/^(-v+|-a|--all|-r|--remotes|--list)$/.test(x));
+      if(bad){ w('this lab knows git branch, -a, -v, -d, -D, -m and git branch &lt;name&gt;','err'); return; }
+      if(!onlyRemote) Object.keys(S.branches).sort().forEach(b=>{
+        const x=commitById(tipOf(b));
+        w((b===S.head?'* ':'  ')+esc(b)+(verbose&&x?'  <span style="color:var(--amber)">'+x.id+'</span> '+esc(x.msg||x.label):''),b===S.head?'ok pre':'dim pre');
+      });
+      if(withRemote&&S.remote) Object.keys(S.pushedBranches||{}).sort().forEach(b=>w('  <span style="color:var(--red)">remotes/origin/'+esc(b)+'</span>','pre'));
+      return after(c);
+    }
+    if(fl.length||pos.length>2){ w('this lab knows git branch &lt;name&gt; and git branch &lt;name&gt; &lt;commit&gt;','err'); return; }
+    const n=pos[0], at=pos[1]?rev(pos[1]):tipOf(S.head);
+    if(!/^[\w\-\/\.]+$/.test(n)||/\.\.|\/$|^-/.test(n)){ w("fatal: '"+esc(n)+"' is not a valid branch name",'err'); return; }
+    if(S.branches[n]){ w("fatal: a branch named '"+esc(n)+"' already exists",'err'); return; }
+    if(!at){ w("fatal: not a valid object name: '"+esc(pos[1]||S.head)+"'",'err'); if(!pos[1]) w('make a first commit, then branch from it','dim'); return; }
+    S.branches[n]={tip:at,lane:nextLane()};
+    S.snapshots[n]=Object.assign({},S.commitFiles[at]||{});
     return after(c);
   }
-  m=c.match(/^git (?:checkout -b|switch -c)\s+([\w\-\/]+)$/i);
+
+  m=c.match(/^git (?:checkout -b|switch -c|switch --create)\s+([\w\-\/\.]+)$/i);
   if(m){
     const n=m[1];
-    if(S.branches[n]){ w("fatal: branch '"+esc(n)+"' already exists",'err'); return; }
-    S.branches[n]={tip:S.branches[S.head].tip,lane:Object.keys(S.branches).length};
+    if(S.branches[n]){ w("fatal: a branch named '"+esc(n)+"' already exists",'err'); return; }
+    S.branches[n]={tip:S.branches[S.head].tip,lane:nextLane()};
     S.snapshots[n]=Object.assign({},S.snapshots[S.head]||{});
-    S.head=n; S.staged=false;
-    w("Switched to a new branch '"+esc(n)+"'",'ok'); return after(c);
+    if(S.staged) pinIndex();
+    S.head=n; tidyIndex();
+    w("Switched to a new branch '"+esc(n)+"'",'ok'); return after(c.replace(/^git switch --create/,'git switch -c'));
   }
-  m=c.match(/^git (?:checkout|switch)\s+([\w\-\/]+)$/i);
+  m=c.match(/^git (?:checkout|switch)\s+([\w\-\/\.]+)$/i);
   if(m){
     const n=m[1];
-    if(!S.branches[n]){ w("error: pathspec '"+esc(n)+"' did not match any branch",'err'); return; }
-    if(S.conflict){ w('cannot switch branches mid-conflict — resolve it first','err'); return; }
-    S.head=n; S.staged=false;
-    setRepoFiles(S.snapshots[n]||{});
-    w("Switched to branch '"+esc(n)+"'",'ok'); return after(c);
+    if(n===S.head){ w("Already on '"+esc(n)+"'",'dim'); return after(c); }
+    if(!S.branches[n]){
+      if(/^git checkout/.test(c)&&(n in repoFiles())){ c='git restore '+n; }
+      else { w("error: pathspec '"+esc(n)+"' did not match any file(s) known to git",'err'); if(/^git switch/.test(c)) w('to create it: git switch -c '+esc(n),'dim'); return; }
+    } else {
+      if(S.conflict){ w('error: you need to resolve your current index first','err'); return; }
+      const g=gitChanges(), cur=S.snapshots[S.head]||{}, tgt=S.snapshots[n]||{};
+      const dirty=[...new Set(g.st.map(x=>x[0]).concat(g.st.filter(x=>x.from).map(x=>x.from)).concat(g.un.map(x=>x[0])))];
+      const clash=dirty.filter(k=>cur[k]!==tgt[k]||(k in cur)!==(k in tgt));
+      const utClash=g.ut.filter(k=>k in tgt);
+      if(clash.length||utClash.length){
+        w(clash.length?'error: Your local changes to the following files would be overwritten by checkout:':'error: The following untracked working tree files would be overwritten by checkout:','err');
+        clash.concat(utClash).forEach(k=>w('        '+esc(k),'err pre'));
+        w('Please commit your changes or stash them before you switch branches.','err'); w('Aborting','err');
+        return;
+      }
+      const now=repoFiles(), carry={};
+      dirty.forEach(k=>{ carry[k]=(k in now)?now[k]:null; });
+      if(S.staged) pinIndex();
+      setTracked(tgt);
+      const rn=repoNode();
+      Object.entries(carry).forEach(([k,v])=>{ if(v===null) delete rn.children[k]; else rn.children[k]={type:'file',content:v}; });
+      S.head=n; tidyIndex();
+      w("Switched to branch '"+esc(n)+"'",'ok');
+      if(dirty.length) dirty.forEach(k=>w('M       '+esc(k),'dim pre'));
+      return after(c);
+    }
   }
 
-  m=c.match(/^git merge\s+(--no-ff\s+)?([\w\-\/]+)$/i);
+  m=c.match(/^git merge --abort$/);
+  if(m){
+    if(!S.pendingMerge&&!S.conflict){ w('fatal: There is no merge to abort (MERGE_HEAD missing).','err'); return; }
+    setTracked(S.snapshots[S.head]||{}); S.conflict=null; S.pendingMerge=null; unstageAll();
+    w('merge aborted: your branch is back to how it was','ok'); return after(c);
+  }
+  m=c.match(/^git merge\s+(--no-ff\s+)?([\w\-\/\.]+)$/i);
   if(m){
     const n=m[2], noff=!!m[1];
+    if(n==='origin/'+S.head&&S.remote){ c='git pull'; }
+    else {
     if(!S.branches[n]){ w('merge: '+esc(n)+' - not something we can merge','err'); return; }
     if(n===S.head){ w('Already up to date.','dim'); return; }
     const ours=S.snapshots[S.head]||{}, theirs=S.snapshots[n]||{};
     const ourTip=S.branches[S.head].tip, theirTip=S.branches[n].tip;
     if(isAncestor(theirTip,ourTip)){ w('Already up to date.','dim'); return after(c); }
     if(!noff&&isAncestor(ourTip,theirTip)){
+      setTracked(theirs);
       S.branches[S.head].tip=theirTip;
-      setRepoFiles(theirs);
       S.snapshots[S.head]=Object.assign({},theirs);
       w('Updating '+(ourTip||'')+'..'+theirTip,'dim');
       w('Fast-forward — '+esc(S.head)+' just moved up to '+esc(n)+', no merge commit needed','ok');
@@ -1434,11 +1909,13 @@ function run(raw){
       return after(c);
     }
     const merged=Object.assign({},ours,theirs);
-    setRepoFiles(merged);
-    addCommit('merge','merge',[S.branches[n].tip]);
+    setTracked(merged);
+    const mc=addCommit('merge','merge',[S.branches[n].tip]); mc.msg="Merge branch '"+n+"'"; mc.t=Date.now();
+    S.commitFiles[mc.id]=merged;
     S.snapshots[S.head]=merged;
     w("Merge made by the 'ort' strategy.",'ok');
     return after(c);
+    }
   }
 
   m=c.match(/^resolve\s+(ours|theirs|both)$/i);
@@ -1449,110 +1926,280 @@ function run(raw){
     const rn=repoNode(); rn.children[f]={type:'file',content:val};
     w('resolution chosen: '+k,'ok');
     w('now run <b>git add .</b> then <b>git commit -m "..."</b>','dim');
-    S.conflict=null; S.staged=false; S.flags.conflictResolved=true;
+    S.conflict=null; unstageAll(); S.flags.conflictResolved=true;
     return after(c);
   }
 
   m=c.match(/^git remote add\s+(\w+)\s+(\S+)$/i);
   if(m){
-    if(S.remote){ w('error: remote origin already exists','err'); return; }
+    if(S.remote){ w('error: remote '+esc(S.remote.name)+' already exists.','err'); return; }
     S.remote={name:m[1],url:m[2]};
     w('remote "'+esc(m[1])+'" linked','ok'); return after(c);
   }
-  if(c==='git remote -v'){
-    if(!S.remote){ w('(no remotes)','dim'); return; }
+  if(c==='git remote -v'||c==='git remote'){
+    if(!S.remote) return after(c);
+    if(c==='git remote'){ w(esc(S.remote.name),'dim'); return after(c); }
     w(esc(S.remote.name)+'  '+esc(S.remote.url)+' (fetch)','dim');
     w(esc(S.remote.name)+'  '+esc(S.remote.url)+' (push)','dim');
     return after(c);
   }
 
-  m=c.match(/^git push(?:\s+(?:-u|--set-upstream))?(?:\s+origin\s+([\w\-\/]+))?$/i);
+  m=c.match(/^git fetch(\s.*)?$/);
   if(m){
-    if(!S.remote){ w('fatal: no remote linked — run <b>git remote add origin &lt;url&gt;</b>','err'); return; }
-    const b=m[1]||S.head;
-    if(!S.branches[b]){ w('error: src refspec '+esc(b)+' does not match any','err'); return; }
-    if(!S.branches[b].tip){ w('error: src refspec '+esc(b)+' does not match any','err'); w('a branch with no commits has nothing to push: commit first','dim'); return; }
-    if(S.pushedBranches[b]===S.branches[b].tip){ w('Everything up-to-date','dim'); return after(c); }
-    S.pushedBranches[b]=S.branches[b].tip;
-    w('Enumerating objects... done.','dim');
-    w('To '+esc(S.remote.url),'dim');
-    w('   branch '+esc(b)+' -> origin/'+esc(b),'ok');
+    if(!S.remote){ w("fatal: 'origin' does not appear to be a git repository",'err'); return; }
+    if(S.incoming){
+      w('From '+esc(S.remote.url),'dim');
+      w('   '+esc(S.head)+'       -&gt; origin/'+esc(S.head)+'  (1 new commit: '+esc(S.incoming.label)+')','dim pre');
+      w('fetch only downloads. git pull or git merge origin/'+esc(S.head)+' brings it into your branch.','dim');
+    }
     return after(c);
   }
 
+  m=c.match(/^git push(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||''), fl=t.filter(x=>x[0]==='-'), pos=t.filter(x=>x[0]!=='-');
+    const bad=fl.find(x=>!/^(-u|--set-upstream|-f|--force|--force-with-lease|--tags)$/.test(x));
+    if(bad){ w("error: unknown switch '"+esc(bad)+"'",'err'); return; }
+    if(!S.remote){ w('fatal: No configured push destination.','err'); w('link one first: <b>git remote add origin &lt;url&gt;</b>','dim'); return; }
+    if(pos[0]&&pos[0]!==S.remote.name){ w("fatal: '"+esc(pos[0])+"' does not appear to be a git repository",'err'); return; }
+    const force=fl.some(x=>/^(-f|--force|--force-with-lease)$/.test(x)), upstream=fl.some(x=>/^(-u|--set-upstream)$/.test(x));
+    const ref=pos[1];
+    if(fl.includes('--tags')||(ref&&S.tags&&S.tags[ref]&&!S.branches[ref])){
+      const list=ref?[ref]:Object.keys(S.tags||{});
+      if(!list.length){ w('Everything up-to-date','dim'); return after(c); }
+      w('To '+esc(S.remote.url),'dim');
+      list.forEach(x=>w(' * [new tag]         '+esc(x)+' -&gt; '+esc(x),'ok pre'));
+      return after(c);
+    }
+    const b=ref||S.head;
+    if(!S.branches[b]||!S.branches[b].tip){ w('error: src refspec '+esc(b)+' does not match any','err'); if(S.branches[b]) w('a branch with no commits has nothing to push: commit first','dim'); return; }
+    if(!pos[0]&&!upstream&&!(b in S.pushedBranches)){
+      w('fatal: The current branch '+esc(b)+' has no upstream branch.','err');
+      w('To push the current branch and set the remote as upstream, use','dim');
+      w('    git push --set-upstream origin '+esc(b),'dim pre');
+      return;
+    }
+    if(force&&b==='main'){
+      w('remote: error: GH006: Protected branch update failed for refs/heads/main.','err');
+      w(' ! [remote rejected] main -&gt; main (protected branch hook declined)','err pre');
+      w('error: failed to push some refs to '+esc(S.remote.url),'err');
+      return;
+    }
+    if(S.pushedBranches[b]===S.branches[b].tip){ w('Everything up-to-date','dim'); return after(c); }
+    const isNew=!(b in S.pushedBranches);
+    S.pushedBranches[b]=S.branches[b].tip;
+    w('Enumerating objects... done.','dim');
+    w('To '+esc(S.remote.url),'dim');
+    w(isNew?' * [new branch]      '+esc(b)+' -&gt; '+esc(b):'   '+esc(b)+' -&gt; '+esc(b),'ok pre');
+    if(upstream) w("branch '"+esc(b)+"' set up to track 'origin/"+esc(b)+"'.",'dim');
+    return after(force?c:(upstream?'git push -u origin '+b:c));
+  }
+
   if(/^git pull/.test(c)){
-    if(!S.remote){ w('fatal: no remote linked','err'); return; }
+    if(!S.remote){ w('fatal: No remote repository specified.','err'); return; }
     if(!S.incoming){ w('Already up to date.','dim'); return after(c); }
-    addCommit('crew sync','commit');
-    S.snapshots[S.head]=repoFiles();
+    if(/^merged PR/.test(S.incoming.label)){
+      if(S.head!=='main'){ w('Already up to date.','dim'); w('The pull request merged into main, not into '+esc(S.head)+'. Switch first: git switch main','warn'); return; }
+      setTracked(S.snapshots.main||{}); S.incoming=null;
+      w('Updating... Fast-forward','dim');
+      w('main now has the merged pull request','ok');
+      return after(c);
+    }
+    const pc=addCommit('crew sync','commit'); pc.msg=S.incoming.label; pc.t=Date.now();
+    S.snapshots[S.head]=idxMap(); S.commitFiles[pc.id]=S.snapshots[S.head];
     S.incoming=null; S.pushedBranches[S.head]=S.branches[S.head].tip;
     w('Updating... fast-forward','dim');
     w('crew commit merged in','ok');
     return after(c);
   }
 
-  m=c.match(/^git (?:restore|checkout --)\s+([\w\-\.]+)$/i);
-  if(m){
-    const f=m[1], snap=S.snapshots[S.head]||{};
-    if(!(f in snap)){ w("error: pathspec '"+esc(f)+"' did not match any tracked file",'err'); return; }
-    if(S.staged){ w('nothing changed: git restore copies the STAGED version back, and your edit is staged','warn'); w('unstage first with <b>git reset</b>, then git restore '+esc(f),'dim'); return; }
-    const rn=repoNode(); rn.children[f]={type:'file',content:snap[f]};
-    S.staged=false;
+  if(c==='git restore .'||c==='git checkout .'){
+    const g=gitChanges(), rn=repoNode();
+    if(!g.un.length) return after(c);
+    g.un.forEach(x=>{ rn.children[x[0]]={type:'file',content:g.ix[x[0]]}; });
     S.flags.restored=true;
-    w('restored '+esc(f)+' to its last committed state','ok');
-    w('your uncommitted edits to that file are gone for good','warn');
+    w('restored '+g.un.length+' file'+(g.un.length>1?'s':'')+' to the staged or committed version','ok');
+    w('those uncommitted edits are gone for good','warn');
     return after(c);
   }
-
-  if(c==='git reset'||c==='git reset HEAD'||c==='git restore --staged .'){
-    if(!S.staged){ w('nothing staged','dim'); return; }
-    S.staged=false;
-    w('unstaged everything — your edits are still there, just not queued for commit','ok');
-    return after(c);
+  m=c.match(/^git (?:restore --staged|reset(?: HEAD)?)\s+((?:[\w\-\.]+\s*)+)$/i);
+  if(m&&!/^git reset --/.test(c)&&!/^git reset(?: HEAD)? (c\d+|HEAD\S*)$/i.test(c)){
+    const files=m[1].trim().split(/\s+/), g=gitChanges(), snap=g.snap;
+    if(files.length===1&&files[0]==='.'){ if(!S.staged) return after(c); unstageAll(); w('unstaged everything — your edits are still there, just not queued for commit','ok'); return after('git reset'); }
+    const miss=files.find(f=>!(f in g.ix)&&!(f in snap)&&!(f in g.now));
+    if(miss){ w("error: pathspec '"+esc(miss)+"' did not match any file(s) known to git",'err'); return; }
+    if(S.staged){ pinIndex(); files.forEach(f=>{ delete S.part[f]; }); tidyIndex(); }
+    if(/^git reset/.test(c)){ const left=gitChanges().un.filter(x=>files.includes(x[0])); if(left.length){ w('Unstaged changes after reset:','dim'); left.forEach(x=>w((x[1]==='deleted'?'D':'M')+'       '+esc(x[0]),'dim pre')); } }
+    return after(S.staged?c:'git reset');
   }
-
-  m=c.match(/^git reset\s+(--soft|--hard|--mixed)\s+HEAD(?:~1|~|\^)$/i);
+  m=c.match(/^git (?:restore|checkout)\s+((?:[\w\-\.]+\s*)+)$/i);
   if(m){
-    const mode=m[1].toLowerCase();
+    const files=m[1].trim().split(/\s+/), g=gitChanges(), rn=repoNode();
+    for(const f of files){
+      if(!(f in g.ix)){ w("error: pathspec '"+esc(f)+"' did not match any file(s) known to git",'err'); return; }
+    }
+    const stagedOnly=files.filter(f=>g.st.some(x=>x[0]===f)&&!g.un.some(x=>x[0]===f));
+    if(stagedOnly.length===files.length&&stagedOnly.length){ w('nothing changed: git restore copies the STAGED version back, and your edit is staged','warn'); w('unstage first with <b>git restore --staged '+esc(files[0])+'</b> or <b>git reset</b>, then restore','dim'); return; }
+    if(!files.some(f=>g.now[f]!==g.ix[f])) return after('git restore '+files.join(' '));
+    files.forEach(f=>{ rn.children[f]={type:'file',content:g.ix[f]}; });
+    S.flags.restored=true;
+    w('restored '+files.map(esc).join(', ')+' to '+(S.staged?'its staged':'its last committed')+' state','ok');
+    w('your uncommitted edits to that file are gone for good','warn');
+    return after('git restore '+files.join(' '));
+  }
+
+  if(c==='git reset'||c==='git reset HEAD'||c==='git restore --staged .'||c==='git reset --mixed'||c==='git reset --mixed HEAD'){
+    if(!S.staged){ w('nothing staged','dim'); return; }
+    unstageAll();
+    w('unstaged everything — your edits are still there, just not queued for commit','ok');
+    return after('git reset');
+  }
+  if(c==='git reset --hard'||c==='git reset --hard HEAD'){
+    const g=gitChanges(), rn=repoNode();
+    Object.keys(g.ix).forEach(k=>{ if(!(k in g.snap)) delete rn.children[k]; });
+    Object.entries(g.snap).forEach(([k,v])=>{ rn.children[k]={type:'file',content:v}; });
+    unstageAll();
+    const x=commitById(S.branches[S.head].tip);
+    w(x?'HEAD is now at '+x.id+' '+esc(x.msg||x.label):'HEAD is now at the start','warn');
+    w('every uncommitted change to tracked files is gone. Untracked files stay.','err');
+    return after(c);
+  }
+  if(c==='git reset --soft'||c==='git reset --soft HEAD') return after(c);
+
+  m=c.match(/^git reset(?:\s+(--soft|--hard|--mixed))?\s+(HEAD(?:~\d*|\^)+|c\d+)$/i);
+  if(m){
+    const mode=(m[1]||'--mixed').toLowerCase();
     const tipId=S.branches[S.head].tip;
     if(!tipId){ w('fatal: no commits to undo','err'); return; }
-    const tip=S.commits.find(x=>x.id===tipId);
-    const parentId=tip.parents[0]||null;
-    S.branches[S.head].tip=parentId;
-    S.commits=S.commits.filter(x=>x.id!==tipId);
+    const target=rev(m[2]);
+    if(!target){ w("fatal: ambiguous argument '"+esc(m[2])+"': unknown revision or path not in the working tree.",'err'); return; }
+    if(!isAncestor(target,tipId)){ w('this lab only resets back along your own branch','err'); return; }
+    const pushed=S.pushedBranches[S.head]&&isAncestor(S.pushedBranches[S.head],tipId)&&!(target&&isAncestor(S.pushedBranches[S.head],target));
+    const dropped=S.commits.filter(x=>isAncestor(x.id,tipId)&&!(target&&isAncestor(x.id,target)));
+    S.branches[S.head].tip=target||null;
+    const others=Object.keys(S.branches).filter(b=>b!==S.head).map(b=>S.branches[b].tip).concat(Object.values(S.tags||{}),S.pendingMerge?[S.pendingMerge]:[]).filter(Boolean);
+    dropped.forEach(x=>{ if(!others.some(t=>isAncestor(x.id,t))) S.commits=S.commits.filter(y=>y!==x); });
     S.flags.resetUsed=true;
-    const parentFiles=parentId?(S.commitFiles[parentId]||{}):{};
-    S.snapshots[S.head]=Object.assign({},parentFiles);
+    const parentFiles=target?(S.commitFiles[target]||{}):{};
     if(mode==='--hard'){
-      setRepoFiles(parentFiles);
+      setTracked(parentFiles);
+      S.snapshots[S.head]=Object.assign({},parentFiles); unstageAll();
       w('commit removed AND your file changes thrown away','warn');
       w('--hard is the one genuinely dangerous undo. Nothing survives it.','err');
     } else {
+      const keepIdx=mode==='--soft'?idxMap():null;
+      S.snapshots[S.head]=Object.assign({},parentFiles);
       w('commit removed — your file changes are still sitting in the folder','ok');
       w(mode==='--soft'?'--soft also keeps them staged':'--mixed leaves them unstaged','dim');
-      if(mode==='--soft') S.staged=true;
+      if(mode==='--soft'){ S.staged=true; S.part={}; const sn=S.snapshots[S.head]; Object.keys(keepIdx).forEach(k=>{ if(sn[k]!==keepIdx[k]) S.part[k]=keepIdx[k]; }); Object.keys(sn).forEach(k=>{ if(!(k in keepIdx)) S.part[k]=null; }); tidyIndex(); }
+      else unstageAll();
     }
-    return after(c);
+    if(pushed) NPCG.resetPushed=true;
+    return after('git reset '+mode+' '+(m[2].toLowerCase()==='head^'||m[2].toLowerCase()==='head~'?'HEAD~1':m[2]));
   }
-  if(/^git reset\s+/.test(c)){ w('this lab supports: git reset, or git reset --soft|--mixed|--hard HEAD~1','err'); return; }
+  if(/^git reset\s+/.test(c)){ w('this lab knows: git reset, git reset &lt;file&gt;, git reset --soft|--mixed|--hard HEAD~1','err'); return; }
 
-  m=c.match(/^git revert\s+(c\d+)$/i);
+  m=c.match(/^git revert\s+(\S+)(?:\s+--no-edit)?$/i);
   if(m){
-    const target=S.commits.find(x=>x.id===m[1]);
-    if(!target){ w('fatal: bad revision '+esc(m[1]),'err'); return; }
+    const id=rev(m[1]);
+    const target=id&&commitById(id);
+    if(!target){ w('fatal: bad revision \''+esc(m[1])+'\'','err'); return; }
+    if(target.parents.length>1){ w('error: commit '+target.id+' is a merge but no -m option was given.','err'); return; }
     const before=target.parents[0]?(S.commitFiles[target.parents[0]]||{}):{};
     const at=S.commitFiles[target.id]||{};
-    const touched=Object.keys(at).filter(k=>before[k]!==at[k]);
+    const touched=[...new Set(Object.keys(at).concat(Object.keys(before)))].filter(k=>before[k]!==at[k]);
     if(!touched.length){ w('nothing to revert in that commit','warn'); return; }
     const rn=repoNode();
     touched.forEach(k=>{
       if(k in before) rn.children[k]={type:'file',content:before[k]};
       else delete rn.children[k];
     });
-    addCommit('revert '+target.id,'commit');
-    S.snapshots[S.head]=repoFiles(); S.staged=false;
-    w('Revert "'+esc(target.label)+'"','ok');
+    const snap=Object.assign({},S.snapshots[S.head]||{});
+    touched.forEach(k=>{ if(k in before) snap[k]=before[k]; else delete snap[k]; });
+    const rc=addCommit('revert '+target.id,'commit'); rc.msg='Revert "'+(target.msg||target.label)+'"'; rc.t=Date.now();
+    S.commitFiles[rc.id]=snap; S.snapshots[S.head]=snap; unstageAll();
+    w('['+esc(S.head)+' '+rc.id+'] Revert "'+esc(target.msg||target.label)+'"','ok');
     w('a NEW commit was added that undoes the old one — history is preserved','dim');
+    return after('git revert '+target.id);
+  }
+
+  m=c.match(/^git tag(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||''); S.tags=S.tags||{};
+    if(!t.length||t[0]==='-l'||t[0]==='--list'){ Object.keys(S.tags).sort().forEach(x=>w(esc(x),'dim')); return after(c); }
+    if(t[0]==='-d'){ const x=t[1]; if(!S.tags[x]){ w("error: tag '"+esc(x||'')+"' not found.",'err'); return; } w("Deleted tag '"+esc(x)+"' (was "+S.tags[x]+')','ok'); delete S.tags[x]; return after(c); }
+    let name=null, at=null, msg=null, ann=false;
+    for(let i=0;i<t.length;i++){ if(t[i]==='-a') ann=true; else if(t[i]==='-m'){ msg=t[++i]; ann=true; } else if(!name) name=t[i]; else at=t[i]; }
+    if(!name){ w('usage: git tag v1.0   or   git tag -a v1.0 -m "release"','err'); return; }
+    if(ann&&msg===null){ w('Real git would open your editor for the tag message. Add -m "message".','err'); return; }
+    if(S.tags[name]){ w("fatal: tag '"+esc(name)+"' already exists",'err'); return; }
+    const id=rev(at||'HEAD');
+    if(!id){ w("fatal: Failed to resolve '"+esc(at||'HEAD')+"' as a valid ref.",'err'); return; }
+    S.tags[name]=id;
+    return after(c);
+  }
+
+  m=c.match(/^git stash(?:\s+(push|save|list|pop|apply|drop|clear|-u|--include-untracked))?(?:\s+(-u|--include-untracked|-m\s+"[^"]*"))?$/);
+  if(m){
+    const sub=m[1]||'push', S2=S.stash=S.stash||[];
+    const withU=/^(-u|--include-untracked)$/.test(sub)||/^(-u|--include-untracked)$/.test(m[2]||'');
+    if(sub==='list'){ S2.forEach((x,i)=>w('stash@{'+i+'}: '+esc(x.msg),'dim')); return after(c); }
+    if(sub==='clear'){ S.stash=[]; return after(c); }
+    if(sub==='drop'){ if(!S2.length){ w('No stash entries found.','err'); return; } S2.shift(); w('Dropped refs/stash@{0}','dim'); return after(c); }
+    if(sub==='pop'||sub==='apply'){
+      if(!S2.length){ w('No stash entries found.','err'); return; }
+      const x=S2[0], g=gitChanges(), dirty=g.st.map(y=>y[0]).concat(g.un.map(y=>y[0])), hit=Object.keys(x.files).filter(k=>dirty.includes(k)||g.ut.includes(k));
+      if(hit.length){ w('error: Your local changes to the following files would be overwritten by merge:','err'); hit.forEach(k=>w('        '+esc(k),'err pre')); w('Please commit your changes or stash them before you merge.','err'); w('Aborting','err'); return; }
+      const rn=repoNode();
+      Object.entries(x.files).forEach(([k,v])=>{ if(v===null) delete rn.children[k]; else rn.children[k]={type:'file',content:v}; });
+      if(sub==='pop') S2.shift();
+      statusOut();
+      if(sub==='pop') w('Dropped refs/stash@{0}','dim');
+      return after(c);
+    }
+    const g=gitChanges(), files={};
+    g.st.forEach(y=>{ files[y[0]]=(y[0] in g.now)?g.now[y[0]]:null; if(y.from) files[y.from]=null; });
+    g.un.forEach(y=>{ files[y[0]]=(y[0] in g.now)?g.now[y[0]]:null; });
+    if(withU) g.ut.forEach(k=>{ files[k]=g.now[k]; });
+    if(!Object.keys(files).length){ w('No local changes to save','dim'); return after(c); }
+    const rn=repoNode();
+    Object.keys(files).forEach(k=>{ if(k in g.snap) rn.children[k]={type:'file',content:g.snap[k]}; else delete rn.children[k]; });
+    unstageAll();
+    const tipC=commitById(S.branches[S.head].tip);
+    const msg=(m[2]&&/^-m/.test(m[2]))?'On '+S.head+': '+gtoks(m[2].slice(2))[0]:'WIP on '+S.head+': '+(tipC?tipC.id+' '+(tipC.msg||tipC.label):'(no commits)');
+    S2.unshift({msg,files,branch:S.head});
+    w('Saved working directory and index state '+esc(msg),'ok');
+    if(!withU&&g.ut.length) w('untracked files stay put: '+g.ut.map(esc).join(', ')+' (git stash -u takes them too)','dim');
+    return after(c);
+  }
+
+  m=c.match(/^git rm(\s.*)?$/);
+  if(m){
+    const t=gtoks(m[1]||''), cached=t.includes('--cached'), force=t.includes('-f'), files=t.filter(x=>x[0]!=='-');
+    const bad=t.find(x=>x[0]==='-'&&!/^(--cached|-f|-r)$/.test(x));
+    if(bad||!files.length){ w('usage: git rm &lt;file&gt;   or   git rm --cached &lt;file&gt;','err'); return; }
+    const g=gitChanges(), rn=repoNode();
+    for(const f of files){
+      if(!(f in g.ix)){ w("fatal: pathspec '"+esc(f)+"' did not match any files",'err'); return; }
+      if(!cached&&!force&&((f in g.now&&g.now[f]!==g.ix[f])||g.ix[f]!==g.snap[f])){ w('error: the following file has local modifications:','err'); w('    '+esc(f),'err pre'); w('(use --cached to keep the file, or -f to force removal)','dim'); return; }
+    }
+    pinIndex();
+    files.forEach(f=>{ S.part[f]=null; if(!cached) delete rn.children[f]; w("rm '"+esc(f)+"'",'dim'); });
+    if(!cached) S.flags.rmUsed=true;
+    tidyIndex();
+    return after(c);
+  }
+
+  m=c.match(/^git mv\s+([\w\-\.]+)\s+([\w\-\.]+)$/);
+  if(m){
+    const a=m[1], b=m[2], g=gitChanges(), rn=repoNode();
+    if(!(a in g.ix)){ w('fatal: not under version control, source='+esc(a)+', destination='+esc(b),'err'); return; }
+    if(rn.children[b]){ w('fatal: destination exists, source='+esc(a)+', destination='+esc(b),'err'); return; }
+    if(!(a in g.now)){ w('fatal: bad source, source='+esc(a)+', destination='+esc(b),'err'); return; }
+    pinIndex();
+    rn.children[b]={type:'file',content:g.now[a]}; delete rn.children[a];
+    S.part[a]=null; S.part[b]=g.ix[a];
+    tidyIndex();
     return after(c);
   }
 
@@ -1570,7 +2217,7 @@ function run(raw){
     S.commits=[]; S.col=0; S.commitFiles={};
     S.branches={main:{tip:null,lane:0}}; S.head='main';
     S.snapshots={}; S.staged=false; S.conflict=null; S.pendingMerge=null;
-    S.prs=[]; S.prSeq=0; S.incoming=null;
+    S.prs=[]; S.prSeq=0; S.incoming=null; S.part=null; S.tags=null; S.stash=null;
     ['project set up','handbook added','roster added'].forEach(l=>addCommit(l,'commit'));
     S.snapshots.main=repoFiles();
     S.remote={name:'origin',url:url};
@@ -1580,15 +2227,6 @@ function run(raw){
     w('receiving objects... done.','dim');
     w('you now have the full project AND its entire history','ok');
     w('note: cloning replaced the lab repo with this downloaded one','warn');
-    return after(c);
-  }
-
-  if(/^git log/.test(c)){
-    const tip=S.branches[S.head].tip;
-    const list=S.commits.filter(x=>isAncestor(x.id,tip)&&tip);
-    if(!list.length){ w('fatal: your current branch does not have any commits yet','err'); return; }
-    list.slice().reverse().forEach(x=>w('<span style="color:var(--amber)">'+x.id+
-      '</span> '+esc(x.label)+(x.type==='merge'?' <span class="dim">(merge)</span>':''),'dim'));
     return after(c);
   }
 
@@ -1620,7 +2258,11 @@ function run(raw){
     return after(c);
   }
 
-  w('unknown command — see the COMMAND REF tab','err');
+  const w0=c.split(' ')[0], sub=/^git /.test(c)?c.split(' ')[1]:'';
+  if(sub&&GIT_SUBS.indexOf(sub)>-1){ w('git '+esc(sub)+' is real, but this lab does not model that form of it. See the COMMAND REF tab.','err'); return; }
+  if(sub){ w("git: '"+esc(sub)+"' is not a git command. See 'git --help'.",'err'); return; }
+  if(SHELL_CMDS.indexOf(w0)>-1){ w(esc(w0)+' is real, but this lab does not model that form of it. See the COMMAND REF tab.','err'); return; }
+  w('zsh: command not found: '+esc(w0),'err');
 }
 
 function isAncestor(a,b){
@@ -1637,8 +2279,9 @@ function bothMoved(a,b){
 function after(c){ drawGraph(); renderPanes(); checkQuests(); renderQuests(); renderDesktop(); checkMission(c); persist(); }
 
 const ALL_COMMANDS=[
-  'pwd','ls','cd','cd ..','mkdir','touch','write','cat','rm','clear',
-  'git init','git status','git add .','git commit -m "','git log','git branch',
+  'pwd','ls','ls -la','cd','cd ..','mkdir','mkdir -p','touch','write','echo','cat','rm','mv','cp','clear',
+  'git init','git init -b main','git status','git status -s','git add .','git commit -m "','git commit --amend','git log','git log --oneline','git branch','git branch -d',
+  'git diff','git diff --staged','git show','git restore','git restore --staged','git rm --cached','git mv','git stash','git stash pop','git stash list','git tag','git fetch','git revert','git reset','git config --global','git --version',
   'git checkout','git checkout -b','git switch','git switch -c','git merge',
   'git remote add origin','git remote -v','git push','git push -u origin','git pull',
   'resolve ours','resolve theirs','resolve both','pr open','pr merge'
@@ -2497,7 +3140,7 @@ function applyHash(raw){
   else if(h==='guided') setMode('guided');
 }
 
-var NPCG={at:0,prio:0,t:0,recent:[],key:Date.now(),idleAt:0,err:false,errs:0,streak:0,before:null,st:(()=>{ try{ return JSON.parse(localStorage.getItem('gitlab.npc'))||{visits:0,last:0}; }catch(e){ return {visits:0,last:0}; } })()};
+var NPCG={at:0,prio:0,t:0,recent:[],key:Date.now(),idleAt:0,chatAt:Date.now(),err:false,errs:0,streak:0,before:null,blind:0,goodSaid:[],st:(()=>{ try{ return JSON.parse(localStorage.getItem('gitlab.npc'))||{visits:0,last:0}; }catch(e){ return {visits:0,last:0}; } })()};
 const NPCG_LINES={
   first:["Chief Varro, deck crew. Everything you type goes in the flight log, so read the output."],
   back:["Welcome back aboard. Your flight log is where you left it.","Hangar doors open. git status first, like always.","Good to have you on deck again. The graph remembers your last flight."],
@@ -2513,13 +3156,53 @@ const NPCG_LINES={
   streak10:["Ten clean in a row. I'd let you sign off a launch."],
   solved:["Case closed. Evidence first, then the fix. That's how real outages end.","Solved. On a real team you'd write that cause in the ticket."],
   wrong:["Not that one. Which clue rules it out?","Check the clues again. One of them contradicts that answer."],
-  idle:["Quiet on deck. The console is waiting when you are.","Take a breather. The ship doesn't launch without you."]
+  idle:["Quiet on deck. The console is waiting when you are.","Take a breather. The ship doesn't launch without you."],
+  chatter:["Radio: cargo lift two is stuck again. Somebody bring a wrench.","Radio: refuel crew to bay four. Bay four, refuel crew.","The launch crew tags every release. Saves arguments about what shipped.","Tamsel in navigation swears by git log --oneline. Her console is always tidy.","A cadet once committed the hangar door code. We changed the code. And the cadet's desk.","Radio: inbound shuttle on approach, landing lights green.","Someone left coffee on the console again. Not naming names.","Clear skies over the pad tonight. Good flying weather."]
 };
 const NPCG_HABITS=[
   [/^git push\b.*(\s-f\b|\s--force\b)/i,"Force-push rewrites the shared branch and can wipe a teammate's commits. Pull and merge instead."],
   [/^git reset\b.*--hard\b/i,"--hard throws away uncommitted work for good. Check git status before you reach for it."],
   [/^git commit\b.*-m\s*["']\s*(wip|fix|fixes|stuff|asdf|test|update|changes|misc|\.|x|-)?\s*["']\s*$/i,"A message like that helps nobody next month. Say what changed, in a few words."],
-  [/^git add\b.*\.env\b/i,"Careful. .env files usually hold secrets. Put them in .gitignore, never in a commit."]
+  [/^git add\b.*\.env\b/i,"Careful. .env files usually hold secrets. Put them in .gitignore, never in a commit."],
+  [/^git add\b.*\s(-f|--force)\b/i,"-f overrides .gitignore. That is exactly how secrets end up on GitHub."],
+  [/^rm\s+-[a-z]*(r[a-z]*f|f[a-z]*r)/i,"rm -rf has no Trash and no undo. ls first, then delete exactly that."],
+  [/^git branch\b.*\s-D\b/,"-D deletes unmerged work too. Those commits only linger in the reflog for a while."]
+];
+const NPCG_MISSION=[null,
+  "First cargo. A file exists before git knows it. Watch status say so.",
+  "Two changes, one commit. Keep each commit about one idea.",
+  "Contraband run. A cadet once pushed a key to GitHub. Bots found it within minutes.",
+  "Branches are cheap. Main stays flyable while you try things.",
+  "Merge time. You merge INTO the branch you are standing on.",
+  "This one conflicts on purpose. Read the markers before you pick a side.",
+  "Undo drills. Learn which undo keeps your work before you need it at 2 a.m.",
+  "Station link. After this, your work survives a dead laptop.",
+  "Someone else pushed. Status first, then pull.",
+  "Real crews review before merge. A second pair of eyes is cheap insurance.",
+  "Joining someone else's ship. Read their log before you touch anything."];
+const NPCG_ERR=[
+  [/not a git repository/,"No repo here. Check pwd. git init in the wrong folder is the classic slip."],
+  [/pathspec|No such file/,"Git cannot find that name. ls shows what is really there, spelling included."],
+  [/nothing to commit|no changes added|nothing added to commit/,"Nothing staged yet. Status shows what git sees, add decides what goes in."],
+  [/would be overwritten/,"Git just protected your unsaved work. Commit it or stash it, then switch."],
+  [/not fully merged/,"Git is guarding commits that live nowhere else. Merge first, or be very sure."],
+  [/has no upstream/,"A branch's first push needs -u. After that, plain git push knows the way."],
+  [/Protected branch|remote rejected/,"The station refused. A force-push to main once wiped a week of the nav team's work. Hence the lock."],
+  [/ignored by one of your \.gitignore/,"Good. The ignore list did its job. That file stays off the station."],
+  [/unmerged files|resolve your current index/,"Finish the conflict first: fix the file, git add, then commit."],
+  [/Varro will not log/,"A message is a note to the person fixing this at midnight. Often that is you."],
+  [/command not found/,"Not a command on this deck. Tab shows what is."]
+];
+const NPCG_GOOD=[
+  [/^git diff --staged$/,"Reading the staged diff first. Reviewers wish everyone did that."],
+  [/^git rm --cached\b/,"Right tool. The file stays on disk, git stops tracking it. Old commits still have it, so rotate any secret."],
+  [/^git stash$/,"Stash is a pocket, not a shelf. Pop it soon or it gets forgotten."],
+  [/^git merge --abort$/,"Backing out is allowed. Nothing lost. Try again when it makes sense."],
+  [/^git revert c\d+$/,"Revert adds history instead of erasing it. The safe undo on a shared branch."],
+  [/^git branch -d\b/,"Tidy. Old merged branches only confuse the next pilot."],
+  [/^git log\b.*--oneline/,"That view is what most crews keep open all day."],
+  [/^git status -s/,"Short status. Two letters per file once you can read them."],
+  [/^git switch\b/,"switch is the newer, clearer name. checkout still works, but it does too many jobs."]
 ];
 function npcgPick(pool){
   const list=NPCG_LINES[pool]||[]; const fresh=list.filter(x=>NPCG.recent.indexOf(x)<0);
@@ -2552,14 +3235,27 @@ function npcgAfter(raw){
   }
   if(NPCG.err){
     NPCG.streak=0; NPCG.errs++;
+    const tip=!detective&&NPCG_ERR.find(x=>x[0].test(NPCG.lastErr||''));
+    if(tip&&NPCG.tipSaid!==tip[1]&&(NPCG.errs<=2||NPCG.errs%3===0)){ NPCG.tipSaid=tip[1]; npcgSay(tip[1],{force:true}); return; }
     if(NPCG.errs===1||NPCG.errs%3===0) npcgSay(npcgPick('err'),{force:true});
     return;
   }
   if(detective) return;
+  if(NPCG.resetPushed||NPCG.amendPushed){ NPCG.resetPushed=NPCG.amendPushed=false; npcgSay("That commit was already on the station. Rewriting pushed history means a force-push later. On shared branches, use git revert.",{force:true,prio:true,warn:true}); return; }
+  if(NPCG.secret){ NPCG.secret=false; npcgSay("That commit holds a password or token. A secret in git history stays there forever. Rotate it, then git rm --cached.",{force:true,prio:true,warn:true}); return; }
+  if(/^git (status|diff)\b/.test(c)) NPCG.looked=true;
+  if(/^git commit\b/.test(c)&&!/--amend/.test(c)&&S.commits.length){
+    const now=Date.now();
+    if(NPCG.looked){ NPCG.blind=0; if(now-(NPCG.praiseAt||0)>600000){ NPCG.praiseAt=now; NPCG.looked=false; npcgSay(NPCG.lastCommitFiles===1?"Looked first, then one small commit. Easy to review, easy to revert.":"You looked before you committed. That habit saves whole afternoons.",{force:true}); return; } }
+    else if(++NPCG.blind>=3){ NPCG.blind=0; npcgSay("Three commits without a git status. One look first saves a lot of undo.",{force:true}); NPCG.looked=false; return; }
+    NPCG.looked=false;
+  }
+  const good=NPCG_GOOD.find(x=>x[0].test(c));
+  if(good&&NPCG.goodSaid.indexOf(good[1])<0){ NPCG.goodSaid.push(good[1]); npcgSay(good[1],{force:Date.now()-NPCG.at>8000}); return; }
   const moved=guided&&(missionIdx!==b.mi||stepIdx!==b.si);
   if(!moved) return;
   NPCG.errs=0; NPCG.streak++;
-  if(missionIdx!==b.mi){ npcgSay(npcgPick('mission'),{force:true}); return; }
+  if(missionIdx!==b.mi){ npcgSay(NPCG_MISSION[missionIdx]||npcgPick('mission'),{force:true}); return; }
   if(NPCG.streak===5||NPCG.streak===10){ npcgSay(npcgPick('streak'+NPCG.streak),{force:true}); return; }
   if(Math.random()<0.25) npcgSay(npcgPick('ok'),{force:Date.now()-NPCG.at>8000});
 }
@@ -2578,6 +3274,7 @@ setInterval(()=>{
   if(document.hidden) return;
   const now=Date.now();
   if(now-NPCG.key>150000&&now-NPCG.idleAt>300000&&now-NPCG.at>20000){ NPCG.idleAt=now; npcgSay(npcgPick('idle')); }
+  else if(now-NPCG.key>45000&&now-NPCG.chatAt>360000&&now-NPCG.at>45000&&document.activeElement!==cmdEl){ NPCG.chatAt=now; npcgSay(npcgPick('chatter')); }
 },30000);
 document.addEventListener('visibilitychange',()=>{ document.documentElement.classList.toggle('hid',document.hidden); if(!document.hidden) NPCG.key=Date.now(); });
 

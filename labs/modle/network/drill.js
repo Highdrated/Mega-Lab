@@ -124,7 +124,8 @@ function runCommand() {
 
   const m = cmd.match(/^ping\s+([\d.]+)/i);
   if (!m) {
-    output.innerHTML = '<span class="fail">Unknown command: ' + cmd + '</span>';
+    const word = cmd.split(/\s+/)[0].replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
+    output.innerHTML = '<span class="fail">command not found: ' + word + '</span>';
     return;
   }
 
@@ -134,17 +135,22 @@ function runCommand() {
   }
 
   if (connected) {
-    output.innerHTML = '<span class="ok">PING 10.0.0.2: 56 data bytes\n' +
-      '64 bytes from 10.0.0.2: icmp_seq=0 time=0.4ms\n' +
-      '64 bytes from 10.0.0.2: icmp_seq=1 time=0.3ms\n' +
-      '64 bytes from 10.0.0.2: icmp_seq=2 time=0.4ms\n' +
-      '4 packets transmitted, 4 received, 0% packet loss</span>';
+    output.innerHTML = '<span class="ok">PING 10.0.0.2 (10.0.0.2): 56 data bytes\n' +
+      '64 bytes from 10.0.0.2: icmp_seq=0 ttl=64 time=0.412 ms\n' +
+      '64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.318 ms\n' +
+      '64 bytes from 10.0.0.2: icmp_seq=2 ttl=64 time=0.377 ms\n' +
+      '64 bytes from 10.0.0.2: icmp_seq=3 ttl=64 time=0.401 ms\n\n' +
+      '--- 10.0.0.2 ping statistics ---\n' +
+      '4 packets transmitted, 4 packets received, 0.0% packet loss</span>';
+    try { localStorage.setItem("modle.net.hw", JSON.stringify({ done: true, when: Date.now() })); } catch (e) {}
   } else {
-    output.innerHTML = '<span class="fail">PING 10.0.0.2: 56 data bytes\n' +
+    output.innerHTML = '<span class="fail">PING 10.0.0.2 (10.0.0.2): 56 data bytes\n' +
       'Request timeout for icmp_seq 0\n' +
       'Request timeout for icmp_seq 1\n' +
       'Request timeout for icmp_seq 2\n' +
-      '4 packets transmitted, 0 received, 100% packet loss</span>';
+      'Request timeout for icmp_seq 3\n\n' +
+      '--- 10.0.0.2 ping statistics ---\n' +
+      '4 packets transmitted, 0 packets received, 100.0% packet loss</span>';
     explain.classList.add("show");
     explain.innerHTML = '<b>Why:</b> ping is Layer 3, but it still needs a working Layer 1 link underneath it. ' +
       'No cable plugged into the uplink, no signal, no frames, no packets \u2014 the request never leaves your tablet.';

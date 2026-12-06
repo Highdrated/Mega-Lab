@@ -104,7 +104,7 @@ export const sets = [
     good: [
       "if ok:\n    go()\nelse:\n    stop()",
       "if a:\n    x()\nelif b:\n    y()",
-      "try:\n    risky()\nexcept ValueError:\n    pass"
+      "try:\n    risky()\nexcept ValueError:\n    print('not a number')"
     ]
   },
   {

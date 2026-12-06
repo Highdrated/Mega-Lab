@@ -78,6 +78,7 @@ body.alarm .beacon { animation: beacon 2.4s ease-in-out infinite; }
 .wx.on { opacity: 1; }
 #wx-dark { background: linear-gradient(180deg, rgba(14, 20, 30, .55), rgba(20, 28, 40, .35)); }
 #wx-mist { background: radial-gradient(ellipse 30% 14% at 30% 70%, rgba(200, 210, 225, .35), transparent 70%), radial-gradient(ellipse 34% 12% at 70% 62%, rgba(200, 210, 225, .3), transparent 70%), radial-gradient(ellipse 40% 16% at 50% 82%, rgba(210, 218, 230, .32), transparent 70%); inset: 0 auto 0 0; width: 400%; background-size: 50% 100%; background-repeat: repeat-x; will-change: transform; animation: mist 70s linear infinite; }
+#wx-mist.idle { animation: none; }
 @keyframes mist { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 #wx-rain { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #wx-bolt { background: rgba(225, 232, 255, .9); opacity: 0; transition: none; }
@@ -2103,7 +2104,7 @@ const TICKETS = [
     outro: "Committed and recorded. acc-sw-01 is in the ledger: root secured, named, staff on ten, the server where it belongs. Clean work. Others will come to you now.",
     done: "Root is secured, the switch is named, VLAN staff exists and the server port is in it.",
     steps: [
-      { id: "console", t: "Plug into the console", why: "A factory-new switch has no IP address, so the console is the only way in. Click the rack, then plug a console cable into a console port: RJ-45 on the back, or mini-USB on the front.", c: [], ok: () => !!(st.plugged && isConsole(st.plugged)) },
+      { id: "console", t: "Plug into the console", why: "A factory-new switch has no IP address, so the console is the only way in. Click the rack. Then plug a console cable into a console port: RJ-45 on the back, or mini-USB on the front.", c: [], ok: () => !!(st.plugged && isConsole(st.plugged)) },
       { id: "login", t: "Log in", why: "A factory-default Junos box has one account: root, with no password. 'Amnesiac' means it has no hostname yet.", c: ["root"], ok: () => ["shell", "oper", "conf", "pw1", "pw2", "exitq", "delq"].includes(st.sess) || st.seenCli },
       { id: "cli", t: "Start the Junos CLI", why: "root lands in the FreeBSD shell (the % prompt), not in Junos. Junos commands only work after you start the CLI.", c: ["cli"], ok: () => st.seenCli },
       { id: "rootauth", t: "Secure root", why: "Junos refuses to commit anything until root has a password. Enter configuration mode and set one. It asks twice and only stores a hash. Commit to make it real.", c: ["configure", "set system root-authentication plain-text-password", "commit"], ok: () => hasRootAuth(st.active) },
@@ -2233,7 +2234,7 @@ const ACT2 = [
       { id: "b8", t: "Commit confirmed, then confirm", why: "commit confirmed 5 applies the change but rolls it back after 5 minutes unless you commit again. If the change locks you out, the switch heals itself. Still in? Then commit once more to keep it.", c: ["commit confirmed 5", "commit"], ok: () => withDev("bwa", () => (st.cfmOk || 0) > (st.tkStart || 0) && !st.cfm && [...st.active.values()].some((x) => x.k === "root-login" && x.v === "deny")) }
     ] },
   { id: "011", title: "LOST SCREEN", giver: "odile", dev: "ggr",
-    intro: "Tansy again, and the butter seal is cracked. 'Since the cellar flooded and was mopped, the kitchen screen shows nothing. The cook is shouting orders up the stairs like the old days. The cleaners swear they put every cable back.' Find out where that screen really is, and fix it so it stays fixed.",
+    intro: "Tansy again, and the butter seal is cracked. 'Since the cellar flooded and was mopped, the kitchen screen shows nothing. The cook is shouting orders up the stairs like the old days. The cleaners swear they put every cable back.' Find out where that screen really is. Then fix it so it stays fixed.",
     outro: "Port 22, not port 20. The cleaners were honest, just not careful. Next time a cable moves, you will find it in a minute: names and MAC addresses do not lie.",
     done: "The kitchen screen is found on ge-0/0/22. That port is now labelled for the kitchen, and the empty old port is disabled.",
     setup: () => { st.links = st.links || {}; delete st.links["ge-0/0/20"]; st.links["ge-0/0/22"] = "kds-kitchen"; },
@@ -3376,7 +3377,7 @@ const CONCEPTS = {
         rows: [["VLAN", "MAC ADDRESS", "PORT"], ["staff", "52:54:00:1a:2b:3c", "ge-0/0/4.0"], ["cameras", "00:1b:4f:24:8c:2c", "ge-0/0/20.0"]] }
     ] } },
   history: { title: "Every commit is remembered",
-    body: ["<c>show system commit</c> lists every commit, newest first: 0 is the current one, 1 the one before, with who made it.", "<c>rollback 1</c> loads version 1 into your candidate. Nothing changes until you commit; <c>show | compare</c> first shows what would.", "Or fix by hand: delete the wrong line, set the right one, commit both together."],
+    body: ["<c>show system commit</c> lists every commit, newest first, with who made it. 0 is the current one, 1 is the one before.", "<c>rollback 1</c> loads version 1 into your candidate. Nothing changes until you commit; <c>show | compare</c> first shows what would.", "Or fix by hand: delete the wrong line, set the right one, commit both together."],
     dia: { items: [
       { t: "box", id: "c0", x: 20, y: 20, w: 200, h: 58, label: "0 · intern", sub: "current, broken", tone: "red" },
       { t: "box", id: "c1", x: 20, y: 98, w: 200, h: 58, label: "1 · root", sub: "yours, working", tone: "ok" },
@@ -3387,7 +3388,7 @@ const CONCEPTS = {
       { t: "arrow", from: "cand", to: "act", label: "commit", tone: "ok" }
     ] } },
   deliface: { title: "Clean a port in one line",
-    body: ["<c>delete interfaces &lt;port&gt;</c> removes everything under that port at once: mode, VLAN and description. After commit it is back to factory defaults.", "When a device moves, configure the new port first, then clean the old one, so the ledger always matches the room."],
+    body: ["<c>delete interfaces &lt;port&gt;</c> removes everything under that port at once: mode, VLAN and description. After commit it is back to factory defaults.", "When a device moves, set up the new port first. Then clean the old one. That way the ledger always matches the room."],
     dia: { items: [
       { t: "box", id: "a", x: 10, y: 80, w: 250, h: 120, label: "ge-0/0/30", mono: true, sub: "access · sensors · \"damp sensor\"", tone: "amber" },
       { t: "box", id: "b", x: 400, y: 80, w: 230, h: 120, label: "ge-0/0/30", mono: true, sub: "factory default" },
@@ -4355,7 +4356,8 @@ $("#vbtn").addEventListener("click", () => {
 function arrive() {
   const T = curTicket();
   if (!T || st.tk >= TICKETS.length || (st.met && st.met["intro" + T.id])) return;
-  if (Date.now() - lastKey < 6000 || $("#cu").classList.contains("on") || $("#say").classList.contains("on")) { nextVisit = setTimeout(arrive, 5000); return; }
+  const appOpen = mainMode === "app" || mainMode === "rh" || mainMode === "brief" || $("#tboard").classList.contains("on");
+  if (appOpen || Date.now() - lastKey < 6000 || $("#cu").classList.contains("on") || $("#say").classList.contains("on")) { nextVisit = setTimeout(arrive, 5000); return; }
   visit("intro");
 }
 let tt;
@@ -4389,7 +4391,7 @@ addEventListener("pointermove", (e) => {
 addEventListener("pointerup", (e) => {
   if (!dragging) return;
   if (dragging.moved && !dragging.carry) release(e.clientX, e.clientY);
-  else if (!dragging.carry) { dragging.carry = true; status("Cable in hand. Click a port to plug it in, walk around with Front / Rear, or click the cable again to put it back."); }
+  else if (!dragging.carry) { dragging.carry = true; status("Cable in hand. Click a port to plug it in. Front / Rear walks you around the rack. Click the cable again to put it back."); }
 });
 const FINE = matchMedia("(pointer: fine)").matches;
 if (FINE) document.body.classList.add("cur");
@@ -4694,8 +4696,12 @@ function applyWx(silent) {
   const w = wxOn ? wx.w : "clear";
   $("#wx-dark").classList.toggle("on", w === "rain" || w === "storm" || w === "mist");
   $("#wx-dark").style.opacity = w === "storm" ? 1 : w === "rain" ? .75 : w === "mist" ? .4 : "";
-  $("#wx-mist").classList.toggle("on", w === "mist" || w === "rain");
-  $("#wx-mist").style.opacity = w === "mist" ? 1 : w === "rain" ? .35 : "";
+  const mist = $("#wx-mist"), mistOn = w === "mist" || w === "rain";
+  mist.classList.toggle("on", mistOn);
+  mist.style.opacity = w === "mist" ? 1 : w === "rain" ? .35 : "";
+  if (mistOn) mist.classList.remove("idle");
+  else if (getComputedStyle(mist).opacity === "0") mist.classList.add("idle");
+  else mist.addEventListener("transitionend", function te() { mist.removeEventListener("transitionend", te); if (!mist.classList.contains("on")) mist.classList.add("idle"); });
   $("#wx-rain").classList.toggle("on", w === "rain" || w === "storm");
   rainLevel = w === "storm" ? 1 : w === "rain" ? .55 : 0;
   if (rainLevel && !rainRAF) rainRAF = requestAnimationFrame(rainLoop);
@@ -5055,7 +5061,7 @@ function routeHash(hh) {
 }
 addEventListener("hashchange", () => routeHash(location.hash.slice(1)));
 if (!startHash && learn === "brief" && st.tk < TICKETS.length && st.met && st.met["intro" + curTicket().id] && !(st.briefed && st.briefed[curTicket().id]) && curStep() && briefFor(curTicket())) setTimeout(() => openBrief(curTicket()), 1200);
-if (!routeHash(startHash) && st.tk < TICKETS.length && !(st.met && st.met["intro" + curTicket().id])) setTimeout(() => (st.tk ? arrive() : visit("intro")), 1400);
+if (!routeHash(startHash) && st.tk < TICKETS.length && !(st.met && st.met["intro" + curTicket().id])) nextVisit = setTimeout(arrive, 1400);
 </script>
 </body>
 </html>

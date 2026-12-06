@@ -515,6 +515,7 @@ function toast(msg) {
 }
 
 function tick() {
+  if (document.hidden) return;
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
   const day = Math.floor((now - start) / 86400000);
@@ -660,10 +661,36 @@ todayChip.dataset.sector = "today";
 chipsEl.prepend(todayChip);
 todayChip.addEventListener("click", () => { activeSector = "today"; lsSet("workshop-sector", "today"); search.value = ""; applyFilter(); });
 let todayList = [];
+let keeperSig = "", keeperSaid = "";
+function keeperLine(list) {
+  const h = new Date().getHours(), runs = lsJson("workshop-runs")[dayKey(0, true)] || 0;
+  const nameOf = (id) => (labs.find((l) => l.id === id) || {}).name || id;
+  const review = list.find((t) => t.kind === "review"), back = list.find((t) => t.kind === "back"), weekly = list.find((t) => t.kind === "weekly");
+  const c = [];
+  if (runs) c.push("Run logged today. Anything more is extra credit.");
+  if (!list.length) c.push("Nothing due. The docks are quiet; pick any room you like.");
+  if (review) c.push(nameOf(review.lab) + " has reviews waiting. Those fade first, so start there.");
+  if (back) c.push(nameOf(back.lab) + " has been dark a while. A short warm-up wakes it.");
+  if (weekly) c.push("A detective case is pinned to the board this week.");
+  if (list.length >= 5) c.push("Busy board. A quick run takes about " + Math.max(5, list.length * 3) + " minutes.");
+  if (h < 5 || h >= 23) c.push("Late shift. One stop, then lights out. Tired practice sticks badly.");
+  else if (h < 10) c.push("Morning shift. The coffee machine is still warming up.");
+  else if (h >= 18) c.push("Evening shift. The docks hum; one or two stops is plenty.");
+  const sig = c.join("|");
+  if (sig !== keeperSig) { keeperSig = sig; keeperSaid = c[Math.floor(Math.random() * c.length)] || ""; }
+  return keeperSaid;
+}
 function renderToday() {
   todayList = todayItems();
   todayChip.innerHTML = `Today<span>${todayList.length}</span>`;
   todayGroup.innerHTML = "";
+  const kl = keeperLine(todayList);
+  if (kl) {
+    const k = document.createElement("p");
+    k.className = "keeper";
+    k.innerHTML = `<span class="keeper-lamp" aria-hidden="true"></span><span class="keeper-who">dockmaster</span><span class="keeper-say">${esc(kl)}</span>`;
+    todayGroup.appendChild(k);
+  }
   if (!todayList.length) { todayGroup.innerHTML = '<p class="today-empty">nothing due · pick any room</p>'; }
   else {
     const go = document.createElement("button");
@@ -742,7 +769,7 @@ runRender();
 
 let todayTimer = null;
 window.addEventListener("storage", () => { clearTimeout(todayTimer); todayTimer = setTimeout(renderToday, 300); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) renderToday(); });
+document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("hid", document.hidden); if (!document.hidden) { tick(); renderToday(); } });
 renderToday();
 if (lsGet("workshop-today-seen") !== dayKey(0, true)) {
   lsSet("workshop-today-seen", dayKey(0, true));

@@ -163,10 +163,24 @@ body.read #book{transform:none;opacity:1}
 #libx{position:absolute;right:0;top:-3.4cqw;opacity:.75;font-size:1.2cqw;color:var(--cream);border-bottom:1px solid rgba(201,164,92,.5);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 #cue{position:fixed;left:0;top:0;bottom:0;width:8px;background:linear-gradient(90deg,rgba(255,196,110,.8),transparent);opacity:0;transition:opacity .8s;z-index:2}
 #cue.on{opacity:1}
+#lamp{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 22% 16% at 50% 26%,rgba(255,200,130,.2),transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity 1.2s}
+body.seat #lamp{opacity:1;animation:lamp 7s ease-in-out infinite}
+@keyframes lamp{0%,100%{opacity:1}31%{opacity:.7}34%{opacity:1}36%{opacity:.82}58%{opacity:.9}}
+.steam{position:fixed;top:24%;width:14%;height:34%;z-index:1;pointer-events:none;opacity:0;transition:opacity 2.5s;overflow:hidden}
+.steam.l{left:0}.steam.r{right:0}
+body.seat.stop .steam{opacity:1}
+.steam i{position:absolute;left:10%;bottom:-20%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(240,234,222,.3),transparent 66%);filter:blur(5px);animation:steam 8s linear infinite}
+.steam i:nth-child(2){animation-delay:-2.7s;left:-10%}.steam i:nth-child(3){animation-delay:-5.4s;left:30%}
+@keyframes steam{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-120%) scale(1.4);opacity:0}}
+body.hid #lamp,body.hid .steam i,body.hid .dot,body.hid #holo .hf,body.hid #holo i{animation-play-state:paused}
+@media (max-aspect-ratio:4/3){#lamp,.steam{display:none}}
+@media (prefers-reduced-motion:reduce){#lamp,.steam{display:none}.dot,#holo .hf,#holo i,.scr.pwr,#pR.turn{animation:none}}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:10px 18px;font-size:12.5px;color:rgba(239,230,210,.62);z-index:5;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #hud>*{pointer-events:auto}
 #where{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:17px;color:rgba(201,164,92,.9)}
 #status{flex:1;text-align:center}
+body.work #where{visibility:hidden}
+@media (max-width:600px){#hud{flex-wrap:wrap;row-gap:4px}#status{order:-1;flex-basis:100%}}
 #hud .btns{display:flex;gap:18px}
 #hud button{color:rgba(239,230,210,.7);border-bottom:1px solid rgba(201,164,92,.4);padding-bottom:1px}
 #hud button:hover{color:var(--cream)}
@@ -188,7 +202,7 @@ body.read #book{transform:none;opacity:1}
           <p id="brief"></p>
           <div id="ed"><div id="gut" aria-hidden="true"></div><div id="edbox"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor, order.py"></textarea></div></div>
           <div id="sbar"><span id="pos">Ln 1, Col 1</span><span>Spaces: 4</span><span>UTF-8</span><span>Python 3</span></div>
-          <div id="tpan"><div id="thead"><b>Terminal</b><span>bash</span></div><div id="term" aria-live="polite"></div><div id="tline"><span class="ps">guest@lounge-car:~/orders$</span><input id="tin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Terminal"></div></div>
+          <div id="tpan"><div id="thead"><b>Terminal</b><span>bash</span></div><div id="term" aria-live="polite"></div><div id="tline"><span class="ps">guest@lounge-car:~/lounge-car/orders$</span><input id="tin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Terminal"></div></div>
           <div id="foot2" hidden><button id="run">Run</button><button id="back">Lesson</button></div>
         </div>
       </div></div>
@@ -212,7 +226,7 @@ body.read #book{transform:none;opacity:1}
       <div class="caller" id="holo"><div class="hf"><img id="holoimg" src="img/h_courier.webp" alt="Hologram of the caller"><i></i><b></b></div></div>
     </div>
 </div>
-<div id="cue"></div>
+<div id="cue"></div><div id="lamp"></div><div class="steam l"><i></i><i></i><i></i></div><div class="steam r"><i></i><i></i><i></i></div>
 <div id="libcar"><div id="libcam"><button class="dot" id="readdot" style="left:24.5%;top:56%">Open a book</button><button class="dot" id="backdot" style="left:43.5%;top:47%">Lounge car</button></div></div>
 <div id="lib"><div id="book">
   <i class="bc c1"></i><i class="bc c2"></i><i class="bc c3"></i><i class="bc c4"></i>
@@ -255,16 +269,24 @@ function frame(t){
   const c=x+10;let cur=0;for(let i=0;i<pos.length;i++)if(c>=pos[i])cur=i;
   const key=seq[cur][0];
   const label=names[key];
-  if($("where").textContent!==label){$("where").textContent=label;$("where2").textContent=label}
+  if($("where").textContent!==label){$("where").textContent=label;$("where2").textContent=label;if(started)placeLine(key)}
+  if(document.body.classList.contains("stop")!==(state==="stop"))document.body.classList.toggle("stop",state==="stop");
   const ev=key==="rider"||key==="station";
   $("cue").classList.toggle("on",ev&&mode!=="look");
   if(started&&!busy)hint();
   if(gl)render(t);
   requestAnimationFrame(frame)
 }
+let asideT=0,asideTxt="",lastKey=0,lastAside=0;
+addEventListener("keydown",()=>{lastKey=Date.now()},true);
+document.addEventListener("visibilitychange",()=>document.body.classList.toggle("hid",document.hidden));
+function aside(who,txt,ms,force){const n=Date.now();if(!force&&(n-lastAside<45000||n-lastKey<5000||document.hidden||busy))return false;lastAside=n;asideTxt=who+": "+txt;asideT=n+(ms||9000);hint();return true}
+const CREW="Corvane, conductor",PLACE={landscape:["Red Mesa. The rails run straight here for an hour.","Red Mesa. Dust on the glass again. We wipe it at Dry Gulch."],rider:["Riders alongside. They race us most evenings. They never win.","Riders on the left. Wave if you like. They always wave back."],station:["Dry Gulch. A short stop while the tank crew fills the boiler.","Dry Gulch. Steam on the platform. We leave when the bell rings."],forest:["Giantwood forest. We slow down here. The trees were here first.","Giantwood. The shade plays tricks on a screen. Lean in if you need to."],snow:["Frostpine pass. The heaters knock. That is normal.","Frostpine pass. Cold glass, warm tea. Keep your hands moving."]};
+function placeLine(key){const L=PLACE[key.replace("-m","")];if(L)aside(CREW,L[Math.floor(Math.random()*L.length)])}
 function hint(){
+  if(Date.now()<asideT){if($("status").textContent!==asideTxt)$("status").textContent=asideTxt;return}
   const pre=state==="stop"?"Stopped at Dry Gulch.  ":$("cue").classList.contains("on")?"Something is passing outside.  ":"";
-  $("status").textContent=pre+({look:"Esc turns you back",watch:"Esc puts the watch down",work:"Esc leans back",lib:"Esc walks you back to your seat",read:"Esc closes the book"}[mode]||"Enter leans in  \u00b7  H hint  \u00b7  W window  \u00b7  L library car");
+  const txt=pre+({look:"Esc turns you back",watch:"Esc puts the watch down",work:"Esc leans back",lib:"Esc walks you back to your seat",read:"Esc closes the book"}[mode]||"Enter leans in  \u00b7  H hint  \u00b7  W window  \u00b7  L library car");if($("status").textContent!==txt)$("status").textContent=txt;
 }
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
 const TS=2;
@@ -375,9 +397,9 @@ function layout3(){vw=innerWidth;vh=innerHeight;cw=CW();ch=CH();pl=(vw-cw)/2;pt=
 const PTS={bookdot:pw((G3.book[0]+G3.book[2])/2,(G3.book[1]+G3.book[3])/2,.022),libdot:bz(G.door[0],G.door[1],ZE),holo:pw(G3.proj[0],G3.proj[1],.026)};
 function pxAt(pose,P3){const cy=Math.cos(pose.yaw),sy=Math.sin(pose.yaw),cp=Math.cos(pose.pit),sp=Math.sin(pose.pit),r=[cy,0,-sy],u=[sy*sp,cp,cy*sp],f=[-sy*cp,sp,-cy*cp],d=[P3[0]-pose.p[0],P3[1]-pose.p[1],P3[2]-pose.p[2]],vx=r[0]*d[0]+r[1]*d[1]+r[2]*d[2],vy=u[0]*d[0]+u[1]*d[1]+u[2]*d[2],vz=f[0]*d[0]+f[1]*d[1]+f[2]*d[2],z=F*cw*pose.zoom;return[pl+cw/2+z*vx/vz,pt+VPY*ch-z*vy/vz]}
 const BASE={work:{...POSE.work},seat:{...POSE.seat}};
-function fitPoses(){if(!RECT.screen)return;const W3=RECT.screen.w3,box=ps=>{const q=W3.map(c=>pxAt(ps,c)),xs=q.map(a=>a[0]),ys=q.map(a=>a[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+function fitPoses(){if(!RECT.screen)return;const W3=RECT.screen.w3.concat(RECT.screen3?RECT.screen3.w3:[]),box=ps=>{const q=W3.map(c=>pxAt(ps,c)),xs=q.map(a=>a[0]),ys=q.map(a=>a[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
  const w={...BASE.work,p:[...BASE.work.p]};
- for(let i=0;i<8;i++){const b=box(w),h=b[3]-b[1],wd=b[2]-b[0],k=Math.min(.8*vh/h,.92*vw/wd);w.zoom=Math.max(.6,Math.min(2.5,w.zoom*k));const b2=box(w),cyp=(b2[1]+b2[3])/2;w.pit-=Math.atan((cyp-vh*.46)/(F*cw*w.zoom))*.9}
+ for(let i=0;i<8;i++){const b=box(w),h=b[3]-b[1],wd=b[2]-b[0],k=Math.min(.8*vh/h,.92*vw/wd);w.zoom=Math.max(.6,Math.min(2.5,w.zoom*k));const b2=box(w),cyp=(b2[1]+b2[3])/2;w.pit-=Math.atan((cyp-vh*.47)/(F*cw*w.zoom))*.9}
  const ow=POSE.work;POSE.work=w;if(tw.b===ow)tw.b=w;if(tw.a===ow)tw.a=w;
  const s={...BASE.seat,p:[...BASE.seat.p]};
  for(let i=0;i<6;i++){const b=box(s),m=vh*.05;if(b[1]>=m)break;s.pit+=Math.atan((m-b[1])/(F*cw*s.zoom))}
@@ -400,16 +422,13 @@ function render(t){
  const n=.05,f=300,cxn=2*(pl+cw/2)/vw-1,cyn=1-2*(pt+VPY*ch)/vh,proj=new Float32Array([2*fz/vw,0,0,0,0,2*fz/vh,0,0,-cxn,-cyn,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]),M=mul(proj,view);
  const target=document.body.classList.contains("boot")?.5:1;dim+=(target-dim)*.04;
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.05,.035,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- // landscape
  gl.useProgram(pTile.p);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,tileB);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);const ap=gl.getAttribLocation(pTile.p,"pos"),au=gl.getAttribLocation(pTile.p,"uv");gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(au);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(au,2,gl.FLOAT,false,20,12);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(pTile.u.tx,0);
  for(const side of [0,1]){const xs=side?xr:x,sg=side?1:-1;for(let i=0;i<seq.length;i++){const z0=xs+ZC-pos[i],z1=z0-WT;if(z1>18||z0<-60)continue;let nm=seq[i][0];if(side)nm=nm==="station"?"landscape":nm==="rider"?"landscape-m":nm;const tx=TT[nm]||(TT[nm]=tex("img/"+nm+".jpg"));if(!tx.ok)continue;gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1f(pTile.u.bl,seq[i][1]);
    for(const [ya,yb,va,vb,br] of [[.58*THt,-.42*THt,0,1,1],[-.42*THt,-.42*THt-.9*THt,.972,.972,.92],[.58*THt+4,.58*THt,0,0,1]]){const T=new Float32Array([0,0,z1-z0,0, 0,yb-ya,0,0, 0,0,1,0, sg*XL,ya,z0,1]);gl.uniform2f(pTile.u.vv,va,vb);gl.uniformMatrix4fv(pTile.u.M,false,mul(M,T));gl.uniform1f(pTile.u.br,br);
     gl.vertexAttribPointer(au,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.TRIANGLES,0,6)}}}
  gl.disableVertexAttribArray(au);
- // shell
  gl.depthMask(true);gl.useProgram(pPano.p);gl.uniformMatrix4fv(pPano.u.M,false,M);gl.uniform1f(pPano.u.lum,dim*.5+.5);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.room);gl.uniform1i(pPano.u.room,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,TX.ext);gl.uniform1i(pPano.u.ext,1);
  const a0=gl.getAttribLocation(pPano.p,"pos");gl.enableVertexAttribArray(a0);for(const [b,md] of shell){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(a0,3,gl.FLOAT,false,12,0);gl.uniform1f(pPano.u.mode,md);gl.drawArrays(gl.TRIANGLES,0,b.n/3)}
- // keyboard shadow + keyboard
  gl.useProgram(pLit.p);gl.uniformMatrix4fv(pLit.u.M,false,M);gl.uniform1f(pLit.u.lum,dim*.5+.5);const lp=gl.getAttribLocation(pLit.p,"pos"),lc=gl.getAttribLocation(pLit.p,"col"),ln=gl.getAttribLocation(pLit.p,"nrm");gl.enableVertexAttribArray(lp);gl.enableVertexAttribArray(lc);gl.enableVertexAttribArray(ln);
  const bind=b=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(lc,4,gl.FLOAT,false,40,12);gl.vertexAttribPointer(ln,3,gl.FLOAT,false,40,28)};
  gl.uniform3f(pLit.u.off,0,0,0);gl.uniform1f(pLit.u.glow,0);
@@ -419,13 +438,11 @@ function render(t){
  bind(DS.l);gl.drawArrays(gl.TRIANGLES,0,6+18);gl.depthMask(false);bind(DS.s);gl.drawArrays(gl.TRIANGLES,0,DS.sn);gl.depthMask(true);bind(DS.l);gl.drawArrays(gl.TRIANGLES,24,DS.ln-24);
  {const tu=gl.getAttribLocation(pTex.p,"uv");gl.disableVertexAttribArray(lc);gl.disableVertexAttribArray(ln);gl.useProgram(pTex.p);gl.enableVertexAttribArray(tu);drawTex(DS.leather,TX.leather,0,1.1);drawTex(DS.pages,TX.pages,0,1.0);drawTex(DS.book,TX.book,0,1.0);drawTex(DS.proj,TX.proj,0,1.05);gl.disableVertexAttribArray(tu);gl.useProgram(pLit.p);gl.enableVertexAttribArray(lc);gl.enableVertexAttribArray(ln)}
  gl.disableVertexAttribArray(lc);gl.disableVertexAttribArray(ln);
- // cards
  gl.useProgram(pCard.p);gl.uniformMatrix4fv(pCard.u.M,false,M);gl.uniform1f(pCard.u.lum,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.obj);gl.uniform1i(pCard.u.obj,0);const ca=gl.getAttribLocation(pCard.p,"pos");gl.enableVertexAttribArray(ca);
  for(const c of cards){gl.bindBuffer(gl.ARRAY_BUFFER,c.b);gl.vertexAttribPointer(ca,3,gl.FLOAT,false,12,0);gl.uniform4f(pCard.u.rc,c.r[0],c.r[1],c.r[2],c.r[3]);gl.drawArrays(gl.TRIANGLES,0,6)}
  drawHolo(M,t);
  {const now=t,pv=[];for(const c in KP){const age=(now-KP[c])/1000;if(age>.3){delete KP[c];continue}const d=age<.05?age/.05:Math.max(0,1-(age-.05)/.25),q=G.k[c].map(p=>by(p[0]/1344,p[1]/768,-DK+.0225));for(const i of [0,1,2,0,2,3])pv.push(...q[i],.0,.02,.012,.55*d,0,1,0)}
   if(pv.length){gl.useProgram(pLit.p);gl.uniformMatrix4fv(pLit.u.M,false,M);gl.uniform1f(pLit.u.lum,1);gl.uniform3f(pLit.u.off,0,0,0);gl.uniform1f(pLit.u.glow,0);const lp=gl.getAttribLocation(pLit.p,"pos"),lc=gl.getAttribLocation(pLit.p,"col"),ln=gl.getAttribLocation(pLit.p,"nrm");gl.enableVertexAttribArray(lp);gl.enableVertexAttribArray(lc);gl.enableVertexAttribArray(ln);gl.bindBuffer(gl.ARRAY_BUFFER,holoB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pv),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(lc,4,gl.FLOAT,false,40,12);gl.vertexAttribPointer(ln,3,gl.FLOAT,false,40,28);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.drawArrays(gl.TRIANGLES,0,pv.length/10);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disableVertexAttribArray(lc);gl.disableVertexAttribArray(ln)}}
- // DOM overlays
  const ck=[cur.p[0],cur.p[1],cur.p[2],cur.yaw,cur.pit,cur.roll,cur.zoom,cw,vh].map(v=>v.toFixed(5)).join();if(ck===domKey)return;domKey=ck;
  for(const id in RECT){const r=RECT[id],pts=r.w3.map(toPx),e=$(id).style;if(pts.some(p=>!p)){e.visibility="hidden";continue}e.visibility="";e.transform=quadMatrix(r.w,r.h,pts)}
  for(const id in PTS){const p=toPx(PTS[id]),e=$(id).style;if(!p){e.visibility="hidden";continue}e.visibility="";const k=fz/(F*cw)*(-PTS[id][2])/p[2];e.left="0";e.top="0";e.transform="translate("+p[0]+"px,"+p[1]+"px) scale("+k+")"}
@@ -434,7 +451,7 @@ function render(t){
 function setCam(){layout3()}
 function setMode(m){
   if(!started)return;
-  const was=mode;mode=m;if(m==="read"&&was!=="read")readFrom=was;["work","lib","read"].forEach(c=>document.body.classList.toggle(c,m===c));document.body.classList.toggle("incar",m==="lib"||(m==="read"&&readFrom==="lib"));
+  const was=mode;mode=m;if(m==="read"&&was!=="read")readFrom=was;["work","lib","read","seat"].forEach(c=>document.body.classList.toggle(c,m===c));document.body.classList.toggle("incar",m==="lib"||(m==="read"&&readFrom==="lib"));
   const d={look:1700,work:1100,lib:1900,seat:was==="look"||was==="lib"?1700:1100,read:900}[m]||1100;goPose(m==="read"?(readFrom==="lib"?"lib":"seat"):m,d,(m==="look"||was==="look")?1:0);
   if(m==="work"){if($("vCode").classList.contains("on"))setTimeout(()=>$("code").focus({preventScroll:true}),500)}else $("code").blur();
   $("look").textContent=m==="look"?"Back to the desk":"Window";
@@ -467,11 +484,12 @@ function edSync(){const c=$("code"),v=c.value;$("hl").innerHTML=hlPy(v);$("hl").
  $("gut").innerHTML=Array.from({length:n},(_,i)=>i+1===ln?"<b>"+(i+1)+"</b>":i+1).join("\n");$("gut").scrollTop=c.scrollTop;
  $("edbox").style.setProperty("--ln",ln-1-c.scrollTop/(parseFloat(getComputedStyle(c).lineHeight)||1));$("pos").textContent="Ln "+ln+", Col "+col;$("dirty").classList.toggle("on",v!==saved)}
 function tPrint(html){const t=$("term");t.innerHTML+=html;t.scrollTop=t.scrollHeight;const lines=t.innerHTML.split("\n");if(lines.length>60)t.innerHTML=lines.slice(-60).join("\n")}
-function tCmd(cmd){const c=cmd.trim();tPrint('<span class="ps">guest@lounge-car:~/orders$</span> '+esc(cmd)+"\n");if(!c)return;tHist.push(c);tIdx=tHist.length;
+function tCmd(cmd){const c=cmd.trim();tPrint('<span class="ps">guest@lounge-car:~/lounge-car/orders$</span> '+esc(cmd)+"\n");if(!c)return;tHist.push(c);tIdx=tHist.length;
  const p=c.split(/\s+/);
  if((p[0]==="python"||p[0]==="python3")&&p[1]==="order.py"){run();return}
- if(p[0]==="python"||p[0]==="python3"){tPrint(p[1]?"python: can't open file '"+esc(p[1])+"': [Errno 2] No such file or directory\n":"The interactive shell is not installed in this car. Run a file instead: python order.py\n");return}
+ if(p[0]==="python"||p[0]==="python3"){tPrint(p[1]?esc(p[0])+": can't open file '"+esc(p[1].startsWith("/")?p[1]:"/home/guest/lounge-car/orders/"+p[1])+"': [Errno 2] No such file or directory\n":"The interactive shell is not installed in this car. Run a file instead: python order.py\n");return}
  if(c==="clear"){$("term").innerHTML="";return}
+ if(p[0]==="cd"){if(p[1]&&!["~/lounge-car/orders","/home/guest/lounge-car/orders","."].includes(p[1]))tPrint("This terminal stays in ~/lounge-car/orders, next to order.py.\n");return}
  if(c==="ls"){tPrint("order.py\n");return}
  if(c==="pwd"){tPrint("/home/guest/lounge-car/orders\n");return}
  if(c==="cat order.py"){tPrint(esc(saved)+(saved.endsWith("\n")||!saved?"":"\n"));return}
@@ -530,10 +548,12 @@ function drawVitals(){
   document.querySelectorAll("#vit button").forEach(b=>{
     const k=b.dataset.k,sp=b.querySelector("span");
     if(k==="sets"){sp.textContent=vit.sets+(vit.sets===1?" set":" sets");return}
-    b.classList.toggle("due",(Date.now()-vit[k])/6e4>=DUE[k]);sp.textContent=mins(vit[k]);
+    const due=(Date.now()-vit[k])/6e4>=DUE[k];b.classList.toggle("due",due);sp.textContent=mins(vit[k]);
+    if(due&&started&&Date.now()-(vitSaid[k]||0)>9e5&&aside(CREW,VIT_LINE[k]))vitSaid[k]=Date.now();
   });
 }
 document.querySelectorAll("#vit button").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k==="sets")vit.sets++;else vit[k]=Date.now();try{localStorage.setItem("pyle-vitals",JSON.stringify(vit))}catch(_){}drawVitals()});
+const vitSaid={},VIT_LINE={water:"Your glass has been empty a while. The galley tap runs cold.",posture:"Shoulders down, back to the seat. Long rides are hard on a neck.",move:"Stand and stretch at the next stop. The aisle is clear."};
 drawVitals();setInterval(drawVitals,20000);
 const shelf=[
  {book:"Glossary",items:[
@@ -543,7 +563,7 @@ const shelf=[
   {t:"string",k:"type",d:"Text, written between quotes. Plus joins two strings; it cannot join a string and a number.",ex:"name = \"Brasswick\"\nprint(\"Hello \" + name)",out:"Hello Brasswick",slip:["Joining text and a number.","print(\"Total: \" + 12)","TypeError: can only concatenate str (not \"int\") to str"],tip:"An f-string mixes both: f\"Total: {12}\"."},
   {t:"print()",k:"function",d:"Shows a value in the terminal. It does not store or change anything. Once printed, the value is gone from view, unless a name holds it.",ex:"tip = 2\nprint(tip)\nprint(tip * 3)",out:"2\n6"},
   {t:"expression",k:"noun",d:"Anything Python can work out to a single value: a number, a name, or a calculation built from them.",ex:"price = 4\ndrinks = 3\nprint(price * drinks + 2)",out:"14"},
-  {t:"traceback",k:"noun",d:"Python's report when a line fails. It lists where it went wrong, top to bottom. The last line names the error and says why.",ex:"Traceback (most recent call last):\n  File \"order.py\", line 3\n    print(totl)\nNameError: name 'totl' is not defined",tip:"Read the last line first, then the line number above it."}]},
+  {t:"traceback",k:"noun",d:"Python's report when a line fails. It lists where it went wrong, top to bottom. The last line names the error and says why.",ex:"Traceback (most recent call last):\n  File \"/home/guest/lounge-car/orders/order.py\", line 3, in <module>\n    print(totl)\nNameError: name 'totl' is not defined",tip:"Read the last line first, then the line number above it."}]},
  {book:"Reference",items:[
   {t:"Arithmetic",k:"operators",d:"Python follows the usual order: brackets first, then times and divide, then plus and minus.",ex:"print(2 + 3 * 4)\nprint((2 + 3) * 4)",out:"14\n20",tip:"When in doubt, add brackets. They cost nothing and make intent clear."},
   {t:"Naming rules",k:"conventions",d:"Lower case, words joined by underscores, no spaces, never starting with a digit. Python treats Total and total as two different names.",ex:"total_bill = 14\ntip_amount = 2",slip:["Starting a name with a digit.","3drinks = 3","SyntaxError: invalid decimal literal"]},
@@ -575,14 +595,14 @@ const tasks=[
   html:"<p>A <b>variable</b> is a name that holds a value. A single equals sign stores the value under the name.</p><pre>bottles = 2\nprice = 5\nprint(bottles * price)</pre><p>Python reads from the top down. Line 1 stores 2 under <b>bottles</b>. Line 2 stores 5 under <b>price</b>. Line 3 multiplies the two and <b>print()</b> shows the result.</p><p>You work the way you would on any machine. Write in <b>order.py</b> and save with <b>Ctrl S</b>. Then run the saved file in the terminal with <b>python order.py</b>.</p>",
   ask:"What will line 3 print?",ans:"10",why:"2 times 5 is 10. print() shows the result, not the calculation you typed.",
   hints:["You need two names: one for the price of a drink and one for how many drinks there were.","Each name gets one line with a single equals sign, like the bottles example. The number goes on the right.","The last line is print() with the two names multiplied inside the brackets, using the star sign."],
-  expect:"12",need:2,reward:10,done:"Total received. Thank you."},
+  expect:"12",need:2,reward:10,miss:{"7":"That adds the count to the price. Three drinks at 4 coins each means times, not plus.","3":"That is only the number of drinks. The bill needs the price too.","4":"That is the price of one drink. Table 3 had three."},done:"Total received. Thank you."},
  {by:"npc",who:"Brasswick, bartender",say:"Evening. The guest at table 3 left a tip of 2 coins. I need the new total for my ledger.",
   brief:"The guest left a tip of 2 coins. Keep your two names and add one for the tip. Store the full amount under a new name. Then print that name.",
   title:"Build on what you have",
   html:"<p>Good code grows in small steps. You keep the names you have and add what is new.</p><pre>apples = 3\ncost = 2\nbag = 1\ntotal = apples * cost + bag\nprint(total)</pre><p>Line 4 does a sum and stores the answer under a new name. Python multiplies before it adds, as in school.</p>",
   ask:"What will line 5 print?",ans:"7",why:"3 times 2 is 6, then plus 1 makes 7. The answer was stored in total, and print(total) shows it.",
   hints:["Leave your first two lines as they are and add a third name that holds the tip.","Make a fourth name, for example total, and give it the sum: price times drinks, plus the tip.","The last line prints the fourth name. Nothing else goes inside the brackets."],
-  expect:"14",need:3,reward:15,done:"Fourteen it is. Much obliged."}
+  expect:"14",need:3,reward:15,miss:{"12":"That is the bill without the tip. My ledger would be 2 coins short tonight.","18":"The tip got multiplied by the drinks. Multiply first, then add the tip.","20":"The tip got multiplied by the price. Multiply first, then add the tip.","24":"That doubles the bill. A tip is added, not multiplied.","9":"That adds everything up. The drinks still need to be multiplied by the price."},done:"Fourteen it is. Much obliged."}
 ];
 let hintN=0;
 function showHint(){
@@ -599,7 +619,7 @@ function showTask(){
   $("vLesson").innerHTML="<h2>"+t.title+"</h2>"+t.html+'<div class="pred"><label for="pred">'+t.ask+'</label><input id="pred" autocomplete="off" aria-label="Your prediction"><span id="predOut"></span></div><button class="go" id="go">Start writing<small>Enter</small></button>';
   $("go").onclick=e=>{e.stopPropagation();if(mode!=="work")setMode("work");showView("code")};
   $("pred").onclick=e=>e.stopPropagation();
-  $("pred").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();const ok=e.target.value.trim()===t.ans;$("predOut").className=ok?"":"no";$("predOut").textContent=(ok?"Right. ":"Not quite. ")+t.why;e.target.blur()}};
+  $("pred").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();const ok=e.target.value.trim()===t.ans;$("predOut").className=ok?"":"no";$("predOut").textContent=(ok?"Right. ":"Not quite. ")+t.why;e.target.blur();aside("Brasswick, from the bar",ok?"Good guess. Reading code before you run it is half the job.":"Not that one. Run it and compare. That is how you learn to read code.",8000,true)}};
   $("brief").textContent=t.brief;
   document.querySelectorAll("#checks li").forEach(li=>li.className="");
   showView("lesson");if(mode==="work")setMode("seat");
@@ -607,77 +627,191 @@ function showTask(){
   say(t.who,t.say);
 }
 const PY_KW=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
-const REAL_BUILTIN=new Set("print input max min sum type bool list dict set tuple range sorted reversed enumerate zip map filter any all isinstance ord chr hex bin pow divmod format repr open help id hash".split(" "));
+const REAL_BUILTIN=new Set("input max min sum type list dict set tuple range sorted reversed enumerate zip map filter any all isinstance ord chr hex bin oct pow divmod format repr open help id hash".split(" "));
+const PY_NAMES="abs all any ascii bin breakpoint callable chr compile delattr dir divmod eval exec format getattr globals hasattr hash hex id input isinstance issubclass iter aiter len locals max min next anext oct ord pow print repr round setattr sorted sum vars None Ellipsis NotImplemented False True bool memoryview bytearray bytes classmethod complex dict enumerate filter float frozenset property int list map object range reversed set slice staticmethod str super tuple type zip BaseException Exception ArithmeticError AssertionError AttributeError EOFError ImportError LookupError NameError OSError RuntimeError StopIteration SyntaxError TypeError ValueError Warning OverflowError ZeroDivisionError IndentationError IndexError KeyError open quit exit copyright credits license help".split(" ");
+const PY_MODS=new Set("math random os sys time datetime json re string statistics decimal fractions csv pathlib collections itertools functools subprocess socket shutil glob calendar".split(" "));
 function pyErr(kind,msg,line){const e=new Error(msg);e.kind=kind;e.line=line;return e}
-function splitArgs(s){const out=[];let d=0,q=null,cur="";for(const ch of s){if(q){cur+=ch;if(ch===q)q=null;continue}if(ch==='"'||ch==="'"){q=ch;cur+=ch;continue}if(ch==="(")d++;if(ch===")")d--;if(ch===","&&d===0){out.push(cur);cur="";continue}cur+=ch}if(cur.trim()!==""||out.length)out.push(cur);return out}
-const pyT=x=>x.t==="str"?"str":x.t==="float"?"float":"int",pyNum=x=>x.t!=="str";
-function pyStr(x){if(x.t==="str")return x.v;if(x.t==="float"){if(!isFinite(x.v))return x.v>0?"inf":x.v<0?"-inf":"nan";return Number.isInteger(x.v)&&Math.abs(x.v)<1e16?x.v.toFixed(1):String(x.v)}return String(x.v)}
-function pyRepr(x){return x.t==="str"?(x.v.includes("'")&&!x.v.includes('"')?'"'+x.v+'"':"'"+x.v.replace(/'/g,"\\'")+"'"):pyStr(x)}
+const pyT=x=>x.t==="none"?"NoneType":x.t,pyNum=x=>x.t==="int"||x.t==="float"||x.t==="bool",pyTrue=x=>x.t==="str"?x.v!=="":x.t==="none"?false:x.v!==0;
+function fRepr(v){if(!isFinite(v))return v>0?"inf":v<0?"-inf":"nan";if(v===0)return Object.is(v,-0)?"-0.0":"0.0";
+ const [m,ex]=v.toExponential().split("e"),E=+ex,d=m.replace("-","").replace(".",""),sg=v<0?"-":"";
+ if(E>=-4&&E<16)return sg+(E<0?"0."+"0".repeat(-E-1)+d:d.length>E+1?d.slice(0,E+1)+"."+d.slice(E+1):d.padEnd(E+1,"0")+".0");
+ return sg+d[0]+(d.length>1?"."+d.slice(1):"")+"e"+(E<0?"-":"+")+String(Math.abs(E)).padStart(2,"0")}
+function pyStr(x){return x.t==="str"?x.v:x.t==="float"?fRepr(x.v):x.t==="bool"?(x.v?"True":"False"):x.t==="none"?"None":String(x.v)}
+function pyRepr(x){if(x.t!=="str")return pyStr(x);const q=x.v.includes("'")&&!x.v.includes('"')?'"':"'";return q+x.v.replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/\t/g,"\\t").split(q).join(q==="'"?"\\'":q)+q}
+function pyFixed(v,p){const s=v.toFixed(p);if(!isFinite(v)||Math.abs(v)>=1e21||p>60)return s;const x=Math.abs(v).toFixed(p+30),d=x.indexOf(".")+p+1;if(!/^50*$/.test(x.slice(d)))return s;const b=x.slice(0,d).replace(/\.$/,""),last=+b.replace(".","").slice(-1);return(v<0?"-":"")+(last%2===0?b:Math.abs(v).toFixed(p).replace(/^-/,""))}
 function stripComment(raw){let q=null;for(let i=0;i<raw.length;i++){const c=raw[i];if(q){if(c==="\\")i++;else if(c===q)q=null}else if(c==='"'||c==="'")q=c;else if(c==="#")return raw.slice(0,i)}return raw}
-function ev(expr,scope,line){
-  const T=[],syn=()=>pyErr("SyntaxError","invalid syntax",line),typ=m=>pyErr("TypeError",m,line);let s=expr,m;
-  while((s=s.replace(/^\s+/,""))){
-    if((m=s.match(/^([fF]?)("((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/)))T.push({k:m[1]?"f":"s",v:(m[3]!==undefined?m[3]:m[4]).replace(/\\(.)/g,(w,c)=>({n:"\n",t:"\t","\\":"\\","'":"'",'"':'"'})[c]??w)});
-    else if((m=s.match(/^(\d+\.\d*|\.\d+|\d+)/))){if(/^0+[1-9]\d*$/.test(m[0]))throw pyErr("SyntaxError","leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",line);T.push({k:"n",v:m[0]})}
-    else if((m=s.match(/^[A-Za-z_]\w*/)))T.push({k:"id",v:m[0]});
-    else if((m=s.match(/^(\*\*|\/\/|[+\-*\/%(),])/)))T.push({k:"op",v:m[0]});
-    else throw syn();
-    s=s.slice(m[0].length)}
-  let i=0;const peek=()=>T[i],take=v=>{if(T[i]&&T[i].k==="op"&&T[i].v===v){i++;return true}return false};
-  const num=(v,f)=>({t:f?"float":"int",v});
-  function bin(op,a,b){
-    if(op==="+"){if(a.t==="str"&&b.t==="str")return{t:"str",v:a.v+b.v};if(a.t==="str")throw typ('can only concatenate str (not "'+pyT(b)+'") to str');if(b.t==="str")throw typ("unsupported operand type(s) for +: '"+pyT(a)+"' and 'str'");return num(a.v+b.v,a.t==="float"||b.t==="float")}
-    if(op==="*"&&(a.t==="str"||b.t==="str")){const st=a.t==="str"?a:b,n=a.t==="str"?b:a;if(n.t!=="int")throw typ("can't multiply sequence by non-int of type '"+pyT(n)+"'");return{t:"str",v:n.v>0?st.v.repeat(n.v):""}}
-    if(!pyNum(a)||!pyNum(b))throw typ("unsupported operand type(s) for "+op+": '"+pyT(a)+"' and '"+pyT(b)+"'");
-    const f=a.t==="float"||b.t==="float";
-    if(op==="-")return num(a.v-b.v,f);if(op==="*")return num(a.v*b.v,f);
-    if(op==="**")return num(Math.pow(a.v,b.v),f||b.v<0);
-    if(b.v===0)throw pyErr("ZeroDivisionError",op==="/"?(f?"float division by zero":"division by zero"):op==="//"?(f?"float floor division by zero":"integer division or modulo by zero"):(f?"float modulo":"integer modulo by zero"),line);
-    if(op==="/")return num(a.v/b.v,true);if(op==="//")return num(Math.floor(a.v/b.v),f);
-    return num(a.v-b.v*Math.floor(a.v/b.v),f)}
-  const BUILT={
-    str:x=>({t:"str",v:pyStr(x)}),
-    int:x=>{if(x.t==="str"){if(!/^\s*[+-]?\d+\s*$/.test(x.v))throw pyErr("ValueError","invalid literal for int() with base 10: "+pyRepr(x),line);return num(parseInt(x.v,10))}return num(Math.trunc(x.v))},
-    float:x=>{if(x.t==="str"){if(!/^\s*[+-]?(\d+\.?\d*|\.\d+)\s*$/.test(x.v))throw pyErr("ValueError","could not convert string to float: "+pyRepr(x),line);return num(parseFloat(x.v),true)}return num(x.v,true)},
-    len:x=>{if(x.t!=="str")throw typ("object of type '"+pyT(x)+"' has no len()");return num([...x.v].length)},
-    abs:x=>{if(x.t==="str")throw typ("bad operand type for abs(): 'str'");return num(Math.abs(x.v),x.t==="float")},
-    round:(x,n)=>{if(x.t==="str")throw typ("type str doesn't define __round__ method");if(n===undefined){const r=Math.round(x.v);return num(Math.abs(x.v%1)===0.5?2*Math.round(x.v/2):r)}return num(x.t==="float"?Number(x.v.toFixed(Math.max(0,Math.min(n.v,20)))):x.v,x.t==="float")}};
-  function atom(){
-    const t=T[i++];if(!t)throw syn();
-    if(t.k==="n")return num(Number(t.v),t.v.includes("."));
-    if(t.k==="s")return{t:"str",v:t.v};
-    if(t.k==="f"){const left=t.v.replace(/\{\{|\}\}|\{[^{}]*\}/g,"");if(left.includes("}"))throw pyErr("SyntaxError","f-string: single '}' is not allowed",line);if(left.includes("{"))throw pyErr("SyntaxError","f-string: expecting '}'",line)}
-    if(t.k==="f")return{t:"str",v:t.v.replace(/\{\{|\}\}|\{([^{}]*)\}/g,(w,e)=>w==="{{"?"{":w==="}}"?"}":pyStr(ev(e,scope,line)))};
-    if(t.k==="op"&&t.v==="("){const v=expr0();if(!take(")"))throw syn();return v}
-    if(t.k==="id"){
-      if(take("(")){const args=[];if(!take(")")){do args.push(expr0());while(take(","));if(!take(")"))throw syn()}
-        if(t.v in scope)throw typ("'"+pyT(scope[t.v])+"' object is not callable");
-        if(!BUILT[t.v])throw REAL_BUILTIN.has(t.v)?pyErr("LabLimit",t.v+"()",line):pyErr("NameError","name '"+t.v+"' is not defined",line);
-        if(!args.length||args.length>(t.v==="round"?2:1))throw typ(t.v+"() takes "+(t.v==="round"?"1 or 2 arguments":"exactly one argument")+" ("+args.length+" given)");
-        return BUILT[t.v](...args)}
-      if(!(t.v in scope))throw REAL_BUILTIN.has(t.v)||PY_KW.has(t.v)?pyErr("LabLimit",t.v,line):pyErr("NameError","name '"+t.v+"' is not defined",line);return scope[t.v]}
-    throw syn()}
-  function power(){const a=atom();if(take("**"))return bin("**",a,unary());return a}
-  function unary(){if(take("-")){const a=unary();if(!pyNum(a))throw typ("bad operand type for unary -: 'str'");return num(-a.v,a.t==="float")}if(take("+")){const a=unary();if(!pyNum(a))throw typ("bad operand type for unary +: 'str'");return a}return power()}
-  function term(){let a=unary();for(;;){const o=peek();if(o&&o.k==="op"&&["*","/","//","%"].includes(o.v)){i++;a=bin(o.v,a,unary())}else return a}}
-  function expr0(){let a=term();for(;;){const o=peek();if(o&&o.k==="op"&&(o.v==="+"||o.v==="-")){i++;a=bin(o.v,a,term())}else return a}}
-  if(!T.length)throw syn();
-  const v=expr0();if(i<T.length)throw syn();return v;
-}
+function pySuggest(name,scope){const lev=(a,b)=>{const n=a.length,m=b.length,row=[];for(let j=0;j<=n;j++)row[j]=j*2;for(let i=1;i<=m;i++){let prev=row[0];row[0]=i*2;for(let j=1;j<=n;j++){const t=row[j],c=a[j-1]===b[i-1]?0:a[j-1].toLowerCase()===b[i-1].toLowerCase()?1:2;row[j]=Math.min(row[j]+2,row[j-1]+2,prev+c);prev=t}}return row[n]};
+ let best=null,bd=name.length;for(const p of [...Object.keys(scope),...PY_NAMES]){if(p===name)continue;const mx=Math.min(Math.floor((p.length+name.length+3)*2/6),bd-1),d=lev(name,p);if(d>mx)continue;if(!best||d<bd){best=p;bd=d}}
+ let msg="name '"+name+"' is not defined";if(best)msg+=". Did you mean: '"+best+"'?";if(PY_MODS.has(name))msg+=(best?" Or did":". Did")+" you forget to import '"+name+"'?";return msg}
+function pyLex(s,line){
+ const T=[],syn=m=>pyErr("SyntaxError",m||"invalid syntax",line);let m,depth=0;
+ while((s=s.replace(/^[ \t]+/,""))){
+  if((m=s.match(/^(rf|fr|rb|br|[rfbu])?("((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/i))){const p=(m[1]||"").toLowerCase();
+   if(p.includes("b"))throw pyErr("LabLimit","bytes (b\"...\")",line);let v=m[3]!==undefined?m[3]:m[4];
+   if(!p.includes("r"))v=v.replace(/\\(.)/g,(w,c)=>({n:"\n",t:"\t",r:"\r","0":"\0","\\":"\\","'":"'",'"':'"'})[c]??w);
+   T.push({k:p.includes("f")?"f":"s",v})}
+  else if(/^(rf|fr|rb|br|[rfbu])?["']/i.test(s))throw syn("unterminated string literal (detected at line "+line+")");
+  else if((m=s.match(/^0[xX][0-9a-fA-F_]+|^0[oO][0-7_]+|^0[bB][01_]+/)))T.push({k:"n",v:String(parseInt(m[0].slice(2).replace(/_/g,""),{x:16,o:8,b:2}[m[0][1].toLowerCase()]))});
+  else if((m=s.match(/^(\d[\d_]*(\.[\d_]*)?([eE][+-]?\d+)?|\.\d[\d_]*([eE][+-]?\d+)?)/))){
+   if(/^[A-Za-z_]/.test(s.slice(m[0].length)))throw syn("invalid decimal literal");
+   if(/^0+[1-9][\d_]*$/.test(m[0]))throw syn("leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers");
+   T.push({k:"n",v:m[0].replace(/_/g,"")})}
+  else if((m=s.match(/^[A-Za-z_]\w*/)))T.push({k:"id",v:m[0]});
+  else if((m=s.match(/^(\*\*|\/\/|==|!=|<=|>=|[+\-*\/%(),<>=.\[\]{}:])/))){if(m[0]==="(")depth++;if(m[0]===")"){if(!depth)throw syn("unmatched ')'");depth--}T.push({k:"op",v:m[0]})}
+  else throw syn();
+  s=s.slice(m[0].length)}
+ if(depth)throw syn("'(' was never closed");
+ return T}
+function pyParse(T,line){
+ let i=0;const syn=m=>pyErr("SyntaxError",m||"invalid syntax",line),lim=w=>pyErr("LabLimit",w,line);
+ const isOp=v=>T[i]&&T[i].k==="op"&&T[i].v===v,isKw=v=>T[i]&&T[i].k==="id"&&T[i].v===v,take=v=>isOp(v)?(i++,true):false;
+ function fstr(raw){const parts=[];let lit="",j=0;
+  while(j<raw.length){const c=raw[j];
+   if(c==="{"&&raw[j+1]==="{"){lit+="{";j+=2;continue}
+   if(c==="}"&&raw[j+1]==="}"){lit+="}";j+=2;continue}
+   if(c==="}")throw syn("f-string: single '}' is not allowed");
+   if(c==="{"){let k=j+1,d=0,q=null;for(;k<raw.length;k++){const ch=raw[k];if(q){if(ch===q)q=null;continue}if(ch==="'"||ch==='"')q=ch;else if(ch==="("||ch==="["||ch==="{")d++;else if(ch===")"||ch==="]"||ch==="}"){if(!d)break;d--}}
+    if(k>=raw.length)throw syn("f-string: expecting '}'");
+    let body=raw.slice(j+1,k),spec="",conv="",dbg="";const ci=(()=>{let d2=0,q2=null;for(let x=0;x<body.length;x++){const ch=body[x];if(q2){if(ch===q2)q2=null;continue}if(ch==="'"||ch==='"')q2=ch;else if(ch==="(")d2++;else if(ch===")")d2--;else if(ch===":"&&!d2)return x}return -1})();
+    if(ci>=0){spec=body.slice(ci+1);body=body.slice(0,ci)}
+    const cm=body.match(/!([rsa])\s*$/);if(cm){conv=cm[1];body=body.slice(0,cm.index)}
+    const dm=body.match(/^([\s\S]*[^=!<>])=(\s*)$/);if(dm){dbg=body;body=dm[1];if(!conv&&!spec)conv="r"}
+    if(!body.trim())throw syn("f-string: valid expression required before '}'");
+    const tt=pyLex(body,line),node=pyParse(tt,line);parts.push(lit,{node,spec,conv,dbg});lit="";j=k+1;continue}
+   lit+=c;j++}
+  parts.push(lit);return{k:"f",parts}}
+ function atom(){
+  const t=T[i++];if(!t)throw syn();
+  if(t.k==="n")return{k:"lit",v:/[.eE]/.test(t.v)?{t:"float",v:Number(t.v)}:{t:"int",v:Number(t.v)}};
+  if(t.k==="s"||t.k==="f"){const seq=[t];while(T[i]&&(T[i].k==="s"||T[i].k==="f"))seq.push(T[i++]);const nodes=seq.map(x=>x.k==="s"?{k:"lit",v:{t:"str",v:x.v}}:fstr(x.v));return nodes.length===1?nodes[0]:{k:"cat",nodes}}
+  if(t.k==="op"&&t.v==="("){if(take(")"))throw lim("a tuple ( )");const v=expr();if(isOp(","))throw lim("a tuple ( , )");if(!take(")"))throw syn();return v}
+  if(t.k==="op"&&t.v==="[")throw lim("a list [ ]");
+  if(t.k==="op"&&t.v==="{")throw lim("a dict or set { }");
+  if(t.k==="id"){
+   if(t.v==="True"||t.v==="False")return{k:"lit",v:{t:"bool",v:t.v==="True"?1:0}};
+   if(t.v==="None")return{k:"lit",v:{t:"none",v:null}};
+   if(PY_KW.has(t.v))throw t.v==="lambda"||t.v==="await"||t.v==="yield"?lim(t.v):syn();
+   if(take("(")){const args=[],kws={};let any=false;
+    while(!isOp(")")){if(T[i]&&T[i].k==="id"&&T[i+1]&&T[i+1].k==="op"&&T[i+1].v==="="){const n=T[i].v;i+=2;if(n in kws)throw syn("keyword argument repeated: "+n);kws[n]=expr();any=true}
+     else{if(any)throw syn("positional argument follows keyword argument");args.push(expr())}
+     if(!take(","))break}
+    if(!take(")"))throw syn();return{k:"call",n:t.v,args,kws}}
+   return{k:"name",n:t.v}}
+  throw syn()}
+ function post(){const a=atom();if(isOp("."))throw lim("the dot (methods and attributes)");if(isOp("["))throw lim("indexing with [ ]");return a}
+ function power(){const a=post();if(take("**"))return{k:"bin",op:"**",a,b:unary()};return a}
+ function unary(){if(take("-"))return{k:"un",op:"-",a:unary()};if(take("+"))return{k:"un",op:"+",a:unary()};return power()}
+ function term(){let a=unary();while(T[i]&&T[i].k==="op"&&["*","/","//","%"].includes(T[i].v)){const op=T[i++].v;a={k:"bin",op,a,b:unary()}}return a}
+ function sum(){let a=term();while(isOp("+")||isOp("-")){const op=T[i++].v;a={k:"bin",op,a,b:term()}}return a}
+ function cmp(){const first=sum(),rest=[];for(;;){const t=T[i];if(t&&t.k==="op"&&["==","!=","<",">","<=",">="].includes(t.v)){i++;rest.push([t.v,sum()])}else if(isKw("in")||isKw("is"))throw lim("'"+T[i].v+"'");else break}return rest.length?{k:"cmp",first,rest}:first}
+ function not(){if(isKw("not")){i++;return{k:"not",a:not()}}return cmp()}
+ function and(){let a=not();while(isKw("and")){i++;a={k:"and",a,b:not()}}return a}
+ function expr(){let a=and();while(isKw("or")){i++;a={k:"or",a,b:and()}}if(isKw("if"))throw lim("the if ... else expression");return a}
+ if(!T.length)throw syn();
+ const n=expr();if(i<T.length){if(isOp(","))throw lim("a tuple (values with commas)");if(isOp("="))throw syn();throw syn()}return n}
+function pyFmt(x,spec,line){
+ if(!spec)return pyStr(x);
+ const m=spec.match(/^(?:([\s\S])?([<>^]))?(0)?(\d+)?(,)?(?:\.(\d+))?([dfs%])?$/);if(!m)throw pyErr("LabLimit","the format spec :"+spec,line);
+ let [,fill,align,zero,width,comma,prec,type]=m;width=+width||0;
+ let s;
+ if(x.t==="str"){if(type&&type!=="s")throw pyErr("ValueError","Unknown format code '"+type+"' for object of type 'str'",line);if(comma)throw pyErr("ValueError","Cannot specify ',' with 's'.",line);s=prec!==undefined?x.v.slice(0,+prec):x.v;align=align||"<"}
+ else if(x.t==="none"){if(type||prec!==undefined||comma)throw pyErr("TypeError","unsupported format string passed to NoneType.__format__",line);s="None";align=align||"<"}
+ else{const n=+x.v;
+  if(type==="d"){if(x.t==="float")throw pyErr("ValueError","Unknown format code 'd' for object of type 'float'",line);if(prec!==undefined)throw pyErr("ValueError","Precision not allowed in integer format specifier",line);s=String(Math.abs(n))}
+  else if(type==="s")throw pyErr("ValueError","Unknown format code 's' for object of type '"+pyT(x)+"'",line);
+  else if(type==="f")s=pyFixed(Math.abs(n),prec===undefined?6:+prec);
+  else if(type==="%")s=pyFixed(Math.abs(n)*100,prec===undefined?6:+prec);
+  else if(prec!==undefined)throw pyErr("LabLimit","the format spec :"+spec,line);
+  else s=x.t==="float"?fRepr(Math.abs(n)):String(Math.abs(n));
+  {if(comma){const [ip,fp]=s.split(".");s=ip.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fp!==undefined?"."+fp:"")}if(type==="%")s+="%";
+   const neg=n<0||Object.is(n,-0)&&x.t==="float";if(zero&&!align){s=s.padStart(width-(neg?1:0),"0");width=0}s=(neg?"-":"")+s}
+  align=align||">"}
+ fill=fill||" ";const pad=Math.max(0,width-[...s].length);
+ return align==="<"?s+fill.repeat(pad):align===">"?fill.repeat(pad)+s:fill.repeat(Math.floor(pad/2))+s+fill.repeat(pad-Math.floor(pad/2))}
+function pyEval(n,scope,line,out){
+ const typ=m=>pyErr("TypeError",m,line),num=(v,f)=>{if(!f&&!Number.isSafeInteger(v))throw pyErr("LabLimit","a whole number this large",line);return{t:f?"float":"int",v}},E=x=>pyEval(x,scope,line,out);
+ const BUILT={
+  str:(a,k)=>{if(a.length>1)throw pyErr("LabLimit","str() with an encoding",line);return{t:"str",v:a.length?pyStr(a[0]):""}},
+  int:(a)=>{if(a.length>2)throw typ("int() takes at most 2 arguments ("+a.length+" given)");if(!a.length)return num(0);const x=a[0];
+   if(a.length===2){if(x.t!=="str")throw typ("int() can't convert non-string with explicit base");const b=a[1].v,dg="0123456789abcdefghijklmnopqrstuvwxyz".slice(0,b),t=x.v.trim().toLowerCase().replace(/_/g,"");if(!t||![...t.replace(/^[+-]/,"")].every(c=>dg.includes(c))||t.replace(/^[+-]/,"")==="")throw pyErr("ValueError","invalid literal for int() with base "+b+": "+pyRepr(x),line);return num(parseInt(t,b))}
+   if(x.t==="str"){if(!/^\s*[+-]?\d+(_\d+)*\s*$/.test(x.v))throw pyErr("ValueError","invalid literal for int() with base 10: "+pyRepr(x),line);return num(parseInt(x.v.replace(/_/g,""),10))}
+   if(x.t==="none")throw typ("int() argument must be a string, a bytes-like object or a real number, not 'NoneType'");return num(Math.trunc(x.v))},
+  float:(a)=>{if(a.length>1)throw typ("float expected at most 1 argument, got "+a.length);if(!a.length)return num(0,true);const x=a[0];
+   if(x.t==="str"){const t=x.v.trim().replace(/_/g,"");if(/^[+-]?(inf|infinity)$/i.test(t))return num(t[0]==="-"?-Infinity:Infinity,true);if(/^[+-]?nan$/i.test(t))return num(NaN,true);if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t))throw pyErr("ValueError","could not convert string to float: "+pyRepr(x),line);return num(parseFloat(t),true)}
+   if(x.t==="none")throw typ("float() argument must be a string or a real number, not 'NoneType'");return num(+x.v,true)},
+  bool:(a)=>{if(a.length>1)throw typ("bool expected at most 1 argument, got "+a.length);return{t:"bool",v:a.length&&pyTrue(a[0])?1:0}},
+  len:(a)=>{if(a.length!==1)throw typ("len() takes exactly one argument ("+a.length+" given)");if(a[0].t!=="str")throw typ("object of type '"+pyT(a[0])+"' has no len()");return num([...a[0].v].length)},
+  abs:(a)=>{if(a.length!==1)throw typ("abs() takes exactly one argument ("+a.length+" given)");if(!pyNum(a[0]))throw typ("bad operand type for abs(): '"+pyT(a[0])+"'");return num(Math.abs(a[0].v),a[0].t==="float")},
+  round:(a)=>{if(!a.length)throw typ("round() missing required argument 'number' (pos 1)");if(a.length>2)throw typ("round() takes at most 2 arguments ("+a.length+" given)");const x=a[0];if(!pyNum(x))throw typ("type "+pyT(x)+" doesn't define __round__ method");
+   if(a.length===1||a[1].t==="none"){if(x.t!=="float")return num(+x.v);if(!isFinite(x.v))throw pyErr(isNaN(x.v)?"ValueError":"OverflowError",isNaN(x.v)?"cannot convert float NaN to integer":"cannot convert float infinity to integer",line);return num(+pyFixed(x.v,0))}
+   if(a[1].t!=="int"&&a[1].t!=="bool")throw typ("'"+pyT(a[1])+"' object cannot be interpreted as an integer");const p=a[1].v;
+   const k=Math.pow(10,-p),neg=p<0?+pyFixed(x.v/k,0)*k:0;if(x.t!=="float")return num(p>=0?+x.v:neg);return num(p>=0?+pyFixed(x.v,Math.min(p,20)):neg,true)},
+  print:(a,k)=>{for(const w in k)if(!["sep","end","file","flush"].includes(w))throw typ("print() got an unexpected keyword argument '"+w+"'");if(k.file)throw pyErr("LabLimit","print(file=...)",line);
+   for(const w of ["sep","end"])if(k[w]&&k[w].t!=="str"&&k[w].t!=="none")throw typ(w+" must be None or a string, not "+pyT(k[w]));
+   const sep=k.sep&&k.sep.t==="str"?k.sep.v:" ",end=k.end&&k.end.t==="str"?k.end.v:"\n";out.text+=a.map(pyStr).join(sep)+end;return{t:"none",v:null}}};
+ function bin(op,a,b){
+  if(op==="+"){if(a.t==="str"&&b.t==="str")return{t:"str",v:a.v+b.v};if(a.t==="str")throw typ('can only concatenate str (not "'+pyT(b)+'") to str');if(!pyNum(a)||!pyNum(b))throw typ("unsupported operand type(s) for +: '"+pyT(a)+"' and '"+pyT(b)+"'");return num(a.v+b.v,a.t==="float"||b.t==="float")}
+  if(op==="*"&&(a.t==="str"||b.t==="str")){const st=a.t==="str"?a:b,n=a.t==="str"?b:a;if(n.t!=="int"&&n.t!=="bool")throw typ("can't multiply sequence by non-int of type '"+pyT(n)+"'");return{t:"str",v:n.v>0?st.v.repeat(n.v):""}}
+  if(op==="%"&&a.t==="str")throw pyErr("LabLimit","'%' formatting on text",line);
+  if(!pyNum(a)||!pyNum(b))throw typ("unsupported operand type(s) for "+op+": '"+pyT(a)+"' and '"+pyT(b)+"'");
+  const f=a.t==="float"||b.t==="float";
+  if(op==="-")return num(a.v-b.v,f);if(op==="*")return num(a.v*b.v,f);
+  if(op==="**"){if(a.v===0&&b.v<0)throw pyErr("ZeroDivisionError",f?"zero to a negative power":"0.0 cannot be raised to a negative power",line);return num(Math.pow(a.v,b.v),f||b.v<0)}
+  if(b.v===0)throw pyErr("ZeroDivisionError",op==="/"?(f?"float division by zero":"division by zero"):op==="//"?(f?"float floor division by zero":"integer division or modulo by zero"):(f?"float modulo by zero":"integer modulo by zero"),line);
+  if(op==="/")return num(a.v/b.v,true);if(op==="//")return num(Math.floor(a.v/b.v),f);
+  return num(a.v-b.v*Math.floor(a.v/b.v),f)}
+ function cmp(op,a,b){
+  if(op==="=="||op==="!="){const eq=pyNum(a)&&pyNum(b)?a.v===b.v:a.t===b.t&&a.v===b.v;return op==="=="?eq:!eq}
+  if(!(pyNum(a)&&pyNum(b))&&!(a.t==="str"&&b.t==="str"))throw typ("'"+op+"' not supported between instances of '"+pyT(a)+"' and '"+pyT(b)+"'");
+  return op==="<"?a.v<b.v:op===">"?a.v>b.v:op==="<="?a.v<=b.v:a.v>=b.v}
+ switch(n.k){
+  case "lit":return n.v;
+  case "cat":return{t:"str",v:n.nodes.map(x=>E(x).v).join("")};
+  case "f":return{t:"str",v:n.parts.map(p=>{if(typeof p==="string")return p;let v=E(p.node);if(p.conv==="r"||p.conv==="a")v={t:"str",v:pyRepr(v)};else if(p.conv==="s")v={t:"str",v:pyStr(v)};return p.dbg+pyFmt(v,p.spec,line)}).join("")};
+  case "name":if(n.n in scope)return scope[n.n];if(BUILT[n.n]||REAL_BUILTIN.has(n.n))throw pyErr("LabLimit",n.n+" on its own, without ( )",line);throw pyErr("NameError",pySuggest(n.n,scope),line);
+  case "call":{if(n.n in scope)throw typ("'"+pyT(scope[n.n])+"' object is not callable");
+   if(!BUILT[n.n]){if(REAL_BUILTIN.has(n.n))throw pyErr("LabLimit",n.n+"()",line);throw pyErr("NameError",pySuggest(n.n,scope),line)}
+   const a=n.args.map(E),k={};for(const w in n.kws)k[w]=E(n.kws[w]);
+   if(n.n!=="print"&&Object.keys(k).length)throw pyErr("LabLimit",n.n+"() with a keyword argument",line);
+   if(n.n==="int"&&a.length===2&&a[1].t!=="int")throw typ("'"+pyT(a[1])+"' object cannot be interpreted as an integer");
+   if(n.n==="int"&&a.length===2&&(a[1].v<2||a[1].v>36)&&a[1].v!==0)throw pyErr("ValueError","int() base must be >= 2 and <= 36, or 0",line);
+   if(n.n==="int"&&a.length===2&&a[1].v===0)throw pyErr("LabLimit","int() with base 0",line);
+   return BUILT[n.n](a,k)}
+  case "un":{const a=E(n.a);if(!pyNum(a))throw typ("bad operand type for unary "+n.op+": '"+pyT(a)+"'");return n.op==="-"?num(-a.v,a.t==="float"):a.t==="bool"?num(a.v):a}
+  case "bin":return bin(n.op,E(n.a),E(n.b));
+  case "not":return{t:"bool",v:pyTrue(E(n.a))?0:1};
+  case "and":{const a=E(n.a);return pyTrue(a)?E(n.b):a}
+  case "or":{const a=E(n.a);return pyTrue(a)?a:E(n.b)}
+  case "cmp":{let a=E(n.first);for(const [op,bn] of n.rest){const b=E(bn);if(!cmp(op,a,b))return{t:"bool",v:0};a=b}return{t:"bool",v:1}}}
+ throw pyErr("SyntaxError","invalid syntax",line)}
 function interpret(src){
-  const scope={},out=[],assigned=[];let literalPrint=false;
+  const prog=[],AUG=/^([A-Za-z_]\w*)\s*(\*\*|\/\/|[+\-*\/%])=(?!=)\s*(.*)$/,ASG=/^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/;
   src.split("\n").forEach((raw,i)=>{
-    const line=stripComment(raw).trimEnd();if(!line.trim())return;
-    if(/^\s/.test(line))throw pyErr("IndentationError","unexpected indent",i+1);
-    let m=line.match(/^print\((.*)\)$/);
-    if(m&&"print" in scope)throw pyErr("TypeError","'"+pyT(scope.print)+"' object is not callable",i+1);
-    if(m){const args=splitArgs(m[1]);if(args.length&&args.every(a=>/^\s*[\d.]+\s*$/.test(a)))literalPrint=true;out.push(args.map(a=>pyStr(ev(a.trim(),scope,i+1))).join(" "));return}
-    m=line.match(/^([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/);
-    if(m&&PY_KW.has(m[1]))throw pyErr("SyntaxError",["True","False","None"].includes(m[1])?"cannot assign to "+m[1]:"invalid syntax",i+1);
-    if(m){scope[m[1]]=ev(m[2],scope,i+1);assigned.push(m[1]);return}
-    throw pyErr("SyntaxError","invalid syntax",i+1)
+    const ln=i+1,line=stripComment(raw).trimEnd();if(!line.trim())return;
+    if(/^\s/.test(line))throw pyErr("IndentationError","unexpected indent",ln);
+    const kw=(line.match(/^[A-Za-z_]\w*/)||[""])[0];
+    if(kw==="pass")return;
+    if(kw==="return"||kw==="yield")throw pyErr("SyntaxError","'"+kw+"' outside function",ln);
+    if(kw==="break")throw pyErr("SyntaxError","'break' outside loop",ln);
+    if(kw==="continue")throw pyErr("SyntaxError","'continue' not properly in loop",ln);
+    if(PY_KW.has(kw)&&!["True","False","None","not","lambda","await"].includes(kw)&&!/^\w+\s*=(?!=)/.test(line))throw pyErr("LabLimit","'"+kw+"' statements",ln);
+    if(/^print\s+[\w"']/.test(line)&&!PY_KW.has((line.match(/^print\s+(\w+)/)||[])[1]))throw pyErr("SyntaxError","Missing parentheses in call to 'print'. Did you mean print(...)?",ln);
+    let m=line.match(AUG);
+    if(m){if(PY_KW.has(m[1]))throw pyErr("SyntaxError",["True","False","None"].includes(m[1])?"'"+m[1]+"' is an illegal expression for augmented assignment":"invalid syntax",ln);prog.push({ln,aug:m[2],name:m[1],node:pyParse(pyLex(m[3],ln),ln)});return}
+    m=line.match(ASG);
+    if(m){const names=[];let rest=line;while((m=rest.match(ASG))){if(PY_KW.has(m[1]))throw pyErr("SyntaxError",["True","False","None"].includes(m[1])?"cannot assign to "+m[1]:"invalid syntax",ln);names.push(m[1]);rest=m[2]}prog.push({ln,names,node:pyParse(pyLex(rest,ln),ln)});return}
+    const T=pyLex(line,ln);prog.push({ln,node:pyParse(T,ln),literal:T.length>3&&T[0].v==="print"&&T[1].v==="("&&T.slice(2,-1).every(t=>t.k==="n"||(t.k==="op"&&t.v===","))});
   });
-  return {out,assigned,literalPrint,scope}
+  const scope={},out={text:""},assigned=[];let literalPrint=false;
+  for(const st of prog){
+    try{
+      if(st.literal)literalPrint=true;
+      if(st.aug){if(!(st.name in scope))throw pyErr("NameError",pySuggest(st.name,scope),st.ln);scope[st.name]=pyEval({k:"bin",op:st.aug,a:{k:"lit",v:scope[st.name]},b:st.node},scope,st.ln,out);assigned.push(st.name)}
+      else if(st.names){const v=pyEval(st.node,scope,st.ln,out);for(const n of st.names){scope[n]=v;assigned.push(n)}}
+      else pyEval(st.node,scope,st.ln,out);
+    }catch(e){e.out=out.text;throw e}
+  }
+  return {text:out.text,assigned,literalPrint,scope}
 }
 
 function mark(k,ok){const li=document.querySelector('#checks li[data-k="'+k+'"]');if(li)li.className=ok?"ok":"no"}
@@ -685,10 +819,10 @@ function run(){
   if(ti<0||ti>=tasks.length||!$("vCode").classList.contains("on"))return;
   const t=tasks[ti],src=saved;
   let html="",res=null,err=null;
-  try{res=interpret(src);html+=esc(res.out.join("\n"))+(res.out.length?"\n":"")}
-  catch(e){if(e.kind==="LabLimit"){err=e;html+='<span class="sys"># '+esc(e.message)+" is real Python. This car's small interpreter only knows print, str, int, float, len, abs and round.\n# Line "+e.line+": rewrite it with those.</span>\n"}else{err=e;html+='<span class="err">'+(e.kind==="SyntaxError"||e.kind==="IndentationError"?'  File "order.py", line '+e.line+"\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n":'Traceback (most recent call last):\n  File "order.py", line '+e.line+", in &lt;module&gt;\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n")+esc(e.kind+": "+e.message)+"</span>\n"}}
+  try{res=interpret(src);html+=esc(res.text)}
+  catch(e){html+=esc(e.out||"");if(e.kind==="LabLimit"){err=e;html+='<span class="sys"># Line '+e.line+" uses "+esc(e.message)+". That is real Python, but this car's small interpreter stops there.\n# It knows names, sums, comparisons, f-strings, print, str, int, float, bool, len, abs and round.</span>\n"}else{err=e;html+='<span class="err">'+(e.kind==="SyntaxError"||e.kind==="IndentationError"?'  File "/home/guest/lounge-car/orders/order.py", line '+e.line+"\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n":'Traceback (most recent call last):\n  File "/home/guest/lounge-car/orders/order.py", line '+e.line+", in &lt;module&gt;\n    "+esc((src.split("\n")[e.line-1]||"").trim())+"\n")+esc(e.kind+": "+e.message)+"</span>\n"}}
   tPrint(html);
-  const runs=!!res,out=runs&&res.out.join("\n").trim()===t.expect;
+  const runs=!!res,out=runs&&res.text.trim()===t.expect;
   const uniq=runs?[...new Set(res.assigned)]:[];
   const names=runs&&uniq.length>=t.need&&uniq.every(n=>n.length>=3);
   const calc=runs&&!res.literalPrint&&uniq.length>=t.need;
@@ -697,16 +831,21 @@ function run(){
   if(runs&&out&&names&&calc){
     coins+=t.reward;$("coins").textContent=coins;
     say(t.who,t.done);
+    const clean=missTask!==ti;setTimeout(()=>aside(CREW,clean?"Right on the first run. Saved, run, checked. A good habit.":"Got there. Every slip you read properly is one you will not make twice.",8000,true),3900);
     busy=true;$("status").textContent="Served. "+t.reward+" coins earned.";
     setTimeout(()=>{busy=false;next()},3800)
   }else react(t,err,res,{runs,out,names,calc});
 }
 $("run").onclick=e=>{e.stopPropagation();run()};
 const REACT={
- TypeError:["Text and numbers do not mix. Python stops rather than guess.","A real till would refuse that too. Check which value sits in quotes.","One of those is text, not a number. Look for the quotes."],
+ TypeError:["Text and numbers do not mix. Python stops rather than guess.","Python stopped the whole run. On a real till, no bill would print at all.","A real till would refuse that too. Check which value sits in quotes.","One of those is text, not a number. Look for the quotes."],
  NameError:["Python has never heard that name. Check the spelling against the line that made it.","A name must exist before you use it. Python reads from the top down.","Capitals count. Total and total are two different names."],
  SyntaxError:["Python could not read that line, so nothing ran at all.","One stray mark and the whole file is refused. Look at the line it names."],
- ZeroDivisionError:["Dividing by zero. No till in any car can do that."],
+ ZeroDivisionError:["Dividing by zero. No till in any car can do that.","Zero went under the line. Python stops there, and the guest waits for a bill."],
+ ValueError:["int() could not read that text as a number. A till would choke on '4 coins' too.","That text is not a clean number. Keep the digits, drop the words."],
+ IndentationError:["A space at the start of a line means a block in Python. There is no block here, so it stops."],
+ guess:["Python even guessed the name you meant. Read the end of the last line.","Look at the last line. Python names the one it thinks you meant."],
+ tryx:["No try in this car. When you meet it later: never a bare except. It hides the wrong bill."],
  LabLimit:["That is real Python, but this old terminal only knows the basics. Keep to print and plain sums.","Good thinking. This terminal is just older than that, so stick to the basics here."],
  literal:["You typed the answer yourself. The day a price changes, that bill is wrong.","Let Python do the sum. A number you typed cannot keep up with a new price."],
  names:["Short names save seconds now. Whoever reads this later loses minutes.","Name each value for what it holds. A single letter tells the next reader nothing."],
@@ -718,7 +857,13 @@ const reactLast={};let missN=0,missTask=-1;
 function pickLine(k){const L=REACT[k];let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===reactLast[k])i=(i+1)%L.length;reactLast[k]=i;return L[i]}
 function react(t,err,res,c){
   if(missTask!==ti){missTask=ti;missN=0}missN++;
-  const k=$("code").value!==saved?"stale":err?(err.kind==="IndentationError"?"SyntaxError":REACT[err.kind]?err.kind:"out"):!c.out?"out":res.literalPrint?"literal":!c.names&&[...new Set(res.assigned)].some(n=>n.length<3)?"names":!c.calc||!c.names?"few":"out";
+  const stale=$("code").value!==saved;
+  if(!stale&&res&&!c.out){const got=res.text.trim(),sv=Object.entries(res.scope).find(([,v])=>v.t==="str"&&/^\s*\d/.test(v.v));
+   if(sv){say(t.who,sv[0]+" holds "+pyRepr(sv[1])+", in quotes. That is text, not a number."+(got?" The bill reads "+got+". No guest pays that.":""));return}
+   if(t.miss&&t.miss[got]){say(t.who,t.miss[got]);return}}
+  if(!stale&&err&&err.kind==="NameError"&&err.message.includes("Did you mean")&&Math.random()<.5){say(t.who,pickLine("guess"));return}
+  if(!stale&&err&&err.kind==="LabLimit"&&/'(try|except)'/.test(err.message)){say(t.who,pickLine("tryx"));return}
+  const k=stale?"stale":err?(REACT[err.kind]?err.kind:"out"):!c.out?"out":res.literalPrint?"literal":!c.names&&[...new Set(res.assigned)].some(n=>n.length<3)?"names":!c.calc||!c.names?"few":"out";
   say(t.who,pickLine(missN>=3&&missN%3===0&&k!=="stale"?"again":k));
 }
 let lastAct=Date.now(),idleSaid=-1;
@@ -736,17 +881,17 @@ function next(){
 function glowPts(pts){const p=document.createElementNS("http://www.w3.org/2000/svg","polygon");p.setAttribute("points",pts.map(q=>q.join(",")).join(" "));$("fx").appendChild(p);setTimeout(()=>p.remove(),300)}
 function glow(k){if(G.k[k])glowPts(G.k[k])}
 document.body.classList.add("boot");
-(()=>{let n=0;try{n=+localStorage.getItem("lounge-car-visits")||0;localStorage.setItem("lounge-car-visits",n+1)}catch(_){}
+let visits=0;(()=>{let n=0;try{n=+localStorage.getItem("lounge-car-visits")||0;localStorage.setItem("lounge-car-visits",n+1)}catch(_){}
  const h=new Date().getHours(),tod=h<5?"The night shift. Only the lamps and the rails are awake.":h<12?"Morning service. Coffee is on, and the desert is still cool.":h<18?"Afternoon heat over the mesa. The fans are turning.":"Evening service. The sky over the mesa is going red.";
- $("introL").textContent=(n?"Welcome back aboard. ":"")+tod})();
+ visits=n;$("introL").textContent=(n?"Welcome back aboard. ":"")+tod})();
 $("board").onclick=()=>{
-  $("intro").classList.add("off");goPose("seat",3000,2);
+  $("intro").classList.add("off");document.body.classList.add("seat");goPose("seat",3000,2);
   setTimeout(()=>{
     const order=[["screen",150],["screenL",420],["screen2",560],["screen3",720]];
     order.forEach(([id,d])=>setTimeout(()=>{const e=$(id);e.classList.add("pwr");[...e.children].forEach(c=>c.style.opacity=1)},d));
     setTimeout(()=>{document.body.classList.remove("boot");order.forEach(([id])=>[...$(id).children].forEach(c=>c.style.opacity=""));
       const ks=Object.keys(G3.k3).sort((a,b)=>G3.k3[a][0]-G3.k3[b][0]);ks.forEach((k,i)=>setTimeout(()=>press(k),i*11));
-      started=true;hint();setTimeout(next,1400)},1500)},3050);
+      started=true;hint();setTimeout(next,1400);setTimeout(()=>aside(CREW,visits?"Back aboard. Your seat was kept, and the lamp is lit.":"Ticket checked. The call screen lights up when someone needs you.",9000,true),600)},1500)},3050);
 };
 </script>
 </body>

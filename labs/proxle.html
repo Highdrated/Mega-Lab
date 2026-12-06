@@ -240,6 +240,16 @@ svg text{font-family:var(--mono)}
 .scene i:not(.on),.scene.off i,.scene.off:before{animation:none}
 .hid .scene i,.hid .scene:before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.scene:before{animation:none}#arch{transition:none}}
+.scene .lant{position:absolute;z-index:1;top:-20%;bottom:-20%;left:-30%;width:28%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,190,110,.22),transparent);opacity:0;animation:lant 70s linear infinite 12s}
+@keyframes lant{0%{transform:translateX(0);opacity:0}4%{opacity:1}30%{transform:translateX(560%);opacity:1}34%,100%{transform:translateX(560%);opacity:0}}
+.scene .mote{position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 12% 80%,rgba(255,236,200,.7),transparent),radial-gradient(1px 1px at 36% 64%,rgba(255,236,200,.6),transparent),radial-gradient(1.5px 1.5px at 58% 88%,rgba(255,236,200,.55),transparent),radial-gradient(1px 1px at 77% 70%,rgba(255,236,200,.6),transparent),radial-gradient(1.2px 1.2px at 90% 92%,rgba(255,236,200,.5),transparent);animation:mote 26s ease-in-out infinite alternate}
+@keyframes mote{from{transform:translate(0,0);opacity:.35}to{transform:translate(14px,-46px);opacity:.9}}
+.scene.off .lant,.scene.off .mote,.hid .scene .lant,.hid .scene .mote{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.scene .lant{display:none}.scene .mote{animation:none}}
+#archd{display:none}
+.term .npc{color:var(--t-note);font-family:var(--body);font-style:italic;font-size:12px;white-space:normal;border-left:2px dotted var(--warn);padding-left:10px;margin:2px 0 8px}
+.term .npc b{font-style:normal;color:var(--warn);font-weight:600}
+@media (max-width:640px){#arch{display:none}#archd{display:block;flex-basis:100%;box-sizing:border-box;min-height:64px;margin:2px 0 0;padding:6px 10px;border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink2);font-size:12px;line-height:1.45;transition:background .4s}#archd b{color:var(--warn);font-weight:600;margin-right:4px}#archd.idle{color:var(--mute);font-style:italic}#archd.flash{background:color-mix(in srgb,var(--warn) 22%,var(--warn-soft))}}
 </style>
 </head>
 <body>
@@ -254,7 +264,7 @@ svg text{font-family:var(--mono)}
  <section class="col"><div class="pad" id="left"></div></section>
  <section class="col">
   <div class="thead"><span id="where"></span><span class="sp"></span><button class="tog on" id="b-scene">Scene on</button><button class="tog on" id="b-explain">Explain on</button><button class="tog" id="b-reset">Restart scenario</button></div>
-  <div class="scene" id="scene"><i></i><i></i><span class="scap" id="scap"></span></div>
+  <div class="scene" id="scene"><i></i><i></i><span class="lant" aria-hidden="true"></span><span class="mote" aria-hidden="true"></span><span class="scap" id="scap"></span></div>
   <div class="wiz" id="wiz" hidden></div>
   <div class="term" id="term"></div>
   <div class="prompt"><span id="ps1"></span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Command"></div>
@@ -267,6 +277,7 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 const IPS={pve1:'192.168.0.201',pve2:'192.168.0.202',pve3:'192.168.0.203',pve4:'192.168.0.204'};
 const NAS={'192.168.0.50':{name:'NAS, site west',site:'west',exports:['/volume1/pve','/volume1/backup']},'192.168.9.50':{name:'NAS, site north',site:'north',exports:['/volume1/backup']}};
 const VER='pve-manager/9.2-1/3a1f9c2e (running kernel: 6.14.8-2-pve)';
+const VERV=['proxmox-ve: 9.2.0 (running kernel: 6.14.8-2-pve)','pve-manager: 9.2-1 (running version: 9.2-1/3a1f9c2e)','proxmox-kernel-helper: 9.0.3','proxmox-kernel-6.14.8-2-pve-signed: 6.14.8-2','ceph-fuse: 19.2.3-pve1','corosync: 3.1.9-pve2','libpve-access-control: 9.0.3','libpve-common-perl: 9.0.9','libpve-storage-perl: 9.0.13','proxmox-backup-client: 4.0.14-1','pve-cluster: 9.0.6','pve-container: 6.0.11','pve-firewall: 6.0.3','pve-ha-manager: 5.0.4','pve-qemu-kvm: 10.0.2-4','qemu-server: 9.0.21','smartmontools: 7.4-pve1','zfsutils-linux: 2.3.4-pve1'].join('\n');
 const CA_CLUSTER='7c1e4a52-9b0d-4f6e-a1c3-5d2b8e0f4a91';
 const pad=n=>String(n).padStart(2,'0');
 function stamp(W,sep){const t=W.t,h=Math.floor(t/3600)%24,m=Math.floor(t/60)%60,s=t%60;return sep==='_'?`2026_11_18-${pad(h)}_${pad(m)}_${pad(s)}`:`2026-11-18 ${pad(h)}:${pad(m)}:${pad(s)}`}
@@ -314,7 +325,7 @@ function vmsHere(W){return Object.values(W.vms).filter(v=>v.node===W.host)}
 function arg(a,k){const i=a.indexOf(k);return i>=0?a[i+1]:null}
 function tabc(W,v){
  const lap=W.host==='laptop',here=W.nodes[W.host]||{},parts=v.replace(/^\s+/,'').split(/\s+/),last=parts[parts.length-1],c=parts[0];
- const cmds=(lap?[]:['pveversion','pvecm','pvesm','qm','vzdump','qmrestore','ha-manager','openssl','systemctl']).concat(['ssh','ping','ip','cat','ls','hostname','pwd','whoami','date','clear','help','exit','uname']);
+ const cmds=(lap?[]:['pveversion','pvecm','pvesm','qm','vzdump','qmrestore','ha-manager','openssl','systemctl','uptime','df','free']).concat(['ssh','ping','ip','cat','ls','hostname','pwd','whoami','date','clear','help','exit','uname']);
  const subs={pvecm:['add','create','expected','nodes','status'],pvesm:['add','list','remove','status'],qm:['config','destroy','disk','list','migrate','start','status','stop'],'ha-manager':['add','status'],ip:['addr','route'],systemctl:['status']};
  const mem=here.in&&W.cluster?W.cluster.members:lap?[]:[W.host];
  const files=lap?['/etc/hostname','/etc/resolv.conf','Documents/','Downloads/']:['/etc/hostname','/etc/hosts','/etc/network/interfaces','/etc/resolv.conf','/etc/pve/pve-root-ca.pem','/etc/pve/storage.cfg'].concat(here.in?['/etc/pve/corosync.conf']:[],mem.map(n=>`/etc/pve/nodes/${n}/pve-ssl.pem`));
@@ -325,7 +336,33 @@ function tabc(W,v){
  const one=m.length===1;parts[parts.length-1]=pre+(one&&!pre.endsWith('/')?' ':'');
  return{v:parts.join(' '),list:!one&&pre===last?m:null};
 }
+function pingCount(a){const i=a.findIndex(x=>/^-c\d*$/.test(x));if(i<0)return{n:0};const r=a[i]==='-c'?a[i+1]:a[i].slice(2),n=+r;if(!/^\d+$/.test(r||'')||n<1)return{err:`ping: invalid argument: '${r||''}': out of range: 1 <= value <= 9223372036854775807`};return{n:Math.min(n,10),c:1}}
+function pingOut(t,ip,n,ok,from,ms){const L=[`PING ${t} (${ip}) 56(84) bytes of data.`];const k=n||4,tm=[];for(let i=1;i<=k;i++){if(ok){const v=+(ms+((i*37)%9-4)/100).toFixed(3);tm.push(v);L.push(`64 bytes from ${ip}: icmp_seq=${i} ttl=${ms>5?116:64} time=${v.toPrecision(3)} ms`)}else if(i%3!==0)L.push(`From ${from} icmp_seq=${i} Destination Host Unreachable`)}if(!n)L.push('^C');L.push('',`--- ${t} ping statistics ---`);const tt=(k-1)*1001+(ok?2:56);if(ok){const mn=Math.min(...tm),mx=Math.max(...tm),av=tm.reduce((x,y)=>x+y,0)/k,md=Math.sqrt(tm.reduce((x,y)=>x+(y-av)*(y-av),0)/k);L.push(`${k} packets transmitted, ${k} received, 0% packet loss, time ${tt}ms`,`rtt min/avg/max/mdev = ${mn.toFixed(3)}/${av.toFixed(3)}/${mx.toFixed(3)}/${md.toFixed(3)} ms`)}else L.push(`${k} packets transmitted, 0 received, +${L.filter(x=>/Unreachable/.test(x)).length} errors, 100% packet loss, time ${tt}ms`);return L.join('\n')}
+const PINGC='A real <code>ping</code> keeps going until you press <b>Ctrl+C</b>. The lab pressed it for you after four. Add <code>-c 4</code> and it stops by itself.';
+function hum(k,i){if(!k)return i?'0B':'0';const U=['K','M','G','T'];let v=k,u=0;while(v>=1024&&u<3){v/=1024;u++}const n=v<10&&u?(Math.ceil(v*10)/10).toFixed(1):String(Math.ceil(v));return n+U[u]+(i?'i':'')}
+function cols(rows,left,min){const w=rows[0].map((_,j)=>Math.max((min||[])[j]||0,...rows.map(r=>String(r[j]).length)));return rows.map(r=>r.map((x,j)=>left.includes(j)?String(x).padEnd(w[j]):String(x).padStart(w[j])).join(' ').trimEnd()).join('\n')}
+function dfOut(W,h){const nfs=storRows(W).filter(r=>W.storages[r[0]]&&W.storages[r[0]].server).map(r=>{const s=W.storages[r[0]];return[`${s.server}:${s.export}`,r[3],r[4],r[3]-r[4],`/mnt/pve/${r[0]}`]});
+ const R=[['udev',32826128,0,32826128,'/dev'],['tmpfs',6575432,2144,6573288,'/run'],['/dev/mapper/pve-root',98497780,3204836,90368055,'/'],['tmpfs',32877156,46080,32831076,'/dev/shm'],['tmpfs',5120,0,5120,'/run/lock'],['/dev/sda2',1046512,12480,1034032,'/boot/efi'],['/dev/fuse',131072,20,131052,'/etc/pve']].concat(nfs,[['tmpfs',6575432,0,6575432,'/run/user/0']]);
+ const f=x=>h?hum(x):String(x);return cols([['Filesystem',h?'Size':'1K-blocks','Used',h?'Avail':'Available','Use%','Mounted on']].concat(R.map(r=>[r[0],f(r[1]),f(r[2]),f(r[3]),(r[2]?Math.ceil(r[2]*100/(r[2]+r[3])):0)+'%',r[4]])),[0,5],h?[0,5,5,5,4]:[0,0,0,0,4])}
+function freeOut(W,h){const vm=vmsHere(W).filter(v=>v.status==='running').reduce((t,v)=>t+v.mem*1024,0),tot=65758924,used=3361244+vm,sh=62740,bc=4102336,fr=tot-used-bc,av=tot-used;const f=x=>h?hum(x,1):String(x);
+ return ['               total        used        free      shared  buff/cache   available','Mem:    '+[tot,used,fr,sh,bc,av].map(x=>f(x).padStart(12)).join(''),'Swap:   '+[8388604,0,8388604].map(x=>f(x).padStart(12)).join('')].join('\n')}
+function lsLong(W,d,out,all){const N=(all?['.','..']:[]).concat(out.split(/\s{2,}/).filter(Boolean));if(!N.length)return 'total 0';const pmx=/^\/etc\/pve/.test(d),own=pmx?'root www-data':'root root',when='Nov 18 09:12';
+ const SZ={'authkey.pub':451,'corosync.conf':612,'datacenter.cfg':0,'pve-root-ca.pem':2074,'pve-www.key':1679,'storage.cfg':274,'user.cfg':84,'vzdump.cron':451,'pve-ssl.key':1704,'pve-ssl.pem':1797};
+ const DIRS=['.','..','nodes','priv','lxc','openvz','qemu-server','dump','images'].concat(Object.keys(W.nodes));
+ const rows=N.map(n=>{const bk=Object.values(W.backups).flat().find(b=>b.file===n||b.file.replace(/\.vma(\.\w+)?$/,'.log')===n),stp=bk&&/(\d{4})_(\d\d)_(\d\d)-(\d\d)_(\d\d)/.exec(bk.file),dt=stp?`Nov ${stp[3]} ${stp[4]}:${stp[5]}`:when;
+  if(pmx&&n==='local')return['lrwxr-xr-x',1,own,0,'Jan  1  1970',`local -> nodes/${W.host}`];
+  if(DIRS.includes(n))return[n==='priv'?'drwx------':'drwxr-xr-x',2,own,pmx?0:4096,dt,n];
+  if(bk)return['-rw-r--r--',1,own,n===bk.file?bk.size:3712,dt,n];
+  return['-rw-r-----',1,own,SZ[n]||0,when,n]});
+ const tot=rows.reduce((t,r)=>t+Math.ceil(r[3]/4096)*4,0),w=Math.max(...rows.map(r=>String(r[3]).length));
+ return ['total '+tot].concat(rows.map(r=>`${r[0]} ${r[1]} ${r[2]} ${String(r[3]).padStart(w)} ${r[4]} ${r[5]}`)).join('\n')}
+function ipBlocks(lap,ip){return lap?[['lo','UNKNOWN','127.0.0.1/8 ::1/128','1: lo: <LOOPBACK,UP,LOWER_UP>\n    inet 127.0.0.1/8 scope host lo'],['wlan0','UP','192.168.0.9/24 fe80::5a2c:11ff:fe4e:9d07/64','2: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP>\n    inet 192.168.0.9/24 scope global wlan0']]:[['lo','UNKNOWN','127.0.0.1/8 ::1/128','1: lo: <LOOPBACK,UP,LOWER_UP>\n    inet 127.0.0.1/8 scope host lo'],['eno1','UP','','2: eno1: <BROADCAST,MULTICAST,UP,LOWER_UP> master vmbr0'],['vmbr0','UP',ip+'/24 fe80::be24:11ff:fe3a:2001/64','3: vmbr0: <BROADCAST,MULTICAST,UP,LOWER_UP>\n    inet '+ip+'/24 scope global vmbr0']]}
 function exec(W,line){
+ const a=line.trim().split(/\s+/);
+ if(a[0]==='ls'&&W.host!=='laptop'&&a.some(x=>/^-[a-zA-Z]*l/.test(x))){const d=(a.find((x,i)=>i&&!/^-/.test(x))||'').replace(/\/$/,''),r=exec1(W,a.filter((x,i)=>!i||!/^-/.test(x)).join(' '));if(r.err||typeof r.out!=='string')return r;return Object.assign({},r,{out:lsLong(W,d,r.out,a.some(x=>/^-[a-zA-Z]*a/.test(x))),note:r.note||(/^\/etc\/pve/.test(d)?'In <b>/etc/pve</b> every file belongs to root and the group <b>www-data</b>, so the web interface can read it. This folder is the cluster filesystem, not a normal disk.':null)})}
+ return exec1(W,line);
+}
+function exec1(W,line){
  let a=line.trim().split(/\s+/),c=a[0];
  const here=W.nodes[W.host]||{ip:'192.168.0.9',in:false},lap=W.host==='laptop';
  if(c==='$'||c==='#'||(a.length>1&&/[$#]$/.test(c)&&/[@~]/.test(c)))return{err:`-bash: ${c}: command not found`,note:'You typed the prompt as well. The part that ends in <b>$</b> or <b>#</b> is printed by the computer. Type only what comes after it.'};
@@ -338,11 +375,17 @@ function exec(W,line){
  if(c==='cd')return{out:''};
  if(c==='uname')return{out:lap?'Linux laptop 6.8.0-49-generic #49-Ubuntu SMP x86_64 GNU/Linux':`Linux ${W.host} 6.14.8-2-pve #1 SMP PREEMPT_DYNAMIC PMX x86_64 GNU/Linux`};
  if(c==='hostname'&&a[1]==='-f')return{out:lap?'laptop':W.host+'.lab.local'};
- if(c==='ping'&&!a[1])return{err:'ping: usage error: Destination address required'};
- if(c==='ping'&&/^(8\.8\.8\.8|1\.1\.1\.1|(www\.)?(google|proxmox)\.com)$/.test(a[a.length-1])){const t=a[a.length-1],ip=isIp(t)?t:'142.250.179.142';return{out:`PING ${t} (${ip}) 56(84) bytes of data.\n64 bytes from ${ip}: icmp_seq=1 ttl=116 time=9.84 ms\n64 bytes from ${ip}: icmp_seq=2 ttl=116 time=9.61 ms\n\n--- ${t} ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss`,note:'That address is on the internet. The answer came back, so the gateway works.'}}
+ if(c==='ping'&&!a.filter((x,i)=>i&&!/^-/.test(x)&&!/^-c$/.test(a[i-1])).length)return{err:'ping: usage error: Destination address required'};
+ if(c==='ping'&&pingCount(a).err)return{err:pingCount(a).err};
+ if(c==='ping'&&/^(8\.8\.8\.8|1\.1\.1\.1|(www\.)?(google|proxmox)\.com)$/.test(a[a.length-1])){const t=a[a.length-1],ip=isIp(t)?t:'142.250.179.142',pc=pingCount(a);return{out:pingOut(t,ip,pc.n,true,'',9.7),note:'That address is on the internet. The answer came back, so the gateway works.'+(pc.c?'':' '+PINGC)}}
  if(lap&&c==='ls'){const d=a.filter(x=>!/^-/.test(x))[1]||'';if(!d||d==='~'||d==='.')return{out:'Documents  Downloads'};if(/^(~\/)?Downloads\/?$/.test(d))return{out:W.inst?W.inst.files.join('  '):''};if(/^(~\/)?Documents\/?$/.test(d))return{out:''};return{err:`ls: cannot access '${d}': No such file or directory`}}
  if(lap&&c==='cat'&&a[1]==='/etc/hostname')return{out:'laptop'};
  if(c==='cat'&&!a[1])return{err:'cat: missing file name',note:'<code>cat</code> prints a file. Give it the path of the file: <code>cat /etc/resolv.conf</code>.'};
+ if(c==='ip'&&/^-br(ief)?$/.test(a[1]||'')&&/^a/.test(a[2]||'')){const B=ipBlocks(lap,here.ip);return{out:B.map(b=>(b[0].padEnd(16)+' '+b[1].padEnd(14)+' '+b[2]).trimEnd()).join('\n'),note:'<b>-br</b> means brief: one line per interface with its name, state and addresses. The quickest check of where an address lives.'+(lap?'':' Here <b>eno1</b> has no address of its own. The bridge <b>vmbr0</b> carries it.')}}
+ if(c==='ip'&&/^a/.test(a[1]||'')&&/^s/.test(a[2]||'')&&a[3]){const dv=a[3]==='dev'?a[4]:a[3],b=ipBlocks(lap,here.ip).find(x=>x[0]===dv);if(!b)return{err:`Device "${dv||''}" does not exist.`};return{out:b[3].replace(/^\d+/,m=>m)}}
+ if(!lap&&c==='uptime')return{out:` ${stamp(W).slice(11)} up ${W.inst?'7 min':'23 days,  4:11'},  1 user,  load average: ${vmsHere(W).length?'0.42, 0.37, 0.31':'0.03, 0.05, 0.01'}`,note:'The three load numbers cover the last 1, 5 and 15 minutes. Below the number of CPU cores, the server is at ease.'};
+ if(!lap&&c==='df'){if(a.slice(1).some(x=>!/^-[hT]*$/.test(x)))return{err:'df: only "df" and "df -h" are simulated in this lab'};return{out:dfOut(W,a.includes('-h')),note:'<b>/etc/pve</b> is the cluster filesystem: small, kept in memory and shared by every node. NFS storage shows up under <b>/mnt/pve</b>.'+(a.includes('-h')?'':' Add <code>-h</code> for sizes a human can read.')}}
+ if(!lap&&c==='free'){if(a.slice(1).some(x=>!/^-[hm]*$/.test(x)))return{err:'free: only "free" and "free -h" are simulated in this lab'};return{out:freeOut(W,a.includes('-h')),note:'Read the <b>available</b> column, not free. Linux lends spare memory to the cache and gives it back when a VM needs it.'}}
  if((UNSIM.includes(c)||(!lap&&UNSIMPVE.includes(c)))&&!(c==='systemctl'&&!lap))return{err:`${c}: not simulated in this lab`,note:'<b>'+c+'</b> is a real Linux command and you did nothing wrong. This lab only imitates the commands a scenario needs. They are in the Learn first table, or type <code>help</code>.'};
  if(!lap&&c==='ip'&&/^r/.test(a[1]||''))return{out:`default via ${W.inst&&W.inst.cfg&&W.inst.node===W.host?W.inst.cfg.gw:'192.168.0.1'} dev vmbr0 proto kernel onlink\n192.168.0.0/24 dev vmbr0 proto kernel scope link src ${here.ip}`,note:'On a Proxmox server the address and the default route sit on the bridge <b>vmbr0</b>, not on the network card itself.'};
  if(!lap&&c==='cat'){
@@ -372,12 +415,12 @@ function exec(W,line){
  if(W.host==='laptop'&&c==='ipconfig')return{err:'-bash: ipconfig: command not found',note:'<code>ipconfig /all</code> is the Windows command. This laptop runs Linux, where the same facts come from <code>ip route</code> (gateway) and <code>cat /etc/resolv.conf</code> (DNS).'};
  if(W.host==='laptop'&&!['help','hostname','ssh','ping','clear','date','exit','logout'].includes(c))return{err:`-bash: ${c||line.trim()}: command not found`,note:['pvecm','pvesm','qm','vzdump','qmrestore','ha-manager','pveversion','openssl'].includes(c)?'You are still on your own laptop. Proxmox commands exist only on the servers. Log in to one first: <code>ssh root@&lt;ip&gt;</code>.':null};
  if(W.host==='laptop'&&c==='help')return{out:'You are on your laptop. From here you can:\n  ssh root@<ip>     log in to a server\n  ping <ip>         test whether a machine answers\n  ip route          the gateway of the network you are on\n  cat /etc/resolv.conf   the DNS server you use\nOnce you are on a server, type help again for the Proxmox commands.'};
- if(c==='help')return{out:'Read-only:  hostname  pveversion  date  ip a  ping <host>  pvecm status  pvecm nodes  pvesm status  pvesm list <storage>  qm list  qm config <vmid>  ha-manager status  ls /etc/pve/nodes  openssl x509 -in <file> -noout -subject -issuer\nChanges:    pvecm create <name>  pvecm add <ip>  pvesm add nfs <id> --server <ip> --export <path> --content <types>  qm start|stop|destroy <vmid>  qm disk move <vmid> <disk> <storage>  qm migrate <vmid> <node> --online  ha-manager add vm:<vmid>  vzdump <vmid> --storage <id> --mode snapshot  qmrestore <backup> <vmid>\nMoving:     ssh root@<node>  exit  clear'};
+ if(c==='help')return{out:'Read-only:  hostname  pveversion  date  uptime  df -h  free -h  ip a  ip -br a  ping -c 4 <host>  pvecm status  pvecm nodes  pvesm status  pvesm list <storage>  qm list  qm config <vmid>  ha-manager status  ls /etc/pve/nodes  openssl x509 -in <file> -noout -subject -issuer\nChanges:    pvecm create <name>  pvecm add <ip>  pvesm add nfs <id> --server <ip> --export <path> --content <types>  qm start|stop|destroy <vmid>  qm disk move <vmid> <disk> <storage>  qm migrate <vmid> <node> --online  ha-manager add vm:<vmid>  vzdump <vmid> --storage <id> --mode snapshot  qmrestore <backup> <vmid>\nMoving:     ssh root@<node>  exit  clear'};
  if(c==='hostname')return{out:W.host};
- if(c==='pveversion'){W.seen['ver@'+W.host]=1;return{out:VER,note:'Every node in a cluster should show the same version here.'}}
+ if(c==='pveversion'){W.seen['ver@'+W.host]=1;if(/^(-v|--verbose)$/.test(a[1]||''))return{out:VERV,note:'One line per package. Two nodes on the same manager version can still differ in <b>corosync</b> or <b>pve-cluster</b>. Compare these lines before a node joins.'};return{out:VER,note:'Every node in a cluster should show the same version here.'}}
  if(c==='date')return{out:'Wed Nov 18 '+stamp(W).slice(11)+' CET 2026'};
  if(c==='ip')return{out:`1: lo: <LOOPBACK,UP,LOWER_UP>\n    inet 127.0.0.1/8 scope host lo\n2: eno1: <BROADCAST,MULTICAST,UP,LOWER_UP> master vmbr0\n3: vmbr0: <BROADCAST,MULTICAST,UP,LOWER_UP>\n    inet ${here.ip}/24 scope global vmbr0`,note:'<b>vmbr0</b> is the bridge: the software switch the VMs plug into. The server\'s own address sits on it.'};
- if(c==='ping'){const t=a.filter(x=>!/^-/.test(x)&&!/^\d+$/.test(x))[1]||a[a.length-1];if(!isIp(t))return{err:`ping: ${t}: Name or service not known`,note:NODNS};const n=resolve(W,t),ok=(n&&alive(W,n))||NAS[t]||t==='192.168.0.1'||t==='192.168.0.2'||t==='192.168.0.9'||t==='192.168.0.10'||swAt(W,t);if(ok){W.seen['ping:'+t]=1;return{out:`PING ${t} (${t}) 56(84) bytes of data.\n64 bytes from ${t}: icmp_seq=1 ttl=64 time=0.31 ms\n64 bytes from ${t}: icmp_seq=2 ttl=64 time=0.28 ms\n64 bytes from ${t}: icmp_seq=3 ttl=64 time=0.29 ms\n\n--- ${t} ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss`}}W.seen['pingfree:'+t]=1;return{out:`PING ${t} (${t}) 56(84) bytes of data.\nFrom ${here.ip} icmp_seq=1 Destination Host Unreachable\nFrom ${here.ip} icmp_seq=2 Destination Host Unreachable\n\n--- ${t} ping statistics ---\n3 packets transmitted, 0 received, +2 errors, 100% packet loss`,note:W.seen['ping:'+t]?'<b>'+t+' answered earlier and is silent now.</b> Something changed since then: its configuration, a cable or its power.':W.inst&&W.inst.rack.devs.some(d=>d.j&&JSON.stringify(d.j).includes(t+'/'))?'No answer yet. A device here has been given that address. But an address alone is not enough. It also needs power and a cable into the right network.':W.inst&&!Object.values(W.nodes).some(n=>n.ip===t)&&/^192\.168\.0\.\d+$/.test(t)?'<b>No answer, and here that is good news.</b> Nothing on the network is using '+t+'. When you are checking whether an address is free, this is the result you hope for.':'No answer from that address. Either nothing lives there, or the machine is off, not cabled, or set up with a different address.'}}
+ if(c==='ping'){const t=a.filter((x,i)=>i&&!/^-/.test(x)&&!/^-c$/.test(a[i-1]))[0]||a[a.length-1],pc=pingCount(a);if(!isIp(t))return{err:`ping: ${t}: Name or service not known`,note:NODNS};const n=resolve(W,t),ok=(n&&alive(W,n))||NAS[t]||t==='192.168.0.1'||t==='192.168.0.2'||t==='192.168.0.9'||t==='192.168.0.10'||swAt(W,t);if(ok){W.seen['ping:'+t]=1;return{out:pingOut(t,t,pc.n,true,'',0.3),note:pc.c?null:PINGC}}W.seen['pingfree:'+t]=1;return{out:pingOut(t,t,pc.n,false,here.ip,0),note:(W.seen['ping:'+t]?'<b>'+t+' answered earlier and is silent now.</b> Something changed since then: its configuration, a cable or its power.':W.inst&&W.inst.rack.devs.some(d=>d.j&&JSON.stringify(d.j).includes(t+'/'))?'No answer yet. A device here has been given that address. But an address alone is not enough. It also needs power and a cable into the right network.':W.inst&&!Object.values(W.nodes).some(n=>n.ip===t)&&/^192\.168\.0\.\d+$/.test(t)?'<b>No answer, and here that is good news.</b> Nothing on the network is using '+t+'. When you are checking whether an address is free, this is the result you hope for.':'No answer from that address. Either nothing lives there, or the machine is off, not cabled, or set up with a different address.')+(pc.c?'':' '+PINGC)}}
  if(c==='ssh'&&a[1]&&W.host==='laptop'&&W.inst){
   const m=a[1].match(/^(?:([^@]+)@)?(\d+\.\d+\.\d+\.\d+)$/),d=m&&W.inst.rack.devs.find(x=>x.j&&jpow(W.inst,x)&&jme0(W.inst,x)&&jaddrs(x.j.act,'me0').includes(m[2]+'/24'));
   if(d){
@@ -389,7 +432,7 @@ function exec(W,line){
  }
  if(c==='ssh'){if(!a[1])return{err:'usage: ssh [user@]hostname'};const tgt=String(a[1]).replace(/^root@/,'');if(!isIp(a[1]))return{err:`ssh: Could not resolve hostname ${tgt}: Name or service not known`,note:NODNS};if(!/^root@/.test(a[1])&&W.host==='laptop')return{err:`kaatje@${tgt}: Permission denied (publickey,password).`,note:'Without a user name, ssh tries your laptop user. Proxmox servers are administered as root: <code>ssh root@'+tgt+'</code>.'};const n=resolve(W,a[1]);if(!n||!alive(W,n))return{err:`ssh: connect to host ${tgt} port 22: ${NAS[tgt]||['192.168.0.1','192.168.0.10'].includes(tgt)?'Connection refused':'No route to host'}`,note:NAS[tgt]||['192.168.0.1','192.168.0.10'].includes(tgt)?'That machine is switched on, but it is not one of your servers and does not let you in over ssh.':'<b>No route to host</b>: nothing answers on that address. Check the address, and whether that machine is switched on and cabled.'};if(n===W.host)return{out:`You are already on ${n}.`};if(W.host!=='laptop'&&here.in&&W.nodes[n].in)return enter(W,n);if(!W.known[W.host+'>'+n]){W.prompt={k:'sshfp',t:n};return{out:`The authenticity of host '${tgt} (${tgt})' can't be established.\nED25519 key fingerprint is SHA256:Qk3v9T0mZr1xW8eYc5uLhB2nD7sAj4GfPp6oKiVtXwE.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])?`}}W.prompt={k:'sshpw',t:n};return{out:`root@${tgt}'s password:`}}
  if(c==='exit'||c==='logout'){if(!W.stack.length)return{out:'This is your own laptop. There is nothing to exit from.'};const from=W.host;W.host=W.stack.pop();return{out:`logout\nConnection to ${W.nodes[from].ip} closed.`}}
- if(c==='ls'){if(/^\/etc\/pve\/nodes\/?$/.test(a[1]||'')){const l=here.in?W.cluster.members:[W.host];W.seen.lsnodes=1;return{out:l.join('  '),note:'One folder per node. Each holds that node\'s own certificate and its VM settings. The folder is shared by the whole cluster.'}}const mp=/^\/mnt\/pve\/([\w.-]+)(\/dump)?\/?$/.exec(a.filter(x=>!/^-/.test(x))[1]||''),ms=mp&&W.storages[mp[1]];if(ms&&ms.server){if(mp[2]&&ms.content.includes('backup'))return{out:(W.backups[mp[1]]||[]).reduce((l,f)=>l.concat([f.file,f.file.replace(/\.vma\.zst$/,'.log')]),[]).sort().join('  ')};if(!mp[2])return{out:[ms.content.includes('backup')?'dump':'',ms.content.includes('images')?'images':''].filter(Boolean).join('  ')}}return{err:`ls: cannot access '${a[1]||''}': No such file or directory`}}
+ if(c==='ls'){if(/^\/etc\/pve\/nodes\/?$/.test(a[1]||'')){const l=here.in?W.cluster.members:[W.host];W.seen.lsnodes=1;return{out:l.join('  '),note:'One folder per node. Each holds that node\'s own certificate and its VM settings. The folder is shared by the whole cluster.'}}const mp=/^\/mnt\/pve\/([\w.-]+)(\/dump)?\/?$/.exec(a.filter(x=>!/^-/.test(x))[1]||''),ms=mp&&W.storages[mp[1]];if(ms&&ms.server){if(mp[2]&&ms.content.includes('backup'))return{out:(W.backups[mp[1]]||[]).reduce((l,f)=>l.concat([f.file,f.file.replace(/\.vma(\.\w+)?$/,'.log')]),[]).sort().join('  ')};if(!mp[2])return{out:[ms.content.includes('backup')?'dump':'',ms.content.includes('images')?'images':''].filter(Boolean).join('  ')}}return{err:`ls: cannot access '${a[1]||''}': No such file or directory`}}
  if(c==='openssl'){const f=arg(a,'-in')||'';const m=f.match(/^\/etc\/pve\/nodes\/([a-z0-9]+)\/pve-ssl\.pem$/)||(f==='/etc/pve/local/pve-ssl.pem'?[0,W.host]:null);if(a[1]!=='x509'||!f)return{err:'usage: openssl x509 -in <file> -noout -subject -issuer'};const ca=n=>W.nodes[n].in?CA_CLUSTER:hostUuid(n);if(f==='/etc/pve/pve-root-ca.pem'){return{out:`subject=CN = Proxmox Virtual Environment, OU = ${ca(W.host)}, O = PVE Cluster Manager CA\nissuer=CN = Proxmox Virtual Environment, OU = ${ca(W.host)}, O = PVE Cluster Manager CA`,note:'This is the certificate authority itself. It signs its own certificate, which is why browsers do not know it.'}}if(!m||!W.nodes[m[1]]||(m[1]!==W.host&&!(here.in&&W.nodes[m[1]].in)))return{err:`Could not open file or uri for loading certificate from ${f}\nNo such file or directory`};W.seen['cert:'+m[1]]=1;return{out:`subject=OU = PVE Cluster Node, O = Proxmox Virtual Environment, CN = ${m[1]}.lab.local\nissuer=CN = Proxmox Virtual Environment, OU = ${ca(m[1])}, O = PVE Cluster Manager CA`,note:`<b>subject</b> is who the certificate belongs to: ${m[1]}. <b>issuer</b> is who signed it: the cluster's own certificate authority. Compare the issuer line between two nodes: in one cluster it is identical.`}}
  if(c==='pvecm'){
   const s=a[1];
@@ -405,7 +448,7 @@ function exec(W,line){
   const s=a[1];
   if(s==='status'){W.seen.pvesm=1;return{out:'Name             Type     Status           Total            Used       Available        %\n'+storRows(W).map(r=>`${r[0].padEnd(13)}${r[1].padStart(8)}     ${r[2]}${String(r[3]).padStart(16)}${String(r[4]).padStart(16)}${String(r[3]-r[4]).padStart(16)}${(r[4]/r[3]*100).toFixed(2).padStart(8)}%`).join('\n'),note:'<b>local</b> and <b>local-lvm</b> are disks inside this one server. Anything of type <b>nfs</b> lives on a NAS and is reachable by every node.'}}
   if(s==='add'){if(a[2]!=='nfs')return{err:'400 Parameter verification failed.\ntype: this lab supports type nfs\npvesm add nfs <storage> --server <ip> --export <path> --content <types>'};const id=a[3],sv=arg(a,'--server'),ex=arg(a,'--export'),ct=(arg(a,'--content')||'images').split(',');if(!id||/^--/.test(id))return{err:'400 not enough arguments\npvesm add <type> <storage> [OPTIONS]'};if(!sv||!ex)return{err:'400 Parameter verification failed.\n'+(!sv?'server: property is missing and it is not optional\n':'')+(!ex?'export: property is missing and it is not optional':'')};if(!quorate(W))return{err:NOQ};if(W.storages[id]||id==='local'||id==='local-lvm')return{err:`create storage failed: storage ID '${id}' already defined`};const bad=ct.find(x=>!['images','backup','iso','rootdir','vztmpl','snippets'].includes(x));if(bad)return{err:`400 Parameter verification failed.\ncontent: invalid content type '${bad}'`};if(!NAS[sv])return{err:`create storage failed: storage '${id}' is not online`};if(!NAS[sv].exports.includes(ex))return{err:`create storage failed: mount error: mount.nfs: access denied by server while mounting ${sv}:${ex}`};W.storages[id]={id,type:'nfs',server:sv,export:ex,content:ct};W.t+=3;return{out:'',note:`Storage <b>${esc(id)}</b> is now defined for the whole cluster, not just this node. It allows: ${ct.join(', ')}.`}}
-  if(s==='list'){const id=a[2];if(!id)return{err:'400 not enough arguments\npvesm list <storage>'};if(id!=='local'&&!W.storages[id])return{err:`storage '${id}' does not exist`};const l=W.backups[id]||[];W.seen['list:'+id]=1;return{out:'Volid'.padEnd(64)+'Format  Type            Size VMID\n'+l.map(b=>`${(id+':backup/'+b.file).padEnd(64)}vma.zst backup    ${b.size} ${b.vmid}`).join('\n'),note:l.length?'Each line is one backup file. The <b>Volid</b> in the first column is the name you give to qmrestore.':'No backups on this storage yet.'}}
+  if(s==='list'){const id=a[2];if(!id)return{err:'400 not enough arguments\npvesm list <storage>'};if(id!=='local'&&!W.storages[id])return{err:`storage '${id}' does not exist`};const l=W.backups[id]||[];W.seen['list:'+id]=1;return{out:'Volid'.padEnd(64)+'Format  Type            Size VMID\n'+l.map(b=>`${(id+':backup/'+b.file).padEnd(64)}${b.file.replace(/^.*?\.(vma(\.\w+)?)$/,'$1').padEnd(8)}backup    ${b.size} ${b.vmid}`).join('\n'),note:l.length?'Each line is one backup file. The <b>Volid</b> in the first column is the name you give to qmrestore.':'No backups on this storage yet.'}}
   if(s==='remove'){const id=a[2];if(!W.storages[id])return{err:`delete storage failed: storage '${id||''}' does not exist`};if(!quorate(W))return{err:NOQ};if(Object.values(W.vms).some(v=>v.storage===id))return{err:`delete storage failed: storage '${id}' is still used by a VM disk`};delete W.storages[id];return{out:''}}
   return{err:'ERROR: unknown command \'pvesm '+(s||'')+'\'\nUSAGE: pvesm add <type> <storage> [OPTIONS]\n       pvesm list <storage>\n       pvesm remove <storage>\n       pvesm status'};
  }
@@ -433,12 +476,13 @@ function exec(W,line){
   return{err:"ERROR: unknown command 'ha-manager "+(s||'')+"'"};
  }
  if(c==='vzdump'){
-  const id=+a[1],v=W.vms[id];if(!id)return{err:'400 not enough arguments\nvzdump <vmid> [OPTIONS]'};const st=arg(a,'--storage')||'local',mode=arg(a,'--mode')||'snapshot';
+  const id=+a[1],v=W.vms[id];if(!id)return{err:'400 not enough arguments\nvzdump <vmid> [OPTIONS]'};const st=arg(a,'--storage')||'local',mode=arg(a,'--mode')||'snapshot',cz=arg(a,'--compress');
+  if(cz!==null&&!['0','1','gzip','lzo','zstd'].includes(cz))return{err:`400 Parameter verification failed.\ncompress: value '${cz||''}' does not have a value in the enumeration '0, 1, gzip, lzo, zstd'`};
   if(!v||v.node!==W.host)return{err:`ERROR: Backup of VM ${id} failed - VM ${id} not found on node '${W.host}'`,note:v?`VM ${id} lives on <b>${v.node}</b>. Run the backup there.`:null};
   if(!['snapshot','suspend','stop'].includes(mode))return{err:`400 Parameter verification failed.\nmode: value '${mode}' does not have a value in the enumeration 'snapshot, suspend, stop'`};
   const S=st==='local'?{content:['backup']}:W.storages[st];if(!S)return{err:`ERROR: storage '${st}' does not exist`};if(!S.content.includes('backup'))return{err:`ERROR: storage '${st}' does not support backups`,note:`Storage <b>${st}</b> was added for ${S.content.join(', ')} only. A backup storage needs <code>--content backup</code>.`};
-  const file=`vzdump-qemu-${id}-${stamp(W,'_')}.vma.zst`,start=stamp(W);W.t+=74;(W.backups[st]=W.backups[st]||[]).push({vmid:id,file,size:4627545292,name:v.name,storage:v.storage,mem:v.mem});W.seen['bk:'+id+':'+st+':'+mode]=1;
-  return{out:`INFO: starting new backup job: vzdump ${id} --storage ${st} --mode ${mode}\nINFO: Starting Backup of VM ${id} (qemu)\nINFO: Backup started at ${start}\nINFO: status = ${v.status}\nINFO: backup mode: ${mode}\nINFO: creating vzdump archive '/mnt/pve/${st}/dump/${file}'\nINFO: 100% (32.0 GiB of 32.0 GiB) in 1m 12s\nINFO: archive file size: 4.31GB\nINFO: Finished Backup of VM ${id} (00:01:14)\nINFO: Backup job finished successfully`,note:st==='local'?'This worked, but the file sits on the <b>same server</b> as the VM. If that server dies, the VM and its backup die together. A backup belongs somewhere else.':`One file on <b>${st}</b> now holds the settings and the whole disk of VM ${id}.`+(mode==='snapshot'?' Mode snapshot means the VM kept running.':'')};
+  const file=`vzdump-qemu-${id}-${stamp(W,'_')}${{'0':'.vma',gzip:'.vma.gz','1':'.vma.lzo',lzo:'.vma.lzo'}[cz]||'.vma.zst'}`,start=stamp(W);W.t+=74;(W.backups[st]=W.backups[st]||[]).push({vmid:id,file,size:4627545292,name:v.name,storage:v.storage,mem:v.mem});W.seen['bk:'+id+':'+st+':'+mode]=1;
+  return{out:`INFO: starting new backup job: vzdump ${a.slice(1).join(' ')}\nINFO: Starting Backup of VM ${id} (qemu)\nINFO: Backup started at ${start}\nINFO: status = ${v.status}\nINFO: backup mode: ${mode}\nINFO: creating vzdump archive '/mnt/pve/${st}/dump/${file}'\nINFO: 100% (32.0 GiB of 32.0 GiB) in 1m 12s\nINFO: archive file size: 4.31GB\nINFO: Finished Backup of VM ${id} (00:01:14)\nINFO: Backup job finished successfully`,note:st==='local'?'This worked, but the file sits on the <b>same server</b> as the VM. If that server dies, the VM and its backup die together. A backup belongs somewhere else.':`One file on <b>${st}</b> now holds the settings and the whole disk of VM ${id}.`+(mode==='snapshot'?' Mode snapshot means the VM kept running.':'')};
  }
  if(c==='qmrestore'){
   const src=a[1],id=+a[2];if(!src||!id)return{err:'400 not enough arguments\nqmrestore <archive> <vmid> [OPTIONS]'};
@@ -447,7 +491,7 @@ function exec(W,line){
   if(W.vms[id])return{err:`unable to restore VM ${id} - VM ${id} already exists on cluster node '${W.vms[id].node}'`};if(!quorate(W))return{err:NOQ};
   const st=arg(a,'--storage')||b.storage;if(st!=='local-lvm'&&!W.storages[st])return{err:`storage '${st}' does not exist`};
   W.vms[id]={id,name:b.name,node:W.host,storage:st,disk:'scsi0',size:32,mem:b.mem,status:'stopped',ha:false};W.t+=160;W.seen['restored:'+id+':'+m[1]]=1;
-  return{out:`restore vma archive: zstd -q -d -c /mnt/pve/${m[1]}/dump/${b.file} | vma extract -v -r /var/tmp/vzdumptmp.fifo - /var/tmp/vzdumptmp\nCFG: size: 412 name: qemu-server.conf\nDEV: dev_id=1 size: 34359738368 devname: drive-scsi0\nnew volume ID is '${st}:vm-${id}-disk-0'\nprogress 100% (read 34359738368 bytes, duration 151 sec)\ntotal bytes read 34359738368, sparse bytes 21474836480 (62.5%)`,note:`VM ${id} is back on <b>${W.host}</b>, as it was when the backup was taken. A restored VM is <b>stopped</b>: start it yourself once you have checked it.`};
+  return{out:`restore vma archive: ${/\.gz$/.test(b.file)?'zcat':/\.lzo$/.test(b.file)?'lzop -d -c':'zstd -q -d -c'} /mnt/pve/${m[1]}/dump/${b.file} | vma extract -v -r /var/tmp/vzdumptmp.fifo - /var/tmp/vzdumptmp\nCFG: size: 412 name: qemu-server.conf\nDEV: dev_id=1 size: 34359738368 devname: drive-scsi0\nnew volume ID is '${st}:vm-${id}-disk-0'\nprogress 100% (read 34359738368 bytes, duration 151 sec)\ntotal bytes read 34359738368, sparse bytes 21474836480 (62.5%)`,note:`VM ${id} is back on <b>${W.host}</b>, as it was when the backup was taken. A restored VM is <b>stopped</b>: start it yourself once you have checked it.`};
  }
  if(c==='clear')return{clear:1};
  return{err:`-bash: ${c}: command not found`};
@@ -1326,8 +1370,20 @@ const ARCH=(()=>{
  const el=document.createElement('div');el.id='arch';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);
  let shownAt=0,errAt=0,hideT=0,idleT=0;const recent=[];
  const rand=a=>{const f=a.filter(x=>!recent.includes(x)),p=f.length?f:a,l=p[Math.floor(Math.random()*p.length)];recent.push(l);if(recent.length>16)recent.shift();return l};
+ const dock=document.createElement('div');dock.id='archd';dock.setAttribute('aria-live','polite');document.querySelector('header').appendChild(dock);
+ let termAt=0;
+ const phone=()=>matchMedia('(max-width:640px)').matches;
+ const AMB=['Maelis is at her desk, copying a ledger by candlelight.','Maelis sorts a box of patch cables by colour.','Maelis reads over the rack plan, lips moving.'];
+ function rest(){dock.className='idle';dock.innerHTML='<b>Maelis</b>'+esc(AMB[Math.floor(Math.random()*AMB.length)])}
+ rest();
+ function sayPhone(t,react){
+  dock.className='flash';dock.innerHTML='<b>Maelis</b>'+esc(t);clearTimeout(hideT);hideT=setTimeout(()=>dock.classList.remove('flash'),1800);
+  const r=dock.getBoundingClientRect(),tm=$('term');
+  if(react&&r.bottom<8&&tm&&!tm.hidden&&Date.now()-termAt>4000){termAt=Date.now();setTimeout(()=>line('npc','<b>Maelis</b> '+esc(t)),30)}
+ }
  function say(lines,react){
   if(document.hidden)return;const now=Date.now();if(!react&&now-shownAt<20000)return;shownAt=now;
+  if(phone())return sayPhone(Array.isArray(lines)?rand(lines):lines,react);
   const sc=$('scene'),r=sc&&sc.getBoundingClientRect(),inScene=sceneOn&&r&&r.height>80&&r.top>-20&&r.bottom<innerHeight+20;
   if(inScene){if(el.parentNode!==sc)sc.appendChild(el);el.className='in'}
   else{if(el.parentNode!==document.body)document.body.appendChild(el);const a=document.activeElement,ar=a&&/INPUT|TEXTAREA/.test(a.tagName)?a.getBoundingClientRect():null;el.className='fx'+(ar&&ar.top<140?' low':'')}
@@ -1347,6 +1403,37 @@ const ARCH=(()=>{
   [/Configuration file .* does not exist/,'That VM is not on this node. Commands go to the node that holds it.']
  ];
  const NOTE=[[/typed the prompt/,'Type only what comes after the $ or #. The prompt is the machine speaking.'],[/still on your own laptop/,'You are still at your own desk. Log in to a server first.'],[/capitals and small letters/,'Linux reads Pve and pve as two different words. Keep it lowercase.']];
+ const GOOD=[
+  [/^pvecm status$/,'Look before you change. The old keepers checked quorum first, every time.'],
+  [/^pveversion( -v| --verbose)?$/,'Versions first. A node on another release once kept a join failing here all night.'],
+  [/^qm config \d+/,'Reading the VM before you move it. That is how you spot a local disk that blocks a migration.'],
+  [/^qm shutdown \d+/,'Shutdown asks the guest first. Its database gets to close its files.'],
+  [/^ping -c ?\d+ /,'ping -c stops by itself. A tidy habit, and safe in scripts too.'],
+  [/^ls -\w*l/,'Owner, size, date. The long listing tells you who last touched a thing.'],
+  [/^df( -h)?$/,'Space checked. A snapshot left for weeks once filled a datastore here. Every VM on it froze.'],
+  [/^free( -h)?$/,'Memory checked. Overfill a host and the kernel starts killing VMs to survive.'],
+  [/^uptime$/,'Long uptime is not a medal. A server that never reboots never got its kernel patches.'],
+  [/^ip -br(ief)? a/,'The brief view. One glance and you know which card holds the address.'],
+  [/^qm migrate \d+ \S+ --online/,'Moved while it ran. Nobody upstairs noticed. That is the craft.'],
+  [/^ha-manager add /,'Under HA now. If its node falls, the cluster starts it somewhere else.'],
+  [/^qmrestore /,'Restored. Look it over before you start it. A restore of a broken VM is still broken.'],
+  [/^vzdump \d+ .*--storage backup-b/,'Another site. That copy outlives a flood in the west wing.'],
+  [/^vzdump \d+(?!.*--storage)|^vzdump \d+ .*--storage local\b/,'A backup on the same server is a copy, not a backup. One fire takes both.'],
+  [/^pvecm expected /,'Careful. A cluster once ran as two halves after this. Both started the same VM, and its disk was ruined.'],
+  [/^qm destroy /,'Gone for good. There is no bin here. I hope the backups were checked first.']
+ ];
+ const MORE=[
+  [/Connection refused/,'Refused means the machine is there, but nothing listens on that port.'],
+  [/No route to host/,'No route. Check the cable before the config. It is usually the cable.'],
+  [/storage '.*' does not exist/,'That storage is not in the register. pvesm status lists the real ones.'],
+  [/not found on node/,'The VM lives on another node. Commands go where the VM is.'],
+  [/invalid argument/,'A count of zero asks for nothing. Ask for at least one.'],
+  [/does not have a value in the enumeration/,'Proxmox only knows the words in that list. Copy one exactly.']
+ ];
+ const CHAT=['A fan in the west rack spins up, then settles.','Somewhere below, a UPS clicks through its self-test.','Rain on the high windows. The rack does not mind.','A courier leaves a box of spare disks by the door.','The NAS lights blink slow and even. Backups are writing.','An old ledger says: cluster built, never patched. Maelis frowns at it.','Two crows argue on the roof about cable colours.','The candle by the console gutters, then steadies.'];
+ const said=new Set();let keyAt=0;
+ document.addEventListener('keydown',()=>{keyAt=Date.now()},{passive:true});
+ setInterval(()=>{if(document.hidden||Date.now()-keyAt<15000||Math.random()<.5)return;say(CHAT)},170000);
  function poke(){clearTimeout(idleT);idleT=setTimeout(()=>say(IDLE),100000)}
  ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,poke,{passive:true}));
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
@@ -1359,8 +1446,8 @@ const ARCH=(()=>{
   hint(){if(Math.random()<.5)say(['Asking is wise. Guessing on a cluster is not.','The archive is there to be read. Take the hint.'],true)},
   cmd(l,res){
    if(/^qm (stop|shutdown) /.test(l)&&!res.err&&/^qm stop/.test(l))return say('qm stop pulls the plug, like a power cut. qm shutdown asks the guest first.',true);
-   if(!res.err)return;const t=Date.now();if(t-errAt<8000)return;
-   const n=NOTE.find(x=>x[0].test(res.note||'')),e=ERR.find(x=>x[0].test(res.err));
+   if(!res.err){const g=GOOD.find(x=>x[0].test(l));if(g&&!said.has(g[1])){said.add(g[1]);say(g[1],true)}return}const t=Date.now();if(t-errAt<8000)return;
+   const n=NOTE.find(x=>x[0].test(res.note||'')),e=ERR.find(x=>x[0].test(res.err))||MORE.find(x=>x[0].test(res.err));
    if(n||e){errAt=t;say((n||e)[1],true)}
   }
  };

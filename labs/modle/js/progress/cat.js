@@ -131,6 +131,12 @@ const NUDGE = {
   level: ["level up!", "new level. tidy."],
   welcome: ["ready when you are.", "let's do a few.", "morning."],
   due: ["you've got reviews waiting.", "some bits are due back."],
+  fresh: ["new shelf. start with the first card, i'll keep the candle lit.", "nothing to review yet. these are all new puzzles."],
+  bugok: ["found it. that one would have shipped quietly.", "good eye. a test would have needed luck to catch that.", "that's the line. read the fix anyway."],
+  synok: ["right. that file would not even start.", "yep. python refuses the whole file for that one."],
+  synno: ["that one runs fine. the broken card stops the file before line 1 even runs.", "close. read the broken card's last line slowly."],
+  library: ["the candles are low tonight. good light for reading code.", "i dusted the stats shelf. well, i sat on it.", "quiet in the stacks. just you, me and the puzzles."],
+  wing: ["that wing is still dark. no shelves stocked there yet.", "locked for now. the python wing is open all night."],
   ahead: ["nothing due. you're ahead.", "all caught up."]
 };
 
@@ -148,6 +154,22 @@ const TIP = {
   cycles: "tip: % wraps around. (i + 1) % n goes back to 0.",
   rounding: "tip: round() sends a half to the even side. round(2.5) is 2.",
   subnets: "tip: usable hosts is 2 ** host bits - 2."
+};
+const BUG = {
+  "off-by-one": "off by one. in a real report the last row just goes missing, and nobody notices for weeks.",
+  logic: "the original value was overwritten first. the data is gone before anyone sees it.",
+  mutation: "editing a list while looping skips items. a cleanup script would leave some behind.",
+  "shared-state": "a shared default leaks between calls. one customer's items end up in the next basket.",
+  rounding: "rounding down drops the last page. those items are simply unreachable.",
+  operator: "with or, every number passes. that gate lets 500 and -20 straight through.",
+  identity: "is checks the object, not the value. fine with 7 in testing, wrong with 1000 in production.",
+  types: "text += glues '1' and '2' into '12'. no error, just a wrong total on the invoice.",
+  "control-flow": "return inside the loop quits after the first item. the count is never right.",
+  shadowing: "reusing the name list breaks python's own list() for every line after it.",
+  reference: "two names, one list. the caller's original changes behind their back.",
+  floats: "0.1 * 3 is not exactly 0.3. compare money with == and the till disagrees with itself.",
+  modulo: "only one edge wraps. position -1 falls off the end instead of going round to 9.",
+  collections: "append put a whole list inside the list. the next loop trips over it."
 };
 let lastLine = "", lastIdle = 0, lastInput = Date.now();
 const one = (k) => { const a = NUDGE[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === lastLine); lastLine = x; return x; };
@@ -173,13 +195,29 @@ function greetVisit() {
 function idleCheck() {
   if (document.hidden || P.prefs.catOff || Date.now() - lastInput < 120000 || Date.now() - lastIdle < 600000) return;
   lastIdle = lastInput = Date.now();
-  feel("sleep", one("idle"), 4200);
+  const scr = document.body.dataset.screen;
+  feel("sleep", one(scr === "home" || scr === "learn" || scr === "stats" ? "library" : "idle"), 4200);
+}
+
+export function onDrill(area, correct, kind) {
+  lastInput = Date.now();
+  if (area === "bug") {
+    if (correct) feel("happy", one("bugok"), 2600);
+    else feel("sad", BUG[kind] || one("wrong"), 5200);
+  } else if (area === "syntax") {
+    feel(correct ? "happy" : "sad", one(correct ? "synok" : "synno"), correct ? 2400 : 4600);
+  }
+}
+
+export function wingClosed(label) {
+  feel("sleep", label + ": " + one("wing"), 3800);
 }
 
 export function onLevel() { feel("proud", one("level"), 3600); }
 
-export function greet(dueCount) {
+export function greet(dueCount, freshCount) {
   if (dueCount > 0) feel("idle", one("due"), 4000);
+  else if (freshCount > 0) feel("happy", one("fresh"), 4000);
   else feel("sleep", one("ahead"), 3400);
 }
 

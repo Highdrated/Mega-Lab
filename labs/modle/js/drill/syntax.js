@@ -3,6 +3,7 @@ import { P, save, track, trackReady, trackLabel, markPlayedToday } from "../core
 import { levelOf } from "../progress/xp.js";
 import { updateHud, checkAchievements } from "../progress/hud.js";
 import { grade, due, fresh, markDrilledToday } from "./schedule.js";
+import { onDrill } from "../progress/cat.js";
 
 const cache = {};
 let items = [];
@@ -103,6 +104,7 @@ function judge(chosen, seat) {
   markPlayedToday();
   save();
   checkAchievements();
+  onDrill("syntax", correct);
 
   el("synVerdict").innerHTML =
     '<div class="verdict-head ' + (correct ? "ok" : "no") + '">' +

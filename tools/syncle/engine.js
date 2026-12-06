@@ -767,7 +767,11 @@ class Ctx {
     if (p === "~") p = "/Users/veyra"; else if (p.startsWith("~/")) p = "/Users/veyra/" + p.slice(2); else if (!p.startsWith("/")) p = (this.cwd || "/Users/veyra") + "/" + p;
     const out = [];
     for (const seg of p.split("/")) { if (!seg || seg === ".") continue; if (seg === "..") out.pop(); else out.push(seg); }
-    return "/" + out.join("/");
+    const exact = "/" + out.join("/");
+    if ((this.fs && this.fs[exact]) || (this.dirs && this.dirs.has(exact))) return exact;
+    const lo = exact.toLowerCase();
+    const hit = (this.fs && Object.keys(this.fs).find((k) => k.toLowerCase() === lo)) || (this.dirs && [...this.dirs].find((k) => k.toLowerCase() === lo));
+    return hit || exact;
   }
 }
 
@@ -1287,7 +1291,7 @@ def("Connect-MgGraph", { module: "Microsoft.Graph.Authentication", ver: "2.25.0"
     const add = flat(b.Scopes).flatMap((s) => String(s).split(",")).map((s) => canon(s.trim())).filter(Boolean);
     const scopes = [];
     for (const s of (ctx.mg ? ctx.mg.scopes : ["openid", "profile", "User.Read", "email"]).concat(add)) if (!scopes.some((x) => x.toLowerCase() === s.toLowerCase())) scopes.push(s);
-    ctx.mg = { scopes, account: "veyra@" + ctx.t.domain };
+    ctx.mg = { scopes, account: "veyra@" + ctx.t.domain, quiet: !!b.NoWelcome };
     if (!b.NoWelcome) ctx.host.push({ text: "Welcome to Microsoft Graph!\n\nConnected via delegated access using 14d82eec-204b-4c2f-b7e8-296a70dab67e\nReadme: https://aka.ms/graph/sdk/powershell\nSDK Docs: https://aka.ms/graph/sdk/powershell/docs\nAPI Docs: https://aka.ms/graph/docs\n\nNOTE: You can use the -NoWelcome parameter to suppress this message." });
     return [];
   } });
@@ -1325,7 +1329,7 @@ def("Get-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Func
     else if (!b.All) list = list.slice(0, 100);
     return list.map((u) => project(u, props, USER_DEFAULT));
   } });
-def("Update-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", pipe: true, whatif: true, params: { UserId: P(0, { req: true, pipe: true }), AccountEnabled: S(), Department: P(null), JobTitle: P(null), DisplayName: P(null), UsageLocation: P(null), OfficeLocation: P(null), MobilePhone: P(null), CompanyName: P(null), City: P(null), PasswordProfile: P(null) },
+def("Update-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", pipe: true, whatif: true, params: { UserId: P(null, { req: true, pipe: true }), AccountEnabled: S(), Department: P(null), JobTitle: P(null), DisplayName: P(null), UsageLocation: P(null), OfficeLocation: P(null), MobilePhone: P(null), CompanyName: P(null), City: P(null), PasswordProfile: P(null) },
   run({ ctx, b, name, input, emitErr }) {
     needMg(ctx, name, "UpdateExpanded");
     const ids = b.UserId !== undefined ? flat(b.UserId) : input.map((x) => x.Id);
@@ -1345,7 +1349,7 @@ def("Update-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "F
     }
     return [];
   } });
-def("Revoke-MgUserSignInSession", { module: "Microsoft.Graph.Users.Actions", ver: "2.25.0", ctype: "Function", pipe: true, whatif: true, params: { UserId: P(0, { req: true, pipe: true }) },
+def("Revoke-MgUserSignInSession", { module: "Microsoft.Graph.Users.Actions", ver: "2.25.0", ctype: "Function", pipe: true, whatif: true, params: { UserId: P(null, { req: true, pipe: true }) },
   run({ ctx, b, name, input, emitErr }) {
     needMg(ctx, name, "Revoke");
     const ids = b.UserId !== undefined ? flat(b.UserId) : input.map((x) => x.Id);
@@ -1364,7 +1368,7 @@ def("Revoke-MgUserSignInSession", { module: "Microsoft.Graph.Users.Actions", ver
   } });
 def("Disconnect-ExchangeOnline", { module: "ExchangeOnlineManagement", ver: "3.6.0", ctype: "Function", whatif: true, params: {},
   run({ ctx, b }) { if (b.Confirm !== false) ctx.host.push({ text: "Confirm\nAre you sure you want to perform this action?\n(lab: answered Yes. Add -Confirm:$false in scripts so nothing waits for you.)" }); ctx.exo = false; return []; } });
-def("Get-MgUserLicenseDetail", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", params: { UserId: P(0, { req: true }), All: S(), Property: P(null) },
+def("Get-MgUserLicenseDetail", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", params: { UserId: P(null, { req: true }), All: S(), Property: P(null) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "List", USER_READ);
     const id = String(b.UserId).toLowerCase();
@@ -1382,7 +1386,7 @@ def("Get-MgDirectoryRole", { module: "Microsoft.Graph.Identity.DirectoryManageme
     if (b.Filter) { const f = odataFilter(b.Filter, name + "_List"); roles = roles.filter(f.fn); }
     return roles;
   } });
-def("Get-MgDirectoryRoleMember", { module: "Microsoft.Graph.Identity.DirectoryManagement", ver: "2.25.0", ctype: "Function", params: { DirectoryRoleId: P(0, { req: true }), All: S(), Top: P(null) },
+def("Get-MgDirectoryRoleMember", { module: "Microsoft.Graph.Identity.DirectoryManagement", ver: "2.25.0", ctype: "Function", params: { DirectoryRoleId: P(null, { req: true }), All: S(), Top: P(null) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "List", ["RoleManagement.Read.Directory", "Directory.Read.All", "Directory.ReadWrite.All", "RoleManagement.ReadWrite.Directory"]);
     const r = ctx.t.roles.find((x) => x.role.Id === String(b.DirectoryRoleId));
@@ -2054,7 +2058,7 @@ def("Get-MgGroup", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Fu
     if (b.Top !== undefined) gs = gs.slice(0, +b.Top);
     return gs.map(clone);
   } });
-def("Get-MgGroupMember", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", params: { GroupId: P(0, { req: true }), All: S(), Top: P(null) },
+def("Get-MgGroupMember", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", params: { GroupId: P(null, { req: true }), All: S(), Top: P(null) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "List", GROUP_READ);
     const g = findGroup(ctx, b.GroupId); if (!g) throw new PSErr("Resource '" + b.GroupId + "' does not exist or one of its queried reference-property objects are not present.\n\nStatus: 404 (NotFound)\nErrorCode: Request_ResourceNotFound", { cmd: name + "_List", term: true, kind: "notfound404" });
@@ -2062,14 +2066,14 @@ def("Get-MgGroupMember", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctyp
     if (b.Top !== undefined) ms = ms.slice(0, +b.Top); else if (!b.All) ms = ms.slice(0, 100);
     return ms;
   } });
-def("Get-MgGroupMemberAsUser", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", params: { GroupId: P(0, { req: true }), All: S(), Property: P(null) },
+def("Get-MgGroupMemberAsUser", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", params: { GroupId: P(null, { req: true }), All: S(), Property: P(null) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "List", GROUP_READ);
     const g = findGroup(ctx, b.GroupId); if (!g) throw new PSErr("Resource '" + b.GroupId + "' does not exist or one of its queried reference-property objects are not present.\n\nStatus: 404 (NotFound)\nErrorCode: Request_ResourceNotFound", { cmd: name + "_List", term: true, kind: "notfound404" });
     const props = propList(b, name + "_List", "Microsoft.DirectoryServices.User", ctx.t.users[0]);
     return g.members.map((id) => project(ctx.t.users.find((u) => u.Id === id), props, USER_DEFAULT));
   } });
-def("New-MgGroupMember", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", whatif: true, params: { GroupId: P(0, { req: true }), DirectoryObjectId: P(null, { req: true }) },
+def("New-MgGroupMember", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", whatif: true, params: { GroupId: P(null, { req: true }), DirectoryObjectId: P(null, { req: true }) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "Create", GROUP_READ.concat(USER_WRITE));
     needWrite(ctx, name + "_Create", GROUP_WRITE);
@@ -2081,7 +2085,7 @@ def("New-MgGroupMember", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctyp
     if (g.members.includes(u.Id)) throw new PSErr("One or more added object references already exist for the following modified properties: 'members'.\n\nStatus: 400 (BadRequest)\nErrorCode: Request_BadRequest", { cmd: name + "_Create", term: true, kind: "already" });
     g.members.push(u.Id); return [];
   } });
-def("Remove-MgGroupMemberByRef", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", whatif: true, params: { GroupId: P(0, { req: true }), DirectoryObjectId: P(null, { req: true }) },
+def("Remove-MgGroupMemberByRef", { module: "Microsoft.Graph.Groups", ver: "2.25.0", ctype: "Function", whatif: true, params: { GroupId: P(null, { req: true }), DirectoryObjectId: P(null, { req: true }) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "Delete", GROUP_READ.concat(USER_WRITE));
     needWrite(ctx, name + "_Delete", GROUP_WRITE);
@@ -2091,14 +2095,14 @@ def("Remove-MgGroupMemberByRef", { module: "Microsoft.Graph.Groups", ver: "2.25.
     if (b.WhatIf) { ctx.host.push({ text: "What if: Performing the operation \"Remove-MgGroupMemberByRef_Delete\" on target \"Remove-MgGroupMemberByRef_Delete\"." }); return []; }
     g.members = g.members.filter((m) => m.toLowerCase() !== id.toLowerCase()); return [];
   } });
-def("Get-MgUserMemberOf", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", params: { UserId: P(0, { req: true }), All: S() },
+def("Get-MgUserMemberOf", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", params: { UserId: P(null, { req: true }), All: S() },
   run({ ctx, b, name }) {
     needMg(ctx, name, "List", USER_READ);
     const u = userById(ctx.t, b.UserId); if (!u) throw new PSErr("Resource '" + b.UserId + "' does not exist or one of its queried reference-property objects are not present.\n\nStatus: 404 (NotFound)\nErrorCode: Request_ResourceNotFound", { cmd: name + "_List", term: true, kind: "notfound404" });
     return ctx.t.groups.filter((g) => g.members.includes(u.Id)).map((g) => grpObj(g.g));
   } });
 
-def("Set-MgUserLicense", { module: "Microsoft.Graph.Users.Actions", ver: "2.25.0", ctype: "Function", whatif: true, params: { UserId: P(0, { req: true }), AddLicenses: P(null), RemoveLicenses: P(null) },
+def("Set-MgUserLicense", { module: "Microsoft.Graph.Users.Actions", ver: "2.25.0", ctype: "Function", whatif: true, params: { UserId: P(null, { req: true }), AddLicenses: P(null), RemoveLicenses: P(null) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "AssignExpanded");
     if (b.AddLicenses === undefined || b.RemoveLicenses === undefined) throw new PSErr("One or more parameters of the operation 'assignLicense' are missing from the request payload. The missing parameters are: " + (b.AddLicenses === undefined ? "addLicenses" : "removeLicenses") + ".\n\nStatus: 400 (BadRequest)\nErrorCode: Request_BadRequest", { cmd: name + "_AssignExpanded", term: true, kind: "lic-missing" });
@@ -2142,7 +2146,7 @@ def("New-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Func
     ctx.t.users.push(u);
     return [project(u, null, USER_DEFAULT)];
   } });
-def("Remove-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", whatif: true, params: { UserId: P(0, { req: true }) },
+def("Remove-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "Function", whatif: true, params: { UserId: P(null, { req: true }) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "Delete");
     needWrite(ctx, name + "_Delete", USER_WRITE);
@@ -2154,7 +2158,7 @@ def("Remove-MgUser", { module: "Microsoft.Graph.Users", ver: "2.25.0", ctype: "F
   } });
 def("Get-MgDirectoryDeletedItemAsUser", { module: "Microsoft.Graph.Identity.DirectoryManagement", ver: "2.25.0", ctype: "Function", params: { All: S() },
   run({ ctx, name }) { needMg(ctx, name, "List", USER_READ); return (ctx.t.deleted || []).map((u) => project(u, null, USER_DEFAULT)); } });
-def("Restore-MgDirectoryDeletedItem", { module: "Microsoft.Graph.Identity.DirectoryManagement", ver: "2.25.0", ctype: "Function", whatif: true, params: { DirectoryObjectId: P(0, { req: true }) },
+def("Restore-MgDirectoryDeletedItem", { module: "Microsoft.Graph.Identity.DirectoryManagement", ver: "2.25.0", ctype: "Function", whatif: true, params: { DirectoryObjectId: P(null, { req: true }) },
   run({ ctx, b, name }) {
     needMg(ctx, name, "Restore"); needWrite(ctx, name + "_Restore", USER_WRITE);
     const u = (ctx.t.deleted || []).find((x) => x.Id.toLowerCase() === String(b.DirectoryObjectId).toLowerCase());
@@ -2478,7 +2482,7 @@ function authList(ctx, b, name, sub) {
   if (!u) throw new PSErr("Resource '" + b.UserId + "' does not exist or one of its queried reference-property objects are not present.\n\nStatus: 404 (NotFound)\nErrorCode: Request_ResourceNotFound", { cmd: name + "_" + sub, term: true, kind: "notfound404" });
   return { u, list: ctx.t.auth[u.UserPrincipalName.toLowerCase()] || [] };
 }
-def("Get-MgUserAuthenticationMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", params: { UserId: P(0, { req: true }), AuthenticationMethodId: P(null), All: S() },
+def("Get-MgUserAuthenticationMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", params: { UserId: P(null, { req: true }), AuthenticationMethodId: P(null), All: S() },
   run({ ctx, b, name }) {
     const { list } = authList(ctx, b, name, "List");
     return list.map((m) => {
@@ -2486,11 +2490,11 @@ def("Get-MgUserAuthenticationMethod", { module: "Microsoft.Graph.Identity.SignIn
       return obj(T_AM, { Id: m.id, AdditionalProperties: ht(ap) });
     });
   } });
-def("Get-MgUserAuthenticationPhoneMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", params: { UserId: P(0, { req: true }), PhoneAuthenticationMethodId: P(null) },
+def("Get-MgUserAuthenticationPhoneMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", params: { UserId: P(null, { req: true }), PhoneAuthenticationMethodId: P(null) },
   run({ ctx, b, name }) { const { list } = authList(ctx, b, name, "List"); return list.filter((m) => m.kind === "phone").map((m) => obj(T_PHONE, { Id: m.id, PhoneNumber: m.number, PhoneType: m.ptype, SmsSignInState: m.sms })); } });
-def("Get-MgUserAuthenticationMicrosoftAuthenticatorMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", params: { UserId: P(0, { req: true }) },
+def("Get-MgUserAuthenticationMicrosoftAuthenticatorMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", params: { UserId: P(null, { req: true }) },
   run({ ctx, b, name }) { const { list } = authList(ctx, b, name, "List"); return list.filter((m) => m.kind === "msa").map((m) => obj(T_MSA, { CreatedDateTime: m.created, DeviceTag: m.tag, DisplayName: m.name, Id: m.id, PhoneAppVersion: m.ver })); } });
-def("Remove-MgUserAuthenticationPhoneMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", whatif: true, params: { UserId: P(0, { req: true }), PhoneAuthenticationMethodId: P(1, { req: true }), PassThru: S() },
+def("Remove-MgUserAuthenticationPhoneMethod", { module: "Microsoft.Graph.Identity.SignIns", ver: "2.25.0", ctype: "Function", whatif: true, params: { UserId: P(null, { req: true }), PhoneAuthenticationMethodId: P(null, { req: true }), PassThru: S() },
   run({ ctx, b, name }) {
     const { list, u } = authList(ctx, b, name, "Delete");
     if (b.WhatIf) { ctx.host.push({ text: "What if: Performing the operation \"Remove-MgUserAuthenticationPhoneMethod_Delete\" on target \"Remove-MgUserAuthenticationPhoneMethod_Delete\"." }); return []; }

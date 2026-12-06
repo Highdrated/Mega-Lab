@@ -23,10 +23,10 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;overflow:hidden;display:flex;flex-direction:column}
 button{font:inherit;color:inherit}
 code{font-family:var(--mono);font-size:.88em;background:var(--codebg);padding:1px 5px;border-radius:4px}
-.top{height:54px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--sheet)}
+.top{flex:none;min-height:54px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sheet)}
 .logo{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .logo i{color:var(--acc)}
 .logo small{font-family:var(--sans);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
@@ -57,7 +57,10 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .btn[disabled]{opacity:.45;pointer-events:none}
 .icon{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:14px;transition:transform .2s var(--ease)}
 .icon:hover{transform:translateY(-2px)}
-.main{height:calc(100% - 54px);display:grid;grid-template-columns:330px minmax(0,1fr) minmax(0,1fr);}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.gcard .num .ico{width:38px;height:38px;stroke-width:1.4}
+.stone .ico{width:15px;height:15px}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) minmax(0,1fr);}
 .col{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
 .col:last-child{border-right:0}
 .brief{position:relative;background:var(--sheet);overflow:auto;padding:22px 22px 30px}
@@ -76,8 +79,12 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .jn img{width:74px;height:auto;flex:none;animation:jnbob 4.5s ease-in-out infinite}
 .jn p{margin:0;font-size:13px;line-height:1.55;color:var(--ink2);padding:10px 12px;border-radius:12px;background:var(--soft2)}
 @keyframes jnbob{50%{transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){.jn img,.jnhero{animation:none!important}}
-.tab-hidden .jn img,.tab-hidden .jnhero{animation-play-state:paused}
+.jn{position:relative}
+.jn::before,.jn::after{content:"";position:absolute;left:56px;top:22px;width:6px;height:6px;border-radius:50%;border:1px solid var(--ink3);opacity:0;pointer-events:none;animation:jnbub 6s ease-in infinite}
+.jn::after{left:46px;width:4px;height:4px;animation-delay:2.8s;animation-duration:7.4s}
+@keyframes jnbub{0%{opacity:0;transform:translate(0,0)}20%{opacity:.55}100%{opacity:0;transform:translate(5px,-26px)}}
+@media (prefers-reduced-motion:reduce){.jn img,.jnhero,.jn::before,.jn::after{animation:none!important}}
+.tab-hidden .jn img,.tab-hidden .jnhero,.tab-hidden .jn::before,.tab-hidden .jn::after{animation-play-state:paused}
 .jnsay,.hero .jnsay{margin:16px 0 0;max-width:520px;font-size:13px;line-height:1.55;color:var(--ink2);padding:9px 13px;border-radius:12px;background:var(--soft2)}
 .jnsay b{color:var(--ink)}
 @media (max-width:560px){.sh .act{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.playbar{flex-wrap:wrap}}
@@ -287,7 +294,7 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .newh code{font-size:11.5px}
 .nextbig{width:100%;margin-top:14px;justify-content:center}
 @media (max-width:760px){.nextcard{flex-direction:column;align-items:flex-start}.how>i{display:none}}
-.cheat{position:fixed;top:54px;right:0;bottom:0;width:min(560px,100vw);z-index:60;background:var(--paper);border-left:1px solid var(--line);box-shadow:-30px 0 60px -40px rgba(0,0,0,.45);overflow-y:auto;padding:22px 26px 60px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.cheat{position:fixed;top:var(--toph,54px);right:0;bottom:0;width:min(560px,100vw);z-index:60;background:var(--paper);border-left:1px solid var(--line);box-shadow:-30px 0 60px -40px rgba(0,0,0,.45);overflow-y:auto;padding:22px 26px 60px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
 .cheat.on{transform:none;visibility:visible}
 .icon.on{background:var(--ink);color:var(--sheet)}
 .chhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
@@ -445,7 +452,7 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .hcursor{position:fixed;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--acc);pointer-events:none;z-index:40;opacity:0;transition:transform .14s ease-out,width .25s,height .25s,margin .25s,opacity .25s;mix-blend-mode:var(--blend)}
 .hcursor.big{width:58px;height:58px;margin:-29px 0 0 -29px}
 @media (hover:hover) and (pointer:fine){body.home-on .hcursor.on{opacity:1}body.home-on .hcursor.on.big{opacity:.3}}
-.used{position:fixed;right:16px;bottom:16px;z-index:30;border:0;font:inherit;font-size:11.5px;padding:8px 14px;border-radius:999px;background:var(--callout);color:var(--callout-fg);cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.5);animation:fadeUp .6s .9s both;transition:transform .25s var(--ease)}
+.used{position:static;display:table;max-width:100%;margin:36px 0 0;text-align:left;line-height:1.5;border:0;font:inherit;font-size:11.5px;padding:8px 14px;border-radius:999px;background:var(--callout);color:var(--callout-fg);cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.5);animation:fadeUp .6s .9s both;transition:transform .25s var(--ease)}
 .used:hover{transform:translateY(-2px)}
 .used b{color:var(--acc-ink);font-weight:600}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -560,6 +567,10 @@ pre.gcode{font:12px/1.6 var(--mono);background:var(--card);border:1px solid var(
 @media (max-width:1360px){
   .top .logo small{display:none}
 }
+@media (max-width:1240px){
+  .top{gap:8px 10px}
+  .top .btn kbd{display:none}
+}
 @media (max-width:760px){
   body{display:flex;flex-direction:column}
   .top{height:auto;min-height:54px;flex:none;flex-wrap:wrap;gap:8px;padding:8px 12px}
@@ -578,10 +589,10 @@ pre.gcode{font:12px/1.6 var(--mono);background:var(--card);border:1px solid var(
   <div class="seg" id="modes"><span class="knob"></span><button data-m="normal">Normal</button><button data-m="hard">Hard</button><button data-m="expert">Expert</button></div>
   <button class="btn acc" id="checkBtn">Check <kbd>⌘↵</kbd></button>
   <button class="icon" id="themeBtn" title="Switch theme (T)"><span class="thi"></span></button>
-  <button class="icon" id="gymBtn" title="Practice gym">🏋</button>
-  <button class="icon" id="cheatBtn" title="Cheat sheet (C)">📜</button>
+  <button class="icon" id="gymBtn" title="Practice gym" aria-label="Practice gym"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></button>
+  <button class="icon" id="cheatBtn" title="Cheat sheet (C)" aria-label="Cheat sheet"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></button>
   <button class="icon" id="toolBtn" title="Toolbox"><img src="img/junie/step-toolbox.webp" alt="Toolbox"></button>
-  <button class="icon" id="sndBtn" title="Sound">🔈</button>
+  <button class="icon" id="sndBtn" title="Sound" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
   <button class="icon" id="saveBtn" title="Export / import progress">⇅</button>
 </header>
 <main class="main" id="main">
@@ -597,8 +608,8 @@ pre.gcode{font:12px/1.6 var(--mono);background:var(--card);border:1px solid var(
     </section>
     <section class="col stages" id="stages">
       <div class="stage" id="stT"><div class="sh"><span class="dot"></span><span id="tLabel">Target</span><span class="act" id="actT"></span><span class="grow"></span><button class="btn ghost sm" id="replayT">↻ replay</button></div><iframe id="frT" title="Target"></iframe></div>
-      <div class="playbar"><button class="btn sm" id="playBoth">▶ Play both</button><button class="btn ghost sm" id="runBtn">Run mine <kbd>⌘S</kbd></button><button class="btn ghost sm" id="ovBtn" title="Ghost the target over yours"><span class="ovi"></span>Overlay</button></div>
-      <div class="stage mine" id="stU"><div class="sh"><span class="dot"></span>Yours<span class="act" id="actU">try it yourself here</span><span class="grow"></span><button class="btn ghost sm" id="exportBtn" hidden>⬇ export folder</button></div><iframe id="frU" title="Yours"></iframe></div>
+      <div class="playbar"><button class="btn sm" id="playBoth"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Play both</button><button class="btn ghost sm" id="runBtn">Run mine <kbd>⌘S</kbd></button><button class="btn ghost sm" id="ovBtn" title="Ghost the target over yours"><span class="ovi"></span>Overlay</button></div>
+      <div class="stage mine" id="stU"><div class="sh"><span class="dot"></span>Yours<span class="act" id="actU">try it yourself here</span><span class="grow"></span><button class="btn ghost sm" id="exportBtn" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>export folder</button></div><iframe id="frU" title="Yours"></iframe></div>
     </section>
   </div>
   <div class="view" id="schoolView"><div class="schoolwrap" id="school"></div></div>
@@ -1050,8 +1061,8 @@ const percent = (window.scrollY / max) * 100;</pre><ul><li><code>scrollHeight</c
 indicator.style.transform = \`translateX(\${tab.offsetLeft}px)\`;</pre>
 <p>Values set from JS still glide if CSS has a <code>transition</code> for them. Numbers need a unit: <code>+ 'px'</code> or <code>+ '%'</code>.</p>
 <h3>5 · real-life: defer</h3>
-<div class="flow"><b>no defer</b><i>→</i><b>script runs</b><i>→</i><b>HTML not built</b><i>→</i><b class="acc">null 💥</b></div>
-<div class="flow"><b>defer</b><i>→</i><b>HTML builds</b><i>→</i><b class="hot">script runs</b><i>→</i><b>elements exist ✨</b></div>
+<div class="flow"><b>no defer</b><i>→</i><b>script runs</b><i>→</i><b>HTML not built</b><i>→</i><b class="acc">null: error</b></div>
+<div class="flow"><b>defer</b><i>→</i><b>HTML builds</b><i>→</i><b class="hot">script runs</b><i>→</i><b>elements exist</b></div>
 <pre>&lt;script src="js/main.js" defer&gt;&lt;/script&gt;</pre>`,
   drills:[
     {q:'Grab the first element with class <code>card</code>. Write the full expression.', a:[/^document\.querySelector\(\s*(['"])\.card\1\s*\)$/], kind:'js', show:"document.querySelector('.card')"},
@@ -1213,7 +1224,7 @@ moveTo(tabs[0]);`,
   transition: opacity 0.4s ease;
   transition-delay: calc(var(--i) * 0.08s);
 }</pre></div>
-<p>⚠️ Write <code>transition-delay</code> <b>after</b> the <code>transition</code> shorthand. The shorthand resets the delay to 0.</p>
+<p><b>Careful:</b> write <code>transition-delay</code> <b>after</b> the <code>transition</code> shorthand. The shorthand resets the delay to 0.</p>
 <h3>5 · real-life habits</h3>
 <ul><li>Animate <b>transform</b> and <b>opacity</b>. They're GPU-cheap. Animating <code>width</code>, <code>top</code> or <code>margin</code> makes phones stutter.</li><li>Inline elements (<code>span</code>, <code>a</code>) ignore transforms. Give them <code>display: inline-block</code>.</li><li>Respect people who get motion-sick:</li></ul>
 <pre>@media (prefers-reduced-motion: reduce) {
@@ -1861,7 +1872,7 @@ el.animate([...], { duration: 600, easing: 'ease-out', fill: 'both' })</pre>
   btn.animate(frames, options);
 }
 intro();</pre>
-<p>⚠️ Elements that animate later are visible until their turn. Hide them in CSS first (<code>opacity: 0</code> / <code>scale(0)</code>), and let <code>fill</code> keep the end state.</p>
+<p><b>Careful:</b> elements that animate later are visible until their turn. Hide them in CSS first (<code>opacity: 0</code> / <code>scale(0)</code>), and let <code>fill</code> keep the end state.</p>
 <h3>5 · scrubbing = scroll controls time</h3>
 <div class="flow"><b>animation.pause()</b><i>→</i><b class="hot">scroll</b><i>→</i><b class="acc">currentTime = progress × duration</b></div>
 <pre>const spin = wheel.animate(frames, { duration: 1000, fill: 'both' });
@@ -1988,8 +1999,8 @@ intro();`,
     id:'scrub', title:'Scroll scrub', act:{label:'scroll to 25%', a:{type:'scroll',frac:.25}},
     brief:'The wheel turns as you scroll: a quarter down the page = a quarter turn, the bottom = a full turn. Scroll back up and it turns back.',
     specs:[['animation','rotate 0 → 360deg, 1000ms, paused'],['scroll','currentTime = progress × 1000'],['progress','scrollY ÷ max scroll'],['wheel','fixed, given by the kit']],
-    bp:[['div.wheel','text: ✳'],['div.long','(empty)']],
-    html:`<div class="wheel">✳</div>
+    bp:[['div.wheel','text: *'],['div.long','(empty)']],
+    html:`<div class="wheel">*</div>
 <div class="long"></div>`,
     css:``,
     js:`const wheel = document.querySelector('.wheel');
@@ -2299,7 +2310,7 @@ const STAGES = [
    tests:[{k:'motion',label:'Track is halfway at 50% of the section',a:{type:'scrollTo',sel:'.h-wrap',p:.5},track:[{sel:'.h-track',m:['dx']}],dur:300,mode:'endAbs',abs:16},{k:'motion',label:'Track reaches the end',a:{type:'scrollTo',sel:'.h-wrap',p:1},track:[{sel:'.h-track',m:['dx']}],dur:300,mode:'endAbs',abs:16},{k:'motion',label:'Screen stays pinned',a:{type:'scrollTo',sel:'.h-wrap',p:.5},track:[{sel:'.h-track',m:['dy']}],dur:300,mode:'endAbs',abs:16}],
    hints:['Chapter 7 (Horizontal scroll). The progress formula already uses the section\'s own position, so it works anywhere on the page.','Section order matters: hero → work → process → contact.']},
   {title:'Marquee + launch', brief:'Finish with a footer where a giant line of text scrolls forever. Then make the whole site kind to people who prefer reduced motion, and export it.', act:{label:'plays on load', a:{type:'load'}},
-   specs:[['marquee','translateX 0 → −50% · 8s · linear · infinite'],['why −50%','the text is there twice, so the loop is seamless'],['accessibility','@media (prefers-reduced-motion: reduce) switches motion off'],['ship','⬇ export folder → upload to GitHub Pages']],
+   specs:[['marquee','translateX 0 → −50% · 8s · linear · infinite'],['why −50%','the text is there twice, so the loop is seamless'],['accessibility','@media (prefers-reduced-motion: reduce) switches motion off'],['ship','Export folder → upload to GitHub Pages']],
    tests:[{k:'motion',label:'Marquee scrolls at a steady speed',a:{type:'load'},track:[{sel:'.marquee-track',m:['dx']}],dur:1200,tol:.2},{k:'css',label:'Loops forever',sel:'.marquee-track',prop:'animation-iteration-count',eq:'infinite'},{k:'code',label:'Respects prefers-reduced-motion',file:'css',re:/prefers-reduced-motion\s*:\s*reduce/,why:'Add <code>@media (prefers-reduced-motion: reduce) { … }</code> that switches animations and transitions off.'}],
    hints:['Two identical spans inside the track. Move the track left by half its width, linear, forever: the second copy lands exactly where the first started.','The reduced-motion block from chapter 4 School, at the end of style.css.']}
 ];
@@ -2324,7 +2335,7 @@ function buildStudio(){
 <h3>4 · finishing like a pro</h3>
 <ul><li>Animate <b>transform</b> and <b>opacity</b> only</li><li>Respect <code>prefers-reduced-motion</code></li><li>Test on your phone: open the GitHub Pages link and scroll it</li></ul>
 <h3>5 · ship it</h3>
-<div class="flow"><b>⬇ export folder</b><i>→</i><b>new GitHub repo</b><i>→</i><b>upload the files</b><i>→</i><b>Settings → Pages</b><i>→</i><b class="acc">live URL ✦</b></div>`,
+<div class="flow"><b>Export folder</b><i>→</i><b>new GitHub repo</b><i>→</i><b>upload the files</b><i>→</i><b>Settings → Pages</b><i>→</i><b class="acc">live URL ✦</b></div>`,
     drills:[
       {q:'Which file should be linked first: <code>kit.css</code> or <code>style.css</code>?', a:['kit.css','kit','css/kit.css'], hint:'The later file wins when rules clash. Which one should win?'},
       {q:'Which <code>&lt;script&gt;</code> attribute lets main.js sit in the head safely?', a:['defer']},
@@ -2957,7 +2968,7 @@ CH.push({
 <div class="cols"><pre>.sbar {
   animation: grow linear both;
   animation-timeline: scroll();
-}</pre><ul><li>no duration: the <b>scrollbar</b> is the clock</li><li>top of the page = 0%, bottom = 100%</li><li>⚠️ write <code>animation-timeline</code> <b>after</b> the shorthand. The shorthand resets it.</li></ul></div>
+}</pre><ul><li>no duration: the <b>scrollbar</b> is the clock</li><li>top of the page = 0%, bottom = 100%</li><li><b>careful:</b> write <code>animation-timeline</code> <b>after</b> the shorthand. The shorthand resets it.</li></ul></div>
 <h3>2 · view() = while it crosses the screen</h3>
 <pre>.vcard {
   animation: reveal linear both;
@@ -3421,7 +3432,7 @@ const PF_STAGES = [
    ],
    hints:['Easiest: the custom cursor from chapter 6 (a fixed dot that follows <code>e.clientX</code> / <code>e.clientY</code>).','Put it at the end of body with <code>aria-hidden="true"</code>: it\'s decoration, not content.']},
   {title:'Polish & ship', brief:'These details turn a demo into a real site. It is kind to people who prefer less motion, it works with a keyboard, and search engines can find it. Then export and publish it.',
-   specs:[['motion','@media (prefers-reduced-motion: reduce): switch motion off AND make hidden content visible'],['keyboard',':focus-visible style on links/buttons'],['title','a real &lt;title&gt;, not "Webble" or "Portfolio"'],['seo','&lt;meta name="description" content="…"&gt;'],['ship','⬇ export folder → GitHub Pages']],
+   specs:[['motion','@media (prefers-reduced-motion: reduce): switch motion off AND make hidden content visible'],['keyboard',':focus-visible style on links/buttons'],['title','a real &lt;title&gt;, not "Webble" or "Portfolio"'],['seo','&lt;meta name="description" content="…"&gt;'],['ship','Export folder → GitHub Pages']],
    tests:[
      {k:'code',label:'Respects reduced motion',re:/prefers-reduced-motion\s*:\s*reduce/,why:'Add <code>@media (prefers-reduced-motion: reduce) { … }</code>, and inside it make your reveal content visible.'},
      {k:'code',label:'Visible keyboard focus',re:/:focus-visible/,why:'Add a <code>:focus-visible</code> style (an outline) so keyboard users can see where they are.'},
@@ -3447,7 +3458,7 @@ padding: 72px clamp(20px, 5vw, 64px);</pre><ul><li><code>clamp(min, preferred, m
 <h3>4 · what Webble checks</h3>
 <ul><li><b>Structure:</b> lang, viewport, header/main/footer, one h1, 3+ projects, alt text, no sideways scroll at 375px</li><li><b>Motion:</b> an entrance, a scroll reveal, hover feedback (any technique)</li><li><b>Interaction:</b> something reacts to the mouse</li><li><b>Polish:</b> reduced motion, focus styles, a real title, a meta description</li></ul>
 <h3>5 · ship it</h3>
-<div class="flow"><b>⬇ export folder</b><i>→</i><b>GitHub repo</b><i>→</i><b>Settings → Pages</b><i>→</i><b class="acc">send the link to someone ✦</b></div>`,
+<div class="flow"><b>Export folder</b><i>→</i><b>GitHub repo</b><i>→</i><b>Settings → Pages</b><i>→</i><b class="acc">send the link to someone ✦</b></div>`,
     drills:[
       {q:'Fluid font size: min 44px, preferred 10vw, max 128px. Write the value.', a:[/^clamp\(\s*44px\s*,\s*10vw\s*,\s*128px\s*\)$/], kind:'css', show:'clamp(44px, 10vw, 128px)'},
       {q:'Write the declaration that keeps paragraphs at a readable line length (60 characters).', a:[/^max-width\s*:\s*60ch$/], kind:'css', show:'max-width: 60ch;'},
@@ -4431,15 +4442,15 @@ window.addEventListener('message', (e) => {
     let where = '';
     if (d.src && blobMap[d.src]) where = `${blobMap[d.src]}:${d.line}`;
     else if (d.line) where = S.mode === 'normal' ? `main.js:${Math.max(1, d.line - jsOffset)}` : `index.html:${d.line}`;
-    cons('err', `✖ ${d.msg}${where ? '  →  ' + where : ''}`);
+    cons('err', `${d.msg}${where ? '  →  ' + where : ''}`);
     const nf = /(\w+(?:\.\w+)*) is not (a function|defined)/.exec(d.msg || '');
-    if (/Cannot read properties of null|null \(reading/.test(d.msg || '')) cons('hint', '💡 Something you selected is null: the selector found nothing. Check the class name, its capitals, and that the HTML exists before the script runs.');
+    if (/Cannot read properties of null|null \(reading/.test(d.msg || '')) cons('hint', 'Something you selected is null: the selector found nothing. Check the class name, its capitals, and that the HTML exists before the script runs.');
     else if (nf) caseHint(nf[1].split('.').pop());
   } else if (d.t === 'log') cons(d.lvl === 'error' ? 'err' : d.lvl === 'warn' ? 'warn' : '', '› ' + d.msg);
   else if (d.t === 'miss') {
-    if (d.early) cons('hint', `💡 ${d.sel} found nothing because your script ran before the HTML was built. Add defer: <script src="js/main.js" defer><\/script>, or put the script at the end of <body>.`);
-    else if (d.sug) cons('hint', `💡 ${d.sel} found nothing, but ${d.sug} exists. Class names are case-sensitive.`);
-    else cons('warn', `⚠ ${d.sel} found nothing. Is that class in your HTML?`);
+    if (d.early) cons('hint', `${d.sel} found nothing because your script ran before the HTML was built. Add defer: <script src="js/main.js" defer><\/script>, or put the script at the end of <body>.`);
+    else if (d.sug) cons('hint', `${d.sel} found nothing, but ${d.sug} exists. Class names are case-sensitive.`);
+    else cons('warn', `${d.sel} found nothing. Is that class in your HTML?`);
   }
 });
 
@@ -4450,8 +4461,8 @@ function cons(kind, msg){
   $('#cons').appendChild(el); $('#cons').scrollTop = 1e6;
 }
 function reportBuild(r){
-  r.missing.forEach((m) => cons('err', `✖ 404: "${m.raw}" not found.` + (m.sug ? ` Did you mean "${m.sug}"? File paths are case-sensitive on real servers.` : ` Your files: ${Object.keys(files()).join(', ')}`)));
-  r.issues.forEach((i) => cons(i.lvl === 'err' ? 'err' : 'hint', (i.lvl === 'err' ? '✖ ' : '💡 ') + i.msg));
+  r.missing.forEach((m) => cons('err', `404: "${m.raw}" not found.` + (m.sug ? ` Did you mean "${m.sug}"? File paths are case-sensitive on real servers.` : ` Your files: ${Object.keys(files()).join(', ')}`)));
+  r.issues.forEach((i) => cons(i.lvl === 'err' ? 'err' : 'hint', i.msg));
 }
 function userJs(){ const f = files(); if (S.mode === 'normal') return f['main.js']; if (S.mode === 'expert') return f['js/main.js']; return (f['index.html'].match(/<script\b[^>]*>([\s\S]*?)<\/script>/gi) || []).join('\n'); }
 function userHtml(){ const f = files(); return S.mode === 'normal' ? tgt().html : f['index.html'] || ''; }
@@ -4462,8 +4473,8 @@ function caseIssues(){
   ids.forEach((id) => { const k = KNOWN.find((w) => w.toLowerCase() === id.toLowerCase() && w !== id); if (k) out.push([id, k]); });
   return out;
 }
-function caseHint(word){ const k = KNOWN.find((w) => w.toLowerCase() === String(word).toLowerCase() && w !== word); if (k) cons('hint', `💡 "${word}" should be "${k}". JavaScript is case-sensitive.`); }
-function lint(){ caseIssues().forEach(([a, b]) => cons('hint', `💡 "${a}" should be "${b}". JavaScript is case-sensitive.`)); }
+function caseHint(word){ const k = KNOWN.find((w) => w.toLowerCase() === String(word).toLowerCase() && w !== word); if (k) cons('hint', `"${word}" should be "${k}". JavaScript is case-sensitive.`); }
+function lint(){ caseIssues().forEach(([a, b]) => cons('hint', `"${a}" should be "${b}". JavaScript is case-sensitive.`)); }
 
 function series(d, key){ return d && d.series && d.series[key] ? d.series[key] : []; }
 function interp(s, t){
@@ -4773,7 +4784,7 @@ function renderTabs(){
   const ord = fileOrder();
   $('#ftabs').innerHTML = ord.map((p) => {
     const parts = p.split('/'), name = parts.pop(), dir = parts.length ? `<span class="dir">${parts.join('/')}/</span>` : '';
-    return `<button class="ftab${p === curFile ? ' on' : ''}" data-f="${p}">${dir}${name}${RO[S.mode].includes(p) ? '<span class="lock">🔒</span>' : ''}</button>`;
+    return `<button class="ftab${p === curFile ? ' on' : ''}" data-f="${p}">${dir}${name}${RO[S.mode].includes(p) ? '<span class="lock" title="read-only"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : ''}</button>`;
   }).join('') + `<span class="grow"></span><button class="btn ghost sm" id="resetBtn" title="Reset this mode's files">reset</button>`;
   $('#ftabs').querySelectorAll('.ftab').forEach((b) => b.onclick = () => openFile(b.dataset.f));
   $('#resetBtn').onclick = () => { if (!confirm(chap().project ? 'Reset the WHOLE Studio Build project? All 6 stages share these files.' : 'Reset your files for this target in ' + S.mode + ' mode?')) return; S.drafts[draftKey()][S.mode] = freshFiles(); save(); openFile(fileOrder().find((p) => !RO[S.mode].includes(p))); showUser(); };
@@ -4796,7 +4807,7 @@ function renderModes(){
   const on = $('#modes').querySelector('.on'), k = $('#modes .knob');
   if (on) { k.style.left = on.offsetLeft + 'px'; k.style.width = on.offsetWidth + 'px'; }
   $('#exportBtn').hidden = S.mode === 'normal';
-  $('#exportBtn').textContent = S.mode === 'expert' ? '⬇ export folder' : '⬇ index.html';
+  $('#exportBtn').innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>' + (S.mode === 'expert' ? 'export folder' : 'index.html');
 }
 const MODE_NOTE = {
   normal:'<b>Normal</b> · HTML is given. You write <code>style.css</code> and <code>main.js</code>.',
@@ -4811,8 +4822,8 @@ const JN_LINES = {
   sealRetry:['Sealed. The failed checks before it were the lesson.','There it is. Check, read the red line, fix one thing: that is the whole job.','Sealed after a retry. Every studio dev checks twice.'],
   streak:['Three first-try seals in a row. The water is getting warm.','Another one on the first check. You are reading motion well now.','On a roll. Junie is doing loops in the tank.'],
   miss:['Play both side by side. Where does yours move differently?','Read the first red line. It names the property that is off.','Change one thing, then check again. Changing five at once hides which one worked.','Same start and same end can still feel different. Look at the duration and the easing.'],
-  missJs:['The console below shows JavaScript errors. One typo stops the whole script, so nothing after it runs.','JavaScript is case-sensitive. querySelector is not queryselector.'],
-  missFile:['Is the file linked? A real browser ignores a stylesheet or script that index.html never loads.','Check the link and script tags first. An unlinked file does nothing at all.'],
+  missJs:['The console below shows JavaScript errors. One typo stops the whole script, so nothing after it runs.','One uncaught error and every effect after it is dead. On a live site, the menu dies with it.','JavaScript is case-sensitive. querySelector is not queryselector.'],
+  missFile:['On a real server Style.css and style.css are two different files. Paths are case-sensitive.','Is the file linked? A real browser ignores a stylesheet or script that index.html never loads.','Check the link and script tags first. An unlinked file does nothing at all.'],
   bugHunt:['Something is off. Play both and spot the moment they stop matching.','One small thing is broken. Read the bug report, then the code, slowly.','Bugs hide in one character more often than you think. A dot, a dash, a capital.'],
   bugWin:['Squashed! That is exactly how bugs hide in real projects.','Fixed. You read code like a detective now.','Squashed. Real bug reports look just like that one.']
 };
@@ -4839,10 +4850,11 @@ function jnHello(sealed){
   try { localStorage.setItem('webble-npc', JSON.stringify(m)); } catch (x) {}
   return (jnHi = '<p class="jnsay"><b>Junie</b> · ' + esc(line) + '</p>');
 }
-let jnIdleT = null, jnAsleep = false;
+let jnIdleT = null, jnChatT = null, jnAsleep = false;
 function jnIdle(){
   if (jnAsleep && S.view === 'work' && document.getElementById('jnB')) setJn('jnB', 'wave', ['Oh! You are back. Where were we?', 'Awake again. Play the target once to remember the motion.'][Math.floor(Math.random() * 2)]);
   jnAsleep = false; clearTimeout(jnIdleT);
+  clearTimeout(jnChatT); jnChatT = setTimeout(jnChat, 75000);
   jnIdleT = setTimeout(() => { if (S.view !== 'work' || document.hidden || !document.getElementById('jnB')) return; jnAsleep = true; setJn('jnB', 'sleep', ['Zzz. Junie fell asleep. Any key wakes her.', 'Dozing in the tank. Stuck? The Hint button is right below.'][Math.floor(Math.random() * 2)]); }, 180000);
 }
 ['keydown', 'pointerdown'].forEach((ev) => document.addEventListener(ev, jnIdle, true));
@@ -4852,12 +4864,56 @@ function jnMiss(result){
   const bad = (result.res || []).filter((r) => !r.ok).map((r) => (r.label || '') + ' ' + (r.why || '')).join(' ');
   return /is linked|never loads/.test(bad) ? 'missFile' : /JavaScript|console|case-sensitive/.test(bad) ? 'missJs' : 'miss';
 }
+const JN_HABIT = [
+  {k:'xss', warn:true, t:(c) => /\.innerHTML\s*\+?=\s*[^;\n]*(\.value\b|location|URLSearchParams|prompt\()/.test(c.js), line:'You put typed text into innerHTML. On a real site that runs as HTML: that is XSS. Use textContent for text.'},
+  {k:'outline', warn:true, t:(c) => /outline\s*:\s*(none|0)\b/i.test(c.css) && !/:focus-visible/.test(c.css), line:'outline: none hides the focus ring. Someone on a keyboard then cannot see where they are. Style :focus-visible instead.'},
+  {k:'alt', warn:true, t:(c) => c.own && /<img\b(?![^>]*\balt=)[^>]*>/i.test(c.html), line:'An img without alt is silent to a screen reader. Add alt text, or alt="" if it is only decoration.'},
+  {k:'divclick', warn:true, t:(c) => c.own && /<(div|span)\b[^>]*\bonclick=/i.test(c.html), line:'A div with onclick cannot be reached with Tab or Enter. A real button can, for free.'},
+  {k:'motion', warn:true, t:(c) => S.mode === 'expert' && chap().nokit && /@keyframes|animation\s*:|transition\s*:/i.test(c.css) && !/prefers-reduced-motion/.test(c.css), line:'No prefers-reduced-motion yet. Some visitors get dizzy from motion. One media query lets them switch it off.'},
+  {k:'rm', t:(c) => /prefers-reduced-motion/.test(c.css), line:'You respect prefers-reduced-motion. A visitor with motion sickness can use your page too.'},
+  {k:'fv', t:(c) => /:focus-visible/.test(c.css), line:'Nice, a :focus-visible style. Keyboard users can see exactly where they are.'},
+  {k:'tc', t:(c) => /\.textContent\s*=/.test(c.js) && !/\.innerHTML\s*\+?=/.test(c.js), line:'textContent, not innerHTML. Text stays text, so nobody can slip a script in.'},
+  {k:'defer', t:(c) => c.own && /<script\b[^>]*\bsrc=[^>]*\bdefer\b/i.test(c.html), line:'defer on your script. The HTML is built before your code looks for it.'},
+  {k:'btn', t:(c) => c.own && /<button\b/i.test(c.html) && !/<(div|span)\b[^>]*\bonclick=/i.test(c.html), line:'A real button. It works with Tab, Enter and a screen reader without extra code.'},
+  {k:'gpu', t:(c) => /@keyframes|transition\s*:/i.test(c.css) && !/transition(-property)?\s*:[^;{}]*\b(left|top|width|height|margin)\b/i.test(c.css) && /transform|opacity/.test(c.css), line:'Only transform and opacity move here. The browser skips layout, so it stays smooth on an old phone.'}
+];
+const jnHabSeen = {};
+function jnHabit(ok){
+  const own = S.mode !== 'normal', c = {css: userCss() || '', js: userJs() || '', html: own ? userHtml() : '', own};
+  for (const h of JN_HABIT) {
+    if (!h.warn && !ok) continue;
+    const key = h.k + (h.warn ? '|' + tgt().id : '');
+    if (jnHabSeen[key]) continue;
+    let hit = false; try { hit = h.t(c); } catch (x) {}
+    if (!hit) continue;
+    if (!h.warn && Math.random() < .5) continue;
+    jnHabSeen[key] = 1; return h;
+  }
+  return null;
+}
+const JN_CHAT = [
+  'A designer just walked past the tank with a storyboard. Every frame had an arrow on it.',
+  'The studio lights dimmed for a client demo. Someone is scrolling very slowly to show off a parallax.',
+  'Bubbles go up at the same speed every time. Linear. Good thing your buttons do not.',
+  'The tank filter hums at sixty beats a second. Just like a smooth frame rate.',
+  'Two devs at the coffee machine are arguing about 300ms or 400ms. They are both right, sort of.',
+  'Someone left a sticky note on the glass: "If it moves, it needs a reason."',
+  'The night cleaner always pauses at the hover demo. Everyone loves a button that answers back.'
+];
+let jnChatAt = 0, jnChatN = 0;
+function jnChat(){
+  if (S.view !== 'work' || document.hidden || !document.getElementById('jnB') || Date.now() - jnChatAt < 600000) return;
+  const ae = document.activeElement; if (ae && ae.id === 'ta') return;
+  jnChatAt = Date.now();
+  const t = tgt(), own = jnChatN++ % 2 === 0;
+  setJn('jnB', own ? 'read' : 'peek', own ? 'Still on ' + esc(t.title) + '? Play the target once more and count the beats out loud.' : JN_CHAT[Math.floor(Math.random() * JN_CHAT.length)]);
+}
 function junie(pose, line, id) { return '<div class="jn"' + (id ? ' id="' + id + '"' : '') + '><img src="' + JN + 'junie-' + pose + '.webp" alt="Junie"><p>' + line + '</p></div>'; }
 function setJn(id, pose, line) { const el = document.getElementById(id); if (el) el.outerHTML = junie(pose, line, id); }
 function renderBrief(result){
   const t = tgt(), sl = S.seals[t.id] || {};
   const bug = S.bug ? BUGS.find((x) => x.id === S.bug) : null;
-  let h = bug ? `<div class="eyebrow">Practice gym · Bug hunt ${BUGS.indexOf(bug) + 1} / ${BUGS.length}</div><h1>🐞 ${t.title}</h1><div class="bugbox"><b>Bug report</b>${bug.symptom}</div><p>The code in <code>style.css</code> and <code>main.js</code> is almost right. Find the one thing that breaks it, fix it, and Check. Compare with the target to see how it <i>should</i> move.</p>${S.gym && S.gym.bugs && S.gym.bugs[bug.id] ? '<div class="stamp">🐞 <b>Squashed</b></div>' : ''}<div class="row" style="margin:4px 0 8px"><button class="btn ghost sm" id="bugHint">Bug hint</button><button class="btn ghost sm" id="bugList">All bugs</button></div><div class="hints" id="bugHints"></div>` : `<div class="eyebrow">${chap().project ? `${chap().name} · Stage ${S.ti + 1} of ${chap().targets.length}` : `Chapter ${S.ch} · Target ${S.ti + 1} of ${chap().targets.length}`}</div><h1>${t.title}</h1><p>${t.brief}</p>${newHere(t)}${readHtml(t)}${chap().project ? `<div class="note" style="margin-bottom:8px">📁 One project for all ${chap().targets.length} stages: your files carry over. Add to them, don't start over.</div>` : ''}`;
+  let h = bug ? `<div class="eyebrow">Practice gym · Bug hunt ${BUGS.indexOf(bug) + 1} / ${BUGS.length}</div><h1>${t.title}</h1><div class="bugbox"><b>Bug report</b>${bug.symptom}</div><p>The code in <code>style.css</code> and <code>main.js</code> is almost right. Find the one thing that breaks it, fix it, and Check. Compare with the target to see how it <i>should</i> move.</p>${S.gym && S.gym.bugs && S.gym.bugs[bug.id] ? '<div class="stamp"><b>Squashed</b></div>' : ''}<div class="row" style="margin:4px 0 8px"><button class="btn ghost sm" id="bugHint">Bug hint</button><button class="btn ghost sm" id="bugList">All bugs</button></div><div class="hints" id="bugHints"></div>` : `<div class="eyebrow">${chap().project ? `${chap().name} · Stage ${S.ti + 1} of ${chap().targets.length}` : `Chapter ${S.ch} · Target ${S.ti + 1} of ${chap().targets.length}`}</div><h1>${t.title}</h1><p>${t.brief}</p>${newHere(t)}${readHtml(t)}${chap().project ? `<div class="note" style="margin-bottom:8px">One project for all ${chap().targets.length} stages: your files carry over. Add to them, don't start over.</div>` : ''}`;
   if (!bug) h = pathBar() + h;
   h += `<h4>Spec</h4><dl class="specs">${t.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
   const chips = t.nokit ? '' : toolChips(t);
@@ -4867,16 +4923,18 @@ function renderBrief(result){
   $('#tLabel').textContent = chap().nokit ? 'Example' : 'Target';
   if (S.mode !== 'normal' && t.bp && t.bp.length) h += `<h4>Blueprint · build this HTML</h4><ul class="bp">${t.bp.map(([a, b]) => `<li>${esc(a).replace(/^( +)/, (m) => '&nbsp;'.repeat(m.length * 2))} <span>${esc(b)}</span></li>`).join('')}</ul>`;
   if (result) {
-    h += `<h4>Check</h4><div class="checks">${result.res.map((r, i) => `<div class="chk ${r.ok ? 'ok' : 'no'}" style="animation-delay:${i * 70}ms"><span class="ic">${r.ok ? '✓' : '✗'}</span><div>${r.label}${r.ok ? '' : `<small>${r.why || ''}</small>`}</div></div>`).join('')}${result.tips.map((x, i) => `<div class="chk tip" style="animation-delay:${(result.res.length + i) * 70}ms"><span class="ic">💡</span><div>${x}</div></div>`).join('')}</div>`;
+    h += `<h4>Check</h4><div class="checks">${result.res.map((r, i) => `<div class="chk ${r.ok ? 'ok' : 'no'}" style="animation-delay:${i * 70}ms"><span class="ic">${r.ok ? '✓' : '✗'}</span><div>${r.label}${r.ok ? '' : `<small>${r.why || ''}</small>`}</div></div>`).join('')}${result.tips.map((x, i) => `<div class="chk tip" style="animation-delay:${(result.res.length + i) * 70}ms"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><div>${x}</div></div>`).join('')}</div>`;
     h += graphSvg(result.graph);
     if (result.ok) h += `<div class="stamp">✦ <b>Sealed</b> ${S.mode}</div>`;
   } else if (sl[S.mode]) h += `<div class="stamp">✦ <b>Sealed</b> ${S.mode}</div>`;
   const nxs = !bug && (sl[S.mode] || (result && result.ok)) ? afterHere() : undefined;
   if (nxs !== undefined) h += nxs ? `<button class="btn acc big nextbig" id="nextBtn">Next step · ${esc(nxs.kind === 'school' ? CH[nxs.ci].name + ' School' : CH[nxs.ci].targets[nxs.ti].title)} →</button>` : `<button class="btn acc big nextbig" id="nextBtn">Path complete ✦ Back home</button>`;
-  h += `<h4>Help</h4><div class="hints" id="hints"></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="hintBtn">Hint</button>${chap().nokit ? '' : '<button class="btn ghost sm" id="skelBtn">🦴 Skeleton</button>'}<button class="btn ghost sm" id="solBtn"${failCount >= 2 || sl[S.mode] ? '' : ' disabled title="Unlocks after 2 checks"'}>Solution</button></div>${noteHtml(t)}`;
+  h += `<h4>Help</h4><div class="hints" id="hints"></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="hintBtn">Hint</button>${chap().nokit ? '' : '<button class="btn ghost sm" id="skelBtn">Skeleton</button>'}<button class="btn ghost sm" id="solBtn"${failCount >= 2 || sl[S.mode] ? '' : ' disabled title="Unlocks after 2 checks"'}>Solution</button></div>${noteHtml(t)}`;
   const jk = t.id + '|' + S.mode + '|' + (bug ? 'b' : '') + (result ? (result.ok ? 'ok' : 'no' + failCount) : 'new');
   const jnl = bug ? (result && result.ok ? junie('cheer', jnPick(jk, 'bugWin')) : junie('confused', jnPick(jk, 'bugHunt'), 'jnB')) : result && result.ok ? junie('cheer', jnFirst && jnRun >= 3 ? jnPick(jk, 'streak') : jnFirst ? jnPick(jk, S.mode === 'normal' ? 'sealN' : 'sealH') : jnPick(jk, 'sealRetry'), 'jnB') : result ? junie('think', jnPick(jk, jnMiss(result)), 'jnB') : junie('point', jnPick(jk, 'start'), 'jnB');
-  h = /<\/h1>[\s\S]*?<\/p>/.test(h) ? h.replace(/(<\/h1>[\s\S]*?<\/p>)/, (m) => m + jnl) : jnl + h;
+  const hab = result && !bug ? jnHabit(result.ok) : null;
+  const jn2 = hab ? junie(hab.warn ? 'worry' : 'cheer', (result.ok && hab.warn ? 'Sealed, but one real-world thing. ' : '') + hab.line, 'jnB') : jnl;
+  h = /<\/h1>[\s\S]*?<\/p>/.test(h) ? h.replace(/(<\/h1>[\s\S]*?<\/p>)/, (m) => m + jn2) : jn2 + h;
   $('#brief').innerHTML = h;
   $('#brief').querySelectorAll('.chip').forEach((c) => c.onclick = showToolbox);
   if (bug) { $('#bugHint').onclick = () => { $('#bugHints').innerHTML = `<div class="hint">${bug.hint}</div>`; }; $('#bugList').onclick = () => goGym('bugs'); if (result && result.ok) { const nb = BUGS.find((x) => !(S.gym.bugs || {})[x.id]); const row = $('#brief .checks'); if (nb && row) { const b2 = document.createElement('button'); b2.className = 'btn sm'; b2.style.marginTop = '10px'; b2.textContent = 'Next bug →'; b2.onclick = () => startBug(nb.id); row.after(b2); } } }
@@ -4926,6 +4984,7 @@ function goSchool(){
   const c = chap();
   di = S.school[c.id] ? drillsOf(c).length : 0;
   $('#school').innerHTML = `<div class="teach">${c.teach}<h3><img class="tbx" src="img/junie/step-toolbox.webp" alt="">Toolbox · this chapter</h3><p>Built-in tools you <b>call</b>, you don't build them. Learn the name, the shape and <b>when to reach for it</b>.</p>${toolCards(TOOLS[c.id] || [])}</div><div class="drills" id="drills"></div>`;
+  $('#school .teach').append(usedEl);
   $('#drills').addEventListener('click', (e) => { if (e.target.closest('.plink')) goStep(curStep()); });
   revealSchool();
   renderDrill();
@@ -4984,7 +5043,7 @@ function renderDrill(){
     const r = matchAns(d, inp.value), fb = $('#dFb');
     if (r === 'ok') { fb.className = 'dfb ok'; fb.textContent = '✓ Correct'; sound('tick'); di++; dMiss = 0; dTimer = setTimeout(renderDrill, 550); return; }
     dMiss++; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); sound('miss');
-    if (r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = '💡 Almost! Right letters, wrong capitals. JavaScript is case-sensitive' + (d.show ? `: <code>${esc(d.show)}</code>` : '.'); return; }
+    if (r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = 'Almost! Right letters, wrong capitals. JavaScript is case-sensitive' + (d.show ? `: <code>${esc(d.show)}</code>` : '.'); return; }
     fb.className = 'dfb no';
     fb.innerHTML = dMiss >= 2 ? `Answer: <code>${esc(d.show || (typeof d.a[0] === 'string' ? d.a[0] : ''))}</code>. Type it to continue.` : (d.hint ? '✗ ' + d.hint : '✗ Not quite. Try again.');
   };
@@ -5000,10 +5059,13 @@ const USED = {
   gym:'↳ eye training uses <b>element.animate()</b> with the easing you guess',
   theme:'↳ the theme wipe is <b>View Transitions</b> + a <b>clip-path circle</b>'
 };
+const usedEl = document.getElementById('used');
+const SND_ON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>', SND_OFF = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+if (window.ResizeObserver) new ResizeObserver(([e]) => document.documentElement.style.setProperty('--toph', Math.round(e.target.getBoundingClientRect().height) + 'px')).observe(document.querySelector('header.top'));
 function showView(v){
   ['work','school','home','gym'].forEach((x) => $('#' + x + 'View').classList.toggle('on', x === v));
   document.body.classList.toggle('home-on', v === 'home'); hcur.classList.remove('big');
-  const u = $('#used'); u.innerHTML = USED[v]; u.hidden = v === 'work' || v === 'gym';
+  const u = usedEl; u.innerHTML = USED[v]; u.hidden = v === 'work' || v === 'gym';
   if (v !== 'work' && !busy) { $('#frT').srcdoc = ''; $('#frU').srcdoc = ''; }
 }
 const DEMOS = {
@@ -5099,7 +5161,7 @@ function pathHtml(){
       const c = CH[ci];
       h += `<div class="tch"><div class="tname">${c.project ? '★ ' : ''}${ci} · ${esc(c.name)}</div><div class="stones">${steps.filter((st) => st.ci === ci).map((st) => {
         const dn = stepDone(st), here = cur && cur.i === st.i;
-        return `<button class="stone${dn ? ' d' : ''}${here ? ' h' : ''}${st.kind === 'school' ? ' sc' : ''}" data-s="${st.i}" title="${esc(stepName(st))}">${st.kind === 'school' ? '📖' : st.ti + 1}${here ? '<em>you are here</em>' : ''}</button>`;
+        return `<button class="stone${dn ? ' d' : ''}${here ? ' h' : ''}${st.kind === 'school' ? ' sc' : ''}" data-s="${st.i}" title="${esc(stepName(st))}">${st.kind === 'school' ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c2.5-1 5.5-1 9 1 3.5-2 6.5-2 9-1V19c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"/><path d="M12 6.5V20"/></svg>' : st.ti + 1}${here ? '<em>you are here</em>' : ''}</button>`;
       }).join('<u></u>')}</div></div>`;
     });
     h += `</div></section>`;
@@ -5118,7 +5180,7 @@ function goHome(){
   const warm = CH.filter((c) => S.school[c.id]).length, cs = curStep();
   const C = 2 * Math.PI * 54;
   const label = cs ? (cs.i === 0 ? 'Start here · step 1' : `Continue · step ${cs.i + 1}`) : 'Replay in Hard or Expert';
-  let h2 = `<div class="home"><section class="hero"><div><img class="jnhero" src="img/junie/junie-swim@2x.webp" alt="Junie"><div class="eyebrow">Mega Lab · Volume VI · Motion</div><h1><span class="ln"><span>Make the web</span></span><span class="ln"><span><em>move.</em></span></span></h1><p>Learn the CSS and JavaScript behind cinematic, movement-heavy websites. Every target is a real effect from studio sites: watch it, rebuild it, seal it.</p><div class="row"><button class="btn acc big" id="hGo">${esc(label)} →</button><button class="btn ghost big" id="hTools">🧰 Toolbox</button></div>${jnHello(n + h + x)}</div>
+  let h2 = `<div class="home"><section class="hero"><div><img class="jnhero" src="img/junie/junie-swim@2x.webp" alt="Junie"><div class="eyebrow">Mega Lab · Volume VI · Motion</div><h1><span class="ln"><span>Make the web</span></span><span class="ln"><span><em>move.</em></span></span></h1><p>Learn the CSS and JavaScript behind cinematic, movement-heavy websites. Every target is a real effect from studio sites: watch it, rebuild it, seal it.</p><div class="row"><button class="btn acc big" id="hGo">${esc(label)} →</button><button class="btn ghost big" id="hTools"><img class="tbx" src="img/junie/step-toolbox.webp" alt="">Toolbox</button></div>${jnHello(n + h + x)}</div>
   <div class="stats"><div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="bgc" cx="64" cy="64" r="54"/><circle class="fg" id="ringFg" cx="64" cy="64" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="lbl"><b>${Math.round(pct * 100)}%</b><small>sealed</small></div></div>
   <div class="statl"><div><span>Normal</span><b>${n} / ${tot}</b></div><div><span>Hard</span><b>${h} / ${tot}</b></div><div><span>Expert</span><b>${x} / ${tot}</b></div><div><span>Warm-ups</span><b>${warm} / ${CH.length}</b></div></div></div></section>
   ${pathHtml()}
@@ -5130,8 +5192,8 @@ function goHome(){
   });
   h2 += `<div class="ccard soon" style="--i:${CH.length}"><div class="top2"><span class="num">${String(CH.length).padStart(2, '0')}</span><span class="badge">soon</span></div><div class="demo"><span class="dsoon">GSAP</span></div><h3>GSAP + ScrollTrigger</h3><div class="sub2">timelines · pin · scrub, the pro toolkit</div></div></div>
   <div class="sechead" style="margin-top:40px"><h2>Practice gym</h2><span>teardown · eye training · bug hunt · recall</span></div>
-  <button class="gymband" id="hGym"><span><b>Train the eye, not just the hands.</b>${dueItems().length ? `🔁 ${dueItems().length} review cards due · ` : ''}Name the tools behind an effect, guess easings, squash ${BUGS.length} bugs, rebuild from memory.</span><span class="btn acc">Open the gym →</span></button></div>`;
-  $('#home').innerHTML = h2; $('#home').scrollTop = 0;
+  <button class="gymband" id="hGym"><span><b>Train the eye, not just the hands.</b>${dueItems().length ? `${dueItems().length} review cards due · ` : ''}Name the tools behind an effect, guess easings, squash ${BUGS.length} bugs, rebuild from memory.</span><span class="btn acc">Open the gym →</span></button></div>`;
+  $('#home').innerHTML = h2; $('#home').scrollTop = 0; $('#home .home').append(usedEl);
   requestAnimationFrame(() => requestAnimationFrame(() => { const f = $('#ringFg'); if (f) f.style.strokeDashoffset = C * (1 - pct); }));
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {root: $('#home'), threshold: .15});
   $('#home').querySelectorAll('.ccard').forEach((el) => io.observe(el));
@@ -5208,12 +5270,12 @@ function gymStat(k){ S.gym[k] = S.gym[k] || {streak: 0, best: 0, total: 0}; retu
 const LAB_PRESETS = [['ease',[.25,.1,.25,1]],['ease-out',[0,0,.58,1]],['ease-in-out',[.42,0,.58,1]],['ease-in',[.42,0,1,1]],['expo out',[.16,1,.3,1]],['overshoot',[.34,1.56,.64,1]],['anticipate',[.6,-.28,.3,1.28]],['curtain',[.7,0,.3,1]]];
 function renderLab(box){
   let P = [.16, 1, .3, 1], dur = 800;
-  box.innerHTML = `<div class="home">${gymHead('🧪 Easing lab', 'x = time · y = progress · steep = fast')}
+  box.innerHTML = `<div class="home">${gymHead('Easing lab', 'x = time · y = progress · steep = fast')}
   <div class="elab"><div><svg id="lSvg" viewBox="-40 -95 380 490"></svg><p class="feel">Drag the two dots. Above the top line = <b>overshoot</b>. Below the bottom = <b>anticipation</b> (it pulls back first).</p></div>
   <div><div class="eyebrow">Presets</div><div class="chips" id="lPre">${LAB_PRESETS.map(([n], i) => `<button class="chip" data-i="${i}">${n}</button>`).join('')}</div>
   <div class="eyebrow" style="margin-top:18px">Duration · <span id="lDurV"></span></div><input type="range" id="lDur" min="150" max="1600" step="50" value="${dur}">
   <div class="llanes"><div class="llane" id="lYou"><b></b><span>yours</span></div><div class="llane ref" id="lRef"><b></b><span>linear</span></div><div class="llane" id="lScale" style="display:grid;place-items:center;height:110px"><i style="display:block;width:70px;height:70px;border-radius:18px;background:var(--ink)"></i></div></div>
-  <div style="display:flex;gap:10px;margin-bottom:16px"><button class="btn acc" id="lPlay">▶ Play</button><button class="btn ghost" id="lLoop">⟳ Loop</button></div>
+  <div style="display:flex;gap:10px;margin-bottom:16px"><button class="btn acc" id="lPlay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Play</button><button class="btn ghost" id="lLoop">⟳ Loop</button></div>
   <div class="out"><code id="lOut"></code><button class="btn sm" id="lCopy">Copy</button></div><p class="feel" id="lFeel"></p></div></div></div>`;
   const svg = $('#lSvg'), X = (v) => v * 300, Y = (v) => 300 - v * 300;
   const fmt = (n) => +n.toFixed(2);
@@ -5228,7 +5290,7 @@ function renderLab(box){
     $('#lOut').textContent = `transition: transform ${dur / 1000}s ${css()};`;
     $('#lDurV').textContent = dur + 'ms';
     const over = P[1] > 1 || P[3] > 1, under = P[1] < 0 || P[3] < 0;
-    $('#lFeel').innerHTML = (under ? '↩ pulls back before it goes. ' : '') + (over ? '↪ shoots past the end and settles back. ' : '') + (P[1] > P[0] * 1.5 && !under ? '⚡ fast start, soft landing (ease-out family): feels responsive.' : P[3] < P[2] * .7 ? '🐢 slow start, fast end (ease-in family): good for things <i>leaving</i>.' : '⚖ slow start and end (ease-in-out family): good for things moving <i>across</i> the screen.');
+    $('#lFeel').innerHTML = (under ? 'Pulls back before it goes. ' : '') + (over ? 'Shoots past the end and settles back. ' : '') + (P[1] > P[0] * 1.5 && !under ? 'Fast start, soft landing (ease-out family): feels responsive.' : P[3] < P[2] * .7 ? 'Slow start, fast end (ease-in family): good for things <i>leaving</i>.' : 'Slow start and end (ease-in-out family): good for things moving <i>across</i> the screen.');
     box.querySelectorAll('#lPre .chip').forEach((c) => c.classList.toggle('on', LAB_PRESETS[c.dataset.i][1].every((v, i) => Math.abs(v - P[i]) < .005)));
   };
   let drag = null;
@@ -5348,18 +5410,18 @@ function cheatHtml(){
   const used = t ? CHEAT_F.filter((f) => f.re.test(src)).map((f) => f.n) : [];
   let h = `<div class="chhead"><div><div class="eyebrow">Reference</div><h2>Cheat sheet</h2></div><button class="btn ghost sm" id="chClose">Close ✕</button></div>
   <div class="chmaster"><div><b>TRIGGER</b><i>when?</i><small>hover · click · load · scroll · mouse</small></div><span>→</span><div><b>CHANGE</b><i>what?</i><small>transform · opacity · a class</small></div><span>→</span><div><b>TIMING</b><i>how?</i><small>duration · easing · delay</small></div></div>
-  ${used.length ? `<div class="chnow">🎯 This target uses ${used.map((n) => `<button data-f="${n}">formula ${n}</button>`).join(' + ')}</div>` : ''}
+  ${used.length ? `<div class="chnow">This target uses ${used.map((n) => `<button data-f="${n}">formula ${n}</button>`).join(' + ')}</div>` : ''}
   <nav class="chnav">${['Formulas', 'More shapes', 'Name decoder', 'Python · PHP · JS', 'CSS quick ref', 'My notes'].map((x, i) => `<button data-j="ch${i}">${x}</button>`).join('')}</nav>
   <h3 id="ch0">The 6 formulas</h3>`;
   CHEAT_F.forEach((f) => {
-    h += `<div class="chf${used.includes(f.n) ? ' on' : ''}" id="chf${f.n}"><div class="chft"><span class="chn">${f.n}</span><div><b>${f.name}</b><small>${f.when}</small></div></div><p class="chsay">🗣 “${f.say}”</p><pre class="chcode" title="Click to copy">${hl(f.code, f.lang)}</pre><p class="chnote">${f.note}</p></div>`;
+    h += `<div class="chf${used.includes(f.n) ? ' on' : ''}" id="chf${f.n}"><div class="chft"><span class="chn">${f.n}</span><div><b>${f.name}</b><small>${f.when}</small></div></div><p class="chsay">“${f.say}”</p><pre class="chcode" title="Click to copy">${hl(f.code, f.lang)}</pre><p class="chnote">${f.note}</p></div>`;
   });
   h += `<h3 id="ch1">More shapes</h3><div class="chmore">${CHEAT_MORE.map(([a, c, w]) => `<div><b>${a}</b><small>${w}</small><pre class="chcode" title="Click to copy">${hl(c, 'js')}</pre></div>`).join('')}</div>`;
   h += `<h3 id="ch2">Name decoder</h3><p class="chp">Long names are just words glued together. Split them and they explain themselves.</p><table class="cht"><tbody>${CHEAT_DECODE.map(([a, b, c]) => `<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>`;
   h += `<h3 id="ch3">Python · PHP · JS</h3><p class="chp">Same ideas, different spelling.</p><table class="cht tr"><thead><tr><th></th><th>Python</th><th>PHP</th><th>JavaScript</th></tr></thead><tbody>${CHEAT_TR.map(([a, p, q, j]) => `<tr><td>${a}</td><td><code>${esc(p)}</code></td><td><code>${esc(q)}</code></td><td><code>${esc(j)}</code></td></tr>`).join('')}</tbody></table>`;
   h += `<h3 id="ch4">CSS quick ref</h3><dl class="chdl">${CHEAT_CSS.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
   const notes = Object.entries(S.notes || {}).map(([id, txt]) => { const f = findT(id); return f ? {f, id, txt} : null; }).filter(Boolean);
-  h += `<h3 id="ch5">My notes</h3>${notes.length ? `<div class="chnotes">${notes.map(({f, id, txt}) => `<button class="chnote2" data-ci="${f.ci}" data-ti="${f.ti}"><b>${esc(CH[f.ci].targets[f.ti].title)}</b><small>Ch ${f.ci} · ${esc(CH[f.ci].name)}</small><span>${esc(txt)}</span></button>`).join('')}</div>` : `<p class="chp">Empty for now. Every target has a <b>✍️ My note</b> box under Help: write the effect in your own words and it lands here.</p>`}`;
+  h += `<h3 id="ch5">My notes</h3>${notes.length ? `<div class="chnotes">${notes.map(({f, id, txt}) => `<button class="chnote2" data-ci="${f.ci}" data-ti="${f.ti}"><b>${esc(CH[f.ci].targets[f.ti].title)}</b><small>Ch ${f.ci} · ${esc(CH[f.ci].name)}</small><span>${esc(txt)}</span></button>`).join('')}</div>` : `<p class="chp">Empty for now. Every target has a <b>My note</b> box under Help: write the effect in your own words and it lands here.</p>`}`;
   return h;
 }
 function openCheat(){
@@ -5412,11 +5474,11 @@ function readHtml(t){
   const k = readKey(t);
   if (!k.chg.length) return '';
   S.read = S.read || {};
-  if (S.read[t.id]) return `<div class="readm done"><span>👁</span><div><b>Read:</b> on <b>${k.trig}</b> → it <b>${k.chg.join(' + ')}</b>${k.ease ? ` → <b>${k.ease}</b>` : ''}${k.forms.length ? ` · formula ${k.forms.join(' + ')}` : ''}</div><button class="plink" id="rmAgain">again</button></div>`;
+  if (S.read[t.id]) return `<div class="readm done"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><div><b>Read:</b> on <b>${k.trig}</b> → it <b>${k.chg.join(' + ')}</b>${k.ease ? ` → <b>${k.ease}</b>` : ''}${k.forms.length ? ` · formula ${k.forms.join(' + ')}` : ''}</div><button class="plink" id="rmAgain">again</button></div>`;
   const rows = [['When does it start?', 'trig', RM_TRIG], ['What changes?', 'chg', RM_CHG]];
   if (k.ease) rows.push(['How does it feel? (easing)', 'ease', RM_EASE]);
   if (k.forms.length) rows.push(['Which formula?', 'form', CHEAT_F.map((f) => f.n + ' · ' + f.name)]);
-  return `<div class="readm" id="readm"><div class="eyebrow">👁 Read the motion first · replay the target, then answer</div>${rows.map(([q, key, opts]) => `<div class="rmq" data-k="${key}"><span>${q}</span><div class="chips">${opts.map((o) => `<button class="chip">${esc(o)}</button>`).join('')}</div></div>`).join('')}<div class="rmfb" id="rmFb"></div></div>`;
+  return `<div class="readm" id="readm"><div class="eyebrow">Read the motion first · replay the target, then answer</div>${rows.map(([q, key, opts]) => `<div class="rmq" data-k="${key}"><span>${q}</span><div class="chips">${opts.map((o) => `<button class="chip">${esc(o)}</button>`).join('')}</div></div>`).join('')}<div class="rmfb" id="rmFb"></div></div>`;
 }
 function bindRead(t){
   const again = $('#rmAgain'); if (again) again.onclick = () => { delete S.read[t.id]; save(); renderBrief(); };
@@ -5446,7 +5508,7 @@ function boneCode(code){
 }
 function showSkeleton(){
   const t = tgt();
-  let h = `<h3>🦴 Skeleton · ${esc(t.title)}</h3><p class="fn">The shape of the answer. Every <b>___</b> is a value from the Spec. Fill them in yourself.</p>`;
+  let h = `<h3>Skeleton · ${esc(t.title)}</h3><p class="fn">The shape of the answer. Every <b>___</b> is a value from the Spec. Fill them in yourself.</p>`;
   if (t.css) h += `<div class="fn">style.css</div><pre>${hl(boneCode(t.css), 'css')}</pre>`;
   if (t.js) h += `<div class="fn">main.js</div><pre>${hl(boneCode(t.js), 'js')}</pre>`;
   h += `<div class="row"><button class="btn" id="mClose">Got it, I'll type it</button></div>`;
@@ -5455,7 +5517,7 @@ function showSkeleton(){
 function noteHtml(t){
   if (S.bug) return '';
   S.notes = S.notes || {};
-  return `<h4>✍️ My note</h4><textarea class="mynote" id="myNote" placeholder="In your own words: on ___, the ___ … (shows up in your cheat sheet)">${esc(S.notes[t.id] || '')}</textarea>`;
+  return `<h4>My note</h4><textarea class="mynote" id="myNote" placeholder="In your own words: on ___, the ___ … (shows up in your cheat sheet)">${esc(S.notes[t.id] || '')}</textarea>`;
 }
 function bindNote(t){
   const n = $('#myNote'); if (!n) return;
@@ -5474,8 +5536,8 @@ function renderFormulaRecall(box){
   const pick = CHEAT_F.slice().sort((a, b) => (S.gym.fr[a.n] || 0) - (S.gym.fr[b.n] || 0) || Math.random() - .5)[0];
   const d = Object.assign({show: pick.code}, FR_TOK[pick.n]);
   const total = Object.values(S.gym.fr).reduce((a, b) => a + b, 0);
-  box.innerHTML = `<div class="home">${gymHead('🧮 Formula recall', `${total} written from memory`)}
-  <div class="frwrap"><div class="frcard"><span class="chn">${pick.n}</span><div><div class="eyebrow">Write formula ${pick.n} from memory · ${d.css ? 'CSS' : 'JavaScript'}</div><h3>${pick.name}</h3><p class="chsay">🗣 “${pick.say}”</p><p class="fn">Used for: ${pick.when}</p></div></div>
+  box.innerHTML = `<div class="home">${gymHead('Formula recall', `${total} written from memory`)}
+  <div class="frwrap"><div class="frcard"><span class="chn">${pick.n}</span><div><div class="eyebrow">Write formula ${pick.n} from memory · ${d.css ? 'CSS' : 'JavaScript'}</div><h3>${pick.name}</h3><p class="chsay">“${pick.say}”</p><p class="fn">Used for: ${pick.when}</p></div></div>
   <textarea class="pat" id="frIn" spellcheck="false" placeholder="type the whole formula, then ⌘↵"></textarea>
   <div class="dfb" id="frFb"></div>
   <div class="row"><button class="btn acc" id="frGo">Check ⌘↵</button><button class="btn ghost" id="frPeek">Peek</button><button class="btn ghost" id="frNext">Another formula →</button></div>
@@ -5486,7 +5548,7 @@ function renderFormulaRecall(box){
     const r = patCheck(d, inp.value), fb = $('#frFb');
     if (r.r === 'ok') { S.gym.fr[pick.n] = (S.gym.fr[pick.n] || 0) + 1; save(); fb.className = 'dfb ok'; fb.innerHTML = '✓ Formula complete. Compare with the cheat sheet version:<pre>' + hl(pick.code, pick.lang) + '</pre>'; sound('seal'); return; }
     miss++; sound('miss');
-    if (r.r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = `💡 Check the capitals of <code>${esc(r.tok)}</code>.`; return; }
+    if (r.r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = `Check the capitals of <code>${esc(r.tok)}</code>.`; return; }
     fb.className = 'dfb no'; fb.innerHTML = miss >= 3 ? 'Stuck? Press <b>Peek</b>, read it once, close it, then type.' : `✗ Missing: <code>${esc(r.tok)}</code>`;
   };
   $('#frGo').onclick = go;
@@ -5503,20 +5565,20 @@ function renderGym(mode){
     box.innerHTML = `<div class="home"><section class="ghero"><div><div class="eyebrow">Mega Lab · Volume VI · Practice gym</div><h1 class="gh1"><span class="ln"><span>Train the eye,</span></span><span class="ln"><span>not just <em>the hands.</em></span></span></h1><p>Copying effects teaches syntax. Studio developers are fast because of the skills around the syntax: <b>seeing</b> what a motion is made of, <b>naming</b> the tools, <b>debugging</b> calmly and <b>rebuilding from nothing</b>.</p></div><img class="gymart" src="img/webble/gym-hero.webp" alt=""></section>
     <div class="sechead"><h2>The pro loop</h2><span>how people who build sites like Moonwright's get good</span></div>
     <div class="loop">${[['Watch','Collect effects you love. Keep a "swipe file" of links and screen recordings.'],['Teardown','Slow it down and name every part: trigger, property, duration, easing, delay.'],['Rebuild','Copy it from scratch, then compare. That is what every Webble target is.'],['Remix','Change ONE value (easing, delay, direction). Predict the result first, then run it.'],['Ship','Put it in a real page that people visit. The Studio Build is that step.']].map(([a, b], i) => `<div class="lstep" style="--i:${i}"><span>${String(i + 1).padStart(2, '0')}</span><b>${a}</b><p>${b}</p></div>`).join('<i class="larr">→</i>')}</div>
-    <button class="gymband" id="gReview"><span><b>🔁 Daily review</b>${dueItems().length} card${dueItems().length === 1 ? '' : 's'} due · 🔥 ${S.revLast >= today() - 1 ? S.revStreak || 0 : 0}-day streak · spaced repetition of every drill you've done</span><span class="btn acc">Review now →</span></button>
-    <button class="gymband" id="gFr" style="margin-top:14px"><span><b>🧮 Formula recall</b>Write one of the 6 cheat-sheet formulas from a blank page. The least practised one comes first.</span><span class="btn acc">Start →</span></button>
-    <button class="gymband" id="gLab" style="margin-top:14px"><span><b>🧪 Easing lab</b>Drag the curve, race it against linear, copy the CSS. Get a feel for what every cubic-bezier does.</span><span class="btn acc">Open lab →</span></button>
+    <button class="gymband" id="gReview"><span><b>Daily review</b>${dueItems().length} card${dueItems().length === 1 ? '' : 's'} due · streak ${S.revLast >= today() - 1 ? S.revStreak || 0 : 0}-day streak · spaced repetition of every drill you've done</span><span class="btn acc">Review now →</span></button>
+    <button class="gymband" id="gFr" style="margin-top:14px"><span><b>Formula recall</b>Write one of the 6 cheat-sheet formulas from a blank page. The least practised one comes first.</span><span class="btn acc">Start →</span></button>
+    <button class="gymband" id="gLab" style="margin-top:14px"><span><b>Easing lab</b>Drag the curve, race it against linear, copy the CSS. Get a feel for what every cubic-bezier does.</span><span class="btn acc">Open lab →</span></button>
     <div class="sechead" style="margin-top:40px"><h2>Drills</h2><span>short, repeatable, 5 minutes each</span></div>
     <div class="grid8 g4">
-      <button class="ccard gcard" data-g="teardown" style="--i:0"><div class="top2"><span class="num">🔍</span><span class="badge">best streak ${td.best}</span></div><h3>Teardown</h3><div class="sub2">Watch an effect. Pick the tools that make it. Trains need → tool.</div></button>
-      <button class="ccard gcard" data-g="eye" style="--i:1"><div class="top2"><span class="num">👁</span><span class="badge">best streak ${eye.best}</span></div><h3>Eye training</h3><div class="sub2">Guess the easing and duration of a motion. Trains your timing sense.</div></button>
-      <button class="ccard gcard" data-g="bugs" style="--i:2"><div class="top2"><span class="num">🐞</span><span class="badge">${fixed} / ${BUGS.length} fixed</span></div><h3>Bug hunt</h3><div class="sub2">Broken effects with a bug report. Trains reading code and the console.</div></button>
-      <button class="ccard gcard" data-g="recall" style="--i:3"><div class="top2"><span class="num">🔁</span><span class="badge">${sealedN} sealed</span></div><h3>Recall</h3><div class="sub2">Rebuild a target you sealed, from a blank file. Trains memory.</div></button>
+      <button class="ccard gcard" data-g="teardown" style="--i:0"><div class="top2"><span class="num"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="badge">best streak ${td.best}</span></div><h3>Teardown</h3><div class="sub2">Watch an effect. Pick the tools that make it. Trains need → tool.</div></button>
+      <button class="ccard gcard" data-g="eye" style="--i:1"><div class="top2"><span class="num"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="badge">best streak ${eye.best}</span></div><h3>Eye training</h3><div class="sub2">Guess the easing and duration of a motion. Trains your timing sense.</div></button>
+      <button class="ccard gcard" data-g="bugs" style="--i:2"><div class="top2"><span class="num"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 11v9M9 4.5l1.5 2.5M15 4.5L13.5 7M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2"/></svg></span><span class="badge">${fixed} / ${BUGS.length} fixed</span></div><h3>Bug hunt</h3><div class="sub2">Broken effects with a bug report. Trains reading code and the console.</div></button>
+      <button class="ccard gcard" data-g="recall" style="--i:3"><div class="top2"><span class="num"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span class="badge">${sealedN} sealed</span></div><h3>Recall</h3><div class="sub2">Rebuild a target you sealed, from a blank file. Trains memory.</div></button>
     </div>
     <div class="sechead"><h2>Teardown real sites</h2><span>the habit that matters most</span></div>
     <div class="tips">${[['Slow motion','In Chrome: DevTools → ⋮ → More tools → <b>Animations</b>. Play the page at 10% speed and click an animation to see its duration, delay and easing curve.'],['Read the styles','Right-click the moving element → <b>Inspect</b>. In the Styles panel, look for <code>transition</code>, <code>animation</code> and <code>transform</code>.'],['Find the trigger','Did it move on load, on hover, on click or on scroll? That tells you: keyframes, :hover, click listener, or an observer / scroll listener.'],['Name it out loud','“Mask reveal, 0.9s, ease-out curve, lines staggered by ~0.1s.” If you can say it, you can build it.']].map(([a, b]) => `<div class="tip"><b>${a}</b><p>${b}</p></div>`).join('')}</div>
     <div class="sechead" style="margin-top:40px"><h2>From Webble to your machine</h2><span>the real-world workflow</span></div>
-    <div class="loop">${[['Export','<strong>⬇ export folder</strong> in Expert mode gives you a real project folder.'],['VS Code','File → Open Folder. Install the <strong>Live Server</strong> extension, then click <strong>Go Live</strong>: your page reloads every time you save.'],['DevTools','Right-click → Inspect. <strong>Elements</strong> to read styles, <strong>Console</strong> for errors, <strong>Animations</strong> for slow motion.'],['git','<code>git init</code> → <code>git add .</code> → <code>git commit -m "first version"</code> → push to a new GitHub repo.'],['Publish','Repo → Settings → Pages → deploy from <strong>main</strong>. A minute later your site is live.']].map(([a, b], i) => `<div class="lstep" style="--i:${i}"><span>${String(i + 1).padStart(2, '0')}</span><b>${a}</b><p>${b}</p></div>`).join('<i class="larr">→</i>')}</div>
+    <div class="loop">${[['Export','<strong>export folder</strong> in Expert mode gives you a real project folder.'],['VS Code','File → Open Folder. Install the <strong>Live Server</strong> extension, then click <strong>Go Live</strong>: your page reloads every time you save.'],['DevTools','Right-click → Inspect. <strong>Elements</strong> to read styles, <strong>Console</strong> for errors, <strong>Animations</strong> for slow motion.'],['git','<code>git init</code> → <code>git add .</code> → <code>git commit -m "first version"</code> → push to a new GitHub repo.'],['Publish','Repo → Settings → Pages → deploy from <strong>main</strong>. A minute later your site is live.']].map(([a, b], i) => `<div class="lstep" style="--i:${i}"><span>${String(i + 1).padStart(2, '0')}</span><b>${a}</b><p>${b}</p></div>`).join('<i class="larr">→</i>')}</div>
     <div class="tips">${[['No Live Server?','In the project folder run <code>python -m http.server</code> and open <code>localhost:8000</code>. Same result.'],['Read the docs','Every Toolbox card links to <b>MDN</b>, the reference pros use daily. Skim one page per tool you learn.'],['Save often, commit often','Commit every time something works. If you break it later, <code>git diff</code> shows exactly what changed.'],['Phone check','Open your GitHub Pages link on your phone. Things that look fine on a laptop often break at 375px.']].map(([a, b]) => `<div class="tip"><b>${a}</b><p>${b}</p></div>`).join('')}</div></div>`;
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {root: box, threshold: .15});
     box.querySelectorAll('.ccard').forEach((el) => io.observe(el));
@@ -5534,7 +5596,7 @@ function renderGym(mode){
     const pick = shuffle(allTargets())[0], t = pick.t, hits = hitsOf(t);
     const pool = shuffle(TOOLHITS.map(([, n]) => n).filter((n) => !hits.includes(n))).slice(0, Math.max(4, 10 - hits.length));
     const opts = shuffle(hits.concat(pool)), chosen = new Set();
-    box.innerHTML = `<div class="home">${gymHead('🔍 Teardown', `streak <b>${td.streak}</b> · best <b>${td.best}</b>`)}<div class="gwork"><div class="gstage"><div class="sh"><span class="dot"></span>Mystery effect<span class="act">${esc(t.act.label)}</span><span class="grow"></span><button class="btn ghost sm" id="gReplay">↻ replay</button></div><iframe id="gFr" title="Mystery effect"></iframe></div>
+    box.innerHTML = `<div class="home">${gymHead('Teardown', `streak <b>${td.streak}</b> · best <b>${td.best}</b>`)}<div class="gwork"><div class="gstage"><div class="sh"><span class="dot"></span>Mystery effect<span class="act">${esc(t.act.label)}</span><span class="grow"></span><button class="btn ghost sm" id="gReplay">↻ replay</button></div><iframe id="gFr" title="Mystery effect"></iframe></div>
     <div class="gpanel"><div class="eyebrow">Question</div><div class="gq">Which tools make this effect?</div><p class="gp">Select every tool you'd need to build it. Watch it a few times: what triggers it? What changes? Does it glide, jump or overshoot?</p><div class="chips" id="gOpts">${opts.map((n) => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn acc" id="gCheck">Check</button><button class="btn ghost" id="gNext">Skip</button></div><div id="gOut"></div></div></div></div>`;
     const play = () => { $('#gFr').srcdoc = buildTargetOf(t, {a: t.act.a, track: [], dur: 10}, newFid()); };
     play(); $('#gReplay').onclick = play;
@@ -5556,7 +5618,7 @@ function renderGym(mode){
   if (mode === 'eye') {
     const E = shuffle(EASES)[0], D = shuffle(DURS)[0];
     let gE = null, gD = null;
-    box.innerHTML = `<div class="home">${gymHead('👁 Eye training', `streak <b>${eye.streak}</b> · best <b>${eye.best}</b>`)}<div class="gwork"><div class="gstage eye"><div class="lanes" id="lanes"><div class="elane"><span>mystery</span><i class="eball" id="ballM"></i></div></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="ePlay">▶ Play again</button></div></div>
+    box.innerHTML = `<div class="home">${gymHead('Eye training', `streak <b>${eye.streak}</b> · best <b>${eye.best}</b>`)}<div class="gwork"><div class="gstage eye"><div class="lanes" id="lanes"><div class="elane"><span>mystery</span><i class="eball" id="ballM"></i></div></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="ePlay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Play again</button></div></div>
     <div class="gpanel"><div class="eyebrow">Question</div><div class="gq">Which easing, and how long?</div><p class="gp">Watch the start and the end. Fast start? Soft landing? Does it go past the end? Does it jump?</p><div class="fn">Easing</div><div class="chips" id="eE">${EASES.map(([n], i) => `<button class="chip" data-i="${i}">${n}</button>`).join('')}</div><div class="fn" style="margin-top:12px">Duration</div><div class="chips" id="eD">${DURS.map((d) => `<button class="chip" data-d="${d}">${d >= 1000 ? d / 1000 + 's' : d + 'ms'}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn acc" id="eCheck">Check</button><button class="btn ghost" id="eNext">Skip</button></div><div id="eOut"></div></div></div></div>`;
     const run = (ball, ez, du) => { const w = ball.parentElement.clientWidth - ball.offsetWidth - 8; ball.animate([{transform: 'translateX(0)'}, {transform: `translateX(${w}px)`}], {duration: du, easing: ez, fill: 'both'}); };
     const playAll = () => { run($('#ballM'), E[1], D); const g = $('#ballG'); if (g) run(g, EASES[gE][1], gD); };
@@ -5578,14 +5640,14 @@ function renderGym(mode){
     };
   }
   if (mode === 'bugs') {
-    box.innerHTML = `<div class="home">${gymHead('🐞 Bug hunt', `<b>${fixed}</b> / ${BUGS.length} squashed`)}<p class="gp" style="max-width:720px">Each card is a real effect with <b>one</b> bug in it, the kind everyone makes. Read the bug report, watch it misbehave, read the console, fix it. Debugging calmly is half of real development.</p><div class="grid8 g4">${BUGS.map((b, i) => { const f = findT(b.tid); return `<button class="ccard bcard${(S.gym.bugs || {})[b.id] ? ' fixed' : ''}" data-b="${b.id}" style="--i:${i % 8}"><div class="top2"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="badge${(S.gym.bugs || {})[b.id] ? ' done' : ''}">${(S.gym.bugs || {})[b.id] ? '✓ fixed' : 'ch ' + f.ci}</span></div><h3>${esc(f.t.title)}</h3><div class="sub2">${b.symptom}</div></button>`; }).join('')}</div></div>`;
+    box.innerHTML = `<div class="home">${gymHead('Bug hunt', `<b>${fixed}</b> / ${BUGS.length} squashed`)}<p class="gp" style="max-width:720px">Each card is a real effect with <b>one</b> bug in it, the kind everyone makes. Read the bug report, watch it misbehave, read the console, fix it. Debugging calmly is half of real development.</p><div class="grid8 g4">${BUGS.map((b, i) => { const f = findT(b.tid); return `<button class="ccard bcard${(S.gym.bugs || {})[b.id] ? ' fixed' : ''}" data-b="${b.id}" style="--i:${i % 8}"><div class="top2"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="badge${(S.gym.bugs || {})[b.id] ? ' done' : ''}">${(S.gym.bugs || {})[b.id] ? '✓ fixed' : 'ch ' + f.ci}</span></div><h3>${esc(f.t.title)}</h3><div class="sub2">${b.symptom}</div></button>`; }).join('')}</div></div>`;
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {root: box, threshold: .1});
     box.querySelectorAll('.ccard').forEach((el) => io.observe(el));
     box.querySelectorAll('.bcard').forEach((b) => b.onclick = () => startBug(b.dataset.b));
   }
   if (mode === 'recall') {
     const sealed = allTargets().filter((x) => (S.seals[x.t.id] || {}).normal);
-    box.innerHTML = `<div class="home">${gymHead('🔁 Recall', `${sealed.length} sealed targets to recall`)}<p class="gp" style="max-width:720px">Pick a target you already sealed and rebuild it from a <b>blank file</b>, without looking. If you sealed it in Hard, recall happens in Expert. Your seals stay; only that mode's draft is wiped.</p>${sealed.length ? `<div class="row" style="margin:6px 0 20px"><button class="btn acc big" id="rRand">🎲 Random recall</button></div><div class="grid8 g4">${sealed.map((x, i) => { const sl = S.seals[x.t.id]; return `<button class="ccard rcard" data-c="${x.ci}" data-t="${x.ti}" style="--i:${i % 8}"><div class="top2"><span class="num">${String(x.ci).padStart(2, '0')}</span><span class="badge">${sl.expert ? 'expert ✦' : sl.hard ? 'hard ✓' : 'normal ✓'}</span></div><h3>${esc(x.t.title)}</h3><div class="sub2">recall in ${sl.hard ? 'Expert' : 'Hard'}</div></button>`; }).join('')}</div>` : `<div class="chk tip"><span class="ic">💡</span><div>Seal a few targets in Normal first, then come back to recall them from memory.</div></div>`}</div>`;
+    box.innerHTML = `<div class="home">${gymHead('Recall', `${sealed.length} sealed targets to recall`)}<p class="gp" style="max-width:720px">Pick a target you already sealed and rebuild it from a <b>blank file</b>, without looking. If you sealed it in Hard, recall happens in Expert. Your seals stay; only that mode's draft is wiped.</p>${sealed.length ? `<div class="row" style="margin:6px 0 20px"><button class="btn acc big" id="rRand">Random recall</button></div><div class="grid8 g4">${sealed.map((x, i) => { const sl = S.seals[x.t.id]; return `<button class="ccard rcard" data-c="${x.ci}" data-t="${x.ti}" style="--i:${i % 8}"><div class="top2"><span class="num">${String(x.ci).padStart(2, '0')}</span><span class="badge">${sl.expert ? 'expert ✦' : sl.hard ? 'hard ✓' : 'normal ✓'}</span></div><h3>${esc(x.t.title)}</h3><div class="sub2">recall in ${sl.hard ? 'Expert' : 'Hard'}</div></button>`; }).join('')}</div>` : `<div class="chk tip"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><div>Seal a few targets in Normal first, then come back to recall them from memory.</div></div>`}</div>`;
     const go = (ci, ti) => { const t = CH[ci].targets[ti], sl = S.seals[t.id] || {}, m = sl.hard ? 'expert' : 'hard'; S.ch = ci; S.drafts[t.id] = S.drafts[t.id] || {}; S.drafts[t.id][m] = defaultFiles(t, m); S.mode = m; save(); renderChap(); goTarget(ti); toast(`Recall in ${m} · from a blank file`); };
     box.querySelectorAll('.rcard').forEach((b) => { b.classList.add('in'); b.onclick = () => go(+b.dataset.c, +b.dataset.t); });
     const rr = $('#rRand'); if (rr) rr.onclick = () => { const x = shuffle(sealed)[0]; go(x.ci, x.ti); };
@@ -5622,8 +5684,8 @@ function grade(key, ok){
 function renderReview(box){
   const due = shuffle(dueItems()), pool = reviewPool();
   let queue = due.slice(0, 10), extra = false;
-  const head = gymHead('🔁 Daily review', `🔥 streak <b>${S.revLast >= today() - 1 ? S.revStreak || 0 : 0}</b> · <b>${due.length}</b> due`);
-  if (!pool.length) { box.innerHTML = `<div class="home">${head}<div class="chk tip"><span class="ic">💡</span><div>Finish a chapter's School warm-up first. Its drills then come back here, spaced out over days so they stick.</div></div></div>`; $('#gBack').onclick = () => renderGym('hub'); return; }
+  const head = gymHead('Daily review', `streak <b>${S.revLast >= today() - 1 ? S.revStreak || 0 : 0}</b> · <b>${due.length}</b> due`);
+  if (!pool.length) { box.innerHTML = `<div class="home">${head}<div class="chk tip"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><div>Finish a chapter's School warm-up first. Its drills then come back here, spaced out over days so they stick.</div></div></div>`; $('#gBack').onclick = () => renderGym('hub'); return; }
   if (!queue.length) { extra = true; queue = shuffle(pool).slice(0, 5); }
   let qi = 0, miss = 0, right = 0;
   const show = () => {
@@ -5643,7 +5705,7 @@ function renderReview(box){
       const r = pat ? patCheck(d, inp.value).r : matchAns(d, inp.value), fb = $('#rvFb');
       if (r === 'ok') { if (!extra) grade(key, miss === 0); if (miss === 0) right++; fb.className = 'dfb ok'; fb.textContent = miss ? '✓ Got it. It comes back tomorrow.' : '✓ Correct. See you in a few days.'; sound('tick'); next(); return; }
       miss++; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); sound('miss');
-      fb.className = r === 'case' ? 'dfb tip' : 'dfb no'; fb.innerHTML = r === 'case' ? '💡 Right letters, wrong capitals.' : '✗ Not quite. Try again or show the answer.';
+      fb.className = r === 'case' ? 'dfb tip' : 'dfb no'; fb.innerHTML = r === 'case' ? 'Right letters, wrong capitals.' : '✗ Not quite. Try again or show the answer.';
     };
     $('#rvGo').onclick = go;
     inp.addEventListener('keydown', (e) => { if ((pat && (e.metaKey || e.ctrlKey) && e.key === 'Enter') || (!pat && e.key === 'Enter')) { e.preventDefault(); go(); } });
@@ -5655,7 +5717,7 @@ function renderReview(box){
 }
 function squash(){
   S.gym.bugs = S.gym.bugs || {}; S.gym.bugs[S.bug] = true; save();
-  setTimeout(() => toast(`🐞 Bug squashed · ${Object.keys(S.gym.bugs).length} / ${BUGS.length}`), 400);
+  setTimeout(() => toast(`Bug squashed · ${Object.keys(S.gym.bugs).length} / ${BUGS.length}`), 400);
 }
 function confettiAt(el){
   if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -5674,7 +5736,7 @@ function renderPattern(d, prog){
     const r = patCheck(d, inp.value), fb = $('#dFb');
     if (r.r === 'ok') { fb.className = 'dfb ok'; fb.textContent = '✓ Pattern complete. That one lives in your fingers now.'; sound('seal'); di++; dMiss = 0; dTimer = setTimeout(renderDrill, 900); return; }
     dMiss++; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); sound('miss');
-    if (r.r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = `💡 Close: check the capitals of <code>${esc(r.tok)}</code>. JavaScript is case-sensitive.`; return; }
+    if (r.r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = `Close: check the capitals of <code>${esc(r.tok)}</code>. JavaScript is case-sensitive.`; return; }
     fb.className = 'dfb no';
     fb.innerHTML = dMiss >= 3 ? `Still stuck? Press <b>Peek</b>, read it once, then close it and type it yourself.` : `✗ Missing (or out of order): <code>${esc(r.tok)}</code>. Everything before it is right.`;
   };
@@ -5713,7 +5775,7 @@ $('#exportBtn').onclick = () => {
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
 
 $('#saveBtn').onclick = () => {
-  modal(`<h3>Progress</h3><p style="color:var(--ink2)">Your seals and code live in this browser. Move them to another device with a file.</p><div class="row"><button class="btn" id="exP">⬇ Export progress</button><label class="btn ghost" style="cursor:pointer">⬆ Import progress<input type="file" id="imP" accept=".json" hidden></label><button class="btn ghost" id="mClose">Close</button></div>`);
+  modal(`<h3>Progress</h3><p style="color:var(--ink2)">Your seals and code live in this browser. Move them to another device with a file.</p><div class="row"><button class="btn" id="exP"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export progress</button><label class="btn ghost" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Import progress<input type="file" id="imP" accept=".json" hidden></label><button class="btn ghost" id="mClose">Close</button></div>`);
   $('#mClose').onclick = closeModal;
   $('#exP').onclick = () => download(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'}), 'webble-progress.json');
   $('#imP').onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); if (d.v !== 1) throw 0; S = d; save(); closeModal(); boot(); toast('Progress imported'); } catch (x) { toast('That file is not a Webble progress file'); } };
@@ -5745,10 +5807,10 @@ document.addEventListener('keydown', (e) => {
 $('#toolBtn').onclick = () => $('#modal').classList.contains('on') ? closeModal() : showToolbox();
 $('#cheatBtn').onclick = () => $('#cheat').classList.contains('on') ? closeCheat() : openCheat();
 $('#gymBtn').onclick = () => goGym();
-$('#used').onclick = showToolbox;
+usedEl.onclick = showToolbox;
 $('#logo').onclick = goHome;
 $('#ovBtn').onclick = () => { S.overlay = !S.overlay; save(); $('#stages').classList.toggle('overlay', S.overlay); $('#ovBtn').classList.toggle('on', S.overlay); toast(S.overlay ? 'Overlay on · the target is ghosted over yours' : 'Overlay off'); };
-$('#sndBtn').onclick = () => { S.snd = !S.snd; save(); $('#sndBtn').textContent = S.snd ? '🔈' : '🔇'; };
+$('#sndBtn').onclick = () => { S.snd = !S.snd; save(); $('#sndBtn').innerHTML = S.snd ? SND_ON : SND_OFF; };
 $('#chap').onchange = () => { S.ch = +$('#chap').value; S.ti = 0; save(); goSchool(); };
 $('#modes').querySelectorAll('button').forEach((b) => b.onclick = () => setMode(b.dataset.m));
 $('#checkBtn').onclick = () => { if (S.view === 'school') goTarget(S.ti); else check(); };
@@ -5766,7 +5828,7 @@ function boot(){
   S.gym = S.gym || {bugs: {}};
   if (S.ch >= CH.length) S.ch = 0;
   if (S.ti >= chap().targets.length) S.ti = 0;
-  $('#sndBtn').textContent = S.snd ? '🔈' : '🔇';
+  $('#sndBtn').innerHTML = S.snd ? SND_ON : SND_OFF;
   renderChap(); renderModes();
   if (S.view === 'work') goTarget(S.ti, true); else if (S.view === 'school') goSchool(); else if (S.view === 'gym') goGym(); else goHome();
   requestAnimationFrame(renderModes);

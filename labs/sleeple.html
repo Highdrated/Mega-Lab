@@ -156,7 +156,9 @@ html.hid .yard::before,html.hid .rail{animation-play-state:paused}
 .trip .tl{position:absolute;left:8px;right:8px;top:30px;height:2px;background:var(--line2)}
 .trip .td{position:absolute;top:26px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--panel);border:2px solid var(--line2)}
 .trip .td.ok{background:var(--acc);border-color:var(--acc)}
-.trip img{position:absolute;top:2px;height:26px;width:auto;transform:translateX(-50%);transition:left .8s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.trip img{position:absolute;top:2px;height:26px;width:auto;transform:translateX(-50%);transition:left .8s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));animation:tripbob 1.4s ease-in-out infinite}
+@keyframes tripbob{0%,100%{translate:0 0}30%{translate:0 -1.5px}55%{translate:0 0}75%{translate:0 -.8px}}
+html.hid .trip img{animation-play-state:paused}
 .steps li.justok{animation:slglow 1.1s ease-out}
 .steps li.justok .n{animation:slpop .6s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes slglow{0%{background:var(--acc2)}100%{background:transparent}}
@@ -730,6 +732,7 @@ function reviewPy(code){
   if(x.doc||!x.t)return;
   const s=x.s;
   if(/;\s*$/.test(s))add('tip',n,'Line '+n+' ends with a semicolon. Python does not need them.','semi');
+  if(/^\s*except\s*:/.test(s))add('fix',n,'Line '+n+' is a bare except:. It also hides typos, NameErrors and Ctrl+C. Name the error you expect, like except ValueError:.','bareexcept');
   if(/[=!]=\s*None\b/.test(s))add('tip',n,'Compare with None using is None or is not None.','isnone');
   const as=s.match(/^(\s*)([A-Za-z_]\w*)(\s*)(\+|-|\*|\/)?=(?!=)(\s*)/);
   const fr=s.match(/^\s*for\s+([A-Za-z_]\w*)(?:\s*,\s*([A-Za-z_]\w*))?\s+in\b/);
@@ -1078,7 +1081,7 @@ function renderSchool(){
 
 const KIND={pick:'Pick one',type:'Write it',predict:'Predict the output',fix:'Fix the bug'};
 const NOXSAY={
- err:{NameError:'A NameError means Python met a name it never saw. Check spelling and capitals.',SyntaxError:'A SyntaxError stops the whole file before a single line runs.',IndentationError:'Python reads the spaces. A block that drifts is a block that breaks.',TypeError:'Text and numbers do not mix. Convert one first, the way a ticket clerk would.',ValueError:'Right type, wrong value. int() cannot read words as a number.',ZeroDivisionError:'Dividing by zero. No timetable in the world can do that.',IndexError:'That position is past the end of the list. Counting starts at 0.',KeyError:'That key is not in the dict. Look it up before you use it.'},
+ err:{NameError:'A NameError means Python met a name it never saw. Check spelling and capitals.',SyntaxError:'A SyntaxError stops the whole file before a single line runs.',IndentationError:'Python reads the spaces. A block that drifts is a block that breaks.',TypeError:'Text and numbers do not mix. On a real ticket machine the print run stops right there. Convert one first.',ValueError:'Right type, wrong value. int() cannot read words as a number.',ZeroDivisionError:'Dividing by zero. No timetable in the world can do that.',IndexError:'That position is past the end of the list. Counting starts at 0, so the last one is len minus 1.',KeyError:'That key is not in the dict. Look it up before you use it.',AttributeError:'That value has no such method. Check the spelling: append, not add.'},
  pick:['Read every option before you choose. The close ones are the traps.','Picture the line running. Which option would Python accept?'],
  type:['Python is strict about every bracket and quote. So is the timetable.','Compare your line with the lesson, one mark at a time.'],
  predict:['Run it in your head, line by line. Python never skips ahead.','print shows exactly what it gets. Spaces and capitals too.'],
@@ -1218,8 +1221,9 @@ async function runNow(){
  if(r.offline){sc.className='er';sc.textContent='No Python engine: open Sleeple over http(s) with an internet connection.';return}
  if(r.timeout){sc.className='er';sc.textContent='Timed out after 4 seconds.';return}
  if(e){sc.className='er';sc.textContent=(e.line?'Line '+e.line+': ':'')+e.msg;if(!wasErrRun)sfx.oops();wasErrRun=true;comms(e.why||e.msg,'worry');return}
- wasErrRun=false;
+ const fixedNow=wasErrRun;wasErrRun=false;
  const all=st.every(Boolean)&&normOut(r.out)===normOut(t.out);
+ if(!all&&!rfix.length&&Date.now()-noxAt>20000){const g=lines(r.out).length,w=lines(t.out).length;if(g&&Math.abs(g-w)===1){noxAt=Date.now();comms(g<w?'One line short of the ticket. Off by one, and the last carriage never gets its notice.':'One line too many. An extra line on a board confuses everyone on the platform.','think')}else if(fixedNow){noxAt=Date.now();comms('The error is gone. Reading the last line first is how real bugs get found.','happy')}}
  if(rfix.length){sc.className='warn';sc.textContent='Habit · line '+rfix[0].line+': '+rfix[0].msg}
  else{sc.className=all?'ok':'';sc.textContent=all?'Ticket matches. Arrived.':st.filter(Boolean).length+' of '+st.length+' steps done'}
  if(all)docked();

@@ -122,7 +122,14 @@
 .cat.wag .cat-tail { animation: catwag 0.5s ease-in-out 3; }
 .cat-art svg { transform-origin: 50% 100%; animation: catbreathe 4.2s ease-in-out infinite; }
 @keyframes catbreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025, 0.985); } }
-html.hid .cat-art svg { animation-play-state: paused; }
+.cat:not(.wag) .cat-tail { animation: cattail 9s ease-in-out infinite; }
+@keyframes cattail { 0%, 78%, 100% { transform: rotate(0deg); } 83% { transform: rotate(-11deg); } 88% { transform: rotate(3deg); } 93% { transform: rotate(-6deg); } }
+body::before { content: ""; position: fixed; left: 50%; top: -140px; width: 760px; height: 420px; margin-left: -380px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); animation: candle 6s ease-in-out infinite; }
+@keyframes candle { 0%, 100% { opacity: 1; transform: scale(1); } 23% { opacity: 0.82; } 27% { opacity: 0.96; transform: scale(1.02, 0.99); } 52% { opacity: 0.88; } 71% { opacity: 1; transform: scale(0.99, 1.01); } }
+html[data-theme="minimal"] body::before { display: none; }
+html.hid .cat-art svg, html.hid .cat-tail, html.hid body::before { animation-play-state: paused; }
+body.no-motion::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 @keyframes catwag { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
 .cat-hide { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s ease; padding: 0; }
 .cat:hover .cat-hide { opacity: 1; }
