@@ -523,9 +523,9 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:14px}
-.cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 4px 7px 5px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
-.cbook button i{font-style:normal;font-size:10px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
+.cbook{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:14px}
+.cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 2px 7px 4px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
+.cbook button i{font-style:normal;font-size:9.5px;letter-spacing:0;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .cbook button.on{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 -2px 0 var(--warn)}
 .cbook button.on i{color:#fff}.cbook button.on span{color:#c9d0d7}
@@ -594,6 +594,9 @@ html.hid *{animation-play-state:paused!important}
 .sdst{font-size:12.5px;color:#333!important}.sdst span{font-weight:600}.sdst span.on{color:#0e5c0e}
 .pickd{width:min(420px,90%)!important}.pickd.wide{width:min(540px,92%)!important}.pickd.wide td:nth-child(2){white-space:nowrap}.pickd .picks{max-height:220px;margin:8px 0 4px}
 .panel.wide{width:min(640px,96%)}
+.lcmd{display:flex;gap:8px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #eee}
+.llnk{border:0;background:none;padding:0;color:#0f5ea8;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.lmute{font-style:normal;color:#777;font-size:12px}
 .panel.wide .ph{padding:18px 16px 0}
 .panel.wide .ptabs{gap:11px;flex-wrap:nowrap;overflow-x:auto}
 .panel.wide .ptabs button{font-size:11.5px;white-space:nowrap}
@@ -1190,6 +1193,13 @@ const CASEX = {
     x_who: { q: "Corwen wants only himself, Wren and Pell to test the Rate Book. Who goes in the limited audience?", a: ["corwen, wren and pell", "corwen wren and pell", "corwen, wren, pell", "corwen wren pell", "the three clerks", "corwen, wren and pell only", "only corwen, wren and pell"], show: "Corwen, Wren and Pell only", why: "Add exactly the people who asked. The Treasury group holds five people, so it would add two more.", no: ["The Treasury group", "Corwen only", "Everyone in the household"] },
     x_perm: { q: "Who sees the results of an Enterprise Websites cloud connector once it is live for all?", a: ["everyone", "everybody", "all users", "everyone in the organisation", "everyone in the organization", "everyone in the household"], show: "Everyone", why: "The Enterprise Websites cloud connector supports search permissions visible to Everyone only. Keep secrets off a site you connect this way.", no: ["Only people who can open the website", "Only the limited audience", "Only AI Administrators"] },
     x_sync: { q: "By default, how often does the Enterprise Websites connector run a full crawl?", a: ["every day", "daily", "once a day", "each day", "every 24 hours", "once per day"], show: "Every day", why: "The full crawl runs every day. The incremental crawl runs every 15 minutes, and only with sitemap crawling.", no: ["Every 15 minutes", "Every week", "Only when you press Create"] }
+  } },
+  lantern: { no: "21", t: "A lantern left burning", who: "thessaly", needs: ["agents"], redo: {
+    l_del: { q: "An agent must stop working, but its identity and record must stay for the auditors. What do you do to its agent identity?", a: ["disable", "disable it", "disable the agent identity", "disable the identity", "select disable", "disable the agent"], show: "Disable the agent identity", why: "Disable blocks its sign-ins and tokens, and keeps the identity and its metadata. Delete removes it.", no: ["Delete the agent identity", "Disable its agent blueprint", "Remove its sponsor"] },
+    l_bp: { q: "Three agents were made from one agent blueprint. Only one must stop. What do you disable?", a: ["the agent identity", "agent identity", "that agent identity", "its agent identity", "only the agent identity", "the one agent identity", "that agent", "the agent", "only that agent"], show: "That one agent identity", why: "Disabling the blueprint blocks every agent identity made from it, and no new ones can be made from it.", no: ["The agent blueprint", "All agent identities, with Conditional Access", "The blueprint's owner"] },
+    l_look: { q: "You disabled an agent identity. Where do you check that it no longer signs in?", a: ["sign-in logs", "the sign-in logs", "sign in logs", "signin logs", "entra sign-in logs", "monitoring & health > sign-in logs", "entra id > monitoring & health > sign-in logs", "its sign-in logs"], show: "Entra ID > Monitoring & health > Sign-in logs", why: "Check after you change. The sign-in logs have an Agent type filter, and Agent Identity is one of its values.", no: ["Audit logs", "Message center", "Agents > Overview in the Microsoft 365 admin center"] },
+    l_spon: { q: "A sponsor disabled an agent identity by mistake. Can the sponsor enable it again?", a: ["no", "no, an owner or an admin", "no, an owner or admin", "no, the owner or an admin", "an owner or an admin", "owner or admin", "only an owner or admin", "only owners and admins", "no, only an owner or admin"], show: "No, an owner or an admin must", why: "Sponsors may disable, change sponsors or soft-delete. Only owners and admins can enable or restore.", no: ["Yes, any time", "Yes, within 30 days", "Only from the Microsoft 365 admin center"] },
+    l_grp: { q: "Can a group be the owner of an agent identity?", a: ["no", "no, only users", "no, only a user", "no, a person", "no, one person", "no, only people", "no, users or service principals", "only users", "a user"], show: "No, only users or service principals", why: "Owners are single users (guests too) or service principals. Some group types can be sponsors, never owners.", no: ["Yes, any security group", "Yes, a Microsoft 365 group", "Only a role-assignable group"] }
   } }
 };
 
@@ -1741,7 +1751,8 @@ const BOOK = [
   { id: "owner", no: CASEX.owner.no, t: CASEX.owner.t, who: "ysolde", needs: CASEX.owner.needs },
   { id: "pin", no: CASEX.pin.no, t: CASEX.pin.t, who: "corwen", needs: CASEX.pin.needs },
   { id: "quill", no: CASEX.quill.no, t: CASEX.quill.t, who: "ysolde", needs: CASEX.quill.needs },
-  { id: "almanac", no: CASEX.almanac.no, t: CASEX.almanac.t, who: "corwen", needs: CASEX.almanac.needs }
+  { id: "almanac", no: CASEX.almanac.no, t: CASEX.almanac.t, who: "corwen", needs: CASEX.almanac.needs },
+  { id: "lantern", no: CASEX.lantern.no, t: CASEX.lantern.t, who: "thessaly", needs: CASEX.lantern.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -4225,6 +4236,112 @@ NC.almanac = {
     return false;
   }
 };
+const LNM = { odric: "Odric Pennowyn", corwen: "Corwen Fallowmere", tobrin: "Tobrin Reedmere", pell: "Pell Ambrevale", brannoc: "Brannoc Halewyn", ysolde: "Sister Ysolde", wren: "Wren Thistlewyn", thessaly: "Magister Thessaly", quillon: "Quillon Ashgrove" };
+const LAG = [["lantern", "Tally Lantern", "Counts the night's coin in the Treasury ledgers.", "ledger", 113, ["odric"], ["wren"]], ["keeper", "Tally Keeper", "Checks the day's sums for the Treasury.", "ledger", 187, ["corwen"], ["thessaly"]], ["mint", "Mint Counter", "Reads the mint rates each morning.", "ledger", 76, ["tobrin"], ["corwen"]], ["courier", "Courier Ledger", "Tracks parcels for the couriers.", "courier", 64, ["pell"], ["quillon"]], ["rota", "Stable Rota", "Plans the grooms' shifts.", "stable", 148, ["brannoc"], ["brannoc"]], ["shelf", "Shelf Finder", "Finds books in the archive.", "shelf", 201, ["ysolde"], ["ysolde"]], ["tide", "Tide Tables", "Reads the harbour tides for the boats.", "harbour", 39, ["pell"], ["quillon"]]];
+const LBP = [["ledger", "Ledger Helper"], ["courier", "Courier Desk"], ["stable", "Stable Planner"], ["shelf", "Archive Helper"], ["harbour", "Harbour Desk"]];
+const lagOf = id => LAG.find(a => a[0] === id), lbpOf = id => LBP.find(b => b[0] === id);
+function lDay(back, h, m) { const n = new Date(K.t0 || nowMs()), d = new Date(n); if (h != null) { d.setHours(h, m || 0, 14, 0); if (d > n) d.setDate(d.getDate() - 1); } d.setDate(d.getDate() - back); return d; }
+NC.lantern = {
+  gid: "agents",
+  letter: "Keeper, Odric built a helper called Tally Lantern to count the night's coin. Odric has left our service, yet his helper still wakes at two every night and reads the Treasury ledgers. Please stop it from working. But do not throw it away: the auditors want to see what it was and who answered for it.",
+  first: "Look before you change: the Microsoft Entra admin center is open. An agent has an identity, like a person.",
+  nothingT: "Not on this page", nothingP: "This page is real, but this case is played under the agents of the Microsoft Entra admin center.",
+  kline: "Tally Lantern sleeps, its record is kept for the auditors, and the Treasury knows who may wake it.",
+  closedH: "A lantern left burning", closedP: "You disabled Tally Lantern's agent identity: no more tokens or sign-ins, and its record stays. You left its blueprint alone, so the other Treasury agents still work. Only an owner or an admin can wake it again, and an owner is a single user or a service principal, never a group.",
+  goals: [
+    { id: "stop", t: "Stop Tally Lantern but keep its record. Then answer Thessaly.", w: "Entra ID > Agents > Agent identities > Tally Lantern > Disable. Not Delete, not the blueprint. Check it in Entra ID > Monitoring & health > Sign-in logs.", s: ["s44"] },
+    { id: "spon", t: "Answer Thessaly's question about the lantern's sponsor.", w: "No. A sponsor may disable, change sponsors or soft-delete. Only an owner or an admin can enable it again.", s: ["s44"] },
+    { id: "own", t: "Answer Quillon's question about a new owner.", w: "No. An owner is one user (a guest too) or a service principal. Groups are never owners.", s: ["s44"] }
+  ],
+  hints: {
+    stop: ["An agent that signs in has an identity in Microsoft Entra, just like a person.", "Entra ID > Agents. Find Tally Lantern among the agent identities, not the blueprints.", "Open it and choose Disable. Delete would throw the record away."],
+    spon: ["A sponsor answers for the agent, but has few technical rights.", "Sponsors can switch an agent off. Can they switch it back on?", "No. Only an owner or an admin can enable it again."],
+    own: ["Owners and sponsors follow different rules.", "Some groups may be sponsors. What about owners?", "No. An owner is one user or a service principal, never a group."]
+  },
+  init() { return { pid: "entra", item: "overview", av: "ids", q: "", ag: null, atab: "ov", bp: null, off: false, a1: false, a2: false, a3: false, rt: "", wt: "", ot: "" }; },
+  form: {
+    stop: () => K.a1 ? `<form class="tform" data-kf="rt"><label for="klrt">Reply to Thessaly · where to check</label><div><input id="klrt" data-kv="rt" autocomplete="off" spellcheck="false" placeholder="a place in Entra" value="${esc(K.rt)}"><button class="btn solid">Send</button></div></form>` : "",
+    spon: () => K.a2 ? `<form class="tform" data-kf="wt"><label for="klwt">Reply to Thessaly · can Wren wake it?</label><div><input id="klwt" data-kv="wt" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.wt)}"><button class="btn solid">Send</button></div></form>` : "",
+    own: () => K.a3 ? `<form class="tform" data-kf="ot"><label for="klot">Reply to Quillon · the Treasury as owner?</label><div><input id="klot" data-kv="ot" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ot)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "rt") {
+      const v = norm(K.rt); if (!v) return;
+      if (/sign.?ins?( |-)?logs?/.test(v) && !/audit/.test(v)) { nLog("info", "Sent to Thessaly: " + K.rt.trim()); nComplete("stop"); kLater(K, () => { K.a2 = true; nLog("say", CAST.thessaly[0] + ": The auditors ask one more thing. Wren is the lantern's sponsor. If they need it awake for one day, may Wren switch it on again herself?"); }, 1200); return; }
+      nBad(/audit/.test(v) ? "Audit logs show that someone disabled it. They do not show the lantern's own sign-ins failing." : "Not quite. Thessaly wants to see that the lantern no longer signs in.", "Entra ID > Monitoring & health > Sign-in logs, with the Agent type filter.", "l_look");
+      return;
+    }
+    if (f === "wt") {
+      const v = norm(K.wt); if (!v) return;
+      if (!/^(yes|yeah|yep|sure|of course)\b|^she can\b/.test(v) && (/^(no|nope|she cannot|she can't|she can not|not her|not wren)\b/.test(v) || /owner|admin/.test(v))) { nLog("info", "Sent to Thessaly: " + K.wt.trim()); nComplete("spon"); kLater(K, () => { K.a3 = true; nLog("say", CAST.quillon[0] + ": Keeper, with Odric gone, the Treasury has nobody who can fix the lantern's settings. May I make the whole Treasury group its owner, so any clerk can help?"); }, 1200); return; }
+      nBad("A sponsor can switch an agent off, but not on again.", "Only an owner or an admin can enable a disabled agent identity. Sponsors may disable, change sponsors or soft-delete.", "l_spon");
+      return;
+    }
+    if (f === "ot") {
+      const v = norm(K.ot); if (!v) return;
+      if (!/^(yes|yeah|yep|sure|of course)\b/.test(v) && (/^(no|nope|not the group|not a group)\b/.test(v) || /only (a |one )?(single )?(user|person|people|clerk)|service principal/.test(v))) { nLog("info", "Sent to Quillon: " + K.ot.trim()); nComplete("own"); nSay("quillon", "Then I will name one clerk, not the group.", 1200); return; }
+      nBad("Groups are never owners of an agent identity.", "An owner is one user, a guest too, or a service principal. Some group types may be sponsors, never owners.", "l_grp");
+    }
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.ag = null; K.bp = null; }
+    if (k === "entra.ca") return `<div class="crumb">Entra ID  ›  Conditional Access</div><h4>Conditional Access</h4><p class="sub">Policies that allow, block or ask for more at sign-in.</p><div class="pcard" style="max-width:520px"><b>One lantern, not every agent</b><p>A policy for All agent identities can block every agent at once. That would stop the whole household's agents, not only Tally Lantern. Real, but not simulated in this case.</p></div>`;
+    if (k !== "entra.agents") return null;
+    const sub = `<div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de">${[["ids", "Agent identities"], ["bps", "Agent blueprints"]].map(t => `<button class="${K.av === t[0] ? "on" : ""}" data-k="lav:${t[0]}">${t[1]}</button>`).join("")}</div>`;
+    const bar = K.ag || K.bp ? "" : kSavebar().replace('class="pbar', 'style="margin:0 0 12px;max-width:520px" class="pbar');
+    let body;
+    if (K.av === "bps") {
+      body = `<p class="sub">An agent blueprint is the template. Each agent identity is made from one.</p><table class="t"><tr><th>Name</th><th>Agent identities</th><th>Status</th></tr>${LBP.map(b => `<tr class="click${K.bp === b[0] ? " sel" : ""}" data-k="lbp:${b[0]}"><td style="color:#0f5ea8">${esc(b[1])}</td><td>${LAG.filter(a => a[3] === b[0]).length}</td><td>Active</td></tr>`).join("")}</table>`;
+    } else {
+      const n = norm(K.q), list = LAG.filter(a => !n || norm(a[1]).includes(n) || rid(LAG.indexOf(a) + 40).includes(n));
+      body = `<div class="tool" style="flex-wrap:wrap"><input id="klaq" class="psearch" placeholder="Search by name or object ID" value="${esc(K.q)}" autocomplete="off" spellcheck="false"><button class="pbtn" data-k="lcols">Choose columns</button><span style="font-size:12px;color:#666;margin-left:auto">${list.length} of ${LAG.length} agent identities</span></div><table class="t"><tr><th>Name</th><th>Created On</th><th>Status</th><th>Owners and Sponsors</th></tr>${list.length ? list.map(a => `<tr class="click${K.ag === a[0] ? " sel" : ""}" data-k="lag:${a[0]}"><td style="color:#0f5ea8">${esc(a[1])}</td><td>${FMT_D.format(lDay(a[4]))}</td><td>${a[0] === "lantern" && K.off ? `<span class="fail">Disabled</span>` : "Active"}</td><td><button class="llnk" data-k="lagos:${a[0]}">View</button></td></tr>`).join("") : `<tr><td colspan="4" style="color:#666">No agent identities match "${esc(K.q)}".</td></tr>`}</table>`;
+    }
+    return `<div class="crumb">Entra ID  ›  Agents  ›  ${K.av === "bps" ? "Agent blueprints" : "Agent identities"}</div><h4>${K.av === "bps" ? "Agent blueprints" : "Agent identities"}</h4>${sub}${bar}${body}${this.pane()}`;
+  },
+  pane() {
+    if (K.bp) {
+      K.panel = "lbp:" + K.bp; const b = lbpOf(K.bp), kids = LAG.filter(a => a[3] === b[0]);
+      return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>${esc(b[1])}</h5><div class="u">Agent blueprint · App ID ${rid(LBP.indexOf(b) + 70)}</div></div><div class="pb"><div class="lcmd"><button class="pbtn" data-k="lbpdis">Disable</button></div><div class="setting"><b>Linked agent identities</b><p>Every agent identity made from this blueprint.</p><table class="t">${kids.map(a => `<tr><td>${esc(a[1])}</td><td>${a[0] === "lantern" && K.off ? `<span class="fail">Disabled</span>` : "Active"}</td></tr>`).join("")}</table></div></div><div class="pf"><button class="pbtn" data-k="lclose">Close</button></div></div>`;
+    }
+    if (!K.ag) { if (K.panel) K.panel = null; return ""; }
+    K.panel = "lag:" + K.ag;
+    const a = lagOf(K.ag), off = a[0] === "lantern" && K.off, nm = x => esc(LNM[x]) + (x === "odric" ? ` <em class="lmute">· account disabled, left the household</em>` : "");
+    const T = [["ov", "Overview"], ["os", "Owners and sponsors"], ["acc", "Access"], ["sin", "Sign-in logs"]];
+    let body;
+    if (K.atab === "os") body = `<div class="setting"><b>Owners</b><p>Technical admins of this agent identity.</p><table class="t">${a[5].map(x => `<tr><td>${nm(x)}</td></tr>`).join("")}</table></div><div class="setting"><b>Sponsors</b><p>The people who answer for this agent.</p><table class="t">${a[6].map(x => `<tr><td>${nm(x)}</td></tr>`).join("")}</table></div>`;
+    else if (K.atab === "acc") body = `<div class="setting"><b>Granted permissions</b><table class="t"><tr><th>API</th><th>Permission</th><th>Type</th></tr><tr><td>Microsoft Graph</td><td>${a[3] === "ledger" ? "Sites.Read.All" : "User.Read"}</td><td>${a[3] === "ledger" ? "Application" : "Delegated"}</td></tr></table></div><div class="setting"><b>Microsoft Entra roles</b><p>None.</p></div>`;
+    else if (K.atab === "sin") body = `<table class="t"><tr><th>Date</th><th>Resource</th><th>Status</th></tr>${[0, 1, 2].map(i => { const d = lDay(i, a[0] === "lantern" ? 2 : 9, a[0] === "lantern" ? 0 : 30); return `<tr><td style="white-space:nowrap">${FMT_D.format(d)}, ${FMT_T.format(d)}</td><td>Microsoft Graph</td><td>Success</td></tr>`; }).join("")}</table><p class="note">Every sign-in of this agent is also in Monitoring & health > Sign-in logs.</p>`;
+    else body = `<dl class="kv"><dt>Name</dt><dd>${esc(a[1])}</dd><dt>Description</dt><dd>${esc(a[2])}</dd><dt>Status</dt><dd>${off ? `<span class="fail">Disabled</span>` : "Active"}</dd><dt>Object ID</dt><dd class="mono2">${rid(LAG.indexOf(a) + 40)}</dd><dt>Agent blueprint</dt><dd><button class="llnk" data-k="lbpgo:${a[3]}">${esc(lbpOf(a[3])[1])}</button></dd><dt>Uses agent identity</dt><dd>Yes</dd></dl>`;
+    const sb = kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar');
+    return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>${esc(a[1])}</h5><div class="u">Agent identity · ${off ? "Disabled" : "Active"}</div><div class="ptabs">${T.map(t => `<button class="${K.atab === t[0] ? "on" : ""}" data-k="ltab:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${sb}<div class="lcmd">${off ? `<button class="pbtn" data-k="lena">Enable</button>` : `<button class="pbtn" data-k="ldis" ${K.saving === "busy" ? "disabled" : ""}>Disable</button>`}<button class="pbtn" data-k="ldel">Delete</button></div>${body}</div><div class="pf"><button class="pbtn" data-k="lclose">Close</button></div></div>`;
+  },
+  act(a) {
+    if (a.startsWith("lav:")) { K.av = a.slice(4); K.ag = null; K.bp = null; return true; }
+    if (a === "lcols") { nLog("info", "Choose columns is real, but not simulated in this case."); return false; }
+    if (a.startsWith("lag:")) { K.ag = a.slice(4); K.bp = null; K.atab = "ov"; K.saving = null; return true; }
+    if (a.startsWith("lagos:")) { K.ag = a.slice(6); K.bp = null; K.atab = "os"; K.saving = null; return true; }
+    if (a.startsWith("ltab:")) { K.atab = a.slice(5); return true; }
+    if (a === "lclose") { K.ag = null; K.bp = null; K.panel = null; K.saving = null; return true; }
+    if (a.startsWith("lbp:")) { K.bp = a.slice(4); K.ag = null; return true; }
+    if (a.startsWith("lbpgo:")) { K.av = "bps"; K.bp = a.slice(6); K.ag = null; return true; }
+    if (a === "lbpdis") {
+      if (K.bp === "ledger") { const o = LAG.filter(x => x[3] === "ledger" && x[0] !== "lantern").map(x => x[1]); return nBad("Disabling Ledger Helper would block every agent made from it: " + o.join(" and ") + " too, not only the lantern.", "Disable the one agent identity, Tally Lantern. Nothing changed.", "l_bp"), true; }
+      nLog("info", "Vigil: nobody asked about " + lbpOf(K.bp)[1] + ". Nothing changed."); return false;
+    }
+    if (a === "lena") { nLog("info", "Vigil: Thessaly wants the lantern asleep. Nothing changed."); return false; }
+    if (a === "ldel") {
+      if (K.ag !== "lantern") { nLog("info", "Vigil: nobody asked about " + lagOf(K.ag)[1] + ". Nothing changed."); return false; }
+      return nBad("Delete would throw away the lantern's identity and record, and the auditors want to see them.", "Disable blocks its sign-ins and keeps the identity and its metadata. Nothing changed.", "l_del"), true;
+    }
+    if (a === "ldis") {
+      if (K.saving === "busy") return false;
+      if (K.ag !== "lantern") { const x = lagOf(K.ag); nLog("info", "Vigil: that is " + x[1] + ", " + LNM[x[5][0]] + "'s agent. Thessaly asked about Tally Lantern. Nothing changed."); return false; }
+      kSave(() => { K.off = true; nLog("info", "Tally Lantern is disabled. It can no longer get tokens or sign in. Its identity and record stay."); kLater(K, () => { K.a1 = true; nLog("say", CAST.thessaly[0] + ": Thank you, Keeper. Tomorrow I want to be sure it stayed asleep at two. Where do we look?"); }, 1200); });
+      return true;
+    }
+    return false;
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -4251,6 +4368,7 @@ document.addEventListener("input", e => {
   if (t.id === "kwhere") { K.wq = t.value; return; }
   if (t.id === "kraq") { K.aq = t.value; K.asel = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kraq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kwsq" && K.wz) { K.wz.q = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kwsq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "klaq") { K.q = t.value; K.ag = null; const pos = t.selectionStart; nGlass(); const n = $("#klaq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kxgq") { K.gq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kxgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kpkq") { K.pkq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kpkq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kname" && K.ed) { K.ed.name = t.value; return; }
@@ -4608,7 +4726,7 @@ document.addEventListener("keydown", e => {
   if (CB.id === "ledger" && C.launcher) { C.launcher = false; return renderGlass(); }
   if (CB.id !== "ledger" && K && K.id === CB.id && K.launcher) { K.launcher = false; return nGlass(); }
 });
-const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq"];
+const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq", "klaq"];
 document.addEventListener("keydown", e => {
   const el = e.target; if (!TYPE_IDS.includes(el.id)) return;
   if ((e.key.length === 1 && !e.ctrlKey && !e.metaKey) || e.key === "Backspace" || e.key === "Enter") snd("key");
