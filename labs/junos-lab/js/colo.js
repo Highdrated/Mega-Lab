@@ -171,7 +171,7 @@ const COLO_SCENARIOS = [
     group: COLO_HYGIENE,
     title: "46. What Is Plugged into Port 7?",
     intro: COLO_INTRO,
-    desc: "TICKET: a walk-through found a device nobody ordered, cabled to cob-sw port ge-0/0/7 inside Cobalt's cage. Find out what it is from the switch, move that port into a new VLAN quarantine (id 999, no gateway) so it can reach nothing, and label ports ge-0/0/0, ge-0/0/1 and ge-0/0/7 with a description so the next engineer does not have to guess.",
+    desc: "TICKET: a walk-through found a device nobody ordered, cabled to cob-sw port ge-0/0/7 inside Cobalt's cage. Find out from the switch what it is. Move that port into a new VLAN quarantine (id 999, no gateway), so it can reach nothing. Then give ports ge-0/0/0, ge-0/0/1 and ge-0/0/7 a description, so the next engineer does not have to guess.",
     setup(){
       const C = coloBase();
       const m = siteHost("unlabelled-device", 980, 630, "linux");
@@ -392,7 +392,7 @@ const COLO_SCENARIOS = [
     group: COLO_PROVISION,
     title: "52. Onboard a New Customer: Cobalt",
     intro: COLO_INTRO.replace("Cobalt (VLAN 130, 10.200.30.0/24, cob-sw, cob-app-1)", "Cobalt, who move in today"),
-    desc: "PROJECT: Cage C holds a factory-fresh switch (uplink already cabled to colo-core ge-0/0/3) and the server cob-app-1 on its ge-0/0/1. Build Cobalt exactly like the other two: VLAN cobalt id 130, gateway 10.200.30.1/24 on colo-core, a trunk to the cage, day zero on the switch (name it cob-sw), the server on 10.200.30.10/24, and a filter COB-IN on their gateway that keeps them apart from Acme and Borealis. The edge router already routes 10.200.30.0/24 to the core.",
+    desc: "PROJECT: Cage C holds a factory-fresh switch (uplink already cabled to colo-core ge-0/0/3) and the server cob-app-1 on its ge-0/0/1. Build Cobalt exactly like the other two. That means VLAN cobalt id 130, gateway 10.200.30.1/24 on colo-core, and a trunk to the cage. Then day zero on the switch (name it cob-sw) and the server on 10.200.30.10/24. Last, a filter COB-IN on their gateway that keeps them apart from Acme and Borealis. The edge router already routes 10.200.30.0/24 to the core.",
     setup(){ coloBase({ fresh: "cobalt" }); },
     checks: [
       { desc: "The cage switch is powered, has a root password and a committed host-name",
@@ -427,7 +427,7 @@ const COLO_SCENARIOS = [
     group: COLO_PROVISION,
     title: "53. A Customer Leaves: Decommission Borealis",
     intro: COLO_INTRO,
-    desc: "TICKET: Borealis' contract ended and their cage is being emptied. Remove every trace of them from YOUR equipment: on colo-core the VLAN, the gateway irb.120, the filter BOR-IN and the trunk config on ge-0/0/2 (shut that port), and on edge-rtr the route for 10.200.20.0/24. Acme, Cobalt and the NOC must not notice.",
+    desc: "TICKET: Borealis' contract ended and their cage is being emptied. Remove every trace of them from YOUR equipment. On colo-core: the VLAN, the gateway irb.120, the filter BOR-IN and the trunk config on ge-0/0/2 (shut that port). On edge-rtr: the route for 10.200.20.0/24. Acme, Cobalt and the NOC must not notice.",
     setup(){ coloBase(); },
     checks: [
       { desc: "colo-core no longer has VLAN 120 or a gateway on irb.120",

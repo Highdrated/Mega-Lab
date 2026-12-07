@@ -188,7 +188,7 @@ const INCIDENTS = [
     setup: ids => { const d = devices[ids.core]; if(d) d.powered = false; },
     checks: [
       { desc: "core-1 is reachable again",
-        why: "A device that does not answer is not automatically a dead device \u2014 confirming it is back is the only proof the fix worked.",
+        why: "A device that does not answer is not always a dead device. Seeing it answer again is the only proof the fix worked.",
         test: ids => devices[ids.core] && devices[ids.core].powered !== false },
       { desc: "A client host can reach its gateway again",
         why: "Restoring the device is not the same as restoring the service. Users care about the second one.",
