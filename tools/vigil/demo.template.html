@@ -523,7 +523,7 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 2px 7px 4px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
 .cbook button i{font-style:normal;font-size:9.5px;letter-spacing:0;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -1282,7 +1282,8 @@ const BOOK = [
   { id: "pin", no: CASEX.pin.no, t: CASEX.pin.t, who: "corwen", needs: CASEX.pin.needs },
   { id: "quill", no: CASEX.quill.no, t: CASEX.quill.t, who: "ysolde", needs: CASEX.quill.needs },
   { id: "almanac", no: CASEX.almanac.no, t: CASEX.almanac.t, who: "corwen", needs: CASEX.almanac.needs },
-  { id: "lantern", no: CASEX.lantern.no, t: CASEX.lantern.t, who: "thessaly", needs: CASEX.lantern.needs }
+  { id: "lantern", no: CASEX.lantern.no, t: CASEX.lantern.t, who: "thessaly", needs: CASEX.lantern.needs },
+  { id: "post", no: CASEX.post.no, t: CASEX.post.t, who: "thessaly", needs: CASEX.post.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -3872,6 +3873,116 @@ NC.lantern = {
     return false;
   }
 };
+const PU = [["odric", "Odric Pennowyn", "odric@halcyon.guild", "Treasury scribe"], ["corwen", "Corwen Fallowmere", "corwen@halcyon.guild", "Treasury clerk"], ["thessaly", "Magister Thessaly", "thessaly@halcyon.guild", "Treasurer"], ["pell", "Pell Ambrevale", "pell@halcyon.guild", "Courier"], ["wren", "Wren Thistlewyn", "wren@halcyon.guild", "Page"], ["brannoc", "Brannoc Halewyn", "brannoc@halcyon.guild", "Stablemaster"], ["ysolde", "Sister Ysolde", "ysolde@halcyon.guild", "Librarian"]];
+const PPERM = { ram: "Read and manage permissions", sa: "Send as permissions", sob: "Send on behalf of permissions" };
+NC.post = {
+  gid: "workloads",
+  letter: "Keeper, Odric has left our service, but his letters have not. Merchants still write to his address, and his old letters hold the Treasury's promises. Please keep every letter, old and new. Corwen takes over his work, so he must be able to read them and keep them in order. Nobody may write in Odric's name. And I will not pay for a seat at a desk where nobody sits.",
+  first: "Look before you change: the Shared mailboxes page of the Microsoft 365 admin center is open.",
+  nothingT: "Not on this page", nothingP: "This page is real, but it does not hold Odric's mailbox.",
+  kline: "Odric's letters are kept in a shared mailbox, Corwen reads them, and the household no longer pays for an empty desk.",
+  closedH: "The leaver's letters", closedP: "You converted Odric's mailbox to a shared mailbox, so every letter and his address stay. Corwen got Read and manage, not Send as, and you told him to give it up to 60 minutes. Then you removed the licence: a shared mailbox under 50 GB needs none. The account stays, with sign-in blocked, because it anchors the shared mailbox.",
+  goals: [
+    { id: "conv", t: "Keep Odric's mailbox, old letters and new, for the household.", w: "Users > Active users > Odric Pennowyn > Mail > Convert to shared mailbox > Convert. Not a new shared mailbox: a new one starts empty.", s: ["s09"] },
+    { id: "read", t: "Let Corwen read and keep Odric's letters, and nothing more. Then answer Corwen.", w: "Mail > Read and manage permissions > Add permissions > Corwen > Add. Not Send as or Send on behalf. It can take up to 60 minutes to work.", s: ["s09"] },
+    { id: "lic", t: "Stop paying for Odric's licence. Then answer Thessaly.", w: "After converting: Licenses and apps, clear Microsoft 365 E5, Save changes. Under 50 GB a shared mailbox needs no licence. Never delete the account: it anchors the shared mailbox.", s: ["s09"] }
+  ],
+  hints: {
+    conv: ["A new shared mailbox would start empty. Odric's letters are in his own mailbox.", "Users > Active users. Find Odric and look at his Mail tab.", "Convert to shared mailbox, then Convert. Keep his licence until that is done."],
+    read: ["Corwen must read and keep the letters, never write as Odric.", "Odric's Mail tab lists three kinds of mailbox permissions.", "Read and manage permissions > Add permissions > Corwen > Add. Then tell Corwen to give it up to 60 minutes."],
+    lic: ["A shared mailbox under 50 GB needs no licence.", "After converting, open Licenses and apps on Odric's account.", "Clear Microsoft 365 E5 and Save changes. Then tell Thessaly the account must stay: it anchors the mailbox."]
+  },
+  init() { return { pid: "m365", item: "shared", q: "", u: null, utab: "acc", conv: false, lic: true, licD: true, perm: null, rm: [], pk: false, pkSel: null, pkq: "", cdlg: false, a2: false, a3: false, ct: "", tt: "" }; },
+  form: {
+    read: () => K.a2 ? `<form class="tform" data-kf="ct"><label for="kpct">Reply to Corwen · is something broken?</label><div><input id="kpct" data-kv="ct" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ct)}"><button class="btn solid">Send</button></div></form>` : "",
+    lic: () => K.a3 ? `<form class="tform" data-kf="tt"><label for="kptt">Reply to Thessaly · delete the account?</label><div><input id="kptt" data-kv="tt" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.tt)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "ct") {
+      const v = norm(K.ct); if (!v) return;
+      if ((/\b(60|sixty) ?min|\b(an|one|1) ?hour\b/.test(v) || (/\bwait|\bpatien/.test(v) && !/\d|\b(day|days|week)\b/.test(v))) && !/\b(again|re-?add|remove|send as)\b/.test(v)) { nLog("info", "Sent to Corwen: " + K.ct.trim()); nComplete("read"); nSay("corwen", "An hour, then. I will make tea and try again.", 1200); return; }
+      nBad("Nothing is broken, and changing it again would not make it faster.", "Mailbox permissions can take up to 60 minutes to apply. Tell Corwen to wait.", "h_wait");
+      return;
+    }
+    if (f === "tt") {
+      const v = norm(K.tt); if (!v) return;
+      if (!/^(yes|yeah|yep|sure|of course|delete)\b/.test(v) && (/^(no|nope|never|do not|don't|keep)\b/.test(v) || /anchor/.test(v))) { nLog("info", "Sent to Thessaly: " + K.tt.trim()); nComplete("lic"); nSay("thessaly", "Then it stays, blocked and without a licence. Precise, as I hoped.", 1200); return; }
+      nBad("Deleting Odric's account would pull the shared mailbox down with it.", "The old account anchors the shared mailbox. Keep it, with sign-in blocked.", "h_del");
+    }
+  },
+  dlg() {
+    if (K.cdlg) return `<div class="dlg"><div><h6>Convert to shared mailbox?</h6><p>Odric Pennowyn's mailbox becomes a shared mailbox. Its mail and its address stay.</p><div class="row"><button class="pbtn" data-k="pcx">Cancel</button><button class="pbtn pri" data-k="pcv">Convert</button></div></div></div>`;
+    if (K.pk) return pickerHTML("Add permissions", PU.slice(1).map(u => [u[0], u[1], u[2]]), K.pkSel, "kpkq", K.pkq, "ppk").replace(/>Select<\/button>/, ">Add</button>");
+    return "";
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.u = null; K.perm = null; K.panel = null; }
+    if (k === "exo.mailboxes") return `<div class="crumb">Recipients  ›  Mailboxes</div><h4>Mailboxes</h4><p class="sub">User and shared mailboxes with their delegation.</p><div class="pcard" style="max-width:520px"><b>The way step 5 taught it</b><p>The Exchange admin center can convert a mailbox too. This case follows the way the School taught shared mailboxes: the Microsoft 365 admin center. Real, but not simulated here.</p></div>`;
+    if (k === "m365.shared") {
+      const rows = [["Stables", "stables@halcyon.guild"], ["Treasury desk", "treasury@halcyon.guild"]].concat(K.conv ? [["Odric Pennowyn", "odric@halcyon.guild"]] : []);
+      return `<div class="crumb">Teams & groups  ›  Shared mailboxes</div><h4>Shared mailboxes</h4><p class="sub">One address that a team reads together. Members open it from their own Outlook.</p><div class="tool"><button class="pbtn" data-k="pnew">Add a shared mailbox</button><span style="font-size:12px;color:#666;margin-left:auto">${rows.length} shared mailboxes</span></div><table class="t"><tr><th>Name</th><th>Email</th></tr>${rows.map(r => `<tr class="click" data-k="psm"><td style="color:#0f5ea8;font-weight:500">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
+    }
+    if (k !== "m365.users") return null;
+    const n = norm(K.q), list = PU.filter(u => !n || norm(u[1] + " " + u[2]).includes(n));
+    const lic = u => u[0] === "odric" && !K.lic ? "Unlicensed" : "Microsoft 365 E5";
+    return `<div class="crumb">Users  ›  Active users</div><h4>Active users</h4><div class="tool" style="flex-wrap:wrap"><input id="kpuq" class="psearch" placeholder="Search active users list" value="${esc(K.q)}" autocomplete="off" spellcheck="false"><span style="font-size:12px;color:#666;margin-left:auto">${n ? list.length + " found" : "142 users"}</span></div><table class="t"><tr><th>Display name</th><th>Username</th><th>Licenses</th></tr>${list.length ? list.map(u => `<tr class="click${K.u === u[0] ? " sel" : ""}" data-k="pu:${u[0]}"><td style="color:#0f5ea8;font-weight:500">${esc(u[1])}</td><td>${esc(u[2])}</td><td>${lic(u)}</td></tr>`).join("") : `<tr><td colspan="3" style="color:#666">No users match "${esc(K.q)}".</td></tr>`}</table>${this.pane()}`;
+  },
+  pane() {
+    if (K.u !== "odric") { if (K.panel) K.panel = null; return ""; }
+    K.panel = "u:odric";
+    const T = [["acc", "Account"], ["dev", "Devices"], ["lic", "Licenses and apps"], ["mail", "Mail"], ["od", "OneDrive"]];
+    const sb = kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar');
+    let body, foot = "";
+    if (K.utab === "acc") body = `<div class="acts"><button data-k="pres">Reset password</button><button data-k="pblk">Block sign-in</button><button data-k="pdel">Delete user</button></div><dl class="kv"><dt>Display name</dt><dd>Odric Pennowyn</dd><dt>Username</dt><dd>odric@halcyon.guild</dd><dt>Job title</dt><dd>Treasury scribe</dd><dt>Sign-in status</dt><dd><span class="fail">Sign-in blocked</span></dd><dt>Licenses</dt><dd>${K.lic ? "Microsoft 365 E5" : "Unlicensed"}</dd></dl>`;
+    else if (K.utab === "dev" || K.utab === "od") body = `<p class="note">Real, but not simulated in this case.</p>`;
+    else if (K.utab === "lic") { body = `<div class="setting"><b>Licenses</b><p>Select the licences to assign to this user.</p><label class="chk"><input type="checkbox" data-k="plic" ${K.licD ? "checked" : ""}>Microsoft 365 E5</label></div>`; foot = `<button class="pbtn pri" data-k="plsave" ${K.saving === "busy" ? "disabled" : ""}>Save changes</button>`; }
+    else if (K.perm) { const who = K.perm === "ram" ? K.rm : []; body = `<div class="lcmd"><button class="pbtn" data-k="pback">Back</button><button class="pbtn" data-k="padd">Add permissions</button></div><div class="setting"><b>${PPERM[K.perm]}</b><p>${K.perm === "ram" ? "People who can open this mailbox and read and manage its mail." : K.perm === "sa" ? "People who can send mail that seems to come from this mailbox." : "People who can send mail on behalf of this mailbox."}</p><table class="t">${who.length ? who.map(x => `<tr><td>${esc(PU.find(u => u[0] === x)[1])}</td></tr>`).join("") : `<tr><td style="color:#666">Nobody has this permission.</td></tr>`}</table></div>`; }
+    else { const nm = id => id === "ram" ? (K.rm.length ? K.rm.map(x => PU.find(u => u[0] === x)[1]).join(", ") : "None") : "None"; body = `<div class="setting"><b>Mailbox permissions</b><table class="t">${Object.keys(PPERM).map(p => `<tr><td><button class="llnk" data-k="pperm:${p}">${PPERM[p]}</button></td><td>${esc(nm(p))}</td></tr>`).join("")}</table></div><div class="setting"><b>Mailbox</b><dl class="kv"><dt>Type</dt><dd>${K.conv ? "Shared mailbox" : "User mailbox"}</dd><dt>Storage used</dt><dd>11.4 GB</dd></dl>${!K.conv && K.lic ? `<div class="acts" style="border:0;margin:0;padding:0"><button data-k="pconv">Convert to shared mailbox</button></div>` : ""}</div>`; }
+    return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>Odric Pennowyn</h5><div class="u">odric@halcyon.guild · Treasury scribe</div><div class="ptabs">${T.map(t => `<button class="${K.utab === t[0] ? "on" : ""}" data-k="putab:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${sb}${body}</div><div class="pf">${foot}<button class="pbtn" data-k="pclose">Close</button></div></div>`;
+  },
+  act(a, el) {
+    if (a === "pnew") return nBad("A new shared mailbox starts empty. Odric's old letters would stay behind in his own mailbox.", "Convert his mailbox instead: every letter and his address stay. Nothing changed.", "h_new"), true;
+    if (a === "psm") { nLog("info", "Vigil: nobody asked about that shared mailbox. Nothing changed."); return false; }
+    if (a.startsWith("pu:")) { const u = a.slice(3); if (u !== "odric") { nLog("info", "Vigil: " + PU.find(x => x[0] === u)[1] + " still works here. Thessaly wrote about Odric."); return false; } K.u = "odric"; K.utab = "acc"; K.perm = null; K.licD = K.lic; K.saving = null; return true; }
+    if (a.startsWith("putab:")) { K.utab = a.slice(6); K.perm = null; K.licD = K.lic; K.saving = null; return true; }
+    if (a === "pclose") { K.u = null; K.perm = null; K.panel = null; K.saving = null; return true; }
+    if (a === "pres") { nLog("info", "Vigil: Odric's sign-in is blocked, as a shared mailbox account should be. A new password is not needed. Nothing changed."); return false; }
+    if (a === "pblk") { nLog("info", "Vigil: sign-in is already blocked. Keep it that way: nobody signs in to a shared mailbox directly."); return false; }
+    if (a === "pdel") return nBad("Deleting Odric's account would take his mailbox and its letters with it.", "The account stays, with sign-in blocked. A shared mailbox needs it as its anchor. Nothing changed.", "h_del"), true;
+    if (a === "plic") { K.licD = el.checked; return true; }
+    if (a === "plsave") {
+      if (K.saving === "busy") return false;
+      if (K.licD === K.lic) { nLog("info", "Saved. Nothing changed."); return false; }
+      const off = !K.licD;
+      kSave(() => {
+        K.lic = !off;
+        if (!off) { nLog("info", "The licence is back on Odric's account. Convert to shared mailbox shows on the Mail tab again."); return; }
+        if (!K.conv) { nBad("You removed the licence before converting. Convert to shared mailbox is gone from the Mail tab.", "A mailbox needs its licence to be converted. Give it back, convert, then remove it.", "h_first"); return; }
+        nLog("info", "Odric's licence is free again. His shared mailbox keeps every letter.");
+        kLater(K, () => { K.a3 = true; nLog("say", CAST.thessaly[0] + ": Good, one seat less to pay for. Shall I have you delete Odric's account as well, so the user list is tidy?"); }, 1200);
+      });
+      return true;
+    }
+    if (a.startsWith("pperm:")) { K.perm = a.slice(6); K.saving = null; return true; }
+    if (a === "pback") { K.perm = null; K.saving = null; return true; }
+    if (a === "padd") { K.pk = true; K.pkSel = null; K.pkq = ""; K.focus = "kpkq"; return true; }
+    if (a === "pkcancel") { K.pk = false; return true; }
+    if (a.startsWith("ppk:")) { K.pkSel = a.slice(4); return true; }
+    if (a === "pkok") {
+      const who = K.pkSel; K.pk = false; if (!who) return true;
+      const nm = PU.find(u => u[0] === who)[1];
+      if (K.perm !== "ram") return nBad((K.perm === "sa" ? "Send as" : "Send on behalf") + " would let " + nm + " write in Odric's name.", "Thessaly said nobody writes as Odric. Read and manage lets Corwen read and keep the letters, and send nothing. Nothing changed.", "h_perm"), true;
+      if (who !== "corwen") { nLog("info", "Vigil: Thessaly named Corwen, nobody else. Nothing changed."); return true; }
+      if (K.rm.includes("corwen")) { nLog("info", "Corwen already has this permission. Nothing changed."); return true; }
+      kSave(() => { K.rm = ["corwen"]; nLog("info", "Corwen Fallowmere has Read and manage on Odric's mailbox."); kLater(K, () => { K.a2 = true; nLog("say", CAST.corwen[0] + ": Thank you, Keeper! But I opened my Outlook just now and Odric's letters are not there. Did something break?"); }, 1200); });
+      return true;
+    }
+    if (a === "pconv") { K.cdlg = true; return true; }
+    if (a === "pcx") { K.cdlg = false; return true; }
+    if (a === "pcv") { K.cdlg = false; kSave(() => { K.conv = true; nLog("info", "Odric's mailbox is now a shared mailbox. Every letter stays, and so does odric@halcyon.guild."); nComplete("conv"); }); return true; }
+    return false;
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -3898,6 +4009,7 @@ document.addEventListener("input", e => {
   if (t.id === "kwhere") { K.wq = t.value; return; }
   if (t.id === "kraq") { K.aq = t.value; K.asel = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kraq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kwsq" && K.wz) { K.wz.q = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kwsq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "kpuq") { K.q = t.value; K.u = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kpuq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "klaq") { K.q = t.value; K.ag = null; const pos = t.selectionStart; nGlass(); const n = $("#klaq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kxgq") { K.gq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kxgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kpkq") { K.pkq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kpkq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
@@ -4256,7 +4368,7 @@ document.addEventListener("keydown", e => {
   if (CB.id === "ledger" && C.launcher) { C.launcher = false; return renderGlass(); }
   if (CB.id !== "ledger" && K && K.id === CB.id && K.launcher) { K.launcher = false; return nGlass(); }
 });
-const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq", "klaq"];
+const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq", "klaq", "kpuq"];
 document.addEventListener("keydown", e => {
   const el = e.target; if (!TYPE_IDS.includes(el.id)) return;
   if ((e.key.length === 1 && !e.ctrlKey && !e.metaKey) || e.key === "Backspace" || e.key === "Enter") snd("key");
