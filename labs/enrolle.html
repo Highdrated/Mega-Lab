@@ -78,6 +78,16 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .later{padding:14px 20px 0; font-size:13px; color:var(--muted)}
 .later div{padding:3px 0}
 .berths .later .label{padding:0 0 6px}
+.xbtn{display:block; width:100%; margin-top:4px; padding:7px 10px; border:1px solid var(--accent); border-radius:2px; color:var(--accent); background:var(--accent-soft); font-size:13px; text-align:left}
+.xbtn:hover{background:var(--panel)}
+.opt.sel{border-color:var(--accent); background:var(--accent-soft)}
+.xrow{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; margin:14px 0}
+.xrow div{border:1px solid var(--line); border-radius:2px; padding:6px 8px; font-family:var(--mono); font-size:12px; background:var(--panel)}
+.xrow div b{display:block; font-family:var(--sans); font-size:11px; color:var(--muted); font-weight:500}
+.xrow div.full{border-color:var(--ok); color:var(--ok)}
+.xrow div.low{border-color:var(--bad); color:var(--bad)}
+.xmiss{font-size:13px; color:var(--muted); margin:6px 0 0}
+.xmiss code{color:var(--ink)}
 .stage{display:flex; flex-direction:column; min-height:0; padding:30px 48px 22px; font-size:16px}
 .head h1{margin:4px 0 12px; font-size:26px; font-weight:600; letter-spacing:-.01em}
 .ticks{display:flex; gap:4px; margin-bottom:22px}
@@ -1627,7 +1637,7 @@ const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
 
 const KEY = "enrolle.v1";
-const fresh = () => ({done:{}, plates:0, streak:0, lastDay:"", mistakes:[], theme:"drafting", current:"l0"});
+const fresh = () => ({done:{}, plates:0, streak:0, lastDay:"", mistakes:[], theme:"drafting", current:"l0", exam:{best:null, last:null, runs:0}});
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -1641,8 +1651,46 @@ const dayKey = d => d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate()
 let run = null;
 
 function unlocked(i){ return i === 0 || !!S.done[LESSONS[i-1].id]; }
+const EXAM_Q = 2, EXAM_T = 4, EXAM_MIN = 30;
+const EXAM_TY = [
+  ["A", "Which command shows how a Windows device is joined?", "dsregcmd /status"],
+  ["A", "Write the dynamic device rule for every company-owned device.", '(device.deviceOwnership -eq "Company")'],
+  ["B", "Which setting decides whose Windows devices enrol in Intune automatically?", "MDM user scope"],
+  ["C", "Which certificate must Intune have before it can manage any Apple device?", "Apple MDM push certificate"],
+  ["D", "Which Google service do you connect to Intune before Android Enterprise enrolment?", "Managed Google Play"],
+  ["E", "In an Intune role assignment, which part says who gets the role?", "Admin Groups"],
+  ["E", "Which scope tag does an untagged object get?", "Default"],
+  ["F", "Devices with no compliance policy: which value closes that gap?", "Not compliant"],
+  ["F", "Which mode should a new Conditional Access policy start in?", "Report-only"],
+  ["G", "Which Local user group membership action adds members and keeps everyone else?", "Add (Update)"]
+];
+let clock = null;
+function stopClock(){ if (clock){ clearInterval(clock); clock = null; } }
+function examOpen(){ return LESSONS.every(l => S.done[l.id]); }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startExam(){
+  stopClock();
+  const qs = [];
+  BERTHS.forEach(b => {
+    const pool = [];
+    b.lessons.forEach(l => l.checks.forEach((c, ci) => pool.push(Object.assign({key:l.id + ":" + ci, berth:b.id, kind:"q"}, c))));
+    shuffle(pool).slice(0, EXAM_Q).forEach(x => qs.push(x));
+  });
+  const typed = shuffle(BERTHS.map(b => shuffle(EXAM_TY.filter(x => x[0] === b.id))[0]).filter(Boolean)).slice(0, EXAM_T).map(x => ({berth:x[0], kind:"t", p:x[1], a:x[2]}));
+  const all = shuffle(qs.concat(typed));
+  const steps = [{t:"xbrief"}].concat(all.map((q, i) => ({t:q.kind === "q" ? "xq" : "xt", i}))).concat([{t:"xdone"}]);
+  run = {exam:true, lesson:{id:"exam1", title:"Dock 1 exam", qs:all}, steps, idx:0, ans:[], end:0, tried:false, first:0, repair:false};
+  renderAll();
+}
+function examTick(){
+  if (!run || !run.exam || !run.end) return stopClock();
+  const left = Math.max(0, run.end - Date.now()), c = $("xclock");
+  if (c) c.textContent = String(Math.floor(left / 60000)).padStart(2, "0") + ":" + String(Math.floor(left / 1000) % 60).padStart(2, "0") + " left";
+  if (!left){ stopClock(); run.timeUp = true; run.idx = run.steps.length - 1; renderAll(); }
+}
 
 function startLesson(id){
+  stopClock();
   const lesson = LESSONS.find(l => l.id === id);
   S.current = id; save();
   const steps = [{t:"brief"}];
@@ -1655,6 +1703,7 @@ function startLesson(id){
 
 function startRepair(){
   if (!S.mistakes.length) return;
+  stopClock();
   const checks = S.mistakes.map(m => { const [lid, ci] = m.split(":"); return Object.assign({key:m}, LESSONS.find(l => l.id === lid).checks[+ci]); });
   const lesson = {id:"repair", title:"Repair bay", checks, drills:[],
     brief:'<p>These are the questions you missed earlier. Answer one right on the first try and it leaves the bay.</p><p>Take your time. A repair done slowly holds longer.</p>'};
@@ -1726,7 +1775,7 @@ function renderChrome(){
     docks.appendChild(n);
   });
   const berths = $("berths"); berths.innerHTML = "";
-  const view = (run && !run.repair ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth;
+  const view = (run && !run.repair && !run.exam ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth;
   const picker = el("div", "picker");
   BERTHS.forEach(b => {
     const open = unlocked(LESSONS.indexOf(b.lessons[0])), all = b.lessons.every(l => S.done[l.id]);
@@ -1741,13 +1790,14 @@ function renderChrome(){
   view.lessons.forEach((l,n) => {
     const i = LESSONS.indexOf(l);
     const open = unlocked(i), done = !!S.done[l.id];
-    const b = el("button", "berth" + (done ? " done" : "") + (open ? "" : " locked") + (run && !run.repair && run.lesson.id === l.id ? " current" : ""),
+    const b = el("button", "berth" + (done ? " done" : "") + (open ? "" : " locked") + (run && !run.repair && !run.exam && run.lesson.id === l.id ? " current" : ""),
       '<span class="i">' + (done ? "ok" : String(n+1).padStart(2,"0")) + '</span><span>' + l.title + '</span>');
     b.dataset.id = l.id;
     if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
     berths.appendChild(b);
   });
-  const later = el("div", "later", '<div class="label">Next builds</div><div>Dock 1 exam · a timed inspection over all berths</div>');
+  const xo = examOpen(), later = el("div", "later", '<div class="label">Dock 1 exam</div>' + (xo ? '<div>' + (BERTHS.length * EXAM_Q + EXAM_T) + ' questions · ' + EXAM_MIN + ' minutes · ' + (S.exam.best == null ? "not taken yet" : "best " + S.exam.best + " of 1000") + '</div>' : '<div>Opens when Berths A to ' + BERTHS[BERTHS.length - 1].id + ' are done.</div>'));
+  if (xo){ const busy = !!(run && run.exam && run.steps[run.idx].t !== "xdone"), xb = el("button", "xbtn", busy ? "In progress" : S.exam.runs ? "Sit it again" : "Take the exam"); xb.id = "bExam"; xb.disabled = busy; xb.onclick = startExam; later.appendChild(xb); }
   berths.appendChild(later);
   const built = view.lessons.filter(l => S.done[l.id]).length, lit = Math.round(built / view.lessons.length * 8);
   document.querySelectorAll("#plan .part").forEach(p => p.classList.toggle("built", +p.dataset.p < lit));
@@ -1762,7 +1812,7 @@ function renderStage(){
   const stage = $("stage"); stage.innerHTML = "";
   const {lesson, steps, idx} = run, step = steps[idx];
   const head = el("div", "head");
-  head.appendChild(el("div", "label", run.repair ? "Repair bay · missed questions" : "Dock 1 · Berth " + lesson.berth.id + " · Lesson " + (lesson.berth.lessons.indexOf(lesson)+1) + " of " + lesson.berth.lessons.length));
+  head.appendChild(el("div", "label", run.exam ? "Dock 1 exam · " + (step.t === "xq" || step.t === "xt" ? "Question " + (step.i + 1) + " of " + lesson.qs.length + ' · <span id="xclock"></span>' : lesson.qs.length + " questions · " + EXAM_MIN + " minutes") : run.repair ? "Repair bay · missed questions" : "Dock 1 · Berth " + lesson.berth.id + " · Lesson " + (lesson.berth.lessons.indexOf(lesson)+1) + " of " + lesson.berth.lessons.length));
   head.appendChild(el("h1", "", lesson.title));
   const ticks = el("div", "ticks");
   steps.forEach((s,i) => ticks.appendChild(el("span", i <= idx ? "on" : "")));
@@ -1775,6 +1825,8 @@ function renderStage(){
   next.onclick = () => { run.idx++; run.tried = false; renderAll(); };
   foot.appendChild(hintBtn); foot.appendChild(next);
   stage.appendChild(head); stage.appendChild(body); stage.appendChild(foot);
+
+  if (run.exam) return examStage(step, body, hintBtn, next);
 
   if (step.t === "brief"){
     body.innerHTML = lesson.brief;
@@ -1894,12 +1946,75 @@ function renderStage(){
   }
 }
 
+function examStage(step, body, hintBtn, next){
+  const qs = run.lesson.qs;
+  hintBtn.style.visibility = "hidden";
+  if (step.t === "xbrief"){
+    body.innerHTML = '<p>A mixed inspection over all seven berths of Dock 1: <strong>' + (BERTHS.length * EXAM_Q) + ' questions to pick</strong> and <strong>' + EXAM_T + ' to type from memory</strong>, in random order.</p><p>You have <strong>' + EXAM_MIN + ' minutes</strong>. The clock starts when you press Start. Brindle stays quiet, and you see no right or wrong until the end. You answer in order and cannot go back.</p><p>The lab passes you at <strong>700 of 1000</strong>, like the real exam. Missed questions go to the Repair bay.</p>';
+    next.textContent = "Start the clock";
+    next.onclick = () => { run.end = Date.now() + EXAM_MIN * 60000; run.idx++; renderAll(); stopClock(); clock = setInterval(examTick, 1000); };
+    say("No help from me in there. Read every word of each question. The last words often decide it.");
+    return;
+  }
+  if (step.t === "xq" || step.t === "xt"){
+    examTick();
+    const q = qs[step.i];
+    next.textContent = step.i === qs.length - 1 ? "Finish" : "Lock answer";
+    next.disabled = true;
+    next.onclick = () => { run.idx++; if (run.idx === run.steps.length - 1) stopClock(); renderAll(); };
+    if (step.t === "xq"){
+      body.appendChild(el("p", "q", q.q));
+      const opts = el("div", "opts");
+      q.o.forEach((text, i) => {
+        const b = el("button", "opt", '<span class="k">' + (i+1) + '</span><span>' + esc(text) + '</span>');
+        b.dataset.i = i;
+        b.onclick = () => { run.ans[step.i] = i; opts.querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === b)); next.disabled = false; };
+        opts.appendChild(b);
+      });
+      body.appendChild(opts);
+      say("Pick one, then lock it. Keys 1 to 4 work too.");
+    } else {
+      body.appendChild(el("p", "q", esc(q.p)));
+      body.appendChild(el("div", "target hidden", "Type it from memory."));
+      const input = el("input", "type");
+      input.id = "typeIn"; input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("autocapitalize", "off");
+      input.oninput = () => { run.ans[step.i] = input.value; next.disabled = !input.value.trim(); };
+      input.onkeydown = e => { if (e.key === "Enter" && !next.disabled) next.click(); };
+      body.appendChild(input);
+      say("Type it exactly as the portal shows it. Enter locks it.");
+      setTimeout(() => input.focus(), 0);
+    }
+    return;
+  }
+  if (!run.scored){
+    run.scored = true;
+    qs.forEach((q, i) => { q.right = q.kind === "q" ? run.ans[i] === q.a : run.ans[i] != null && norm(run.ans[i]) === norm(q.a); });
+    const right = qs.filter(q => q.right).length;
+    run.score = Math.round(right / qs.length * 1000);
+    qs.filter(q => q.kind === "q" && !q.right).forEach(q => { if (!S.mistakes.includes(q.key)) S.mistakes.push(q.key); });
+    S.exam.last = run.score; S.exam.best = Math.max(S.exam.best || 0, run.score); S.exam.runs++;
+    S.plates += right * 5; touchStreak(); save();
+  }
+  const right = qs.filter(q => q.right).length, pass = run.score >= 700, missT = qs.filter(q => q.kind === "t" && !q.right), missQ = qs.filter(q => q.kind === "q" && !q.right).length;
+  body.appendChild(el("p", "big", (pass ? "Passed: " : "Not yet: ") + run.score + " of 1000"));
+  body.appendChild(el("p", "", (run.timeUp ? "Time ran out. " : "") + right + " of " + qs.length + " right. The lab passes you at 700. The real exam uses a scaled score, so 700 there may not equal 70% of the points."));
+  const row = el("div", "xrow");
+  BERTHS.forEach(b => { const mine = qs.filter(q => q.berth === b.id), ok = mine.filter(q => q.right).length; row.appendChild(el("div", ok === mine.length ? "full" : ok * 2 < mine.length ? "low" : "", "<b>Berth " + b.id + "</b>" + ok + " / " + mine.length)); });
+  body.appendChild(row);
+  if (missQ) body.appendChild(el("p", "xmiss", missQ + " missed pick" + (missQ > 1 ? "s are" : " is") + " now in the Repair bay, with the reason why."));
+  missT.forEach(q => body.appendChild(el("p", "xmiss", esc(q.p) + " <code>" + esc(q.a) + "</code>")));
+  next.textContent = "Back to the berths";
+  next.onclick = () => startLesson(S.current);
+  say(pass ? "A pass. Sit it again in a few days; a second pass proves it stuck." : "Not yet. Clear the Repair bay, then sit it again. The low berths show where to look.");
+  renderChrome();
+}
+
 function renderAll(){ renderChrome(); renderStage(); }
 
 document.addEventListener("keydown", e => {
   if (!run || e.target.tagName === "INPUT") return;
   const step = run.steps[run.idx];
-  if (step.t === "check" && e.key >= "1" && e.key <= "4"){
+  if ((step.t === "check" || step.t === "xq") && e.key >= "1" && e.key <= "4"){
     const b = document.querySelector('.opt[data-i="' + (+e.key - 1) + '"]');
     if (b && !b.disabled) b.click();
   }
@@ -1921,10 +2036,10 @@ let armed = false;
 $("bReset").onclick = () => {
   if (!armed){ armed = true; $("bReset").textContent = "Sure?"; setTimeout(() => { armed = false; $("bReset").textContent = "Reset"; }, 3000); return; }
   armed = false; $("bReset").textContent = "Reset";
-  const theme = S.theme; S = fresh(); S.theme = theme; save(); startLesson("l0");
+  stopClock(); const theme = S.theme; S = fresh(); S.theme = theme; save(); startLesson("l0");
 };
 
-window.ENROLLE = {LESSONS, state: () => S};
+window.ENROLLE = {LESSONS, EXAM_TY, state: () => S, run: () => run};
 const startAt = LESSONS.find((l,i) => l.id === S.current && unlocked(i)) ? S.current : "l0";
 startLesson(startAt);
 </script>

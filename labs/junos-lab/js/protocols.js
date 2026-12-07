@@ -59,11 +59,11 @@ var PROTO_GUIDES = [
     ready: true,
     scenarioId: "lacp-bundle",
     problem: {
-      text: "One cable between two switches is one point of failure and one lane of traffic. Add a second cable without LACP and you don't get backup — you get a loop, and a broadcast storm. LACP bundles the cables into ONE logical link (ae0): double the capacity, and if a member dies, traffic just keeps flowing over the survivor. Nobody notices. That's the whole point.",
+      text: "One cable between two switches is one point of failure and one lane of traffic. Add a second cable without LACP and you don't get backup — you get a loop, and a broadcast storm. LACP bundles the cables into ONE logical link (ae0). You get double the capacity. If one member dies, traffic keeps flowing over the other. Nobody notices. That's the whole point.",
       svg: "lacp-problem"
     },
     how: {
-      text: "Both switches run the Link Aggregation Control Protocol. Each bundled port sends little hello packets called LACPDUs to the far end about once a second. Those packets say: 'I'm port ge-0/0/1, I belong to bundle ae0, here's my system ID.' When both ends agree, the ports move to 'Collecting distributing' — actually carrying traffic. If LACPDUs stop arriving (cable cut, far end misconfigured), that member is thrown out of the bundle within seconds and the rest carry on. Modes: 'active' means I send LACPDUs on my own; 'passive' means I only reply. At least ONE side must be active, or nobody ever speaks first.",
+      text: "Both switches run the Link Aggregation Control Protocol. Each bundled port sends little hello packets called LACPDUs to the far end about once a second. Those packets say: 'I'm port ge-0/0/1, I belong to bundle ae0, here's my system ID.' When both ends agree, the ports move to 'Collecting distributing'. That means they are carrying traffic. If LACPDUs stop arriving (a cut cable, a misconfigured far end), that member is dropped from the bundle within seconds. The rest carry on. Modes: 'active' means I send LACPDUs on my own; 'passive' means I only reply. At least ONE side must be active, or nobody ever speaks first.",
       animLabel: "Animate LACPDUs on my canvas"
     },
     prereqs: [
@@ -149,7 +149,7 @@ var PROTO_GUIDES = [
       "Speed mismatch between members — real switches refuse mixed-speed bundles.",
       "Forgetting family ethernet-switching on the ae itself — bundle forms but switches nothing."
     ],
-    answer: "LACP bundles multiple physical cables between two devices into one logical link. The two ends talk to each other with LACPDU packets to agree which ports are in the bundle, which protects you from misconfiguration — a port only joins if BOTH ends agree. You get more bandwidth, and if one cable fails the rest keep forwarding, so a member failure is invisible to users. To test it you check show lacp interfaces for 'Collecting distributing', then kill one member and prove traffic survives.",
+    answer: "LACP bundles multiple physical cables between two devices into one logical link. The two ends trade LACPDU packets to agree which ports are in the bundle. A port only joins if BOTH ends agree, which protects you from misconfiguration. You get more bandwidth. If one cable fails, the rest keep forwarding, so users never notice. To test it you check show lacp interfaces for 'Collecting distributing', then kill one member and prove traffic survives.",
     quiz: [
       { q: "Both ends of the bundle are set to LACP passive. What happens?",
         opts: ["The bundle comes up normally", "The bundle never forms — nobody speaks first", "It works but at half speed"],
@@ -172,11 +172,11 @@ var PROTO_GUIDES = [
     ready: true,
     scenarioId: "vlan-split",
     problem: {
-      text: "One physical switch, many customers or departments — and none of them may see each other's traffic. Buying a switch per tenant is absurd. A VLAN slices one switch into isolated virtual switches: a frame in VLAN 10 can never reach a port in VLAN 20, even on the same box, even in the same subnet. Trunking then carries MANY VLANs over ONE cable between switches, each frame wearing an 802.1Q tag that says which VLAN it belongs to.",
+      text: "One physical switch, many customers or departments — and none of them may see each other's traffic. Buying a switch per tenant is absurd. A VLAN slices one switch into isolated virtual switches. A frame in VLAN 10 can never reach a port in VLAN 20, even on the same box, even in the same subnet. A trunk then carries MANY VLANs over ONE cable between switches. Each frame wears an 802.1Q tag that says which VLAN it belongs to.",
       svg: "vlan-problem"
     },
     how: {
-      text: "An ACCESS port belongs to exactly one VLAN — the host plugged in has no idea VLANs exist; frames are untagged. A TRUNK port carries several VLANs at once: on the way out, the switch inserts a 4-byte 802.1Q tag holding the VLAN ID; the far switch reads it, strips it, and floods the frame only to ports of that VLAN. So the tag exists ONLY on trunk cables — hosts never see it. Isolation is absolute at layer 2: to cross VLANs you must route (see the irb pattern in the DHCP guide, or scenario 9)."
+      text: "An ACCESS port belongs to exactly one VLAN. The host plugged into it has no idea VLANs exist, and its frames are untagged. A TRUNK port carries several VLANs at once. On the way out, the switch adds a 4-byte 802.1Q tag that holds the VLAN ID. The far switch reads the tag, strips it, and sends the frame only to ports in that VLAN. So the tag exists ONLY on trunk cables — hosts never see it. Isolation is absolute at layer 2: to cross VLANs you must route (see the irb pattern in the DHCP guide, or scenario 9)."
     },
     prereqs: [
       { desc: "A switch on the canvas with two hosts cabled in",
@@ -249,11 +249,11 @@ var PROTO_GUIDES = [
     ready: true,
     scenarioId: "rstp-loop",
     problem: {
-      text: "Redundant cabling is good engineering — a ring of switches survives any single cable cut. But layer 2 has no TTL: the moment a loop exists, one broadcast frame circulates forever, multiplying at every switch, until the network drowns in its own traffic. That's a broadcast storm, and it takes the segment down in seconds. RSTP lets you KEEP the redundant cables: it logically blocks just enough ports to break every loop, and instantly unblocks them when a working path dies.",
+      text: "Redundant cabling is good engineering — a ring of switches survives any single cable cut. But layer 2 has no TTL, so a frame never expires. The moment a loop exists, one broadcast frame circles forever. It multiplies at every switch until the network drowns in its own traffic. That's a broadcast storm, and it takes the segment down in seconds. RSTP lets you KEEP the redundant cables. It blocks just enough ports to break every loop. When a working path dies, it unblocks one straight away.",
       svg: "rstp-problem"
     },
     how: {
-      text: "All switches exchange BPDUs (bridge protocol data units) and first elect a ROOT bridge — lowest priority wins, MAC address breaks ties. Every other switch then computes its cheapest path toward the root and keeps that port forwarding. Any extra path that would form a loop gets its port put in a blocking (ALT/BLK) state: it still listens to BPDUs, it just won't forward traffic. When a forwarding link dies, an alternate port takes over — with RSTP in well under a second, versus 30–50 s for original STP."
+      text: "All switches exchange BPDUs (bridge protocol data units) and first elect a ROOT bridge — lowest priority wins, MAC address breaks ties. Every other switch then computes its cheapest path toward the root and keeps that port forwarding. Any extra path that would form a loop has its port put in a blocking (ALT/BLK) state. That port still listens to BPDUs, but it won't forward traffic. When a forwarding link dies, an alternate port takes over. With RSTP that takes well under a second; the original STP took 30–50 s."
     },
     prereqs: [
       { desc: "Three switches cabled in a triangle (a real loop)",
@@ -324,11 +324,11 @@ var PROTO_GUIDES = [
     ready: true,
     scenarioId: "isp-onboarding",
     problem: {
-      text: "DIA is not one protocol — it's the PRODUCT a datacenter or carrier sells: your own internet access with guaranteed, non-shared bandwidth. What the customer physically receives is small and precise: a handoff port, usually a VLAN, a /30 (or /31) point-to-point subnet, the provider's gateway IP — and either a static default route or a BGP session. Your job is to turn that handoff into working internet for everything behind it, and to PROVE it works before the customer plugs in.",
+      text: "DIA is not one protocol — it's the PRODUCT a datacenter or carrier sells: your own internet access with guaranteed, non-shared bandwidth. What the customer actually receives is small and precise. A handoff port, usually a VLAN. A /30 (or /31) point-to-point subnet. The provider's gateway IP. And either a static default route or a BGP session. Your job is to turn that handoff into working internet for everything behind it, and to PROVE it works before the customer plugs in.",
       svg: "dia-problem"
     },
     how: {
-      text: "The provider puts one address of the /30 on their edge; you put the other on your WAN interface. Traffic out is trivial: a default route pointing at their address. Traffic BACK is the part juniors forget — the internet can't answer private 192.168.x addresses, so your edge router source-NATs everything to its public WAN address. Small handoffs stop there (static default); serious ones run BGP on top so the default route is LEARNED and the session state itself tells both sides the service is alive — that's the BGP guide."
+      text: "The provider puts one address of the /30 on their edge; you put the other on your WAN interface. Traffic out is trivial: a default route pointing at their address. Traffic BACK is the part juniors forget. The internet can't answer private 192.168.x addresses, so your edge router source-NATs everything to its public WAN address. Small handoffs stop there, with a static default. Serious ones run BGP on top, so the default route is LEARNED. Then the session itself tells both sides the service is alive. That's the BGP guide."
     },
     prereqs: [
       { desc: "The delivery chain placed: host → switch → router → ISP",
@@ -404,11 +404,11 @@ var PROTO_GUIDES = [
     ready: true,
     scenarioId: "dhcp-serve",
     problem: {
-      text: "Nobody hand-types IP addresses onto three hundred laptops — and when someone tries, you get duplicates, wrong gateways and tickets. DHCP hands each machine its address, mask, gateway and DNS automatically from a pool you define once. On an EX switch the elegant part is that the switch ITSELF can be the DHCP server, serving each VLAN from its irb gateway interface.",
+      text: "Nobody hand-types IP addresses onto three hundred laptops — and when someone tries, you get duplicates, wrong gateways and tickets. DHCP hands each machine its address, mask, gateway and DNS automatically from a pool you define once. On an EX switch, the switch ITSELF can be the DHCP server. It serves each VLAN from that VLAN's irb gateway interface.",
       svg: "dhcp-problem"
     },
     how: {
-      text: "A machine that wakes up addressless shouts into its broadcast domain and the server answers — four steps called DORA: DISCOVER (the shout), OFFER (here's an address), REQUEST (I'll take it), ACK (it's yours, and here's your gateway and DNS too). That ACK is why one wrong pool breaks three things at once. Leases expire and renew automatically. The server must be reachable at layer 2 — which is why you bind it to the VLAN's own irb; for remote subnets a relay forwards the broadcast (that's what 'dhcp-relay' does on bigger networks). Run dhclient on a lab host and watch all four packets animate."
+      text: "A machine that wakes up without an address shouts into its broadcast domain, and the server answers. The four steps are called DORA: DISCOVER (the shout), OFFER (here's an address), REQUEST (I'll take it), ACK (it's yours, and here's your gateway and DNS too). That ACK is why one wrong pool breaks three things at once. Leases expire and renew automatically. The server must be reachable at layer 2. That's why you bind it to the VLAN's own irb. For remote subnets, a relay forwards the broadcast; that's what 'dhcp-relay' does on bigger networks. Run dhclient on a lab host and watch all four packets animate."
     },
     prereqs: [
       { desc: "A VLAN with an irb gateway (address on irb.N, l3-interface bound)",
@@ -481,7 +481,7 @@ var PROTO_GUIDES = [
       svg: "ospf-problem"
     },
     how: {
-      text: "Routers multicast hello packets on OSPF-enabled interfaces; two routers that hear each other form an adjacency and synchronize their link-state databases — a shared map of every router and link. Each router then runs Dijkstra's shortest-path algorithm over that map independently and installs the results in its routing table. Because everyone has the SAME map, everyone computes consistent, loop-free paths. Interfaces marked passive are advertised into the map but send no hellos — that's for LANs, where hosts shouldn't hear routing chatter."
+      text: "Routers send hello packets on every OSPF interface. Two routers that hear each other form an adjacency. Then they sync their link-state databases: a shared map of every router and link. Each router then runs Dijkstra's shortest-path algorithm over that map independently and installs the results in its routing table. Because everyone has the SAME map, everyone computes consistent, loop-free paths. Interfaces marked passive are advertised into the map but send no hellos — that's for LANs, where hosts shouldn't hear routing chatter."
     },
     prereqs: [
       { desc: "At least two routers with addressed, cabled transit links",
@@ -548,11 +548,11 @@ var PROTO_GUIDES = [
     ready: true,
     scenarioId: "speak-bgp",
     problem: {
-      text: "A typed static default route is a promise you made to yourself — the provider could be on fire and your router would keep shoveling packets at them. BGP replaces the promise with a conversation: your edge and the provider's edge hold a session, exchange routes, and the session state itself is the health check. The default route is LEARNED; if the provider dies, the session drops and the route vanishes with it. Every carrier interconnect and every serious DIA handoff speaks BGP — it is the protocol the internet itself runs on.",
+      text: "A typed static default route is a promise you made to yourself. The provider could be on fire, and your router would keep shoveling packets at them. BGP swaps the promise for a conversation. Your edge and the provider's edge hold a session and exchange routes. The session itself is the health check. The default route is LEARNED; if the provider dies, the session drops and the route vanishes with it. Every carrier interconnect and every serious DIA handoff speaks BGP — it is the protocol the internet itself runs on.",
       svg: "bgp-problem"
     },
     how: {
-      text: "Each network has an AS number — its name in the BGP world. Your router and the provider's peer over TCP port 179: they confirm each other's AS, hold the session open with keepalives, and advertise routes with the AS path they've traveled. eBGP (between different AS numbers) is what you run at a handoff. In this lab the session needs three things on your side: your AS number, a group typed external with the provider's peer-as, and the neighbor's address on the shared /30. Get one wrong and show bgp summary tells you WHY it's down — read the reason column."
+      text: "Each network has an AS number — its name in the BGP world. Your router and the provider's router peer over TCP port 179. They confirm each other's AS and keep the session open with keepalives. Then they advertise routes, each with the AS path it has traveled. eBGP (between different AS numbers) is what you run at a handoff. In this lab the session needs three things on your side. Your AS number. A group of type external with the provider's peer-as. And the neighbor's address on the shared /30. Get one wrong and show bgp summary tells you WHY it's down — read the reason column."
     },
     prereqs: [
       { desc: "An edge router cabled to an ISP with the /30 addressed",
@@ -632,7 +632,7 @@ var PROTO_GUIDES = [
       svg: "arch-problem"
     },
     how: {
-      text: ["The brain is not one program — it's a team of daemons, one per job. mgd owns the CLI: every set you type is a conversation with mgd. rpd runs the routing protocols. dcd handles interfaces, chassisd watches fans and temperature, and on switches l2ald learns MAC addresses. (Press the buttons below to meet them on a real device.)", "The two of them share work like this: rpd builds the ROUTING table on the RE, the RE boils it down to a smaller FORWARDING table, and pushes that down into the PFE's hardware. From then on, customer traffic crosses the PFE only.", "Only one kind of packet ever climbs up to the brain: EXCEPTION traffic — packets addressed TO the box itself. Your ssh. Your ping to the switch. An OSPF hello. Everything else stays downstairs.", "That's the whole trick: a busy CLI can't slow customer traffic (different machine), and a commit swaps configs without dropping a packet (the PFE keeps forwarding on the old table until the new one lands)."]
+      text: ["The brain is not one program — it's a team of daemons, one per job. mgd owns the CLI: every set you type is a conversation with mgd. rpd runs the routing protocols. dcd handles interfaces, chassisd watches fans and temperature, and on switches l2ald learns MAC addresses. (Press the buttons below to meet them on a real device.)", "Here is how the RE (the brain) and the PFE (the hardware that moves packets) share the work. rpd builds the ROUTING table on the RE. The RE boils it down to a smaller FORWARDING table. Then it pushes that table down into the PFE's hardware. From then on, customer traffic crosses the PFE only.", "Only one kind of packet ever climbs up to the brain: EXCEPTION traffic — packets addressed TO the box itself. Your ssh. Your ping to the switch. An OSPF hello. Everything else stays downstairs.", "That's the whole trick. A busy CLI can't slow customer traffic, because it runs on a different machine. And a commit swaps configs without dropping a packet, because the PFE keeps forwarding on the old table until the new one lands."]
     },
     try: [
       ["show system processes", "Meet the daemon team on a real device — these names ARE exam answers"],

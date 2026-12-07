@@ -16,10 +16,12 @@ POCKET.register({
     {"id":"e1","title":"Berth E · Intune roles"},
     {"id":"e2","title":"Berth E · Scope tags and approval"},
     {"id":"f1","title":"Berth F · Compliance rules"},
-    {"id":"f2","title":"Berth F · Actions and access"}
+    {"id":"f2","title":"Berth F · Actions and access"},
+    {"id":"g1","title":"Berth G · Windows Hello for Business"},
+    {"id":"g2","title":"Berth G · LAPS and local groups"}
   ],
   done: function (get) {
-try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
+try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5", g1:"g2", g2:"g5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
 },
   sample: {
     "enrolle.v1": "{\"done\":{\"l0\":true,\"l1\":true,\"l2\":true,\"l3\":true,\"l4\":true,\"l5\":true,\"l6\":true,\"l7\":true,\"b0\":true,\"b1\":true,\"b2\":true},\"plates\":11,\"streak\":1,\"lastDay\":\"\",\"mistakes\":[],\"theme\":\"drafting\",\"current\":\"b3\"}"
@@ -92,6 +94,28 @@ try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || t
     {"u":"f2","q":"Which Grant control lets only compliant devices in?","o":["Require multifactor authentication","Block access","Require device to be marked as compliant"],"a":2,"why":"It uses the status that Intune sets."},
     {"u":"f2","q":"Does Require device to be marked as compliant block Intune enrolment?","o":["Yes","No"],"a":1,"why":"No. Enrolment is how a new device becomes compliant."},
     {"u":"f2","q":"Which mode should a new Conditional Access policy start in?","o":["On","Report-only","Off"],"a":1,"why":"Report-only shows what the policy would do. Switch it to On when the results look right."},
-    {"u":"f2","q":"Who do you leave out of a compliance Conditional Access policy?","o":["The break-glass accounts","All admins","Guests"],"a":0,"why":"Break-glass accounts are for emergencies. They must always get in."}
+    {"u":"f2","q":"Who do you leave out of a compliance Conditional Access policy?","o":["The break-glass accounts","All admins","Guests"],"a":0,"why":"Break-glass accounts are for emergencies. They must always get in."},
+    {"u":"g1","q":"What does Windows Hello for Business let people use instead of a password?","o":["A PIN or biometrics","A smart card only","A one-time code by text"],"a":0,"why":"Hello signs people in to Windows with a PIN, a face or a fingerprint."},
+    {"u":"g1","q":"When does the tenant-wide Hello policy reach a device?","o":["Every eight hours","After each restart","When the device enrols"],"a":2,"why":"It lives under Enrollment. Intune applies it when a Windows device enrols."},
+    {"u":"g1","q":"Where is the tenant-wide Hello policy?","o":["Endpoint security > Account protection","Devices > Enrollment > Windows tab > Enrollment options","Devices > Compliance"],"a":1,"why":"Under Enrollment options on the Windows tab, because it acts at enrolment."},
+    {"u":"g1","q":"Configure Windows Hello for Business is set to Disabled. What happens?","o":["Users can't set up Hello","Existing settings stay","Hello becomes required"],"a":0,"why":"Disabled stops users from setting up Hello."},
+    {"u":"g1","q":"The policy says Not configured. What happens to Hello settings already on devices?","o":["They are removed","They don't change","They reset to the defaults"],"a":1,"why":"Not configured means hands off. Existing settings stay as they are."},
+    {"u":"g1","q":"What is the default for Use a Trusted Platform Module (TPM)?","o":["Preferred","Not configured","Required"],"a":2,"why":"Required is the default. Preferred is the only other choice."},
+    {"u":"g1","q":"By default, can a Hello PIN contain uppercase letters?","o":["Yes, they are required","No, they are not allowed","Only with a TPM"],"a":1,"why":"Lowercase, uppercase and special characters all start at Not allowed. You can change each to Allowed or Required."},
+    {"u":"g1","q":"By default, how many old PINs can't be used again?","o":["The last 3","The last 5","The last 10"],"a":1,"why":"Remember PIN history blocks the last 5 PINs by default."},
+    {"u":"g1","q":"Devices enrolled last year need Hello settings now. What do you use?","o":["The tenant-wide enrolment policy","An Account protection profile","An enrolment restriction"],"a":1,"why":"The enrolment policy only acts at enrolment. For enrolled devices, use a profile under Endpoint security > Account protection."},
+    {"u":"g1","q":"Besides Hello, what does the Account protection profile cover?","o":["Credential Guard","BitLocker","Windows Update rings"],"a":0,"why":"The Account protection profile covers Windows Hello for Business and Credential Guard."},
+    {"u":"g2","q":"How many local admin accounts does Windows LAPS manage on one device?","o":["One","Two","Every admin account"],"a":0,"why":"LAPS manages one local admin account per device."},
+    {"u":"g2","q":"The devices are Entra joined. Where does the LAPS backup go?","o":["On-premises Active Directory","Microsoft Entra ID","Both directories"],"a":1,"why":"Match the join type. Entra joined and hybrid joined devices back up to the cloud, Microsoft Entra ID."},
+    {"u":"g2","q":"The devices are joined to the on-premises domain only. Which Backup Directory fits?","o":["Cloud (Microsoft Entra ID)","Both","On-premises (Active Directory)"],"a":2,"why":"Domain joined devices back up to Active Directory. LAPS uses one directory, never both."},
+    {"u":"g2","q":"Entra joined devices: what must you turn on in Entra before LAPS can back up?","o":["Enable Local Administrator Password Solution (LAPS)","Security defaults","Multi Admin Approval"],"a":0,"why":"Set it to Yes under Identity > Devices > Overview > Device settings."},
+    {"u":"g2","q":"The backup goes to on-premises Active Directory. Can you read the password in Intune?","o":["Yes, under Local admin password","No, only when it is backed up to Entra ID","Yes, after a rotation"],"a":1,"why":"Intune shows the password only when the backup is in Microsoft Entra ID."},
+    {"u":"g2","q":"Where do you read a device's LAPS password in Intune?","o":["The device > Monitor > Local admin password","Tenant administration > Roles","Endpoint security > Account protection"],"a":0,"why":"Open the device under Devices > All devices, then Monitor > Local admin password."},
+    {"u":"g2","q":"Forty devices need a new LAPS password today. What is true?","o":["Select them all and run a bulk action","Delete and re-enrol them","Rotate Local admin password works one device at a time"],"a":2,"why":"Rotate Local admin password can't be used as a bulk action."},
+    {"u":"g2","q":"Which built-in Entra role can read a LAPS password?","o":["Helpdesk Operator","Cloud Device Administrator","Intune Read Only Operator"],"a":1,"why":"Cloud Device Administrator can read it when the backup is in Entra ID."},
+    {"u":"g2","q":"Which profile changes who is in the local Administrators group?","o":["Account protection","Local admin password solution (Windows LAPS)","Local user group membership"],"a":2,"why":"Local user group membership adds, removes or replaces members of built-in local groups."},
+    {"u":"g2","q":"Add the deck officers to local Administrators and leave everyone else. Which action?","o":["Add (Update)","Add (Replace)","Remove (Update)"],"a":0,"why":"Update keeps the other members. Add (Update) only adds yours."},
+    {"u":"g2","q":"Only your list may stay in local Administrators. Which action?","o":["Add (Update)","Add (Replace)","Remove (Update)"],"a":1,"why":"Add (Replace) leaves only your list. Everyone else is removed."},
+    {"u":"g2","q":"One group gets an Add (Replace) and an Add (Update) action. What happens?","o":["Add (Replace) wins","Add (Update) wins","It is a conflict and neither applies"],"a":0,"why":"Replace wins, and Intune does not count it as a conflict."}
   ]
 });

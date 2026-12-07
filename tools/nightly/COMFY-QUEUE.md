@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-07-1 · Shelle · portrait of Wenna, the harbor watch (needs her yes first)
+- file: `labs/img/shelle/npc-wenna.webp`
+- why: Wenna talks in every Shelle scenario, but her strip above the terminal is text only. The crews in Meridian and Vigil have painted portraits.
+- size: 512x512, no transparency (WEBP, like `labs/img/meridian/npc-*.webp`; shown small and round)
+- existing art to match: `labs/img/shelle/backdrop-harbor.webp` is a painted fantasy harbor town at dusk: timber gabled houses with warm lit windows, two wooden sailing ships on teal water, iron street lanterns, an orange and teal sky, soft painterly brushwork, gentle haze.
+- positive: head and shoulders portrait of a calm, sharp-eyed harbor watchkeeper woman in her thirties, weathered dark green oilskin coat with a high collar, a small brass spyglass on a strap over one shoulder, short windswept auburn hair, a faint smile, behind her a softly blurred fantasy harbor at dusk with warm lantern light and the masts of wooden ships, painterly fantasy illustration, soft brushwork, warm amber and deep teal palette, rim light from a lantern on the left, centered composition with space around the head for a round crop
+- negative: text, letters, logo, watermark, modern clothing, headset, laptop, office, phone, photo, 3D render, anime, cartoon, chibi, extra fingers, hands near the face, harsh contrast, cropped head, busy background
+- placing: in `labs/shelle.html`, the `#npc` strip (line 220, `<div class="npc" id="npc">`) gets a 40 px round `<img src="img/shelle/npc-wenna.webp" alt="">` before the `<b>` label, with `border-radius:50%` and the strip set to `display:flex; gap:10px; align-items:center` in the `.npc` rules (lines 159 to 165). Check the phone layout (max-width 520px) after placing.
+- status: todo
+
 ## 2026-12-06-1 · Codex Microsoft · Recipes hero
 - file: `labs/img/mscodex/vol-recipes.webp`
 - why: all ten MS Codex volumes open with a white hexagon corridor banner; Recipes (10 whole tasks) opens on bare text.
