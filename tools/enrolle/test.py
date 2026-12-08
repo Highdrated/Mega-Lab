@@ -135,6 +135,70 @@ def exam_check(pg, w, h, first):
     pg.wait_for_timeout(1300)
     assert "BERTH C" in pg.inner_text(".head .label").upper(), "a left exam's clock does not pull the page back"
 
+SPY = "(() => { window.__osc = 0; const O = window.AudioContext; window.AudioContext = function () { const c = new O(); const co = c.createOscillator.bind(c); c.createOscillator = () => { window.__osc++; return co(); }; return c; }; })()"
+
+def life_check(pg, w, h, first):
+    tag = f"{w}x{h} life"
+    pg.evaluate("localStorage.clear()"); pg.reload(); pg.evaluate(SPY)
+    assert pg.evaluate("ENROLLE.state().sound") is False and pg.inner_text("#bSound") == "Sound off" and pg.get_attribute("#bSound", "aria-pressed") == "false", "sound is off in a fresh lab"
+    hd = pg.evaluate("(() => { const h = document.querySelector('header'), s = document.getElementById('bSound').getBoundingClientRect(); return h.scrollWidth <= h.clientWidth + 1 && s.right <= innerWidth && s.height < 30 && [...h.querySelectorAll('.tools > *')].every(x => x.hidden || x.getBoundingClientRect().top >= h.getBoundingClientRect().top); })()")
+    assert hd, ("the Sound button fits in the header", tag)
+    pg.click("#bNext")
+    a = pg.evaluate("ENROLLE.run().lesson.checks[0].a")
+    pg.keyboard.press(str(a + 1))
+    assert pg.evaluate("window.__osc") == 0, "no sound while sound is off"
+    pg.click("#bSound")
+    assert pg.evaluate("[ENROLLE.state().sound, JSON.parse(localStorage.getItem('enrolle.v1')).sound]") == [True, True] and pg.inner_text("#bSound") == "Sound on" and pg.get_attribute("#bSound", "aria-pressed") == "true", "the toggle turns sound on and saves it"
+    pg.reload(); pg.evaluate(SPY)
+    assert pg.inner_text("#bSound") == "Sound on", "sound stays on after a reload"
+    old = {"done": {}, "plates": 0, "streak": 0, "lastDay": "", "mistakes": [], "theme": "vellum", "current": "l0"}
+    pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old); pg.reload(); pg.evaluate(SPY)
+    assert pg.evaluate("ENROLLE.state().sound") is False and pg.inner_text("#bSound") == "Sound off", "an old save without the sound field loads with sound off"
+    pg.click("#bSound")
+    assert pg.evaluate("window.__osc") == 1, "turning sound on plays one soft preview note"
+    pg.evaluate("window.__osc = 0")
+    pg.click("#bNext")
+    l0 = pg.evaluate("(l => ({checks: l.checks.map(c => ({a: c.a})), drills: l.drills.map(d => ({a: d.a}))}))(ENROLLE.LESSONS[0])")
+    wrong = (l0["checks"][0]["a"] + 1) % 4
+    pg.click(f'.opt[data-i="{wrong}"]')
+    n_bad = pg.evaluate("window.__osc")
+    assert n_bad == 1, ("a wrong answer plays one low note", n_bad)
+    pg.click(f'.opt[data-i="{l0["checks"][0]["a"]}"]')
+    assert pg.evaluate("window.__osc") == 2, "a right answer plays one note"
+    assert pg.locator("#plan .part.fit").count() == 0, "nothing is fitted before a lesson ends"
+    pg.click("#bNext")
+    for c in l0["checks"][1:]:
+        pg.keyboard.press(str(c["a"] + 1)); pg.click("#bNext")
+    for d in l0["drills"]:
+        pg.type("#typeIn", d["a"]); pg.click("#bNext")
+    st = pg.evaluate("[document.querySelectorAll('#plan .part.built').length, [...document.querySelectorAll('#plan .part.fit')].map(p => p.dataset.p).join(), document.getElementById('planCount').classList.contains('fit'), window.__osc]")
+    assert st[0] == 1 and st[1] == "0" and st[2], ("the new part is fitted with a short flash", st)
+    assert st[3] == 2 + len(l0["checks"]) - 1 + len(l0["drills"]) + 2, ("every right answer and the fitted part play a sound", st)
+    anim = pg.evaluate("getComputedStyle(document.querySelector('#plan .part.fit')).animationName")
+    assert anim == "fit", anim
+    pg.wait_for_timeout(1300); pg.screenshot(path=f"{shots}/{w}x{h}-fitted.png")
+    pg.click("#bNext")
+    assert pg.locator("#plan .part.fit").count() == 1, "moving to the next lesson does not replay the fit"
+    pg.reload()
+    assert pg.locator("#plan .part.fit").count() == 0 and pg.locator("#plan .part.built").count() == 1, "a reload shows the part built without a flash"
+    pg.emulate_media(reduced_motion="reduce")
+    assert pg.evaluate("(() => { const p = document.querySelector('#plan .part'); p.classList.add('fit'); const n = getComputedStyle(p).animationName; p.classList.remove('fit'); return n; })()") == "none", "no flash under reduced motion"
+    pg.emulate_media(reduced_motion="no-preference")
+    pg.click("#bReset"); pg.click("#bReset")
+    assert pg.evaluate("[ENROLLE.state().sound, ENROLLE.state().theme, Object.keys(ENROLLE.state().done).length]") == [True, "vellum", 0], "Reset keeps the sound and theme choices"
+    if first:
+        allx = {"done": {l: True for l in pg.evaluate("ENROLLE.LESSONS.map(l => l.id)")}, "plates": 900, "streak": 3, "lastDay": "2026-12-1", "mistakes": [], "theme": "drafting", "current": "g6", "sound": True}
+        pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", allx); pg.reload(); pg.evaluate(SPY)
+        pg.click("#bExam"); pg.click("#bNext")
+        q = pg.evaluate("(q => ({kind: q.kind, a: q.a}))(ENROLLE.run().lesson.qs[0])")
+        if q["kind"] == "q":
+            pg.keyboard.press(str((q["a"] + 1) % 4 + 1))
+        else:
+            pg.type("#typeIn", "wrong answer")
+        assert pg.evaluate("window.__osc") == 0, "the exam stays silent: no right or wrong until the end"
+    overflow(pg, tag)
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for n, (w, h) in enumerate(SIZES):
@@ -237,6 +301,7 @@ with sync_playwright() as p:
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.goto(url)
         exam_check(pg, w, h, True)
+        life_check(pg, w, h, n == 0)
         if n == 0:
             bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "enrolle.js")).read()
             m = re.search(r"^  repair: (.*),$", bank, re.M)
