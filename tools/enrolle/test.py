@@ -1,6 +1,7 @@
-import sys, json, os
+import sys, json, os, re
 from playwright.sync_api import sync_playwright
 url = "file://" + os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "labs", "enrolle.html"))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 shots = "/tmp/enrolle-shots"
 os.makedirs(shots, exist_ok=True)
 errs, flags = [], []
@@ -236,6 +237,13 @@ with sync_playwright() as p:
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.goto(url)
         exam_check(pg, w, h, True)
+        if n == 0:
+            bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "enrolle.js")).read()
+            m = re.search(r"^  repair: (.*),$", bank, re.M)
+            assert m, "the Pockle bank has no Repair bay map: run node tools/enrolle/pockle.js"
+            want = pg.evaluate("""(() => { const plain = s => String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim(); const R = {}; ENROLLE.LESSONS.forEach(l => l.checks.forEach((c, i) => { R[l.id + ':' + i] = [plain(c.q), c.o.map(plain), c.a, plain(c.why)]; })); return R; })()""")
+            assert json.loads(m.group(1)) == want, "the Pockle Repair bay map is out of date with the lessons: run node tools/enrolle/pockle.js"
+            assert "live: function (get)" in bank, "the Pockle bank has no live() for Repair bay mistakes"
         ctx.close()
     b.close()
 for f in flags:

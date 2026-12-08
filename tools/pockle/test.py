@@ -90,6 +90,18 @@ try:
             pg.reload()
             if unit not in pg.evaluate("id=>LABSTATE.find(l=>l.b.id===id).units.map(u=>u.id)", lid):
                 errs.append("progress in " + key + " does not unlock " + unit)
+        pg.evaluate("localStorage.setItem('enrolle.v1', JSON.stringify({done:{l0:true}, plates:0, streak:0, lastDay:'', mistakes:['l1:0','l4:0','g6:3','l1:0','zz:9'], theme:'drafting', current:'l1'}))")
+        pg.reload()
+        rep = pg.evaluate("(() => { const L = LABSTATE.find(l => l.b.id === 'enrolle'), R = L.b.repair; return { ids: L.cards.slice(0, 3).map(c => c.id), u: L.cards.slice(0, 3).map(c => c.u + '|' + c.unitTitle), right: L.cards.slice(0, 3).map(c => c.o[c.a]), want: ['g6:3','l4:0','l1:0'].map(k => R[k][1][R[k][2]]), q: L.cards.slice(0, 3).map(c => c.q), wq: ['g6:3','l4:0','l1:0'].map(k => R[k][0]), n: L.cards.filter(c => c.unitTitle === 'Repair bay').length, why: L.cards[0].why, pool: POOL.filter(c => c.lab === 'enrolle' && c.unitTitle === 'Repair bay' && c.flagAt >= 1).length === 3 }; })()")
+        if rep["n"] != 3 or len(set(rep["ids"])) != 3 or rep["right"] != rep["want"] or rep["q"] != rep["wq"] or not all(x == "oops|Repair bay" for x in rep["u"]) or "Repair bay of Enrolle" not in rep["why"] or not rep["pool"]:
+            errs.append("Enrolle Repair bay mistakes are not three separate flagged cards, newest first, at the top of Enrolle in Pockle: %r" % rep)
+        vid = pg.evaluate("(() => { const c = { q: 'x', o: ['a','b'], a: 1 }; return 'vigil:live:' + hash(c.code + '|' + c.o[c.a]) === 'vigil:live:' + hash((c.key || c.code) + '|' + c.o[c.a]); })()")
+        if not vid:
+            errs.append("a live card without a key no longer keeps its old id")
+        pg.evaluate("localStorage.setItem('enrolle.v1', '{broken')")
+        pg.reload()
+        if pg.evaluate("LABSTATE.find(l => l.b.id === 'enrolle').cards.some(c => c.unitTitle === 'Repair bay')"):
+            errs.append("a broken Enrolle save still makes Repair bay cards")
         pg.evaluate("OPEN_LABS.push(...BANKS.map(b=>b.id)); paintHome()")
         labs = pg.evaluate("LABSTATE.map(l=>[l.b.id,l.cards.length,l.b.cards.length])")
         seen = {}

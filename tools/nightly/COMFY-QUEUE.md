@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-08-1 · Meridian · School lesson header, the ship's hull
+- file: `labs/img/meridian/hero-school.webp` (replaces the current 7 KB file)
+- why: the header above every School lesson is only a dark teal glow with a few stars and a small crescent; its own prompt in `labs/img/meridian/PROMPTS.md` asks for the ship, and the Tickets banner and the crew portraits are full paintings next to it.
+- size: 1720x300, no transparency (WEBP, shown 150 px tall and cover-cropped, so keep the subject in the middle band)
+- existing art to match: `labs/img/meridian/banner-tickets.webp` is a soft painterly sci-fi view from a cream starship lounge through a wide rounded window onto a ringed gas giant in pale peach and cream, black space with small stars; `backdrop-bridge.webp` is deep navy with tiny status lights. Calm, elegant, muted, cinematic, no harsh contrast.
+- positive: a long horizontal view along the hull of a sleek long-haul carrier starship drifting past a pale cream and peach planet, rows of small warm lit windows along the side of the hull, brushed ivory hull plates with thin brass trim, a faint teal engine glow at the far right, deep black space with soft scattered stars, lots of quiet empty space on the left third, painterly sci-fi concept art, calm and elegant, soft cinematic side light, muted teal, cream and brass palette, high detail, wide panoramic composition
+- negative: text, letters, logo, watermark, people, faces, cockpit interior, explosions, lasers, battle, lens flare, neon, cartoon, anime, 3D render look, harsh contrast, busy composition, cropped ship nose in the centre
+- placing: `heroArt()` in `labs/meridian.html` (line 1832) already loads `img/meridian/hero-school.webp` into `.hero` (`.hero img` rule, line 64: `object-fit: cover`, 150 px tall). Just overwrite the file; check the School page at 1440 and 390 in all three themes (the SVG behind it stays as the fallback).
+- status: todo
+
 ## 2026-12-07-1 · Shelle · portrait of Wenna, the harbor watch (needs her yes first)
 - file: `labs/img/shelle/npc-wenna.webp`
 - why: Wenna talks in every Shelle scenario, but her strip above the terminal is text only. The crews in Meridian and Vigil have painted portraits.

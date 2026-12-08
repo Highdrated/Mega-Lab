@@ -439,7 +439,7 @@ function scan() {
     if (b.live) {
       let live = [];
       try { live = b.live(getter) || []; } catch (e) { live = []; }
-      live.forEach(c => cards.unshift(Object.assign({}, c, { flagAt: c.at || 1, lab: b.id, labName: b.name, topic: b.topic, href: b.href, unitTitle: c.ut || "", id: b.id + ":live:" + hash(c.code + "|" + c.o[c.a]) })));
+      live.forEach(c => cards.unshift(Object.assign({}, c, { flagAt: c.at || 1, lab: b.id, labName: b.name, topic: b.topic, href: b.href, unitTitle: c.ut || "", id: b.id + ":live:" + hash((c.key || c.code) + "|" + c.o[c.a]) })));
     }
     weak.forEach(w => { if (w && w.u) real.add(w.u); });
     LABSTATE.push({ b, units, cards, real: b.units.filter(u => real.has(u.id)).length });
