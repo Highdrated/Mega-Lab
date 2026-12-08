@@ -1234,6 +1234,12 @@ const CASEX = {
     h_perm: { q: "Someone must read and manage another mailbox's mail, but never send from it. Which permission do you give?", a: ["read and manage", "read and manage permissions", "full access", "read and manage (full access)"], show: "Read and manage (Full Access)", why: "Read and manage, called Full Access in the Exchange admin center, gives no right to send. Send as and Send on behalf do.", no: ["Send as", "Send on behalf", "Global Reader"] },
     h_wait: { q: "You gave someone a mailbox permission a moment ago. How long can it take to work?", a: ["up to 60 minutes", "60 minutes", "up to an hour", "an hour", "1 hour", "one hour", "60 min", "up to 60 min", "sixty minutes", "up to one hour"], show: "Up to 60 minutes", why: "Mailbox permissions can take up to 60 minutes to apply. Wait before you change anything again.", no: ["Up to 7 days", "Up to 24 hours", "It works at once"] },
     h_del: { q: "A leaver's mailbox is now a shared mailbox. May you delete their user account?", a: ["no", "no, it anchors the shared mailbox", "no, keep it", "keep it", "no, keep the account", "no, it is the anchor", "keep the account"], show: "No, the account anchors the shared mailbox", why: "The shared mailbox needs the old account as its anchor. Keep it, with sign-in blocked.", no: ["Yes, once it is converted", "Yes, after 30 days", "Only if it has no licence"] }
+  } },
+  seats: { no: "23", t: "Seats that follow the scriptorium", who: "quillon", needs: ["tenant", "identities"], redo: {
+    g_wide: { q: "Quillon wants Microsoft 365 E5 seats for the Scriptorium and nobody else. Which group do you assign the licence to?", a: ["scriptorium", "the scriptorium", "scriptorium group", "the scriptorium group", "only the scriptorium", "the scriptorium only"], show: "The Scriptorium group", why: "A group licence goes to every member of the group. A bigger group spends seats on people who did not ask.", no: ["All household", "Every Microsoft 365 group", "The Treasury"] },
+    g_fix: { q: "Errors & issues shows Not enough licenses for one user. What must happen before Reprocess can help?", a: ["free a licence", "free a license", "free a seat", "free up a seat", "free up a licence", "free up a license", "free licences", "free licenses", "free seats", "buy more licences", "buy more licenses", "buy a licence", "buy a license", "remove unused direct assignments", "remove an unused direct assignment", "free a licence or buy one", "free a license or buy one", "free a seat or buy one"], show: "Free a seat or buy one first", why: "Reprocess only tries again. First buy more licences, remove unused direct assignments, or free licences from other groups or users.", no: ["Press Reprocess again", "Remove the user from the group", "Assign the group a second time"] },
+    g_free: { q: "You need free Microsoft 365 E5 seats and may not buy more. Whose direct licence do you remove?", a: ["leavers", "the leavers", "people who left", "users who left", "the people who left", "unused ones", "the unused ones", "unused direct assignments", "unused seats", "the leavers' licences", "the leavers' licenses", "the leavers' seats", "leavers' seats", "dorran and maelis"], show: "Unused ones, such as the seats of people who left", why: "Free unused direct assignments. Taking a seat from someone who still works stops their mail and apps.", no: ["Any user who has Microsoft 365 E5", "The steward's own seat", "The newest copyist"] },
+    g_leave: { q: "A user leaves a group that gives them a licence. What happens to that licence?", a: ["it is removed", "removed", "it gets removed", "it is removed automatically", "removed automatically", "it goes away", "it's removed", "it is taken away", "taken away", "the licence is removed", "the license is removed", "entra removes it", "microsoft entra id removes it", "it is removed by itself", "removed by itself"], show: "It is removed automatically", why: "Users who join a licensed group get its licences. When they leave the group, Microsoft Entra ID removes them.", no: ["Nothing: you remove it by hand", "It stays for 30 days", "It moves to their manager"] }
   } }
 };
 
@@ -1787,7 +1793,8 @@ const BOOK = [
   { id: "quill", no: CASEX.quill.no, t: CASEX.quill.t, who: "ysolde", needs: CASEX.quill.needs },
   { id: "almanac", no: CASEX.almanac.no, t: CASEX.almanac.t, who: "corwen", needs: CASEX.almanac.needs },
   { id: "lantern", no: CASEX.lantern.no, t: CASEX.lantern.t, who: "thessaly", needs: CASEX.lantern.needs },
-  { id: "post", no: CASEX.post.no, t: CASEX.post.t, who: "thessaly", needs: CASEX.post.needs }
+  { id: "post", no: CASEX.post.no, t: CASEX.post.t, who: "thessaly", needs: CASEX.post.needs },
+  { id: "seats", no: CASEX.seats.no, t: CASEX.seats.t, who: "quillon", needs: CASEX.seats.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -4487,6 +4494,145 @@ NC.post = {
     return false;
   }
 };
+const SU = [["ferrin", "Ferrin Ashby", "Copyist", "s"], ["ilsa", "Ilsa Morrow", "Copyist", "s"], ["tamsin", "Tamsin Vell", "Copyist", "s"], ["bram", "Bram Quillwright", "Copyist", "s"], ["dorran", "Dorran Vesk", "Copyist, left at midsummer", "l"], ["maelis", "Maelis Thorn", "Copyist, left at midsummer", "l"], ["quillon", "Quillon Ashgrove", "Steward", "w"], ["corwen", "Corwen Fallowmere", "Treasury clerk", "w"], ["pell", "Pell Ambrevale", "Courier", "w"], ["ysolde", "Sister Ysolde", "Librarian", "w"]];
+const SG = [["scrip", "Scriptorium", "Security group", 4], ["all", "All household", "Microsoft 365 group", 142], ["treas", "Treasury", "Security group", 5], ["stab", "Stables", "Microsoft 365 group", 9], ["lib", "Library", "Microsoft 365 group", 7]];
+const SSUB = [["e5", "Microsoft 365 E5"], ["cop", "Microsoft 365 Copilot"]];
+const suN = id => SU.find(u => u[0] === id)[1];
+const sAvail = () => 3 + K.free.length - K.inh.length;
+NC.seats = {
+  gid: "tenant",
+  letter: "Keeper, every season new copyists join the Scriptorium, and every season someone forgets to give them a seat. Last spring young Ferrin worked three days without mail. Four copyists start today. Please make the seats follow the Scriptorium itself: whoever joins gets one, whoever leaves gives it back. Microsoft 365 E5, like the rest of us. Magister Thessaly says we buy no more seats this year. And check that all four can work.",
+  first: "Look before you change: Active users in the Microsoft 365 admin center is open.",
+  nothingT: "Not on this page", nothingP: "This page is real, but it does not give the copyists their seats.",
+  kline: "The Scriptorium's seats now follow its group: copyists who join get one, and those who leave give it back.",
+  closedH: "Seats that follow the scriptorium", closedP: "You gave Microsoft 365 E5 to the Scriptorium group, so every member gets a seat without you. There were not enough seats for all four, and Errors & issues showed it for Bram. You freed unused direct seats of copyists who had left, then chose Reprocess. When Ferrin leaves the group, Microsoft Entra ID removes his seat by itself.",
+  goals: [
+    { id: "assign", t: "Make the Microsoft 365 E5 seats follow the Scriptorium group.", w: "Billing > Licenses > Assign licenses > search Scriptorium > Microsoft 365 E5 > Assign licenses. One group assignment, not a seat per person.", s: ["s04"] },
+    { id: "fix", t: "Check that all four copyists got a seat, and fix what stops one.", w: "Microsoft 365 E5 > Errors & issues: Not enough licenses. Free the unused direct seats of people who left, then select the user and Reprocess.", s: ["s04"] },
+    { id: "leave", t: "Answer Quillon's question about Ferrin.", w: "No. When someone leaves a licensed group, Microsoft Entra ID removes the licence by itself.", s: ["s04"] }
+  ],
+  hints: {
+    assign: ["A licence can be given to a whole group, not only to one person.", "Billing > Licenses has an Assign licenses button.", "Assign licenses, type Scriptorium, pick it, pick Microsoft 365 E5, then Assign licenses."],
+    fix: ["Open Microsoft 365 E5 under Billing > Licenses and look at its tabs.", "Errors & issues says there are not enough seats. Who holds a seat but no longer works here?", "Free Dorran's and Maelis's seats on their Licenses and apps tab, then select Bram on Errors & issues and choose Reprocess."],
+    leave: ["Think about what the group does when someone joins it.", "Joining a licensed group gives the licence. Leaving it does the opposite.", "Tell Quillon no: Microsoft Entra ID removes Ferrin's seat when he leaves the group."]
+  },
+  init() { return { pid: "m365", item: "users", q: "", u: null, utab: "acc", free: [], inh: [], err: [], gl: false, prod: null, ptab: "users", asg: false, sq: "", sg: null, ssub: null, esel: [], licD: false, a3: false, lt: "" }; },
+  form: {
+    leave: () => K.a3 ? `<form class="tform" data-kf="lt"><label for="kslt">Reply to Quillon · take Ferrin's seat back?</label><div><input id="kslt" data-kv="lt" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.lt)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f !== "lt") return;
+    const v = norm(K.lt); if (!v) return;
+    if (!/^(yes|yeah|yep|sure|of course)\b/.test(v) && (/^(no|nope|nothing|never)\b/.test(v) || /\b(automatic|automatically|by itself|on its own|itself)\b/.test(v)) && !/\bby hand\b|\byou must\b/.test(v)) { nLog("info", "Sent to Quillon: " + K.lt.trim()); nComplete("leave"); nSay("quillon", "So the group keeps the count for us. One less list to forget.", 1200); return; }
+    nBad("Nobody has to take Ferrin's seat back by hand.", "When Ferrin leaves the Scriptorium group, Microsoft Entra ID removes the licence it gave him.", "g_leave");
+  },
+  dlg() { return ""; },
+  lic(id) { const r = SU.find(u => u[0] === id)[3]; if (r === "s") return K.inh.includes(id) ? "inh" : null; if (r === "l") return K.free.includes(id) ? null : "dir"; return "dir"; },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.u = null; K.asg = false; K.panel = null; if (k !== "m365.licenses") K.prod = null; }
+    if (k === "entra.groups") return `<div class="crumb">Entra ID  ›  Groups</div><h4>Groups</h4><p class="sub">Security and Microsoft 365 groups, expiration and naming policy.</p><div class="pcard" style="max-width:520px"><b>The way step 1 taught it</b><p>Licences can be given to a group in the Microsoft Entra admin center too. This case follows the Microsoft 365 admin center: Billing > Licenses. Real, but not simulated here.</p></div>`;
+    if (k === "m365.groups") return `<div class="crumb">Teams & groups  ›  Active teams & groups</div><h4>Active teams & groups</h4><p class="sub">Microsoft 365 groups, teams, distribution lists and security groups.</p><table class="t"><tr><th>Name</th><th>Type</th><th>Members</th></tr>${SG.map(g => `<tr class="click" data-k="sgrp:${g[0]}"><td style="color:#0f5ea8;font-weight:500">${esc(g[1])}</td><td>${esc(g[2])}</td><td>${g[3]}</td></tr>`).join("")}</table>`;
+    if (k === "m365.licenses") return this.lpage();
+    if (k !== "m365.users") return null;
+    const n = norm(K.q), list = SU.filter(u => !n || norm(u[1] + " " + u[0] + "@halcyon.guild").includes(n));
+    const lt = u => { const l = this.lic(u[0]); return l ? "Microsoft 365 E5" : "Unlicensed"; };
+    return `<div class="crumb">Users  ›  Active users</div><h4>Active users</h4><div class="tool" style="flex-wrap:wrap"><input id="kpuq" class="psearch" placeholder="Search active users list" value="${esc(K.q)}" autocomplete="off" spellcheck="false"><span style="font-size:12px;color:#666;margin-left:auto">${n ? list.length + " found" : "142 users"}</span></div><table class="t"><tr><th>Display name</th><th>Username</th><th>Licenses</th></tr>${list.length ? list.map(u => `<tr class="click${K.u === u[0] ? " sel" : ""}" data-k="su:${u[0]}"><td style="color:#0f5ea8;font-weight:500">${esc(u[1])}</td><td>${u[0]}@halcyon.guild</td><td>${lt(u)}</td></tr>`).join("") : `<tr><td colspan="3" style="color:#666">No users match "${esc(K.q)}".</td></tr>`}</table>${this.upane()}`;
+  },
+  lpage() {
+    const av = sAvail();
+    if (!K.prod) return `<div class="crumb">Billing  ›  Licenses</div><h4>Licenses</h4><p class="sub">Subscriptions, free and assigned licences, per user and per group.</p><div class="tool"><button class="pbtn pri" data-k="sasg">Assign licenses</button></div><table class="t"><tr><th>Product</th><th>Available licenses</th><th>Assigned licenses</th></tr><tr class="click" data-k="sprod:e5"><td style="color:#0f5ea8;font-weight:500">Microsoft 365 E5</td><td>${av}</td><td>${40 - av} of 40</td></tr><tr class="click" data-k="sprod:cop"><td style="color:#0f5ea8;font-weight:500">Microsoft 365 Copilot</td><td>8</td><td>12 of 20</td></tr></table>${this.apane()}`;
+    if (K.prod === "cop") return `<div class="crumb">Billing  ›  Licenses  ›  Microsoft 365 Copilot</div><h4>Microsoft 365 Copilot</h4><p class="sub">8 available · 12 of 20 assigned</p><div class="tool"><button class="pbtn" data-k="sback">Back to Licenses</button></div><div class="pcard" style="max-width:460px"><b>Not this product</b><p>Quillon asked for Microsoft 365 E5 seats. Nothing here for the Scriptorium.</p></div>`;
+    const T = [["users", "Users"], ["groups", "Groups"], ["err", "Errors & issues" + (K.err.length ? " (" + K.err.length + ")" : "")]];
+    let body;
+    if (K.ptab === "users") { const rows = SU.filter(u => this.lic(u[0])); body = `<table class="t"><tr><th>Name</th><th>Assigned</th></tr>${rows.map(u => `<tr><td>${esc(u[1])}</td><td>${this.lic(u[0]) === "inh" ? "Inherited from Scriptorium" : "Direct"}</td></tr>`).join("")}<tr><td colspan="2" style="color:#666">and ${40 - av - rows.length} more</td></tr></table>`; }
+    else if (K.ptab === "groups") body = K.gl ? `<table class="t"><tr><th>Group</th><th>Members</th><th></th></tr><tr><td>Scriptorium</td><td>4</td><td style="text-align:right"><button class="llnk" data-k="sunas">Unassign</button></td></tr></table>` : `<p class="note">No group has this licence yet.</p>`;
+    else body = K.err.length ? `<div class="tool"><button class="pbtn" data-k="srep" ${K.esel.length ? "" : "disabled"}>Reprocess</button></div><table class="t"><tr><th></th><th>Name</th><th>Problem</th><th>Group</th></tr>${K.err.map(id => `<tr><td style="width:28px"><input type="checkbox" data-k="sesel:${id}" ${K.esel.includes(id) ? "checked" : ""} aria-label="Select ${esc(suN(id))}"></td><td>${esc(suN(id))}</td><td><span class="fail">Not enough licenses</span></td><td>Scriptorium</td></tr>`).join("")}</table><p class="note" style="margin-top:10px">Not enough licenses: there aren't enough available licenses for one of the products assigned to the group.</p>` : `<p class="note">No license assignment problems.</p>`;
+    return `<div class="crumb">Billing  ›  Licenses  ›  Microsoft 365 E5</div><h4>Microsoft 365 E5</h4><p class="sub">${av} available · ${40 - av} of 40 assigned</p><div class="tool"><button class="pbtn" data-k="sback">Back to Licenses</button></div><div class="ptabs" style="margin:0 0 14px;border-bottom:1px solid #e6e3de">${T.map(t => `<button class="${K.ptab === t[0] ? "on" : ""}" data-k="sptab:${t[0]}">${t[1]}</button>`).join("")}</div>${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}${body}`;
+  },
+  apane() {
+    if (!K.asg) return "";
+    K.panel = "asg";
+    const n = norm(K.sq), hits = n && !K.sg ? SG.filter(g => norm(g[1]).includes(n)) : [];
+    const sel = K.sg && SG.find(g => g[0] === K.sg);
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Assign licenses</h5><div class="u">Give a licence to every member of a group</div></div><div class="pb">${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}<div class="setting"><b>Group</b><p>Search for the group, then select its name.</p><input id="kslq" class="psearch" style="width:100%" placeholder="Search for a group" value="${esc(sel ? sel[1] : K.sq)}" autocomplete="off" spellcheck="false">${hits.length ? `<div class="tpl" style="margin-top:6px">${hits.map(g => `<button data-k="spick:${g[0]}"><span>${esc(g[1])}</span><span style="color:#666;font-size:12px">${esc(g[2])} · ${g[3]}</span></button>`).join("")}</div>` : n && !sel ? `<p class="note" style="margin-top:6px">No group matches "${esc(K.sq)}".</p>` : ""}</div><div class="setting"><b>Subscription</b><p>The licences come from this subscription.</p>${SSUB.map(x => `<label class="chk" style="margin-bottom:6px"><input type="radio" name="kssub" data-k="ssub:${x[0]}" ${K.ssub === x[0] ? "checked" : ""}>${x[1]} <span class="lmute">· ${x[0] === "e5" ? sAvail() + " available" : "8 available"}</span></label>`).join("")}<button class="llnk" data-k="sapps" style="margin-top:4px">Turn apps and services on or off</button></div></div><div class="pf"><button class="pbtn pri" data-k="sgo" ${K.sg && K.ssub && K.saving !== "busy" ? "" : "disabled"}>Assign licenses</button><button class="pbtn" data-k="sacx">Cancel</button></div></div>`;
+  },
+  upane() {
+    if (!K.u) { if (K.panel) K.panel = null; return ""; }
+    K.panel = "u:" + K.u;
+    const u = SU.find(x => x[0] === K.u), l = this.lic(u[0]);
+    const T = [["acc", "Account"], ["dev", "Devices"], ["lic", "Licenses and apps"], ["mail", "Mail"], ["od", "OneDrive"]];
+    let body, foot = "";
+    if (K.utab === "acc") body = `<div class="acts"><button data-k="sres">Reset password</button><button data-k="sblk">Block sign-in</button><button data-k="sdel">Delete user</button></div><dl class="kv"><dt>Display name</dt><dd>${esc(u[1])}</dd><dt>Username</dt><dd>${u[0]}@halcyon.guild</dd><dt>Job title</dt><dd>${esc(u[2])}</dd><dt>Sign-in status</dt><dd>${u[3] === "l" ? `<span class="fail">Sign-in blocked</span>` : "Sign-in allowed"}</dd><dt>Licenses</dt><dd>${l ? "Microsoft 365 E5" : "Unlicensed"}</dd></dl>`;
+    else if (K.utab === "lic") {
+      if (l === "inh") body = `<div class="setting"><b>Licenses</b><p>Select the licences to assign to this user.</p><label class="chk" style="cursor:default"><input type="checkbox" checked disabled>Microsoft 365 E5</label><p class="note" style="margin:6px 0 0">Inherited from the group Scriptorium. Change it on the group, not here.</p></div>`;
+      else { body = `<div class="setting"><b>Licenses</b><p>Select the licences to assign to this user.</p><label class="chk"><input type="checkbox" data-k="slic" ${K.licD ? "checked" : ""}>Microsoft 365 E5 <span class="lmute">· ${sAvail()} available</span></label></div>`; foot = `<button class="pbtn pri" data-k="slsave" ${K.saving === "busy" ? "disabled" : ""}>Save changes</button>`; }
+    }
+    else body = `<p class="note">Real, but not simulated in this case.</p>`;
+    return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>${esc(u[1])}</h5><div class="u">${u[0]}@halcyon.guild · ${esc(u[2])}</div><div class="ptabs">${T.map(t => `<button class="${K.utab === t[0] ? "on" : ""}" data-k="sutab:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}${body}</div><div class="pf">${foot}<button class="pbtn" data-k="suclose">Close</button></div></div>`;
+  },
+  run() {
+    const m = SU.filter(u => u[3] === "s").map(u => u[0]).filter(id => !K.inh.includes(id));
+    m.forEach(id => { if (sAvail() > 0) { K.inh.push(id); K.err = K.err.filter(x => x !== id); } else if (!K.err.includes(id)) K.err.push(id); });
+  },
+  ask() { if (K.a3 || K.err.length || !K.gl) return; kLater(K, () => { K.a3 = true; nLog("say", CAST.quillon[0] + ": All four have their mail, thank you. Next month Ferrin moves to the stables and leaves the Scriptorium group. Must you remember to take his seat back?"); }, 1200); },
+  act(a, el) {
+    if (a.startsWith("sgrp:")) { const g = SG.find(x => x[0] === a.slice(5)); nLog("info", g[0] === "scrip" ? "Vigil: the Scriptorium group holds Ferrin, Ilsa, Tamsin and Bram. No groups inside it." : "Vigil: " + g[1] + " has " + g[3] + " members. Quillon wrote about the Scriptorium."); return false; }
+    if (a.startsWith("su:")) { const id = a.slice(3); K.u = id; K.utab = "acc"; K.licD = !!this.lic(id); K.saving = null; return true; }
+    if (a.startsWith("sutab:")) { K.utab = a.slice(6); K.licD = !!this.lic(K.u); K.saving = null; return true; }
+    if (a === "suclose") { K.u = null; K.panel = null; K.saving = null; return true; }
+    if (a === "sres") { nLog("info", "Vigil: nobody asked for a new password. Nothing changed."); return false; }
+    if (a === "sblk") { nLog("info", SU.find(u => u[0] === K.u)[3] === "l" ? "Vigil: sign-in is already blocked for someone who left. Nothing changed." : "Vigil: " + suN(K.u) + " still works here. Nothing changed."); return false; }
+    if (a === "sdel") { nLog("info", "Vigil: Quillon asked for seats, not for deleted accounts. Nothing changed."); return false; }
+    if (a === "slic") { K.licD = el.checked; return true; }
+    if (a === "slsave") {
+      if (K.saving === "busy") return false;
+      const id = K.u, u = SU.find(x => x[0] === id), had = !!this.lic(id);
+      if (K.licD === had) { nLog("info", "Saved. Nothing changed."); return false; }
+      if (u[3] === "w") { K.licD = had; return nBad(u[1] + " still works here. Taking the seat away stops their mail and apps.", "Free unused seats only: people who left still hold theirs. Nothing changed.", "g_free"), true; }
+      if (u[3] === "s") { K.licD = had; nLog("info", "Vigil: Quillon wants the copyists' seats to come from the group, so they leave with it. A direct seat would stay. Nothing changed."); return true; }
+      if (K.licD && sAvail() < 1) { K.licD = had; nLog("info", "There are no Microsoft 365 E5 licences left to assign. Nothing changed."); return true; }
+      const on = K.licD;
+      kSave(() => { if (on) { K.free = K.free.filter(x => x !== id); nLog("info", u[1] + " has Microsoft 365 E5 again."); } else { K.free.push(id); nLog("info", u[1] + "'s Microsoft 365 E5 seat is free. " + sAvail() + " available."); } });
+      return true;
+    }
+    if (a === "sasg") { K.asg = true; K.sq = ""; K.sg = null; K.ssub = null; K.saving = null; K.focus = "kslq"; return true; }
+    if (a === "sacx") { K.asg = false; K.panel = null; K.saving = null; return true; }
+    if (a.startsWith("spick:")) { K.sg = a.slice(6); return true; }
+    if (a.startsWith("ssub:")) { K.ssub = a.slice(5); return true; }
+    if (a === "sapps") { nLog("info", "Vigil: turning single apps on or off is real, but not simulated here. Quillon wants the whole Microsoft 365 E5."); return false; }
+    if (a === "sgo") {
+      if (!K.sg || !K.ssub || K.saving === "busy") return false;
+      const g = SG.find(x => x[0] === K.sg);
+      if (K.sg !== "scrip") return nBad("Every member of " + g[1] + " would get a seat: " + g[3] + " people, not the Scriptorium.", "Pick the Scriptorium group. Nothing changed.", "g_wide"), true;
+      if (K.ssub !== "e5") { nLog("info", "Vigil: Quillon asked for Microsoft 365 E5, not Copilot. Nothing changed."); return true; }
+      if (K.gl) { nLog("info", "The Scriptorium group already has Microsoft 365 E5. Nothing changed."); return true; }
+      kSave(() => {
+        K.gl = true; this.run(); K.asg = false; K.panel = null;
+        nLog("info", "Microsoft 365 E5 is assigned to the Scriptorium group. Its members get the licence as the group is processed.");
+        nComplete("assign");
+        if (K.err.length) kLater(K, () => nLog("say", CAST.quillon[0] + ": Ferrin, Ilsa and Tamsin have their mail. Bram has nothing at all. Did we forget him?"), 1200);
+        else { nComplete("fix"); this.ask(); }
+      });
+      return true;
+    }
+    if (a.startsWith("sprod:")) { K.prod = a.slice(6); K.ptab = "users"; K.esel = []; K.saving = null; return true; }
+    if (a === "sback") { K.prod = null; K.saving = null; return true; }
+    if (a.startsWith("sptab:")) { K.ptab = a.slice(6); K.saving = null; return true; }
+    if (a === "sunas") { nLog("info", "Vigil: Unassign would take the seats back from every copyist. Quillon wants them kept. Nothing changed."); return false; }
+    if (a.startsWith("sesel:")) { const id = a.slice(6); K.esel = el.checked ? [...new Set(K.esel.concat(id))] : K.esel.filter(x => x !== id); return true; }
+    if (a === "srep") {
+      if (!K.esel.length || K.saving === "busy") return false;
+      kSave(() => {
+        const before = K.err.length; this.run(); K.esel = K.esel.filter(id => K.err.includes(id));
+        if (K.err.length === before) { nBad("Reprocess tried again, and there are still not enough licenses for Bram.", "Reprocess only retries. Free a seat first: people who left still hold theirs.", "g_fix"); return; }
+        nLog("info", "Reprocessed. Bram Quillwright has Microsoft 365 E5 from the Scriptorium group. No problems left.");
+        nComplete("fix"); this.ask();
+      });
+      return true;
+    }
+    return false;
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -4516,6 +4662,7 @@ document.addEventListener("input", e => {
   if (t.id === "kpuq") { K.q = t.value; K.u = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kpuq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "klaq") { K.q = t.value; K.ag = null; const pos = t.selectionStart; nGlass(); const n = $("#klaq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kxgq") { K.gq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kxgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "kslq") { K.sq = t.value; K.sg = null; const pos = t.selectionStart; nGlass(); const n = $("#kslq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kpkq") { K.pkq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kpkq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kname" && K.ed) { K.ed.name = t.value; return; }
   if (t.id === "kfil" || t.id === "kexs") { if (t.id === "kfil") K.fq = t.value; else K.ed.q = t.value; const id = t.id, pos = t.selectionStart; nGlass(); const n = $("#" + id); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }

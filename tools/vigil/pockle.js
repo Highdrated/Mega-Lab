@@ -106,7 +106,7 @@ const NOU = (k, v) => v && typeof v === "object" && !Array.isArray(v) && "q" in 
 const PK = j => { if (j.includes("~")) throw new Error("~ is reserved in the Pockle bank"); return j.replace(/Microsoft 365 admin center/g, "~M").replace(/Microsoft Entra/g, "~E"); };
 const bank = `(() => {
 const W = { M: "Microsoft 365 admin center", E: "Microsoft Entra" }, T = v => typeof v === "string" ? v.replace(/~([ME])/g, (_, k) => W[k]) : Array.isArray(v) ? v.map(T) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, T(x)])) : v;
-const O = T(${PK(JSON.stringify(OOPS, NOU))}), K = ${JSON.stringify(PSK)}, X = T(${PK(JSON.stringify(CASEC, NOU))}), CARDS = T(${PK(JSON.stringify(cards))});
+const O = T(${PK(JSON.stringify(OOPS, NOU))}), K = ${JSON.stringify(PSK)}, X = T(${PK(JSON.stringify(CASEC, NOU))}), CARDS = T(${PK(JSON.stringify(cards.map(c => { if (Object.keys(c).join() !== "u,q,o,a,why") throw new Error("card keys"); return [c.u, c.q, c.o, c.a, c.why]; })))}).map(c => ({ u: c[0], q: c[1], o: c[2], a: c[3], why: c[4] }));
 const card = v => typeof v === "number" ? CARDS[v] : v;
 POCKET.register({
   id: "vigil",
