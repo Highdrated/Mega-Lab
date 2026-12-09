@@ -572,6 +572,8 @@ html.hid *{animation-play-state:paused!important}
 .prow{display:flex;align-items:center;gap:10px;margin:8px 0 6px;font-size:13px}
 .zh{font-size:13px;font-weight:600;margin:0 0 8px}.zadd{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.regbar{height:44px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:#1f3b36;color:#e8f2ef;font-size:12px;white-space:nowrap;overflow:hidden}.regbar b{font-size:14px;letter-spacing:.04em;font-weight:600}.regbar span{color:#b9d3cc;overflow:hidden;text-overflow:ellipsis}.regbar .rwho{margin-left:auto;color:#e8f2ef}
+.regf{display:grid;grid-template-columns:110px minmax(0,90px) minmax(0,1fr);gap:8px;align-items:end}.regf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#555;min-width:0}.regf select,.regf input{width:100%;min-width:0}
 .paddf{display:flex;gap:6px;max-width:420px}.paddf input{flex:1;min-width:0}
 .tpl{display:grid;gap:6px;max-width:520px}.tpl button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:8px 10px;border:1px solid #e6e3de;background:#fff;font-size:13px}.tpl button:hover{border-color:#0f6cbd}.tpl button em{font-style:normal;color:#666;font-size:12px}
 .gcl+.gcl{margin-top:6px}
@@ -1240,6 +1242,13 @@ const CASEX = {
     g_fix: { q: "Errors & issues shows Not enough licenses for one user. What must happen before Reprocess can help?", a: ["free a licence", "free a license", "free a seat", "free up a seat", "free up a licence", "free up a license", "free licences", "free licenses", "free seats", "buy more licences", "buy more licenses", "buy a licence", "buy a license", "remove unused direct assignments", "remove an unused direct assignment", "free a licence or buy one", "free a license or buy one", "free a seat or buy one"], show: "Free a seat or buy one first", why: "Reprocess only tries again. First buy more licences, remove unused direct assignments, or free licences from other groups or users.", no: ["Press Reprocess again", "Remove the user from the group", "Assign the group a second time"] },
     g_free: { q: "You need free Microsoft 365 E5 seats and may not buy more. Whose direct licence do you remove?", a: ["leavers", "the leavers", "people who left", "users who left", "the people who left", "unused ones", "the unused ones", "unused direct assignments", "unused seats", "the leavers' licences", "the leavers' licenses", "the leavers' seats", "leavers' seats", "dorran and maelis"], show: "Unused ones, such as the seats of people who left", why: "Free unused direct assignments. Taking a seat from someone who still works stops their mail and apps.", no: ["Any user who has Microsoft 365 E5", "The steward's own seat", "The newest copyist"] },
     g_leave: { q: "A user leaves a group that gives them a licence. What happens to that licence?", a: ["it is removed", "removed", "it gets removed", "it is removed automatically", "removed automatically", "it goes away", "it's removed", "it is taken away", "taken away", "the licence is removed", "the license is removed", "entra removes it", "microsoft entra id removes it", "it is removed by itself", "removed by itself"], show: "It is removed automatically", why: "Users who join a licensed group get its licences. When they leave the group, Microsoft Entra ID removes them.", no: ["Nothing: you remove it by hand", "It stays for 30 days", "It moves to their manager"] }
+  } },
+  mere: { no: "24", t: "A new name for the harbour", who: "varenne", needs: ["tenant"], redo: {
+    d_early: { q: "Microsoft shows you a TXT value for a new domain. What must happen before you select Verify?", a: ["add the txt record", "add the txt record at the dns host", "add the txt record at the registrar", "add the txt record to dns", "add the txt record to the dns records", "create the txt record", "add txt record", "add a txt record", "add the record at the dns host", "add the record", "add the txt record first"], show: "Add the TXT record at the DNS host", why: "Verify only looks. Until the TXT record is at the DNS host, the domain stays unverified.", no: ["Select Verify a second time", "Set the domain as default", "Wait 30 minutes, then Verify"] },
+    d_type: { q: "Which DNS record type proves to Microsoft 365 that you own a domain?", a: ["txt", "txt record", "a txt record", "the txt record"], show: "A TXT record", why: "Microsoft checks a TXT record that holds its MS=ms value. MX moves mail, CNAME and A point names.", no: ["An MX record", "A CNAME record", "An A record"] },
+    d_val: { q: "Microsoft gives the TXT value MS=ms48213307. What value do you type at the DNS host?", a: ["ms=ms48213307"], show: "MS=ms48213307, exactly", why: "The value must match exactly, on the domain itself (host @), or Microsoft cannot find it.", no: ["ms48213307", "harbourmere.guild", "MS=harbourmere.guild"] },
+    d_mail: { q: "A new domain is verified, but its mailboxes move next month. Which record do you leave alone for now?", a: ["mx", "mx record", "the mx record", "mx records", "the mx records", "the mail record", "mail records", "the mail records"], show: "The MX record", why: "Updating the MX record sends all new mail for the domain to Microsoft 365. Add the users and mailboxes first.", no: ["The TXT record", "The website's A record", "None: connect every service now"] },
+    d_init: { q: "A custom domain works now. May you remove the initial onmicrosoft.com domain?", a: ["no", "no it stays", "no, it stays", "never", "it cannot be removed", "it can't be removed", "cannot", "no it cannot", "no, it cannot", "keep it", "no, keep it"], show: "No, it stays", why: "Removing the initial onmicrosoft.com domain is not supported while you use Microsoft 365 mail.", no: ["Yes, once it is not the default", "Yes, after 30 days", "Yes, as a Global Administrator"] }
   } }
 };
 
@@ -1794,7 +1803,8 @@ const BOOK = [
   { id: "almanac", no: CASEX.almanac.no, t: CASEX.almanac.t, who: "corwen", needs: CASEX.almanac.needs },
   { id: "lantern", no: CASEX.lantern.no, t: CASEX.lantern.t, who: "thessaly", needs: CASEX.lantern.needs },
   { id: "post", no: CASEX.post.no, t: CASEX.post.t, who: "thessaly", needs: CASEX.post.needs },
-  { id: "seats", no: CASEX.seats.no, t: CASEX.seats.t, who: "quillon", needs: CASEX.seats.needs }
+  { id: "seats", no: CASEX.seats.no, t: CASEX.seats.t, who: "quillon", needs: CASEX.seats.needs },
+  { id: "mere", no: CASEX.mere.no, t: CASEX.mere.t, who: "varenne", needs: CASEX.mere.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -1880,7 +1890,7 @@ function nGlass() {
   const D = nDef(); let main = D.page(K.pid + "." + (K.item || "home"));
   if (main == null) { const it = itemOf(K.pid, K.item); main = `<div class="crumb">${esc(it ? it.g + "  ›  " + it.lab : "")}</div><h4>${esc(it ? it.lab : PORT[K.pid].name)}</h4><p class="sub">${esc(it ? it.desc.charAt(0).toUpperCase() + it.desc.slice(1) + "." : "")}</p><div class="pcard" style="max-width:460px"><b>${esc(D.nothingT)}</b><p>${esc(D.nothingP)}</p></div>`; }
   const pm0 = $("#glass .pmain"), pk = K.pid + "|" + K.item, st = pm0 && K.pmKey === pk ? pm0.scrollTop : 0; K.pmKey = pk;
-  $("#glass").innerHTML = portalHTML(K.pid, K.item, main, (K.launcher ? launcherHTML() : "") + (D.dlg ? D.dlg() : ""));
+  $("#glass").innerHTML = (D.win && D.win(main)) || portalHTML(K.pid, K.item, main, (K.launcher ? launcherHTML() : "") + (D.dlg ? D.dlg() : ""));
   const pm1 = $("#glass .pmain"); if (pm1 && st) pm1.scrollTop = st;
 }
 function kPanelEnter() { const k = K.pid + "|" + K.panel, e = k !== K.panelShown; K.panelShown = k; return e ? " enter" : ""; }
@@ -4633,6 +4643,149 @@ NC.seats = {
     return false;
   }
 };
+const MTXT = "MS=ms48213307", MDOM = "harbourmere.guild";
+const MSTEPS = [["name", "Add domain"], ["how", "Verify"], ["txt", "TXT record"], ["dns", "Connect domain"], ["done", "Finish"]];
+const MREC = [["a", "A", "@", "198.51.100.40", "1 hour"], ["mx", "MX", "@", "10 mx.crestward-post.guild", "1 hour"]];
+NC.mere = {
+  gid: "tenant",
+  letter: "Keeper, the harbour hall trades under a new name now: Harbourmere. The council bought the name harbourmere.guild from Crestward Names, who keep it for us. I want our Microsoft 365 to know that this name is truly ours, so the harbour clerks can use it later. But the mail stays with Crestward until the mailboxes move next month, so leave the mail as it is. The council's Crestward sign-in is open on your desk.",
+  first: "Look before you change: Settings > Domains in the Microsoft 365 admin center is open.",
+  nothingT: "Not on this page", nothingP: "This page is real, but it does not prove that harbourmere.guild is ours.",
+  kline: "harbourmere.guild is now a verified domain of the tenant, and its mail waits for the move next month.",
+  closedH: "A new name for the harbour", closedP: "You added harbourmere.guild in Settings > Domains and chose a TXT record. At Crestward Names, the DNS host, you added the TXT record with host @ and the exact value MS=ms48213307, and only then chose Verify. You skipped the DNS records for services, so the MX record still sends the harbour's mail to Crestward until the mailboxes exist. The initial onmicrosoft.com domain stays.",
+  goals: [
+    { id: "add", t: "Add Lady Varenne's new domain to the tenant, and pick a way to prove it is ours.", w: "Settings > Domains > Add domain > type harbourmere.guild > Next > Add a TXT record to the domain's DNS records > Next.", s: ["s02"] },
+    { id: "verify", t: "Prove that harbourmere.guild is ours, and leave the mail where it is.", w: "At Crestward Names: a TXT record, host @, value MS=ms48213307. Then Verify, and skip the DNS records for services for now.", s: ["s02"] },
+    { id: "keep", t: "Answer Quillon's question about the old name.", w: "No. The initial onmicrosoft.com domain stays in the tenant.", s: ["s02"] }
+  ],
+  hints: {
+    add: ["A domain is a tenant-wide setting. Look under Settings.", "Settings > Domains has an Add domain button.", "Add domain, type harbourmere.guild, Next, then pick the TXT record way and Next."],
+    verify: ["Microsoft gave you a value. It has to live where the domain's records live.", "Open Crestward Names and add a TXT record: host @, value exactly as Microsoft shows it.", "After the record is added, choose Verify. Then skip the DNS records for services: the mail moves next month."],
+    keep: ["Step 1 of the School told you which domain can never go.", "The first onmicrosoft.com domain is special.", "Tell Quillon no: the initial onmicrosoft.com domain stays."]
+  },
+  init() { return { pid: "m365", item: "domains", st: null, wz: null, reg: false, regAt: null, rr: [], rf: { t: "", h: "", v: "" }, vb: false, a3: false, ans: "" }; },
+  form: {
+    keep: () => K.a3 ? `<form class="tform" data-kf="ans"><label for="kmans">Reply to Quillon · remove the old name?</label><div><input id="kmans" data-kv="ans" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ans)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "mname") return nAct("mnext");
+    if (f === "mrec") return nAct("mradd");
+    if (f !== "ans") return;
+    const v = norm(K.ans); if (!v) return;
+    if (!/^(yes|yeah|yep|sure|ok|okay|of course)\b/.test(v) && (/^(no|nope|never|keep)\b/.test(v) || /\b(cannot|can't|cant|not supported|never)\b/.test(v))) { nLog("info", "Sent to Quillon: " + K.ans.trim()); nComplete("keep"); nSay("quillon", "Then the old name stays on the list. Tidy enough.", 1200); return; }
+    nBad("Removing the initial onmicrosoft.com domain is not supported while the tenant uses Microsoft 365 mail.", "It stays. harbourmere.guild can be used beside it.", "d_init");
+  },
+  dlg() { return ""; },
+  win(main) { if (!K.reg) return ""; K.launcher = false; return `<div class="pwin"><div class="pchrome"><span class="dots"><i></i><i></i><i></i></span><div class="url"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#777"><rect x="1.5" y="4.5" width="7" height="5" rx="1"/><path d="M3 4.5V3a2 2 0 0 1 4 0v1.5"/></svg>https://my.crestwardnames.guild/domains/${MDOM}/dns</div></div><div class="regbar"><b>Crestward Names</b><span>Your DNS host · outside Microsoft 365</span><span class="rwho">Council of Halcyon</span></div><div class="pbody"><div class="pmain">${main}</div></div></div>`; },
+  doms() { return [["halcyon.guild", "Verified", "Default"], ["halcyon.onmicrosoft.com", "Verified", ""]].concat(K.st ? [[MDOM, K.st === "ver" ? "Verified" : "Not verified", ""]] : []); },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.reg = false; }
+    if (K.reg) return this.regPage();
+    if (k !== "m365.domains") return null;
+    if (K.wz) return this.wizard();
+    return `<div class="crumb">Settings  ›  Domains</div><h4>Domains</h4><p class="sub">The domains of the tenant and their DNS status.</p><div class="tool"><button class="pbtn pri" data-k="madd">Add domain</button></div><table class="t"><tr><th>Domain name</th><th>Status</th></tr>${this.doms().map(d => `<tr class="click" data-k="mrow:${d[0]}"><td style="color:#0f5ea8;font-weight:500">${esc(d[0])}${d[2] ? ` <span class="lmute">(${d[2]})</span>` : ""}</td><td>${d[1] === "Not verified" ? `<span class="fail">Not verified</span>` : d[1]}</td></tr>`).join("")}</table>`;
+  },
+  wizard() {
+    const W = K.wz, si = MSTEPS.findIndex(s => s[0] === (W.step === "svc" ? "dns" : W.step));
+    const nav = `<ol class="wsteps">${MSTEPS.map((s, i) => `<li><button class="${i === si ? "on" : ""}${i <= si ? "" : " off"}" disabled>${s[1]}</button></li>`).join("")}</ol>`;
+    let body = "", foot = "";
+    if (W.step === "name") { body = `<div class="setting"><b>Domain name</b><p>Enter the name of the domain you want to add.</p><form data-kf="mname"><input id="kmdn" data-kv="wz.name" class="psearch" style="width:100%" autocomplete="off" spellcheck="false" placeholder="example.com" value="${esc(W.name)}"></form></div>`; foot = `<button class="pbtn pri" data-k="mnext">Next</button><button class="pbtn" data-k="mcx">Cancel</button>`; }
+    if (W.step === "how") { body = `<div class="setting"><b>How do you want to verify your domain?</b><p>Choose how you want to prove that you own ${MDOM}.</p>${kRadios("kmhow", [["dc", "Sign in to your DNS host and let Microsoft add the records (Domain Connect)"], ["txt", "Add a TXT record to the domain's DNS records"], ["file", "Add a text file to the domain's website"]], W.how, "mhow")}</div>`; foot = `<button class="pbtn pri" data-k="mnext">Next</button><button class="pbtn" data-k="mcx">Close</button>`; }
+    if (W.step === "txt") { body = `<div class="setting"><b>Add a TXT record to the ${MDOM} DNS records</b><p>Sign in to your DNS host, add this record, then come back and select Verify.</p><dl class="kv" style="margin:0"><dt>Record type</dt><dd>TXT</dd><dt>TXT name</dt><dd class="mono2">@</dd><dt>TXT value</dt><dd class="mono2">${MTXT}</dd><dt>TTL</dt><dd>1 hour</dd></dl></div><p class="note">It can take up to 30 minutes to verify after you add the record.</p>${K.vb ? `<div class="pbar busy" style="margin:0 0 10px"><span class="spin"></span>Verifying...</div>` : ""}`; foot = `<button class="pbtn pri" data-k="mver" ${K.vb ? "disabled" : ""}>Verify</button><button class="pbtn" data-k="mreg">Open Crestward Names</button><button class="pbtn" data-k="mcx">Close</button>`; }
+    if (W.step === "dns") { body = `<div class="pbar ok" style="margin:0 0 10px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#107c10" stroke-width="1.6"><circle cx="7" cy="7" r="6"/><path d="M4 7.2l2 2 4-4.4"/></svg>${MDOM} is verified</div><div class="setting"><b>How do you want to connect your domain?</b><p>Choose how you want to make the DNS changes Microsoft needs to use your domain.</p>${kRadios("kmdns", [["auto", "Add the DNS records for me"], ["self", "I'll add the DNS records myself"]].concat(W.more ? [["skip", "Skip this for now"]] : []), W.dns, "mdns")}${W.more ? "" : `<button class="llnk" data-k="mmore" style="margin-top:6px">More options</button>`}</div>`; foot = `<button class="pbtn pri" data-k="mnext">Continue</button>`; }
+    if (W.step === "svc") { body = `<div class="setting"><b>Add DNS records</b><p>Choose the services to connect to ${MDOM}. Microsoft then lists the records to add at your DNS host.</p><label class="chk"><input type="checkbox" data-k="mmail" ${W.mail ? "checked" : ""}>Email with Exchange Online <span class="lmute">· MX and the other mail records</span></label></div><p class="note">To connect nothing yet, clear every service and select Continue.</p>`; foot = `<button class="pbtn pri" data-k="mnext">Continue</button><button class="pbtn" data-k="mback">Back</button>`; }
+    if (W.step === "done") { body = `<div class="setting"><b>Domain setup is complete</b><p style="margin:0">${MDOM} is verified. No services use it yet: you can connect them later from Settings > Domains.</p></div>`; foot = `<button class="pbtn pri" data-k="mdone">Done</button>`; }
+    return `<div class="crumb">Settings  ›  Domains  ›  Add domain</div><h4>Add domain</h4><div class="wz">${nav}<div class="wzb">${body}<div class="tool" style="margin-top:14px">${foot}</div></div></div>`;
+  },
+  regPage() {
+    const rows = MREC.map(r => ({ id: r[0], t: r[1], h: r[2], v: r[3], ttl: r[4] })).concat(K.rr.map((r, i) => ({ id: "r" + i, t: r.t, h: r.h || "@", v: r.v, ttl: "1 hour" })));
+    const F = K.rf, opt = (v, l) => `<option value="${v}" ${F.t === v ? "selected" : ""}>${l}</option>`;
+    return `<div class="crumb">My domains  ›  ${MDOM}  ›  DNS records</div><h4>DNS records</h4><p class="sub">The records Crestward Names publishes for ${MDOM}.</p><table class="t"><tr><th>Type</th><th>Host</th><th>Value</th><th>TTL</th><th></th></tr>${rows.map(r => `<tr><td>${r.t}</td><td class="mono2">${esc(r.h)}</td><td class="mono2" style="overflow-wrap:anywhere">${esc(r.v)}</td><td>${r.ttl}</td><td style="text-align:right"><button class="llnk" data-k="mrdel:${r.id}">Delete</button></td></tr>`).join("")}</table><div class="setting" style="margin-top:14px;max-width:560px"><b>Add record</b><form class="regf" data-kf="mrec"><label>Type<select data-k="mrt" aria-label="Type"><option value="" ${F.t ? "" : "selected"}>Choose</option>${opt("A", "A")}${opt("CNAME", "CNAME")}${opt("MX", "MX")}${opt("TXT", "TXT")}</select></label><label>Host<input id="kmrh" data-kv="rf.h" class="psearch" autocomplete="off" spellcheck="false" placeholder="@" value="${esc(F.h)}"></label><label class="wide">Value<input id="kmrv" data-kv="rf.v" class="psearch" autocomplete="off" spellcheck="false" value="${esc(F.v)}"></label><button type="submit" hidden></button></form><div class="tool" style="margin:10px 0 0"><button type="button" class="pbtn pri" data-k="mradd">Add record</button></div></div><div class="tool" style="margin-top:12px"><button class="pbtn" data-k="mregx">Back to the Microsoft 365 admin center</button></div>`;
+  },
+  verify() {
+    const host = r => ["", "@", MDOM].includes(norm(r.h)), txt = K.rr.filter(r => r.t === "TXT");
+    if (txt.some(r => host(r) && r.v.trim() === MTXT)) {
+      K.st = "ver"; K.wz.step = "dns"; K.wz.dns = null; K.wz.more = false;
+      nLog("info", MDOM + " is verified. Vigil: in real life a new record can take up to 30 minutes to be found. Here it is found at once.");
+      nSay("varenne", "Crestward writes that Microsoft found our record. Good. And the mail?", 1200); return;
+    }
+    if (txt.length) return nBad("Microsoft found no TXT record with host @ and the value " + MTXT + ". " + MDOM + " stays unverified.", "Check the host and the value letter by letter. Delete the wrong record and add it again.", "d_val");
+    nBad("Microsoft looked at the DNS host and found no TXT record yet. " + MDOM + " stays unverified.", "Verify only looks. Add the TXT record at Crestward Names first.", "d_early");
+  },
+  act(a, el) {
+    const W = K.wz;
+    if (a === "madd") { if (K.st) { nLog("info", "Vigil: " + MDOM + " is already in the list. Select it to carry on."); return false; } K.wz = { step: "name", name: "", how: null, dns: null, more: false, mail: true }; K.focus = "kmdn"; return true; }
+    if (a.startsWith("mrow:")) {
+      const d = a.slice(5);
+      if (d === MDOM && K.st === "added") { K.wz = { step: K.wz0 || "how", name: MDOM, how: K.wz0 === "txt" ? "txt" : null, dns: null, more: false, mail: true }; return true; }
+      nLog("info", "Vigil: a domain's own page (Overview, DNS records) is real, but not simulated in this case."); return false;
+    }
+    if (a === "mcx") { if (W && W.step !== "name") K.wz0 = W.step; K.wz = null; return true; }
+    if (a.startsWith("mhow:")) { W.how = a.slice(5); return true; }
+    if (a.startsWith("mdns:")) { W.dns = a.slice(5); return true; }
+    if (a === "mmore") { W.more = true; return true; }
+    if (a === "mmail") { W.mail = el.checked; return true; }
+    if (a === "mback") { W.step = "dns"; return true; }
+    if (a === "mdone") { K.wz = null; return true; }
+    if (a === "mnext") {
+      if (W.step === "name") {
+        const v = norm(W.name); if (!v) return false;
+        if (/^(https?:|www\.)/.test(v) || v.includes("/")) { nLog("info", "Vigil: type only the domain name, without http or www. Nothing changed."); return false; }
+        if (v === "halcyon.guild" || v === "halcyon.onmicrosoft.com") { nLog("info", "Vigil: " + v + " is already a domain of this tenant. Nothing changed."); return false; }
+        if (v !== MDOM) { nLog("info", "Vigil: Lady Varenne's domain is " + MDOM + ". Nobody here owns " + v + ". Nothing changed."); return false; }
+        K.st = "added"; W.name = MDOM; W.step = "how"; nLog("info", MDOM + " is added to the tenant. It stays Not verified until you prove you own it."); return true;
+      }
+      if (W.step === "how") {
+        if (!W.how) return false;
+        if (W.how === "dc") { nLog("info", "Vigil: Crestward Names does not offer Domain Connect, so Microsoft cannot sign in there for you. Pick another way."); return false; }
+        if (W.how === "file") { nLog("info", "Vigil: " + MDOM + " has no website yet, so there is nowhere to put the file. Pick another way."); return false; }
+        W.step = "txt"; K.wz0 = "txt"; nComplete("add"); return true;
+      }
+      if (W.step === "dns") {
+        if (!W.dns) return false;
+        if (W.dns === "auto") { nLog("info", "Vigil: Crestward Names does not offer Domain Connect, so Microsoft cannot add records there for you."); return false; }
+        if (W.dns === "self") { W.step = "svc"; return true; }
+        W.step = "done"; this.fin(); return true;
+      }
+      if (W.step === "svc") {
+        if (W.mail) return nBad("Connecting Email would have you point the MX record to Microsoft 365: all new harbour mail would go there before the mailboxes exist.", "Lady Varenne said the mail stays until next month. Clear Email, or skip this for now.", "d_mail"), true;
+        W.step = "done"; this.fin(); return true;
+      }
+      return false;
+    }
+    if (a === "mver") {
+      if (K.vb || !W || W.step !== "txt") return false;
+      K.vb = true; snd("save"); const k = K;
+      kLater(k, () => { K.vb = false; this.verify(); nRender(); }, 900);
+      return true;
+    }
+    if (a === "mreg") { K.reg = true; K.focus = null; return true; }
+    if (a === "mregx") { K.reg = false; return true; }
+    if (a === "mrt") { K.rf.t = el.value; return false; }
+    if (a === "mradd") {
+      const F = K.rf, t = F.t, v = F.v.trim();
+      if (!t) { nLog("info", "Crestward Names: choose a record type first."); return false; }
+      if (!v) { nLog("info", "Crestward Names: the value is empty."); K.focus = "kmrv"; return true; }
+      if (t !== "TXT") {
+        if (/ms=?ms\d/i.test(v)) return nBad("Microsoft checks only a TXT record to verify a domain. An " + t + " record with that value proves nothing.", "Pick TXT as the type. Nothing changed.", "d_type"), true;
+        nLog("info", "Vigil: Lady Varenne asked for no other changes at Crestward Names. Nothing changed."); return false;
+      }
+      K.rr.push({ t, h: F.h.trim(), v }); K.rf = { t: "", h: "", v: "" }; snd("save");
+      nLog("info", "Crestward Names: TXT record added for " + MDOM + "."); return true;
+    }
+    if (a.startsWith("mrdel:")) {
+      const id = a.slice(6);
+      if (id === "a" || id === "mx") { nLog("info", "Vigil: that record keeps " + (id === "a" ? "the harbour's website" : "the harbour's mail") + " working. Lady Varenne wants it kept. Nothing changed."); return false; }
+      K.rr.splice(+id.slice(1), 1); nLog("info", "Crestward Names: record deleted."); return true;
+    }
+    return false;
+  },
+  fin() {
+    nLog("info", MDOM + " is set up with no services. The MX record still sends its mail to Crestward Names.");
+    nComplete("verify");
+    kLater(K, () => { nLog("say", CAST.varenne[0] + ": Then the mail is safe until next month. Thank you, Keeper."); kLater(K, () => { K.a3 = true; nLog("say", CAST.quillon[0] + ": Two good names now. May I remove the old halcyon.onmicrosoft.com from the list, to keep it tidy?"); }, 1400); }, 1200);
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -5019,7 +5172,7 @@ document.addEventListener("keydown", e => {
   if (CB.id === "ledger" && C.launcher) { C.launcher = false; return renderGlass(); }
   if (CB.id !== "ledger" && K && K.id === CB.id && K.launcher) { K.launcher = false; return nGlass(); }
 });
-const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq", "klaq", "kpuq"];
+const TYPE_IDS = ["tyin", "wtin", "erin", "ebin", "psearch", "cpin", "psin", "kfil", "kcause", "kname", "kexs", "kurl", "kwhere", "kpkq", "kxgq", "klaq", "kpuq", "kmdn", "kmrh", "kmrv"];
 document.addEventListener("keydown", e => {
   const el = e.target; if (!TYPE_IDS.includes(el.id)) return;
   if ((e.key.length === 1 && !e.ctrlKey && !e.metaKey) || e.key === "Backspace" || e.key === "Enter") snd("key");
