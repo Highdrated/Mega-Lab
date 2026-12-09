@@ -34,7 +34,7 @@ const ROLES = [
   { name: "Global Reader", tpl: "f2ef992c-3afb-46b9-b7cf-a126ee74c451", desc: "Can read everything that a Global Administrator can, but not update anything." },
 ];
 const PEOPLE = [
-  ["Ysolde", "Marrow", "Finance", "Controller"], ["Brannoc", "Vale", "Sales", "Account Manager"], ["Corvin", "Ashby", "Sales", "Account Manager"],
+  ["Ysolde", "Marrow", "Finance", "Controller"], ["Brannoc", "Vale", "Sales", "Account Manager"], ["Corvin", "Ashvane", "Sales", "Account Manager"],
   ["Elowen", "Thistle", "IT", "IT Lead"], ["Maelis", "Grey", "Operations", "Planner"], ["Tamsin", "Rookwood", "Finance", "Accountant"],
   ["Orrin", "Hallowmere", "Operations", "Site Coordinator"], ["Isolde", "Fenn", "Legal", "Counsel"], ["Garrion", "Penhale", "Sales", "Sales Director"],
   ["Wren", "Callowmere", "Marketing", "Content Lead"], ["Aldric", "Moor", "Operations", "Technician"], ["Seren", "Blackwood", "HR", "HR Partner"],

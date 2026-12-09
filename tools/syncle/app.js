@@ -465,7 +465,7 @@ function checkPractice(res) {
   const ok = GRADER.verdict(GRADER.drillCheck(d), setup, R.ctx, res, R.sessHist, d.pre);
   const cmp = ok ? "" : cmpHTML(GRADER.drillCheck(d), setup, d.pre, R.sessHist[R.sessHist.length - 1], res);
   if (!ok && !res.error && !cmp) {
-    showCompare('<p class="cmpnote">' + (res.out.length ? "It ran without errors, but this output isn't what the ticket asks for." : "It ran without errors, but nothing came back and the tenant didn't change the way the ticket asks.") + " Read the ticket once more. Hint is there if you need it.</p>");
+    showCompare('<p class="cmpnote">' + (res.out.length ? "It ran without errors, but this output isn't what the ticket asks for." : "It ran without errors, but nothing came back. The tenant didn't change the way the ticket asks either.") + " Read the ticket once more. Hint is there if you need it.</p>");
     $("term").classList.remove("soft"); void $("term").offsetWidth; $("term").classList.add("soft");
     R.jlineOverride = "Ran clean, not synced yet. Compare what you got with what the ticket asks."; R.jstate = "hint"; junie();
     jwPractice(false);

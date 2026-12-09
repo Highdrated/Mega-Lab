@@ -80,7 +80,7 @@ MEMORIES.push(
   setup: "thr",
   brief: {
     what: [
-      "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own; a big loop still runs into it.",
+      "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own. A big loop still runs into it.",
       "This lab allows <b>10 writes per 10 seconds</b> so you meet it quickly. <b>Start-Sleep</b> here moves a lab clock forward instead of making you actually wait. In real life it really waits, and that is fine. A script that takes 6 minutes and finishes beats one that takes 1 minute and skips 140 people.",
       "The pattern: per item, <b>try</b> the write; on a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
     ],
@@ -109,7 +109,7 @@ MEMORIES.push(
     what: [
       "A new account is written to Entra ID first, then copied to the other services. For a few seconds, adding it to a group can fail with 'does not exist'. A <b>mailbox</b> is only created after the <b>licence</b> lands, and that takes minutes (in real life 5 to 30). Scripts that create and immediately use fail at random.",
       "Don't guess with one long Start-Sleep. <b>Poll</b>: check, wait a bit, check again, with a <b>maximum</b>. <code>-ErrorAction SilentlyContinue</code> turns 'not found yet' into an empty result you can test.",
-      "In this lab users need 20 seconds before group changes work and mailboxes appear 3 minutes after licensing, on the lab clock."
+      "On the lab clock, a new user needs 20 seconds before group changes work. A mailbox appears 3 minutes after licensing."
     ],
     daily: ["Onboarding scripts", "Creating shared mailboxes then setting permissions", "Any create-then-configure step"],
     parts: [["Get-EXOMailbox -Identity $upn -ErrorAction SilentlyContinue", "empty instead of red"], ["do { Start-Sleep -Seconds 30; $m = ... } until ($m -or $tries -ge 20)", "poll with a cap"], ["if (-not $m) { throw 'Mailbox never appeared' }", "fail loudly after the cap"]],
@@ -176,7 +176,7 @@ const POLDER = {
       check: (ctx) => { const c = csvRows(ctx, "/Users/veyra/Desktop/polder.csv"); return !!c && c.rows.length === 240 && /DisplayName/.test(c.head) && c.head.includes(";"); } },
     { id: "p2", from: "Garrion Penhale", title: "Everyone to the depot", body: "Set OfficeLocation 'Zeebrugge Depot' for all 240. Expect throttling; nobody may be skipped.", hint: "foreach + do/until retry with Start-Sleep after a 429.",
       check: (ctx) => contractors(ctx).length === 240 && contractors(ctx).every((u) => u.OfficeLocation === "Zeebrugge Depot") },
-    { id: "p3", from: "Gate security", title: "New hire at the gate", body: "Lunet Verwyn (" + LUNET + ") starts now: create her in department Contractors, licence SPE_E3, add her to SG-Contractors, and once her mailbox exists, hide it from the address list.", hint: "Right after the bulk run Graph is still throttling you: even New-MgUser can get a 429, so wait or retry. Then create, retry the group add, licence, poll Get-EXOMailbox with -ErrorAction SilentlyContinue, and Set-Mailbox -HiddenFromAddressListsEnabled $true.",
+    { id: "p3", from: "Gate security", title: "New hire at the gate", body: "Lunet Verwyn (" + LUNET + ") starts now: create her in department Contractors, licence SPE_E3, add her to SG-Contractors, and once her mailbox exists, hide it from the address list.", hint: "Right after the bulk run, Graph is still throttling you. Even New-MgUser can get a 429, so wait or retry. Then create, retry the group add, licence, poll Get-EXOMailbox with -ErrorAction SilentlyContinue, and Set-Mailbox -HiddenFromAddressListsEnabled $true.",
       check: (ctx) => { const u = userOf(ctx, "lunet.verwyn"); if (!u) return false; const g = ctx.t.groups.find((x) => x.g.DisplayName === "SG-Contractors"); const m = ctx.t.mailboxes.find((x) => x.UserPrincipalName === LUNET); return g.members.includes(u.Id) && !!m && m.HiddenFromAddressListsEnabled === true && u.Department === "Contractors"; } }
   ]
 };

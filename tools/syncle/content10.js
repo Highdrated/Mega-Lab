@@ -121,7 +121,7 @@ const DEL = (() => {
   def("New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest", { module: "Microsoft.Graph.Identity.Governance", ver: "2.25.0", ctype: "Function", params: { BodyParameter: P(null), Action: P(null), PrincipalId: P(null), RoleDefinitionId: P(null), DirectoryScopeId: P(null), Justification: P(null), ScheduleInfo: P(null) },
     run({ ctx, b, name }) {
       need(ctx, name, "CreateExpanded", EL_W); seed0(ctx);
-      if (b.BodyParameter === undefined) throw lab("The expanded parameters (-Action, -PrincipalId and so on) are real, but this lab simulates -BodyParameter $params, the way Microsoft's PIM tutorial does it.");
+      if (b.BodyParameter === undefined) throw lab("The expanded parameters (-Action, -PrincipalId and so on) are real too. This lab only simulates -BodyParameter $params, the way Microsoft's PIM tutorial does it.");
       const h = b.BodyParameter;
       if (!E.isHT(h)) throw lab("-BodyParameter wants a hashtable: $params = @{ ... }.");
       const act = ACTIONS.find((a) => a.toLowerCase() === String(get(h, "Action") || "").toLowerCase());

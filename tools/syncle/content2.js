@@ -146,7 +146,7 @@ MEMORIES.push(
     { code: "Set-MailboxAutoReplyConfiguration -Identity " + U("hesper.reedmire") + " -AutoReplyState Enabled -InternalMessage \"Hesper is out, contact Ysolde.\" -ExternalMessage \"Hesper is out of office. Please contact finance@halvardco.onmicrosoft.com.\"", say: "Switch it on with two messages. Silence means success." },
     { code: "Get-MailboxAutoReplyConfiguration -Identity " + U("hesper.reedmire") + " | Select-Object AutoReplyState,InternalMessage", say: "Verify." }
   ],
-  trace: { ask: "Turn on Corvin Ashby's auto-reply (messages already filled in).", tpl: "Set-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashby") + " -AutoReplyState [[Enabled]] -InternalMessage \"Back Monday\" -ExternalMessage \"Back Monday\"", check: { fn: (ctx) => findMbxT(ctx, "Corvin Ashby")._arc.AutoReplyState === "Enabled" }, wrong: "Pick the state that switches it on." },
+  trace: { ask: "Turn on Corvin Ashvane's auto-reply (messages already filled in).", tpl: "Set-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashvane") + " -AutoReplyState [[Enabled]] -InternalMessage \"Back Monday\" -ExternalMessage \"Back Monday\"", check: { fn: (ctx) => findMbxT(ctx, "Corvin Ashvane")._arc.AutoReplyState === "Enabled" }, wrong: "Pick the state that switches it on." },
   traceHints: ["Three possible states.", "Not Disabled, not Scheduled.", "E______", "Answer: Enabled"],
   recall: { ask: "The Careers mailbox has been on holiday auto-reply for weeks. Switch it off.", setup: "exo", pre: ["Set-MailboxAutoReplyConfiguration -Identity Careers -AutoReplyState Enabled -InternalMessage \"Closed\" -ExternalMessage \"Closed\""], check: { fn: (ctx) => findMbxT(ctx, "Careers")._arc.AutoReplyState === "Disabled" }, wrong: "Set the state back to off." },
   recallHints: ["Same command, other state.", "Disabled.", "Set-MailboxAutoReplyConfiguration -Identity Careers -AutoReplyState ________", "Set-MailboxAutoReplyConfiguration -Identity Careers -AutoReplyState Disabled"],
@@ -436,7 +436,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>New-MgUser</b> creates an account. Five things are required: <b>-DisplayName</b>, <b>-UserPrincipalName</b>, <b>-MailNickname</b> (the part before the @), <b>-AccountEnabled</b> (a switch) and <b>-PasswordProfile</b>, a hashtable with the first password.",
-      "Set <b>ForceChangePasswordNextSignIn = $true</b> so the person picks their own password, and add <b>-UsageLocation BE</b> now so licensing works straight after."
+      "Set <b>ForceChangePasswordNextSignIn = $true</b>, so the person picks their own password. Add <b>-UsageLocation BE</b> now, so licensing works straight after."
     ],
     daily: ["Every new hire", "Service accounts", "Bulk onboarding from a CSV (Bulk sequence)"],
     parts: [["$pw = @{Password = '...'; ForceChangePasswordNextSignIn = $true}", "the password profile"], ["-DisplayName \"Nimue Clarthorn\"", "the name people see"], ["-UserPrincipalName nimue.clarthorn@...", "the sign-in name"], ["-MailNickname nimue.clarthorn", "before the @"], ["-AccountEnabled", "switch: allowed to sign in"]],
@@ -526,7 +526,7 @@ Object.assign(DRILLS, {
     { q: "Turn on an auto-reply for Info: internal and external both \"We are closed until Monday.\"", fn: (ctx) => { const a = findMbxT(ctx, "Info")._arc; return a.AutoReplyState === "Enabled" && a.InternalMessage === "We are closed until Monday." && a.ExternalMessage === "We are closed until Monday."; }, sol: ["Set-MailboxAutoReplyConfiguration -Identity Info -AutoReplyState Enabled -InternalMessage \"We are closed until Monday.\" -ExternalMessage \"We are closed until Monday.\""], hint: "Both messages, same text." },
     { q: "Try -AutoReplyState On for Info, read the error, then use the right value.", fn: (ctx) => findMbxT(ctx, "Info")._arc.AutoReplyState === "Enabled", sol: ["Set-MailboxAutoReplyConfiguration -Identity Info -AutoReplyState On", "Set-MailboxAutoReplyConfiguration -Identity Info -AutoReplyState Enabled"], hint: "The error lists the valid names." },
     { q: "Liora Pennywhistle left. Set an external auto-reply: \"Liora no longer works at Halvard. Please contact careers@" + DOMAIN + ".\" (internal can be the same).", fn: (ctx) => { const a = findMbxT(ctx, "Liora Pennywhistle")._arc; return a.AutoReplyState === "Enabled" && /careers@/.test(a.ExternalMessage || ""); }, sol: ["Set-MailboxAutoReplyConfiguration -Identity " + U("liora.pennywhistle") + " -AutoReplyState Enabled -InternalMessage \"Liora no longer works at Halvard. Please contact careers@" + DOMAIN + ".\" -ExternalMessage \"Liora no longer works at Halvard. Please contact careers@" + DOMAIN + ".\""], hint: "Quotes around both messages." },
-    { q: "Show only the AutoReplyState of Corvin Ashby.", out: "(Get-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashby") + ").AutoReplyState", hint: "(command).AutoReplyState" }
+    { q: "Show only the AutoReplyState of Corvin Ashvane.", out: "(Get-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashvane") + ").AutoReplyState", hint: "(command).AutoReplyState" }
   ],
   shared: [
     { q: "How big is Ysolde Marrow's mailbox?", out: "Get-EXOMailboxStatistics -Identity " + U("ysolde.marrow"), hint: "Get-EXOMailboxStatistics" },

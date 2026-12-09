@@ -11,35 +11,35 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 3. passle (needs the CDN)
 4. seqle (needs the CDN)
 5. rebble (needs the CDN)
-6. webble (2 Dec, fifth run; every header button clicked, home at three widths, one CSS rule fixed)
-7. syncle (3 Dec, fifth run; 14 long lesson lines split, every suite after the rebuild)
-8. enrolle (3 Dec, first run; new lab added; every lesson's checks and briefs read against MD-102, header fixed at phone width)
-9. sprint (3 Dec, first run; new lab added; start screen, pick and type cards played at 1440)
-10. git-lab (4 Dec, sixth run; free flight tried with 21 real commands, mission texts read)
-11. modle (4 Dec, sixth run; home, Drill and bug-hunt texts read, one Python fact fixed)
-12. opsle (4 Dec, sixth run; home at 1440, every mission text read)
-13. vigil (5 Dec, second run; every tab at 1440, the cases screen and the School lesson looked at, case 19 read; one lock-screen fix)
-14. codex (5 Dec, seventh run; search at both sizes, every long sentence scanned, 25 split)
-15. controle (5 Dec, second run; welcome screen at 1440, all lesson texts scanned, test.py played every night)
-16. pyle-car (6 Dec, second run; the first order played right and wrong, terminal commands tried, Glossary and Reference read)
-17. mscodex (6 Dec, seventh run; Connect, Recipes, Glossary and Incident response opened, long sentences scanned, one real-sounding name renamed)
-18. junle (6 Dec, eighth run; the room's first ticket screen at 1440, every long line in the room and the classic drill scanned)
-19. spelle (7 Dec, eighth run; quests 1 and 2 played right and wrong, briefs scanned, nothing long left)
-20. shelle (7 Dec, fifth run; Start here played with 10 commands, every learner line scanned, nothing long left)
-21. junos-lab (7 Dec, fifth run; home at 1440, protocol guides, colo tickets and mock exam whys read, 30 split)
-22. proxle (8 Dec, fifth run; Build, Run and Protect and the first scenario's rooms, hint and rack clicked at both sizes, every learner line scanned: only step routes are long)
-23. meridian (8 Dec, fifth run; School, Tickets, Missions, Journal and the theme switch at both sizes, lesson and ticket texts scanned, 8 rewrites, crew names in PROMPTS.md fixed)
-24. hexle (8 Dec, fifth run; every tab at both sizes, the Village looked at, rule texts scanned, 14 rewrites)
+6. sprint (3 Dec, first run; new lab added; start screen, pick and type cards played at 1440)
+7. git-lab (4 Dec, sixth run; free flight tried with 21 real commands, mission texts read)
+8. modle (4 Dec, sixth run; home, Drill and bug-hunt texts read, one Python fact fixed)
+9. opsle (4 Dec, sixth run; home at 1440, every mission text read)
+10. vigil (5 Dec, second run; every tab at 1440, the cases screen and the School lesson looked at, case 19 read; one lock-screen fix)
+11. codex (5 Dec, seventh run; search at both sizes, every long sentence scanned, 25 split)
+12. controle (5 Dec, second run; welcome screen at 1440, all lesson texts scanned, test.py played every night)
+13. pyle-car (6 Dec, second run; the first order played right and wrong, terminal commands tried, Glossary and Reference read)
+14. mscodex (6 Dec, seventh run; Connect, Recipes, Glossary and Incident response opened, long sentences scanned, one real-sounding name renamed)
+15. junle (6 Dec, eighth run; the room's first ticket screen at 1440, every long line in the room and the classic drill scanned)
+16. spelle (7 Dec, eighth run; quests 1 and 2 played right and wrong, briefs scanned, nothing long left)
+17. shelle (7 Dec, fifth run; Start here played with 10 commands, every learner line scanned, nothing long left)
+18. junos-lab (7 Dec, fifth run; home at 1440, protocol guides, colo tickets and mock exam whys read, 30 split)
+19. proxle (8 Dec, fifth run; Build, Run and Protect and the first scenario's rooms, hint and rack clicked at both sizes, every learner line scanned: only step routes are long)
+20. meridian (8 Dec, fifth run; School, Tickets, Missions, Journal and the theme switch at both sizes, lesson and ticket texts scanned, 8 rewrites, crew names in PROMPTS.md fixed)
+21. hexle (8 Dec, fifth run; every tab at both sizes, the Village looked at, rule texts scanned, 14 rewrites)
+22. webble (9 Dec, sixth run; Start here and the School page at both sizes, every brief and quiz line scanned, nothing long left)
+23. syncle (9 Dec, sixth run; the corridor at 1440, 13 long lesson lines rewritten, two real-sounding names renamed)
+24. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
-## Pockle numbers (8 Dec, 390x844, touch)
+## Pockle numbers (9 Dec, 390x844, touch)
 
 | Group | Cards | First visit can reach | With sample progress |
 |---|---|---|---|
-| Juniper Oopsies | 39 (+ live mistakes; 17 added 28 Nov) | 39 | 39 |
+| Juniper Oopsies | 43 (+ live mistakes; 4 added 9 Dec) | 43 | 43 |
 | Vigil | 142 | 0 | 6 |
-| Controle | 50 (20 added 8 Dec) | 0 | 14 |
-| Enrolle | 89 (22 added 7 Dec) | 0 | 10 |
+| Controle | 50 (20 added 8 Dec) | 0 | 18 |
+| Enrolle | 115 (26 added 9 Dec) | 0 | 16 |
 | Junle | 112 | 112 | 112 |
 | Junos Lab | 155 | 155 | 155 |
 | Proxle | 112 (9 added 29 Nov) | 0 | 37 |
@@ -60,6 +60,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Syncle | 126 | 0 | 24 |
 | Modle | 106 | 0 | 33 |
 
+- 9 Dec: total 3174 cards in 23 groups. Enrolle's Berths A to D had only 30 cards (about four per unit) while E to G had 59; they now have 56. New: registered suits personal devices, hybrid only when something still needs on-premises AD, hybrid is registered in Entra ID, two YES lines in dsregcmd, dynamic groups need P1 and hold users or devices, what enrolment adds, where the Automatic Enrollment switch is, MDM user scope None, WIP wins on a personal device, up to 15 devices, the Entra limit skips hybrid joined devices, the platform restriction can block personal devices, the push certificate is for Apple only, user enrollment manages a work partition, no reset for personal Apple options, ADE enrols in Setup Assistant, the .p7m token, ADE is not for personal devices, Apple Configurator, Managed Google Play first, the owner installs Company Portal, the apps Intune adds, a scanner is Dedicated, all company Android types start with a reset, the restriction check. Every card comes from Enrolle's own briefs (checked on Microsoft Learn by the daytime sessions). Juniper Oopsies got 4 Cisco habits that are open on a first visit (| include is | match, | exclude is | except, no shutdown is delete ... disable, keep a commit confirmed with a second commit). A first visit now reaches 310 (all Juniper); with sample progress 1067 are open. Today's reviews 0/3 on a first visit, 0/23 with sample progress. A 10-card mix took 31 taps to the result screen (recall on). No errors, no typing fields, no sideways scroll. Six card explanations rewritten (Webble 4, Shelle 1, Syncle 1). Fewest cards now: the Lounge car 26 (covers both orders already), Juniper Oopsies 43, Controle 50 (mirrors its days), Modle 106. Still no set: Sprint (it is itself a drill) and the two Codex references.
 - 8 Dec: total 3144 cards in 23 groups. Controle had the fewest cards after the Lounge car (30, six per day); it now has 50. Day 1: smart lockout's 10 tries, Report-only, the P1 licence, how wide to scope the MFA policy. Day 2: Eligible, a stolen session has already passed MFA. Day 3: a password reset does not undo consent, the basic sign-in set, the admin consent workflow, where old grants live. Day 4: Storage Blob Data Reader, the container is the smallest scope, Contributor can list the account keys, the Identity page. Day 5: 90 days of soft delete, the private endpoint, Key Vault Reader sees no values, access policies stop counting after the switch to Azure RBAC, purge protection cannot be turned off, who removes a Delete lock. Every card comes from Controle's own lesson facts (no new facts); they open with their day. Sprint reads the Controle bank, so it was rebuilt (398 cards, was 378). A first visit still reaches 306 (all Juniper); with sample progress 1057 are open. Today's reviews 0/3 on a first visit, 0/23 with sample progress. A 10-card mix took 31 taps to the result screen on both visits (recall on). No errors, no typing fields, no sideways scroll; the Python and Subnetting tabs open fine. Six Hexle card explanations rewritten (they were notes, not sentences). The Lounge car (26) is left as it is: its cards already cover both orders, the Glossary and the Reference page. Still no set: Sprint (it is itself a drill) and the two Codex references.
 - 7 Dec: total 3124 cards in 23 groups. Enrolle got Berth G on 5 Dec (Windows Hello for Business, Windows LAPS, local groups) but no Pockle cards for it; it now has two new units with 22 cards. Windows Hello for Business (10): PIN or biometrics, it acts at enrolment, where the tenant-wide policy lives, Disabled, Not configured, TPM Required by default, PIN character rules start at Not allowed, the last 5 PINs, an Account protection profile for devices already enrolled, Credential Guard. LAPS and local groups (12): one account per device, Cloud for Entra joined, Active Directory for domain joined, the Entra switch to turn on first, Intune shows only Entra backups, where to read it, Rotate is one device at a time, Cloud Device Administrator, the Local user group membership profile, Add (Update), Add (Replace), Replace wins. They open when g2 and g5 are done in Enrolle. Every card comes from Enrolle's own Berth G briefs (the daytime session checked them on Microsoft Learn). A first visit still reaches 306 (all Juniper); with sample progress 1051 are open (the sample has no Berth G progress). Today's reviews 0/3 on a first visit, 0/23 with sample progress. A 10-card mix took 31 taps to the result screen on both visits (recall on). No errors, no typing fields, no sideways scroll. The "Labs in the mix" heading no longer wraps onto two lines on a phone. All 389 Junos Lab, Shelle and Spelle card explanations scanned: only one is over 21 words, and it reads fine. Fewest cards now: the Lounge car 26, Controle 30 (it mirrors its days), Modle 106. Still no set: Sprint (it is itself a drill) and the two Codex references. `tools/pockle/test.py` now also checks that Enrolle Berth G progress unlocks its cards.
 - 6 Dec: total 3102 cards in 23 groups. The Lounge car had the fewest cards (12); it now has 26. New: brackets first ((2 + 3) * 4), "4" + "4" is 44, 3drinks = 3 is a SyntaxError, a typo in a name is a NameError, what = does, the apples sum from the lesson, Brasswick's ledger showing 24 (the tip multiplied), print() does not store, what TypeError means, read the last traceback line first, a name that explains itself, an f-string, pwd and ls. Every card comes from the car's own lessons, Glossary, Reference and Good habits pages, and every snippet was run in python3. They open after one visit to the car. A first visit still reaches 306 (all Juniper); with sample progress 1051 are open. Today's reviews 0/3 on a first visit, 0/23 with sample progress. A 10-card Lounge car round took 30 taps to the result screen (recall on). No errors, no typing fields, no sideways scroll; the Python and Subnetting tabs open fine. Three card explanations rewritten (Controle 2, Juniper Oopsies 1). Fewest cards now: the Lounge car 26, Controle 30 (it mirrors its days), Enrolle 67. Still no set: Sprint (it is itself a drill) and the two Codex references.
@@ -167,10 +168,38 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Lounge car, still refused although real Python (simulator scope, her call): `x += 1`, comparisons and True/False in an expression, print with sep= or end=, and two strings side by side (`'it' 's'`). Fixed tonight: see the 27 Nov entry.
 - Controle: `tools/controle/probe.py` stops at "waiting for #back" (a 30 s timeout), also on the file that was live before tonight. `test.py` is the suite that plays every night and is clean apart from fonts the sandbox cannot reach.
 - Shelle and Proxle on a phone (new since 28 Nov): the character bubble covers text for about five seconds. Wenna sits on the terminal's welcome lines (the "Click the terminal" tip), Maelis sits on the Proxle title. Both fade by themselves. Moving them changes yesterday's design: her call.
-- Syncle: one person is still called Corvin Ashby (Ashby is an ordinary English surname). Seen tonight while fixing the same surname in Meridian's art notes. Renaming means the UPN `corvin.ashby` in content, tests and the Pockle bank; for a Syncle deep pass.
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09
+
+Checked
+- Setup: push access works (dry run accepted). LOG first line not HOLD. CDN still blocked (403), so pyle, sleeple, passle, seqle and rebble stay skipped; webble, syncle and enrolle taken. Main had Vigil case 23 and Enrolle's sound toggle since the last run (CACHE workshop-v173).
+- Pockle: first visit and seeded visit at 390x844 with touch, home, a 10-card mix played to the result screen. Numbers above.
+- Quick pass: 30 pages at 1440x900 and 390x844 before the changes, and the touched pages (launcher, Syncle, Enrolle, Pockle, Sprint) again after. No page errors, no failed local requests, no sideways scroll (only CDN and font requests the sandbox cannot reach, and one stray /favicon.ico 404 on a fresh browser that did not come back on reload). Service worker lists match the files (12 and 28). Every launcher entry points to a file that exists.
+- Suites after the changes: proxle ALL OK, pockle ALL OK, enrolle ALL OK (49 lessons), sprint ALL OK (rebuilt, 398 cards, unchanged), vigil ALL OK, hexle assist ALL OK, opsle and sync clean; syncle test.js to test5, t_teams, t_clock, t_ab650 FAIL 0 (test.js shows no failure again); junos-lab 6477 passed, no-emoji clean, soak 8000 clean; controle only shows the fonts the sandbox cannot reach. `tools/pockle/test_pockle.py` stops on a missing folder argument, on main too (the known flaky one).
+- Deep pass: webble (Start here and the School page at both sizes, header buttons, every brief and quiz line scanned: nothing over 24 words that is not a spec list), syncle (the corridor at 1440, the 14 sequences listed, every lesson line in content*.js and app.js scanned), enrolle (Berth A lessons 1 to 5 played right and wrong at 1440, 30 clicks: a wrong pick is greyed out and explained, the right one moves on, the build sheet and Repair bay update; every brief scanned). No bugs, no overflow, no page errors.
+- CACHE now workshop-v174. No root js/ or css/ change, so the ?v= numbers stay.
+
+Fixed
+- Syncle names: Corvin Ashby is now Corvin Ashvane (corvin.ashvane), and the guest Orla Fenwick is now Orvanne Fernwhistle (Orla is an everyday first name and Fenwick a real shop). Changed in the sources, the tests and the gate rule, then rebuilt. Same first letters. Old journal lines keep the old name; nothing in the save depends on it.
+- Pockle: 26 Enrolle cards for Berths A to D and 4 Juniper Oopsies (see Pockle numbers).
+
+Readability: 22 rewrites
+- Syncle 13 (Exchange on a Mac, calculated properties, AuditData, the empty-result feedback, the PIM BodyParameter note, what a guest is, Garrion's ticket, the lab clock, Remove-TeamUser, the SDK retry, throttling after a bulk run, archiving a team, the password profile). Enrolle 3 (scope tags example, the Berth G outro, the hint on registered devices). Pockle 6 (Webble 4, Shelle 1, Syncle 1). No test or check matches any of them; Syncle, Enrolle and Pockle suites green after.
+- Syncle, before: "On a Mac, connect to Graph first, then Exchange, in a fresh window: the two modules share a login library, and loading Exchange first can break Graph sign-in." After: "On a Mac, open a fresh window and connect to Graph first, then Exchange. The two modules share a login library. If Exchange loads first, the Graph sign-in can break."
+- Enrolle, before: "Tag a policy South Dock, give the South Dock assignment that tag, and those admins see South Dock objects." After: "An example: tag a policy South Dock. Give the South Dock role assignment the same tag. Now those admins see South Dock objects."
+- Pockle (Webble), before: "It is a fraction of the element." After: "It is a fraction: the callback fires once 20% of the element is on screen."
+
+Listed
+- Syncle: the "SEQUENCE 0 · DAILY" label above the sequence title sits straight on the hexagon backdrop in light grey, and its dot vanishes against a white rock edge. Readable, but faint. A soft backing like the paragraph under it would fix it; that changes the look, so her call.
+- Webble at 390 px: the warm-up quiz takes the lower half of the screen, so the lesson above it gets about 350 px to scroll in. Same layout decision as the cramped Work screen already listed.
+- Vigil: the copyists Ferrin Ashby, Ilsa Morrow and Tamsin Vell in the SU list (`tools/vigil/demo.template.html`) carry everyday surnames (Ashby, Morrow) and Tamsin, which Meridian already renamed to Tamsiel. Vigil is built by the daytime sessions, so it is left for a Vigil run.
+- Visuals: one new ComfyUI item, a portrait of Quartermaster Brindle for Enrolle's right rail (Enrolle has no art yet). 10 open.
+
+Needs her decision
+- Pockle ideas 2 and 4 (train ride run, exam sprint in the pocket), the Brindle portrait.
 
 ### 2026-12-08
 
@@ -504,16 +533,9 @@ Listed
 Needs her decision
 - Pockle ideas 1 and 2 (dragons that grow, train ride run), and the new idea 4 (exam sprint).
 
-### 2026-11-26, daytime (asked by Kaatje: "continue the build with your recommendations")
-
-- Pockle, every lab: a switch "every lab: on / off" next to Labs in the mix. On opens every card of every lab (2919), whatever this phone knows about lab progress. Rows of labs with no progress here say "0/10 done · trying". Today's reviews only list labs with real progress or with reviews due, so trying a lab adds no warm-ups until she has answered its cards. Remembered as `all` in Pockle's own save (a new optional field; old saves load as off). Reset keeps it, like the theme.
-- Pockle, bring my progress: on a phone with no lab progress yet, a card under the welcome: "Your lab progress lives on the device where you studied. Pick one:" with Open every lab and Bring my progress (three steps: open the Workshop on the computer, tap Send to phone, scan the code). It hides once any lab has progress or every lab is on.
-- `tools/pockle/test.py` checks the card, the steps, every card opening, no extra warm-ups, no sideways scroll, the switch surviving a reload and switching off.
-- Vigil names: Brannoc Hale is Brannoc Halewyn, Corwen Fallow is Corwen Fallowmere, Pell Ambrose is Pell Ambrevale, Wren Thistlewood is Wren Thistlewyn, Idris is Idrevan, Marigold Fenn is Marigwen Fennoweth, Tobin Reed is Tobrin Reedmere (mail tobrin@), Tamsin Oakes is Tamsel Oakenrill, Odric Penn is Odric Pennowyn, Bryn Calloway is Brynwen Callowmere, Maren is Marenthe. First letters, initials, ids and mail names stay (except tobrin@), so saved case state still matches. Old oopsies are renamed on load (`RENAMED` in the template). The typed answers in case 10 now want the new names. Pockle cards for the five errands that name someone got new ids, so their review history starts again; every other card keeps its history.
-- Suites: vigil ALL OK (alone), pockle ALL OK, sync and typed clean, proxle, hexle, opsle, junos-lab (6472, no-emoji, soak 8000), syncle test2 to test5, t_teams, t_clock, t_ab650 FAIL 0, test.js its 1 known failure. Quick pass on the launcher, Pockle and Vigil: no errors. CACHE workshop-v136.
-
 ### Older (folded)
 
+- 2026-11-26, daytime (asked by Kaatje): Pockle got the every-lab switch and the bring-my-progress card; eleven Vigil names renamed with the same first letters. CACHE workshop-v136.
 - 2026-11-26: no lab bugs; Vigil joined the rotation; 4 Spelle, 12 Webble and 8 Pyle Pockle cards; 25 readability rewrites (Vigil, Modle, Opsle); two Vigil art items queued.
 - 2026-11-25: Git Lab push says Everything up-to-date and refuses a push with no commits; 12 Sleeple, 4 Proxle and 6 Subnle Pocket Pockle cards; 35 readability rewrites (Git Lab, Syncle, Webble, Pockle).
 - 2026-11-24, third run: the Seqle COUNT() fix drill passed without fixing anything (SQLite accepts COUNT()); 13 Proxle and 5 Seqle Pockle cards; 33 readability rewrites (Meridian, Proxle, Hexle).

@@ -126,7 +126,7 @@ MEMORIES.push(
   brief: {
     what: [
       "The <b>unified audit log</b> records actions across Exchange, Entra ID, SharePoint and Teams: rule created, permission added, login, mail sent. <b>Search-UnifiedAuditLog</b> searches it. <b>-StartDate and -EndDate are mandatory</b>. Default 100 results, -ResultSize up to 5000. Kept 180 days.",
-      "Each result has a short summary (CreationDate, UserIds, Operations) and <b>AuditData</b>: one long JSON text with everything else, including <b>ClientIP</b> and the rule's <b>Parameters</b>.",
+      "Each result has a short summary: CreationDate, UserIds and Operations. Everything else sits in <b>AuditData</b>, one long JSON text. That includes <b>ClientIP</b> and the rule's <b>Parameters</b>.",
       "JSON text is not an object yet. <b>$_.AuditData | ConvertFrom-Json</b> turns it into one, and then you can Select-Object and Where-Object on its properties."
     ],
     daily: ["\"Who gave Hesper access to the Finance Inbox?\"", "\"When was this rule created, and from where?\"", "Evidence for an incident report"],
@@ -429,7 +429,7 @@ const INCIDENT = {
 };
 GATE.need = (m) => m.seq <= 1;
 GATE.kind = "TAKEOVER · LEVEL 1 · LOGISTICS";
-GATE.allow = /corvin\.ashby|liora\.pennywhistle/i;
+GATE.allow = /corvin\.ashvane|liora\.pennywhistle/i;
 GATE.hero = "gate";
 GATE.doneMsg = "Halvard & Co is mapped, tidied and safe. Mailboxes is the next corridor.";
 const GATES = [GATE, INCIDENT];

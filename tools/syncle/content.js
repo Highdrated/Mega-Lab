@@ -169,7 +169,7 @@ const MEMORIES = [
   brief: {
     what: [
       "Mailboxes live in Exchange Online, which has its own module (ExchangeOnlineManagement) and its own connection. Being signed in to Graph does not sign you in to Exchange.",
-      "Connect-ExchangeOnline signs you in there. Its fast, modern commands start with <b>Get-EXO</b> (Get-EXOMailbox). On a Mac, connect to Graph <b>first</b>, then Exchange, in a fresh window: the two modules share a login library, and loading Exchange first can break Graph sign-in."
+      "Connect-ExchangeOnline signs you in there. Its fast, modern commands start with <b>Get-EXO</b> (Get-EXOMailbox). On a Mac, open a fresh window and connect to Graph <b>first</b>, then Exchange. The two modules share a login library. If Exchange loads first, the Graph sign-in can break."
     ],
     daily: ["Any mailbox, permission or mail-flow task", "Scripts that touch both users (Graph) and mailboxes (Exchange)", "End with Disconnect-ExchangeOnline -Confirm:$false so sessions do not pile up"],
     parts: [["Connect-ExchangeOnline", "sign in to Exchange Online"], ["-ShowBanner:$false", "a switch set to false: hide the long banner"], ["Get-EXOMailbox", "the fast, REST-based mailbox command"]],
@@ -202,7 +202,7 @@ const MEMORIES = [
       "At Halvard & Co every UPN follows the same pattern: <b>firstname.lastname@halvardco.onmicrosoft.com</b>. Most tenants have a pattern like this, so learning it saves you a search every time."
     ],
     daily: ["The first step of nearly every user ticket", "Checking that an account exists before you change it", "Getting the object Id other commands ask for"],
-    parts: [["Get-MgUser", "read users from Entra ID"], ["-UserId", "which one: UPN or object Id"], ["corvin.ashby@halvardco.onmicrosoft.com", "the UPN"]],
+    parts: [["Get-MgUser", "read users from Entra ID"], ["-UserId", "which one: UPN or object Id"], ["corvin.ashvane@halvardco.onmicrosoft.com", "the UPN"]],
     flow: [["Ticket", "\"check Corvin\""], ["UPN", "firstname.lastname@"], ["Get-MgUser -UserId", "one request"], ["One user", "or a 404"]],
     traps: [
       ["404 is a typo, usually", "Resource '...' does not exist means Graph found no one with that exact UPN. Check the spelling before anything else."],
@@ -214,8 +214,8 @@ const MEMORIES = [
     { code: "Get-MgUser -UserId " + U("elowen.thistle"), say: "One user, by UPN. You get the default columns: DisplayName, Id, Mail, UserPrincipalName." },
     { code: "Get-MgUser -UserId " + U("elowen.thistel"), say: "One letter swapped. Graph answers 404: nobody by that exact name. Always suspect spelling first." }
   ],
-  trace: { ask: "Look up Corvin Ashby.", tpl: "Get-MgUser -UserId [[corvin.ashby]]@" + DOMAIN, check: { out: "Get-MgUser -UserId " + U("corvin.ashby") }, wrong: "Look up Corvin by his UPN." },
-  traceHints: ["UPNs here are firstname.lastname.", "All lower case, a dot between the names.", "______.______@" + DOMAIN, "Answer: corvin.ashby"],
+  trace: { ask: "Look up Corvin Ashvane.", tpl: "Get-MgUser -UserId [[corvin.ashvane]]@" + DOMAIN, check: { out: "Get-MgUser -UserId " + U("corvin.ashvane") }, wrong: "Look up Corvin by his UPN." },
+  traceHints: ["UPNs here are firstname.lastname.", "All lower case, a dot between the names.", "______.______@" + DOMAIN, "Answer: corvin.ashvane"],
   recall: { ask: "HR asks about Seren Blackwood. Look her up.", setup: "read", check: { out: "Get-MgUser -UserId " + U("seren.blackwood") }, wrong: "Look up Seren with her full UPN." },
   recallHints: ["Same command, new person.", "Build her UPN from the pattern.", "Get-MgUser -UserId seren.______@" + DOMAIN, "Get-MgUser -UserId seren.blackwood@" + DOMAIN],
   real: ["Connect-MgGraph -Scopes User.Read.All", "Get-MgUser -UserId <your own UPN>", "Then look up a colleague you work with"],
@@ -243,7 +243,7 @@ const MEMORIES = [
     { code: "Get-MgUser -UserId " + U("elowen.thistle") + " | Select-Object DisplayName,Department", say: "Department comes back empty. No error, no warning. Graph simply did not send it." },
     { code: "Get-MgUser -UserId " + U("elowen.thistle") + " -Property DisplayName,Department | Select-Object DisplayName,Department", say: "Ask for it with -Property, and it is there. Same Select-Object, different result." }
   ],
-  trace: { ask: "Show Corvin's display name and job title.", tpl: "Get-MgUser -UserId " + U("corvin.ashby") + " -Property DisplayName,[[JobTitle]] | Select-Object DisplayName,JobTitle", check: { out: "Get-MgUser -UserId " + U("corvin.ashby") + " -Property DisplayName,JobTitle | Select-Object DisplayName,JobTitle" }, wrong: "Request the same property you select." },
+  trace: { ask: "Show Corvin's display name and job title.", tpl: "Get-MgUser -UserId " + U("corvin.ashvane") + " -Property DisplayName,[[JobTitle]] | Select-Object DisplayName,JobTitle", check: { out: "Get-MgUser -UserId " + U("corvin.ashvane") + " -Property DisplayName,JobTitle | Select-Object DisplayName,JobTitle" }, wrong: "Request the same property you select." },
   traceHints: ["What you select must also be requested.", "Look at what Select-Object asks for at the end.", "-Property DisplayName,J_______", "Answer: JobTitle"],
   recall: { ask: "Is Brannoc Vale's account enabled, and what department is he in? Show DisplayName, Department and AccountEnabled.", setup: "read", check: { out: "Get-MgUser -UserId " + U("brannoc.vale") + " -Property DisplayName,Department,AccountEnabled | Select-Object DisplayName,Department,AccountEnabled" }, wrong: "Request all three properties, then select the same three." },
   recallHints: ["Two places need the property names.", "-Property asks Graph, Select-Object shows them.", "Get-MgUser -UserId brannoc.vale@... -Property A,B,C | Select-Object A,B,C", "Get-MgUser -UserId " + U("brannoc.vale") + " -Property DisplayName,Department,AccountEnabled | Select-Object DisplayName,Department,AccountEnabled"],
@@ -328,10 +328,10 @@ const MEMORIES = [
     ]
   },
   watch: [
-    { code: "Update-MgUser -UserId " + U("corvin.ashby") + " -Department Marketing", say: "Read-only token, so Graph refuses. 403 always means: right command, wrong permissions." },
+    { code: "Update-MgUser -UserId " + U("corvin.ashvane") + " -Department Marketing", say: "Read-only token, so Graph refuses. 403 always means: right command, wrong permissions." },
     { code: "Connect-MgGraph -Scopes User.ReadWrite.All -NoWelcome", say: "Reconnect with write permission. Your old scopes stay; this one is added." },
-    { code: "Update-MgUser -UserId " + U("corvin.ashby") + " -Department Marketing", say: "Silence. That is what success looks like." },
-    { code: "Get-MgUser -UserId " + U("corvin.ashby") + " -Property DisplayName,Department | Select-Object DisplayName,Department", say: "And the habit: read it back to prove it." }
+    { code: "Update-MgUser -UserId " + U("corvin.ashvane") + " -Department Marketing", say: "Silence. That is what success looks like." },
+    { code: "Get-MgUser -UserId " + U("corvin.ashvane") + " -Property DisplayName,Department | Select-Object DisplayName,Department", say: "And the habit: read it back to prove it." }
   ],
   trace: { ask: "You are already allowed to write. Change Elara Wynn's job title to Account Manager.", setup: "write", tpl: "Update-MgUser -UserId " + U("elara.wynn") + " -[[JobTitle]] \"Account Manager\"", check: { fn: (ctx) => userOf(ctx, "elara.wynn").JobTitle === "Account Manager" }, wrong: "Use the parameter for the job title." },
   traceHints: ["The parameter has the same name as the property.", "Get-Member on a user lists it.", "-J_______", "Answer: -JobTitle"],
@@ -384,8 +384,8 @@ const GATE = {
       check: (ctx, hist, res) => res && res.out.length >= 1 && res.out.length <= 3 && res.out.some((o) => o && o.DisplayName === "Elowen Thistle" && o.JobTitle === "IT Lead") },
     { id: "t3", from: "Group finance", title: "How many disabled accounts?", body: "Finance is paying for licenses. How many accounts are disabled right now? A single number, please.", hint: "Filter accountEnabled eq false, get all, count.",
       check: (ctx, hist, res) => { const n = ctx.t.users.filter((u) => u.AccountEnabled === false).length; return res && res.out.length === 1 && (res.out[0] === n || (res.out[0] && res.out[0].Count === n)); } },
-    { id: "t4", from: "Halvard HR", title: "Corvin moved to Marketing", body: "Corvin Ashby is now in Marketing, same job title. Update his department.", hint: "Write permission first, then Update-MgUser -Department.",
-      check: (ctx) => userOf(ctx, "corvin.ashby").Department === "Marketing" },
+    { id: "t4", from: "Halvard HR", title: "Corvin moved to Marketing", body: "Corvin Ashvane is now in Marketing, same job title. Update his department.", hint: "Write permission first, then Update-MgUser -Department.",
+      check: (ctx) => userOf(ctx, "corvin.ashvane").Department === "Marketing" },
     { id: "t5", from: "Halvard HR", title: "Liora left in a hurry", body: "Liora Pennywhistle (Recruiter) walked out this morning and still has the company phone. Lock her out properly.", hint: "Block, then revoke.",
       check: (ctx) => { const r = ctx.t.revoked && ctx.t.revoked[U("liora.pennywhistle")]; return userOf(ctx, "liora.pennywhistle").AccountEnabled === false && !!r && r.afterBlock; } }
   ]
