@@ -27,9 +27,9 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 19. seqle (9 Dec, daytime cycle 9; without the CDN: all 120 drill answers and 12 order solutions run in SQLite 3 through Node, every predict answer and every solution's own steps checked; nothing wrong)
 20. proxle (9 Dec, daytime cycles 5 and 9; clicks at 1440, test.py ALL OK, the phone width looked at in a screenshot: fine)
 21. sleeple (9 Dec, daytime cycle 10; without the CDN: all 23 predict drills and the 8 journey solutions run in Python 3 and compared with the lab's expected output; nothing wrong)
-22. passle (9 Dec, daytime cycle 10; without the CDN: all 48 target solutions written to disk and run in PHP 8.3 with their own requests and probes, 163 runs, no warning, notice, deprecation or error)
-23. pyle (9 Dec, daytime cycle 11; without the CDN: the 16 bug hunts, the 5 mission predicts, the 5 mission solutions with both test inputs and 6 ghost files run in Python 3; one message fixed. The 209 drills build on each other and were not run)
-24. rebble (9 Dec, daytime cycle 11; without the CDN: the 17 reference stages written to disk, 34 PHP files through php -l and 14 scripts through node --check: no syntax error)
+22. pyle (9 Dec, daytime cycle 11; without the CDN: the 16 bug hunts, the 5 mission predicts, the 5 mission solutions with both test inputs and 6 ghost files run in Python 3; one message fixed. The 209 drills build on each other and were not run)
+23. rebble (9 Dec, daytime cycle 11; without the CDN: the 17 reference stages written to disk, 34 PHP files through php -l and 14 scripts through node --check: no syntax error)
+24. passle (9 Dec, daytime cycles 10 and 12; without the CDN: 48 target solutions and all 32 "what happens when this runs" drills in PHP 8.3; two drills fixed)
 Note, 9 Dec: Seqle's SQL can be checked without the CDN (Node 22 has SQLite built in: `node:sqlite`), and PHP 8.3 and Python 3 are installed, so the code on Pockle cards for Passle, Pyle, Sleeple and Modle can be run for real. The lab pages themselves still cannot run their code here.
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
@@ -169,6 +169,18 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 12
+
+Checked
+- Rebased on main (nothing new).
+- Error messages: every Python, PHP and JavaScript error text quoted in the labs and the Pockle banks was collected (91 different ones) and read against the real tools. Most are either exact, or the lab's own teaching lines in Pyle's glade (left).
+- Passle does have runnable drills after all: 32 "What happens when this runs?" picks, stored as JSON. All 32 were run in PHP 8.3 and the marked answer compared with what PHP says. 29 exact, one prints "1" before the error the drill names (fine), two wrong, see Fixed.
+
+Fixed
+- Passle, rule 13, two drills: `echo add('2', 3);` and `echo half(5);` were said to end in a TypeError. As shown, without strict types, PHP 8.3 prints 5 and 2 (the second with a deprecation notice): it quietly converts the values. The TypeError only comes with `declare(strict_types=1);`, which every Passle file has but these two snippets did not show. Both now start with that line, and PHP gives exactly the answer the drill marks.
+- Pockle, three answers now use Python's own words instead of a shortened version: "NameError: name 'random' is not defined" (Pyle), "TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'" and "TypeError: bag_fee() missing 1 required positional argument: 'rate'" (Sleeple). All three reproduced in Python 3. The questions did not change, so her review history for these cards stays.
+- CACHE now workshop-v188.
 
 ### 2026-12-09, daytime loop, cycle 11
 
