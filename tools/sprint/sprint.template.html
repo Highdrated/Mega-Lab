@@ -248,7 +248,7 @@ function home(){
 }
 
 function start(){
-  G = {t:RUN, score:0, combo:0, top:0, right:0, total:0, used:new Set(), missed:[], paused:false, card:null};
+  G = {t:RUN, score:0, combo:0, top:0, right:0, total:0, used:new Set(), missed:[], paused:false, card:null, back:S.miss.slice(), served:0};
   clearInterval(timer);
   timer = setInterval(() => { if (!G || G.paused || document.hidden) return; G.t -= 0.1; if (G.t <= 0) finish(); else tick(); }, 100);
   G.call = pick(CALLS.go);
@@ -258,8 +258,8 @@ function start(){
 function draw(){
   const pool = CARDS.filter(c => (S.pick === "all" || c.x === S.pick) && !G.used.has(c.id));
   if (!pool.length){ G.used.clear(); return draw(); }
-  const missed = pool.filter(c => S.miss.includes(c.id));
-  if (missed.length && Math.random() < 0.4) return missed[Math.floor(Math.random() * missed.length)];
+  const missed = pool.filter(c => G.back.includes(c.id));
+  if (missed.length && (G.served < Math.min(5, G.back.length) || Math.random() < 0.4)){ G.served++; return missed[Math.floor(Math.random() * missed.length)]; }
   const r = Math.random(), want = r < 0.62 ? "mc" : r < 0.82 ? "order" : "type";
   const typed = pool.filter(c => c.t === want);
   const from = typed.length ? typed : pool;
@@ -320,7 +320,7 @@ function show(card){
   hud(col);
   col.appendChild(callLine());
   const box = el("div", "card");
-  box.appendChild(el("div", "label", card.t === "mc" ? "Pick one · keys 1 to 4" : card.t === "order" ? "Put in order · click or keys 1 to " + card.s.length : "Type it · it checks as you type"));
+  box.appendChild(el("div", "label", card.t === "mc" ? "Pick one · keys 1 to " + card.o.length : card.t === "order" ? "Put in order · click or keys 1 to " + card.s.length : "Type it · it checks as you type"));
   box.appendChild(el("p", "q", card.q));
   const note = el("div", "note"), foot = el("div", "foot");
   let done = false;

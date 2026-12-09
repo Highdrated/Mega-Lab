@@ -233,6 +233,7 @@ def life_check(pg, w, h, first):
     pg.click("#bSound")
     assert pg.evaluate("[ENROLLE.state().sound, JSON.parse(localStorage.getItem('enrolle.v1')).sound]") == [True, True] and pg.inner_text("#bSound") == "Sound on" and pg.get_attribute("#bSound", "aria-pressed") == "true", "the toggle turns sound on and saves it"
     pg.reload(); pg.evaluate(SPY)
+    pg.wait_for_function("document.getElementById('bSound').textContent === 'Sound on'", timeout=3000)
     assert pg.inner_text("#bSound") == "Sound on", "sound stays on after a reload"
     old = {"done": {}, "plates": 0, "streak": 0, "lastDay": "", "mistakes": [], "theme": "vellum", "current": "l0"}
     pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old); pg.reload(); pg.evaluate(SPY)

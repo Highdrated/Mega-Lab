@@ -11,25 +11,25 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 3. passle (needs the CDN)
 4. seqle (needs the CDN)
 5. rebble (needs the CDN)
-6. sprint (3 Dec, first run; new lab added; start screen, pick and type cards played at 1440)
-7. git-lab (4 Dec, sixth run; free flight tried with 21 real commands, mission texts read)
-8. modle (4 Dec, sixth run; home, Drill and bug-hunt texts read, one Python fact fixed)
-9. opsle (4 Dec, sixth run; home at 1440, every mission text read)
-10. vigil (5 Dec, second run; every tab at 1440, the cases screen and the School lesson looked at, case 19 read; one lock-screen fix)
-11. codex (5 Dec, seventh run; search at both sizes, every long sentence scanned, 25 split)
-12. controle (5 Dec, second run; welcome screen at 1440, all lesson texts scanned, test.py played every night)
-13. pyle-car (6 Dec, second run; the first order played right and wrong, terminal commands tried, Glossary and Reference read)
-14. mscodex (6 Dec, seventh run; Connect, Recipes, Glossary and Incident response opened, long sentences scanned, one real-sounding name renamed)
-15. junle (6 Dec, eighth run; the room's first ticket screen at 1440, every long line in the room and the classic drill scanned)
-16. spelle (7 Dec, eighth run; quests 1 and 2 played right and wrong, briefs scanned, nothing long left)
-17. shelle (7 Dec, fifth run; Start here played with 10 commands, every learner line scanned, nothing long left)
-18. junos-lab (7 Dec, fifth run; home at 1440, protocol guides, colo tickets and mock exam whys read, 30 split)
-19. proxle (8 Dec, fifth run; Build, Run and Protect and the first scenario's rooms, hint and rack clicked at both sizes, every learner line scanned: only step routes are long)
-20. meridian (8 Dec, fifth run; School, Tickets, Missions, Journal and the theme switch at both sizes, lesson and ticket texts scanned, 8 rewrites, crew names in PROMPTS.md fixed)
-21. hexle (8 Dec, fifth run; every tab at both sizes, the Village looked at, rule texts scanned, 14 rewrites)
-22. webble (9 Dec, sixth run; Start here and the School page at both sizes, every brief and quiz line scanned, nothing long left)
-23. syncle (9 Dec, sixth run; the corridor at 1440, 13 long lesson lines rewritten, two real-sounding names renamed)
-24. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
+6. opsle (4 Dec, sixth run; home at 1440, every mission text read)
+7. vigil (5 Dec, second run; every tab at 1440, the cases screen and the School lesson looked at, case 19 read; one lock-screen fix)
+8. codex (5 Dec, seventh run; search at both sizes, every long sentence scanned, 25 split)
+9. controle (5 Dec, second run; welcome screen at 1440, all lesson texts scanned, test.py played every night)
+10. pyle-car (6 Dec, second run; the first order played right and wrong, terminal commands tried, Glossary and Reference read)
+11. mscodex (6 Dec, seventh run; Connect, Recipes, Glossary and Incident response opened, long sentences scanned, one real-sounding name renamed)
+12. junle (6 Dec, eighth run; the room's first ticket screen at 1440, every long line in the room and the classic drill scanned)
+13. spelle (7 Dec, eighth run; quests 1 and 2 played right and wrong, briefs scanned, nothing long left)
+14. shelle (7 Dec, fifth run; Start here played with 10 commands, every learner line scanned, nothing long left)
+15. junos-lab (7 Dec, fifth run; home at 1440, protocol guides, colo tickets and mock exam whys read, 30 split)
+16. proxle (8 Dec, fifth run; Build, Run and Protect and the first scenario's rooms, hint and rack clicked at both sizes, every learner line scanned: only step routes are long)
+17. meridian (8 Dec, fifth run; School, Tickets, Missions, Journal and the theme switch at both sizes, lesson and ticket texts scanned, 8 rewrites, crew names in PROMPTS.md fixed)
+18. hexle (8 Dec, fifth run; every tab at both sizes, the Village looked at, rule texts scanned, 14 rewrites)
+19. webble (9 Dec, sixth run; Start here and the School page at both sizes, every brief and quiz line scanned, nothing long left)
+20. syncle (9 Dec, sixth run; the corridor at 1440, 13 long lesson lines rewritten, two real-sounding names renamed)
+21. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
+22. sprint (9 Dec, daytime cycle 1; every card type played wrong at both sizes, all 59 typing and 18 ordering cards read, the draw code read: two fixes)
+23. git-lab (9 Dec, daytime cycle 1; 33 real commands typed in free flight from an empty folder to a merge: every reply matches git 2.43 in substance, no errors)
+24. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
 ## Pockle numbers (9 Dec, 390x844, touch)
@@ -171,6 +171,30 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 1
+
+Started by her in a chat ("work on the lab on a loop today all day"). Same rules as the nightly check; the night run of today already did Pockle and readability, so this cycle went for bugs.
+
+Checked
+- Setup: push access works (dry run accepted). LOG first line not HOLD. CDN still blocked, so pyle, sleeple, passle, seqle and rebble stay skipped; sprint, git-lab and modle taken.
+- Quick pass: 34 pages at 1440x900 and 390x844. No page errors, no console errors, no failed local requests, no sideways scroll.
+- Suites: proxle, pockle, sprint, vigil, hexle assist, opsle and sync clean; syncle test.js to test5, t_teams, t_clock, t_ab650 FAIL 0; junos-lab 6477 passed, no-emoji and soak 8000 clean. Enrolle: ALL OK four times out of five, see Fixed.
+- Deep pass: sprint, git-lab, modle (see the rotation list for what was played). Git Lab and Modle: nothing wrong found.
+- Checked and right: Sprint's two Intune paths look different ("Devices > Device onboarding > Enrollment" and "Devices > Enrollment > Windows tab"). Microsoft Learn uses both for the same place (Device onboarding is the heading that Enrollment sits under), so neither was changed.
+
+Fixed
+- Sprint: a missed card did not come back first. The lab says so three times ("it comes back first next run"), but the draw only gave a missed card a 40 percent chance each time, so a run could start with new cards. Now the first cards of a run come from the miss pile (up to five), and after that the old 40 percent chance applies. New check in `tools/sprint/test.py`.
+- Sprint: 50 pick-one cards have three answers, but the label always said "keys 1 to 4". It now counts the answers. New check.
+- Enrolle test: "sound stays on after a reload" failed once in five runs. The save is in localStorage before the reload (the line above checks it), so the lab is right; the test read the button before the page had drawn it. It now waits for the text (up to 3 s) and still fails if the text never comes.
+- CACHE now workshop-v177. No root js/ or css/ change.
+
+Listed, not done
+- Pockle, Subnle Pocket: eight sizing cards ask "Smallest prefix?" where they mean the smallest subnet that fits (the smallest prefix number would be the biggest subnet). Modle already says "longest prefix that fits". Rewording a question gives the card a new id, so her review history for those eight cards would start again: her call.
+
+Needs her decision
+- The eight "Smallest prefix?" cards: reword and reset their history, yes or no.
+- Pockle ideas 2 and 4 (train ride run, exam sprint in the pocket), still open.
 
 ### 2026-12-09
 
