@@ -182,7 +182,8 @@ Checked
 Fixed
 - Shelle, case "No space left on device": `docker image prune -f` said 26.8GB was freed, but after it `df -h` still showed 100%, `docker compose build` still failed with "no space left on device", and the dangling images were still listed. Now, after the prune: df shows 30G used and 24G free (56%), the build runs through, `docker images -f dangling=true` prints only its header, `docker system df` shows 7 images and 4.6GB, `du` shows /var/lib at 11G, and a second prune frees 0B.
 - Shelle, case "Permission denied on my own script": after `git update-index --chmod=+x deploy.sh`, `git ls-files -s deploy.sh` still showed mode 100644. It now shows 100755, which is the whole point of that command. And after `chmod +x`, `sudo ./deploy.sh` still said "command not found"; it now runs, with a note that the script never needed sudo.
-- CACHE now workshop-v182.
+- Hexle, the backup code's Copy button: same mistake as cycle 5's copy buttons, missed by that search because the line is written differently (the random clicks found it). It said "Copied. Keep it somewhere safe." even when the browser refused, and that code is her progress backup. It now waits for the answer, tries the older copy command if the first one is refused, and otherwise says the code is selected for Ctrl+C or Cmd+C. Every other clipboard call in the repo was read after this: Rebble, Pockle, Sleeple, Passle, Modle, the Junos lab and the launcher already wait for the answer.
+- CACHE now workshop-v183.
 
 Listed, not done
 - Shelle, case "Container keeps restarting": after the fix, `docker compose logs app` still shows only the old ECONNREFUSED lines. `up -d` recreates the container after a changed environment, so the old lines would be gone and a clean start would show. Not sure enough of the exact new log text to write it: left.
