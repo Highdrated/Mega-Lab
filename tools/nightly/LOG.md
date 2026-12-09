@@ -13,23 +13,23 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 5. rebble (needs the CDN)
 6. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
 7. sprint (9 Dec, daytime cycle 1; every card type played wrong at both sizes, all 59 typing and 18 ordering cards read, the draw code read: two fixes)
-8. git-lab (9 Dec, daytime cycle 1; 33 real commands typed in free flight from an empty folder to a merge: every reply matches git 2.43 in substance, no errors)
-9. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
-10. opsle (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
-11. vigil (9 Dec, daytime cycle 2; 140 random clicks at both sizes, test.py ALL OK, no errors)
-12. codex (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
-13. controle (9 Dec, daytime cycle 3; 140 random clicks at both sizes, test.py played every night: only the test server's missing favicon)
-14. pyle-car (9 Dec, daytime cycle 3; its own Python interpreter compared with real Python 3 on 115 snippets: sums, rounding, f-strings, print options and 20 error messages; two fixes)
-15. mscodex (9 Dec, daytime cycle 3; 140 random clicks at both sizes, no errors, no sideways scroll)
-16. junle (9 Dec, daytime cycle 4; light: 140 random clicks in the room at both sizes, no errors. A played ticket is still due)
-17. spelle (9 Dec, daytime cycle 4; light: 140 random clicks at both sizes, no errors)
-18. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
-19. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
-20. proxle (9 Dec, daytime cycle 5; 70 random clicks at 1440, test.py ALL OK; at 390 the page offers only three things to click)
-21. meridian (9 Dec, daytime cycle 5; 140 random clicks at both sizes: the Copy button fix)
-22. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
-23. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
-24. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
+8. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
+9. opsle (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
+10. vigil (9 Dec, daytime cycle 2; 140 random clicks at both sizes, test.py ALL OK, no errors)
+11. codex (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
+12. controle (9 Dec, daytime cycle 3; 140 random clicks at both sizes, test.py played every night: only the test server's missing favicon)
+13. pyle-car (9 Dec, daytime cycle 3; its own Python interpreter compared with real Python 3 on 115 snippets: sums, rounding, f-strings, print options and 20 error messages; two fixes)
+14. mscodex (9 Dec, daytime cycle 3; 140 random clicks at both sizes, no errors, no sideways scroll)
+15. junle (9 Dec, daytime cycle 4; light: 140 random clicks in the room at both sizes, no errors. A played ticket is still due)
+16. spelle (9 Dec, daytime cycle 4; light: 140 random clicks at both sizes, no errors)
+17. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
+18. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
+19. proxle (9 Dec, daytime cycle 5; 70 random clicks at 1440, test.py ALL OK; at 390 the page offers only three things to click)
+20. meridian (9 Dec, daytime cycle 5; 140 random clicks at both sizes: the Copy button fix)
+21. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
+22. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
+23. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
+24. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
 ## Pockle numbers (9 Dec, 390x844, touch)
@@ -171,6 +171,20 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 7
+
+Checked
+- Rebased on main (nothing new). Git Lab only this cycle, in depth: the same 54 commands were typed into free flight and into real git 2.43 in an empty folder, and every reply compared. State holds up everywhere: `git add a.txt` stages only a.txt (b.txt stays untracked), restore and restore --staged, reset --soft keeps the change staged, reset --hard drops it, `branch -d` refuses an unmerged branch and deletes it after the merge, a tag shows in the log, revert adds a commit, wrong branch names and a second `main` give git's own errors. Several lines in Open findings above are out of date: per-file staging, `git branch <name>`, `git diff`, `git tag`, `git stash`, `git revert HEAD`, `git branch -d` and `git log -1` all work now.
+
+Fixed
+- Git Lab: before the first commit, `git status` told you to unstage with `git restore --staged <file>`. Real git says `git rm --cached <file>` there, because with no commit yet there is nothing to restore from. After the first commit both say restore --staged, as before.
+- Git Lab: `git switch feat` for a branch that does not exist answered with git checkout's message ("error: pathspec 'feat' did not match any file(s) known to git"). Real `git switch` says "fatal: invalid reference: feat". The lab's own tip under it ("to create it: git switch -c feat") stays.
+- CACHE now workshop-v184.
+
+Listed, not done
+- Git Lab keeps its short teaching replies where real git prints more: `1 file changed` without the insertion count, no "HEAD is now at ..." after reset --hard, a one-line Fast-forward. Her design; left.
+- Not reached this cycle: the same state check for Proxle, Meridian, Syncle and the Junos labs.
 
 ### 2026-12-09, daytime loop, cycle 6
 

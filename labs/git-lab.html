@@ -1372,7 +1372,7 @@ function statusOut(){
   const g=gitChanges(), pad=s=>(s+':').padEnd(12,' ');
   if(g.st.length){
     w('Changes to be committed:','ok');
-    w('  (use "git restore --staged &lt;file&gt;..." to unstage)','dim pre');
+    w(tip?'  (use "git restore --staged &lt;file&gt;..." to unstage)':'  (use "git rm --cached &lt;file&gt;..." to unstage)','dim pre');
     g.st.forEach(x=>w('        '+pad(x[1])+(x.from?esc(x.from)+' -&gt; ':'')+esc(x[0]),'ok pre'));
   }
   if(g.un.length){
@@ -1848,7 +1848,7 @@ function run(raw){
     if(n===S.head){ w("Already on '"+esc(n)+"'",'dim'); return after(c); }
     if(!S.branches[n]){
       if(/^git checkout/.test(c)&&(n in repoFiles())){ c='git restore '+n; }
-      else { w("error: pathspec '"+esc(n)+"' did not match any file(s) known to git",'err'); if(/^git switch/.test(c)) w('to create it: git switch -c '+esc(n),'dim'); return; }
+      else { if(/^git switch/.test(c)){ w("fatal: invalid reference: "+esc(n),'err'); w('to create it: git switch -c '+esc(n),'dim'); } else w("error: pathspec '"+esc(n)+"' did not match any file(s) known to git",'err'); return; }
     } else {
       if(S.conflict){ w('error: you need to resolve your current index first','err'); return; }
       const g=gitChanges(), cur=S.snapshots[S.head]||{}, tgt=S.snapshots[n]||{};
