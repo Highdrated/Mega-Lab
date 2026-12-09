@@ -45,7 +45,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Junos Lab | 155 | 155 | 155 |
 | Proxle | 112 (9 added 29 Nov) | 0 | 37 |
 | Meridian | 121 (12 added 2 Dec) | 0 | 33 |
-| Subnle Pocket | 112 | 0 | 38 |
+| Subnle Pocket | 127 (15 added 9 Dec, daytime) | 0 | 38 |
 | Pyle | 151 (8 added 26 Nov) | 0 | 29 |
 | Pyle Pocket | 694 | 0 | 226 |
 | Sleeple | 118 | 0 | 48 |
@@ -169,6 +169,17 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 13
+
+Checked (no lab bug found this cycle)
+- Rebased on main (nothing new).
+- Looked for drill sets that earlier harnesses missed. Passle keeps 329 more drills in a list called MORE; the 169 that show code and ask what it prints or what happens were run in PHP 8.3. All right. (Where PHP 8.3 adds a deprecation notice before the output, as for a float array key, the printed value is still the drill's answer.)
+- Opsle's embedded card set is the Pyle Pocket set, already run in cycle 9. Hexle's "out" and "err" drills ask about colours, timing and what an error means, in words: nothing to run.
+
+Added (her rule: a clean cycle gets content)
+- Pockle: 15 Subnle Pocket cards for its three thinnest units, five each. Bits and octets: 224 and 192 in binary, 10101010 in decimal, the value of the 3rd bit, 256 values per octet. Block size: .130 on a /26, a /25, the 3rd octet of a /20, 10.0.0.45/29, the block after .96 on a /27. Splitting: a /24 into /27s, a /26 into /28s, a /23 into /25s, subnet #3 of 172.16.0.0/22 in /24s, subnet #6 of 10.0.0.0/24 in /28s. Every right answer was computed with Python's ipaddress, not typed by hand. Subnle Pocket goes from 112 to 127 cards.
+- CACHE now workshop-v189.
 
 ### 2026-12-09, daytime loop, cycle 12
 
