@@ -137,6 +137,89 @@ def exam_check(pg, w, h, first):
 
 SPY = "(() => { window.__osc = 0; const O = window.AudioContext; window.AudioContext = function () { const c = new O(); const co = c.createOscillator.bind(c); c.createOscillator = () => { window.__osc++; return co(); }; return c; }; })()"
 
+DAYK = "(n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); })"
+
+def finish_l0(pg):
+    pg.click('.berth[data-id="l0"]')
+    pg.click("#bNext")
+    l0 = pg.evaluate("(l => ({checks: l.checks.map(c => c.a), drills: l.drills.map(d => d.a)}))(ENROLLE.LESSONS[0])")
+    for a in l0["checks"]:
+        pg.keyboard.press(str(a + 1)); pg.click("#bNext")
+    for d in l0["drills"]:
+        pg.type("#typeIn", d); pg.click("#bNext")
+
+def loop_check(pg, w, h, first):
+    tag = f"{w}x{h} loop"
+    pg.evaluate("localStorage.clear()"); pg.reload()
+    st = pg.evaluate("ENROLLE.state()")
+    assert st["rewards"] == [] and st["firstFix"] == "" and st["streak"] == 0, ("a fresh lab has no pennants and no first repair yet", st)
+    assert "first repair" not in pg.inner_text("#bayText").lower() and "Welcome back" not in pg.inner_text("#helperText"), "no daily repair offer without repairs"
+    y1 = pg.evaluate(DAYK + "(1)")
+    old = {"done": {}, "plates": 40, "streak": 2, "lastDay": y1, "mistakes": ["l0:0", "l0:1"], "theme": "drafting", "current": "l0"}
+    pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old); pg.reload()
+    st = pg.evaluate("ENROLLE.state()")
+    assert st["rewards"] == [] and st["firstFix"] == "" and st["sound"] is False, ("an old save loads with the new fields at their defaults", st)
+    assert "2 repairs wait in the bay" in pg.inner_text("#helperText") and "15 extra plates" in pg.inner_text("#helperText"), "Brindle offers the first repair of the day on arrival"
+    assert "The first repair today earns 15 extra plates." in pg.inner_text("#bayText"), "the Repair bay shows the daily offer"
+    assert pg.get_attribute("#sStreak", "class") in (None, ""), "no streak pop on load"
+    assert "Next pennant at 3 days" in pg.evaluate("document.getElementById('sStreak').parentNode.title"), "the streak tells when the next pennant comes"
+    overflow(pg, tag + " offer")
+    pg.click("#bRepair"); pg.click("#bNext")
+    c0 = pg.evaluate("ENROLLE.run().lesson.checks[0].a")
+    pg.click(f'.opt[data-i="{(c0 + 1) % 4}"]')
+    assert pg.evaluate("ENROLLE.state().firstFix") == "" and pg.evaluate("ENROLLE.state().plates") == 40, "a wrong first try earns no daily bonus"
+    pg.click(f'.opt[data-i="{c0}"]')
+    assert pg.evaluate("ENROLLE.state().firstFix") == "" and pg.evaluate("ENROLLE.state().plates") == 45, "right on the second try: 5 plates, still no daily bonus"
+    pg.click("#bNext")
+    c1 = pg.evaluate("ENROLLE.run().lesson.checks[1].a")
+    pg.keyboard.press(str(c1 + 1))
+    st = pg.evaluate("ENROLLE.state()")
+    assert st["plates"] == 45 + 10 + 15 and st["firstFix"] == pg.evaluate(DAYK + "(0)"), ("the first repair right on the first try earns 15 extra plates", st["plates"])
+    assert "First repair of the day" in pg.inner_text("#helperText"), "Brindle names the daily bonus"
+    assert "Pockle shows them first too" in pg.inner_text("#bayText"), "the offer leaves the bay once it is taken"
+    pg.click("#bNext")
+    st = pg.evaluate("ENROLLE.state()")
+    assert st["streak"] == 3 and st["rewards"] == [3] and st["plates"] == 70 + 30, ("day 3 pays a bronze pennant", st)
+    assert "bronze pennant and 30 plates" in pg.inner_text(".body .prize") and "Next one at 7 days" in pg.inner_text("#helperText"), "the done screen and Brindle show the pennant"
+    assert pg.get_attribute("#sStreak", "class") == "pop" and pg.evaluate("getComputedStyle(document.getElementById('sStreak')).animationName") == "pop", "the streak number pops"
+    pr = pg.evaluate("(() => { const p = document.querySelector('.body .prize').getBoundingClientRect(), b = document.querySelector('.body').getBoundingClientRect(); return p.right <= b.right + 1 && p.height < 60; })()")
+    assert pr, ("the pennant line fits", tag)
+    overflow(pg, tag + " pennant")
+    pg.wait_for_timeout(1000); pg.screenshot(path=f"{shots}/{w}x{h}-pennant.png")
+    pg.evaluate("s => { const x = JSON.parse(localStorage.getItem('enrolle.v1')); x.mistakes = ['l1:0']; localStorage.setItem('enrolle.v1', JSON.stringify(x)); }", None); pg.reload()
+    assert "Welcome back" not in pg.inner_text("#helperText") and "first repair" not in pg.inner_text("#bayText").lower(), "the daily offer comes once a day"
+    p0 = pg.evaluate("ENROLLE.state().plates")
+    pg.click("#bRepair"); pg.click("#bNext")
+    pg.keyboard.press(str(pg.evaluate("ENROLLE.run().lesson.checks[0].a") + 1))
+    assert pg.evaluate("ENROLLE.state().plates") == p0 + 10, "a second repair the same day earns only its usual plates"
+    pg.click("#bNext")
+    assert pg.locator(".body .prize").count() == 0 and pg.evaluate("ENROLLE.state().streak") == 3, "the same day pays no second pennant"
+    base = None
+    for streak, last, rew, want_streak, want_rew, word, gain in [(6, 3, [3], 1, [], None, 0), (6, 1, [3], 7, [3, 7], "silver pennant", 70), (13, 1, [3, 7], 14, [3, 7, 14], "gold pennant", 140), (20, 1, [3, 7, 14], 21, [3, 7, 14, 21], "new stripe", 70), (2, 1, [3], 3, [3], None, 0)]:
+        s = {"done": {}, "plates": 0, "streak": streak, "lastDay": pg.evaluate(DAYK + f"({last})"), "mistakes": [], "theme": "drafting", "current": "l0", "rewards": rew}
+        pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", s); pg.reload()
+        finish_l0(pg)
+        st = pg.evaluate("ENROLLE.state()")
+        assert st["streak"] == want_streak and st["rewards"] == want_rew, ("streak and pennants", streak, last, st["streak"], st["rewards"])
+        if base is None:
+            base = st["plates"]
+        assert st["plates"] == base + gain, ("pennant plates", streak, st["plates"], base, gain)
+        if word:
+            assert word in pg.inner_text(".body .prize"), (word, tag)
+            assert f"Next pennant at {[7, 14, 21, 28][[3, 7, 14, 21].index(want_streak)]} days" in pg.evaluate("document.getElementById('sStreak').parentNode.title"), ("next pennant", want_streak)
+        else:
+            assert pg.locator(".body .prize").count() == 0, ("no pennant", streak, last)
+    pg.emulate_media(reduced_motion="reduce")
+    s = {"done": {}, "plates": 0, "streak": 2, "lastDay": y1, "mistakes": [], "theme": "drafting", "current": "l0"}
+    pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", s); pg.reload()
+    finish_l0(pg)
+    assert pg.evaluate("getComputedStyle(document.getElementById('sStreak')).animationName") == "none", "no pop under reduced motion"
+    pg.emulate_media(reduced_motion="no-preference")
+    pg.click("#bReset"); pg.click("#bReset")
+    st = pg.evaluate("ENROLLE.state()")
+    assert st["rewards"] == [] and st["firstFix"] == "" and st["streak"] == 0, "Reset clears pennants and the daily offer"
+
+
 def life_check(pg, w, h, first):
     tag = f"{w}x{h} life"
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.evaluate(SPY)
@@ -302,6 +385,7 @@ with sync_playwright() as p:
         pg.goto(url)
         exam_check(pg, w, h, True)
         life_check(pg, w, h, n == 0)
+        loop_check(pg, w, h, n == 0)
         if n == 0:
             bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "enrolle.js")).read()
             m = re.search(r"^  repair: (.*),$", bank, re.M)
