@@ -6,30 +6,30 @@ First line is checked every night: if it reads HOLD, the run changes nothing and
 
 Top three are next. Tonight's three move to the bottom. Pockle is not in the list (it is checked every night).
 
-1. pyle (needs the CDN, see note)
-2. rebble (needs the CDN)
-3. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
-4. sprint (9 Dec, daytime cycle 1; every card type played wrong at both sizes, all 59 typing and 18 ordering cards read, the draw code read: two fixes)
-5. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
-6. opsle (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
-7. vigil (9 Dec, daytime cycle 2; 140 random clicks at both sizes, test.py ALL OK, no errors)
-8. codex (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
-9. controle (9 Dec, daytime cycle 3; 140 random clicks at both sizes, test.py played every night: only the test server's missing favicon)
-10. pyle-car (9 Dec, daytime cycle 3; its own Python interpreter compared with real Python 3 on 115 snippets: sums, rounding, f-strings, print options and 20 error messages; two fixes)
-11. mscodex (9 Dec, daytime cycle 3; 140 random clicks at both sizes, no errors, no sideways scroll)
-12. junle (9 Dec, daytime cycle 4; light: 140 random clicks in the room at both sizes, no errors. A played ticket is still due)
-13. spelle (9 Dec, daytime cycle 4; light: 140 random clicks at both sizes, no errors)
-14. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
-15. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
-16. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
-17. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
-18. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
-19. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
-20. meridian (9 Dec, daytime cycle 8; ticket "The cargo system has frozen" driven with 19 PowerCLI commands: output, error texts and the CMDB gate; nothing wrong)
-21. seqle (9 Dec, daytime cycle 9; without the CDN: all 120 drill answers and 12 order solutions run in SQLite 3 through Node, every predict answer and every solution's own steps checked; nothing wrong)
-22. proxle (9 Dec, daytime cycles 5 and 9; clicks at 1440, test.py ALL OK, the phone width looked at in a screenshot: fine)
-23. sleeple (9 Dec, daytime cycle 10; without the CDN: all 23 predict drills and the 8 journey solutions run in Python 3 and compared with the lab's expected output; nothing wrong)
-24. passle (9 Dec, daytime cycle 10; without the CDN: all 48 target solutions written to disk and run in PHP 8.3 with their own requests and probes, 163 runs, no warning, notice, deprecation or error)
+1. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
+2. sprint (9 Dec, daytime cycle 1; every card type played wrong at both sizes, all 59 typing and 18 ordering cards read, the draw code read: two fixes)
+3. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
+4. opsle (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
+5. vigil (9 Dec, daytime cycle 2; 140 random clicks at both sizes, test.py ALL OK, no errors)
+6. codex (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
+7. controle (9 Dec, daytime cycle 3; 140 random clicks at both sizes, test.py played every night: only the test server's missing favicon)
+8. pyle-car (9 Dec, daytime cycle 3; its own Python interpreter compared with real Python 3 on 115 snippets: sums, rounding, f-strings, print options and 20 error messages; two fixes)
+9. mscodex (9 Dec, daytime cycle 3; 140 random clicks at both sizes, no errors, no sideways scroll)
+10. junle (9 Dec, daytime cycle 4; light: 140 random clicks in the room at both sizes, no errors. A played ticket is still due)
+11. spelle (9 Dec, daytime cycle 4; light: 140 random clicks at both sizes, no errors)
+12. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
+13. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
+14. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
+15. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
+16. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
+17. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
+18. meridian (9 Dec, daytime cycle 8; ticket "The cargo system has frozen" driven with 19 PowerCLI commands: output, error texts and the CMDB gate; nothing wrong)
+19. seqle (9 Dec, daytime cycle 9; without the CDN: all 120 drill answers and 12 order solutions run in SQLite 3 through Node, every predict answer and every solution's own steps checked; nothing wrong)
+20. proxle (9 Dec, daytime cycles 5 and 9; clicks at 1440, test.py ALL OK, the phone width looked at in a screenshot: fine)
+21. sleeple (9 Dec, daytime cycle 10; without the CDN: all 23 predict drills and the 8 journey solutions run in Python 3 and compared with the lab's expected output; nothing wrong)
+22. passle (9 Dec, daytime cycle 10; without the CDN: all 48 target solutions written to disk and run in PHP 8.3 with their own requests and probes, 163 runs, no warning, notice, deprecation or error)
+23. pyle (9 Dec, daytime cycle 11; without the CDN: the 16 bug hunts, the 5 mission predicts, the 5 mission solutions with both test inputs and 6 ghost files run in Python 3; one message fixed. The 209 drills build on each other and were not run)
+24. rebble (9 Dec, daytime cycle 11; without the CDN: the 17 reference stages written to disk, 34 PHP files through php -l and 14 scripts through node --check: no syntax error)
 Note, 9 Dec: Seqle's SQL can be checked without the CDN (Node 22 has SQLite built in: `node:sqlite`), and PHP 8.3 and Python 3 are installed, so the code on Pockle cards for Passle, Pyle, Sleeple and Modle can be run for real. The lab pages themselves still cannot run their code here.
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
@@ -169,6 +169,18 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 11
+
+Checked
+- Rebased on main (nothing new).
+- Pyle, first real run of its Python: all 16 bug hunts (the broken file must fail with the error the lab names, the fixed line must cure it), the mission's 5 predict steps, its 5 modify and make solutions against both sets of test data, and the 6 ghost files, in Python 3. One message was off, see Fixed. The lab's "(line 2)" ending is its own way of showing the line, and was left. The 209 drills were not run: each builds on lines typed before it, so they cannot run alone.
+- Rebble: the reference files of all 17 stages were written to disk; 34 PHP files pass `php -l` and 14 scripts pass `node --check`.
+- Passle has no predict or fix drills in the Sleeple format, so there was nothing more to run there.
+
+Fixed
+- Pyle, bug hunt "if mode = \"auto\":": the lab showed "SyntaxError: invalid syntax. Maybe you meant '==' instead of '='?". Python 3.10 and later says "Maybe you meant '==' or ':=' instead of '='?" (checked here on 3.13; the lab's own Pyodide is 3.12). The lab now shows Python's words. The hint under it already explains = against ==.
+- CACHE now workshop-v187.
 
 ### 2026-12-09, daytime loop, cycle 10
 
