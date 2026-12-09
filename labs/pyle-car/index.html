@@ -789,6 +789,8 @@ function interpret(src){
   src.split("\n").forEach((raw,i)=>{
     const ln=i+1,line=stripComment(raw).trimEnd();if(!line.trim())return;
     if(/^\s/.test(line))throw pyErr("IndentationError","unexpected indent",ln);
+    {let q="";for(let c=0;c<line.length;c++){const ch=line[c];if(q){if(ch==="\\")c++;else if(ch===q)q=""}else if(ch==='"'||ch==="'")q=ch;else if(ch===";")throw pyErr("LabLimit","a semicolon to put two statements on one line",ln)}}
+    if(/^(\d[\w.]*|"[^"]*"|'[^']*')\s*=(?!=)/.test(line))throw pyErr("SyntaxError","cannot assign to literal here. Maybe you meant '==' instead of '='?",ln);
     const kw=(line.match(/^[A-Za-z_]\w*/)||[""])[0];
     if(kw==="pass")return;
     if(kw==="return"||kw==="yield")throw pyErr("SyntaxError","'"+kw+"' outside function",ln);
