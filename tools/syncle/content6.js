@@ -247,7 +247,7 @@ const opsList = (ctx) => ctx.t.dls.find((x) => x.Name === "Operations Bruges").m
 const AUTOMATE = {
   id: "automate", type: "capstone", name: "The handover script", seq: 9, kind: "CAPSTONE · YOUR FIRST REAL TOOL", allow: /operations|torin|kestrel|anwen|maelis|orrin|rowenna|bastian|emberlyn|caius|ludovar/i, hero: "gate", setup: "scripts",
   need: (m) => m.seq === 9, mutate: SYNC_MUT,
-  story: "Garrion: 'Every time someone joins Operations, nobody adds them to the Operations Bruges list, and they miss the shift mails.' He wants a tool the next admin can run without you: Sync-DeptList.ps1 in ~/Documents/scripts. The grader runs your saved script on fresh copies of the tenant, so it has to work every time, not once.",
+  story: "Garrion: 'Every time someone joins Operations, nobody adds them to the Operations Bruges list, and they miss the shift mails.' He wants a tool the next admin can run without you: Sync-DeptList.ps1 in ~/Documents/scripts. The grader runs your saved script on fresh copies of the tenant. So it has to work every time, not just once.",
   doneMsg: "Sync-DeptList.ps1 works on a fresh tenant, rehearses with -WhatIf, survives a second run and logs what it did. That is a tool, not a one-liner.",
   tickets: [
     { id: "a1", from: "Garrion Penhale", title: "Parameters", body: "Create Sync-DeptList.ps1 with mandatory -Department and -List parameters and [CmdletBinding(SupportsShouldProcess)]. Running it without -Department must refuse.", hint: "[CmdletBinding(SupportsShouldProcess)] param([Parameter(Mandatory)][string]$Department, [Parameter(Mandatory)][string]$List)",

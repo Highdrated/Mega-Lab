@@ -13,6 +13,6 @@ for(const m of MEMORIES.filter(x=>SOL[x.id])){
   if(!tok||!rok||wok) fail++;
 }
 const gctx=G.makeCtx('none'); const hist=[];
-const gsol=[['Connect-MgGraph -Scopes User.Read.All -NoWelcome','Get-MgContext'],["Get-MgUser -Filter \"jobTitle eq 'IT Lead'\" -Property DisplayName,JobTitle | Select-Object DisplayName,JobTitle"],["(Get-MgUser -All -Filter \"accountEnabled eq false\").Count"],['Connect-MgGraph -Scopes User.ReadWrite.All -NoWelcome','Update-MgUser -UserId corvin.ashby@'+D+' -Department Marketing'],['Update-MgUser -UserId liora.pennywhistle@'+D+' -AccountEnabled:$false','Revoke-MgUserSignInSession -UserId liora.pennywhistle@'+D]];
+const gsol=[['Connect-MgGraph -Scopes User.Read.All -NoWelcome','Get-MgContext'],["Get-MgUser -Filter \"jobTitle eq 'IT Lead'\" -Property DisplayName,JobTitle | Select-Object DisplayName,JobTitle"],["(Get-MgUser -All -Filter \"accountEnabled eq false\").Count"],['Connect-MgGraph -Scopes User.ReadWrite.All -NoWelcome','Update-MgUser -UserId corvin.ashvane@'+D+' -Department Marketing'],['Update-MgUser -UserId liora.pennywhistle@'+D+' -AccountEnabled:$false','Revoke-MgUserSignInSession -UserId liora.pennywhistle@'+D]];
 GATE.tickets.forEach((t,i)=>{let res;for(const c of gsol[i]){res=PS.run(c,gctx);hist.push(c);if(res.error)console.log('ERR',c,res.error.text());}const ok=t.check(gctx,hist,res);console.log('gate',t.id,ok, i==2?G.text(res):'');if(!ok)fail++;});
 console.log('FAIL',fail);

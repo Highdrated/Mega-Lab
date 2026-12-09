@@ -148,7 +148,7 @@ const inviteFor = (ctx, m) => (ctx.t.invites || []).filter((i) => i.InvitedUserE
 const contactBy = (ctx, a) => (ctx.t.contacts || []).find((c) => c.ExternalEmailAddress.toLowerCase() === a);
 const onlyRcd = (ctx, want) => ctx.t.sites.every((x) => x.RestrictContentOrgWideSearch === want.includes(x.Url));
 const STORY12 = "Halvard works with people outside the company every day: auditors, couriers, a freelance designer. And Copilot has started quoting the payroll site to people who should never read it. Exam AB-650 asks you to handle both.";
-const INV_ORLA = "New-MgInvitation -InvitedUserEmailAddress orla.fenwick@brightwater.example -InvitedUserDisplayName 'Orla Fenwick' -InviteRedirectUrl " + REDIRECT + " -SendInvitationMessage";
+const INV_ORLA = "New-MgInvitation -InvitedUserEmailAddress orvanne.fernwhistle@brightwater.example -InvitedUserDisplayName 'Orvanne Fernwhistle' -InviteRedirectUrl " + REDIRECT + " -SendInvitationMessage";
 
 MEMORIES.push(
 {
@@ -158,7 +158,7 @@ MEMORIES.push(
   brief: {
     what: [
       STORY12,
-      "A <b>guest</b> is a person from another company with an account in <b>your</b> tenant: UserType <b>Guest</b>, and a UPN made from their address: <code>orla.fenwick_brightwater.example#EXT#</code>, then @ and your own domain. Builds on Users: it is a normal Get-MgUser object.",
+      "A <b>guest</b> is a person from another company who has an account in <b>your</b> tenant. Their UserType is <b>Guest</b>. Their UPN is made from their own address: <code>orvanne.fernwhistle_brightwater.example#EXT#</code>, then @ and your domain. Builds on Users: it is a normal Get-MgUser object.",
       "<b>New-MgInvitation</b> needs two things: <b>-⁠InvitedUserEmailAddress</b> and <b>-⁠InviteRedirectUrl</b> (where they land after accepting). Add <b>-⁠SendInvitationMessage</b> to have Microsoft send the email; without it you send the InviteRedeemUrl yourself. The scope with the least power is <b>User.Invite.All</b>."
     ],
     daily: ["\"Our auditor needs the Finance team in Teams\"", "\"Can the freelancer open this SharePoint folder?\"", "Checking who never accepted their invitation"],
@@ -169,12 +169,12 @@ MEMORIES.push(
   watch: [
     { code: INV_ORLA, say: "Graph is connected with User.Read.All only. Reading users is not inviting them: 403." },
     { code: "Connect-MgGraph -Scopes User.Invite.All -NoWelcome", say: "The smallest scope that can invite. No need for User.ReadWrite.All." },
-    { code: INV_ORLA, say: "Invitation made, the email is on its way. Status stays PendingAcceptance until Orla clicks the link." },
+    { code: INV_ORLA, say: "Invitation made, the email is on its way. Status stays PendingAcceptance until Orvanne clicks the link." },
     { code: "Get-MgUser -Filter \"userType eq 'Guest'\" | Select-Object DisplayName,UserPrincipalName", say: "She is a user in Halvard now. Look at the UPN: her address with _ instead of @, then #EXT#." }
   ],
   trace: { ask: "Sign in with the smallest scope that can invite guests.", setup: "none", tpl: "Connect-MgGraph -Scopes User.[[Invite]].All -NoWelcome", check: { fn: (ctx) => hasScope(ctx, "User.Invite.All") }, wrong: "The scope is named after the action: inviting." },
-  traceHints: ["Not ReadWrite: that can change every user.", "What are you doing to Orla?", "User.I_____.All", "Answer: Invite"],
-  recall: { ask: "Invite Orla Fenwick (orla.fenwick@brightwater.example) as a guest. Microsoft should email her, and she lands on " + REDIRECT + ".", setup: "guestW", check: { fn: (ctx) => { const i = inviteFor(ctx, "orla.fenwick@brightwater.example"); const u = guestByMail(ctx, "orla.fenwick@brightwater.example"); return !!i && !!u && i.SendInvitationMessage === true && i.InviteRedirectUrl.replace(/\/+$/, "") === REDIRECT; } }, wrong: "One invitation, with the email sent and the right landing page." },
+  traceHints: ["Not ReadWrite: that can change every user.", "What are you doing to Orvanne?", "User.I_____.All", "Answer: Invite"],
+  recall: { ask: "Invite Orvanne Fernwhistle (orvanne.fernwhistle@brightwater.example) as a guest. Microsoft should email her, and she lands on " + REDIRECT + ".", setup: "guestW", check: { fn: (ctx) => { const i = inviteFor(ctx, "orvanne.fernwhistle@brightwater.example"); const u = guestByMail(ctx, "orvanne.fernwhistle@brightwater.example"); return !!i && !!u && i.SendInvitationMessage === true && i.InviteRedirectUrl.replace(/\/+$/, "") === REDIRECT; } }, wrong: "One invitation, with the email sent and the right landing page." },
   recallHints: ["New-MgInvitation, with the two values it can't do without.", "-InvitedUserEmailAddress and -InviteRedirectUrl, plus the switch that sends the email.", "New-MgInvitation -InvitedUserEmailAddress ... -InviteRedirectUrl ... -SendInvitationMessage", INV_ORLA],
   real: ["Connect-MgGraph -Scopes User.Read.All", "Get-MgUser -All -Filter \"userType eq 'Guest'\" -Property DisplayName,Mail,ExternalUserState | Select-Object DisplayName,Mail,ExternalUserState", "Read-only. How many guests never accepted?"],
   cheat: [["New-MgInvitation", "Invite a guest, with the parameters below"], ["-InvitedUserEmailAddress x@y", "Who (required)"], ["-InviteRedirectUrl <url>", "Where they land (required)"], ["-SendInvitationMessage", "Microsoft sends the email"], ["User.Invite.All", "Smallest scope"], ["Get-MgUser -Filter \"userType eq 'Guest'\"", "All guests"], ["ExternalUserState", "Accepted or PendingAcceptance"]]

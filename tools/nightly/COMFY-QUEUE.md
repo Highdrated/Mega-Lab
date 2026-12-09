@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-09-1 · Enrolle · portrait of Quartermaster Brindle (needs her yes first)
+- file: `labs/img/enrolle/npc-brindle.webp` (new folder `labs/img/enrolle/`)
+- why: Enrolle has no art at all yet (its PLAN says prompts go here). Brindle answers every question in the right rail, but only as a name. Vigil and Meridian helpers have painted portraits.
+- size: 512x512, no transparency (WEBP; shown about 56 px, round)
+- existing look to match: Enrolle is a calm drafting-table design. The default Drafting theme is pale blue-grey grid paper with thin blue ink lines; the build sheet is a fine line drawing of a sleek ship seen from above. The yard is Halcyon Yards, where ships get registry numbers before they may enter. Vellum is a warm cream paper theme, Orbital a dark blue one. The portrait has to sit on all three, so keep its background soft and muted.
+- positive: head and shoulders portrait of a steady, kind-eyed shipyard quartermaster in her fifties, short silver hair tied back, a dark blue work coat with brass buttons and a drafting pencil behind one ear, a rolled ship blueprint under her arm, behind her a softly blurred fantasy shipyard with tall cranes and the ribs of a sleek ship hull in morning haze, painterly fantasy illustration with fine ink line accents, soft even light, muted blue-grey, cream and brass palette, centred composition with room around the head for a round crop
+- negative: text, letters, numbers, logo, watermark, modern office, laptop, phone, headset, photo, 3D render, anime, cartoon, chibi, neon, harsh contrast, busy background, cropped head, extra fingers
+- placing: in `labs/enrolle.html` the `.helper` block in the right rail (line 232): put `<img class="face" src="img/enrolle/npc-brindle.webp" alt="">` before `<div class="who">Brindle</div>`, and add a rule `.helper .face{width:56px;height:56px;border-radius:50%;float:left;margin:0 12px 6px 0}` near the `.rail` rules (line 134). Check the rail at 1280, 1440 and 390 in all three themes, and that `tools/enrolle/test.py` stays ALL OK (it checks the rail for overflow). Add the file to the service worker only if Enrolle's files are listed there.
+- status: todo
+
 ## 2026-12-08-1 · Meridian · School lesson header, the ship's hull
 - file: `labs/img/meridian/hero-school.webp` (replaces the current 7 KB file)
 - why: the header above every School lesson is only a dark teal glow with a few stars and a small crescent; its own prompt in `labs/img/meridian/PROMPTS.md` asks for the ship, and the Tickets banner and the crew portraits are full paintings next to it.

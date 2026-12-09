@@ -37,10 +37,10 @@ c=G.makeCtx('spoOn'); PS.run('Set-SPOSite -Identity '+D+'payroll -RestrictConten
 expectErr('guestR','New-MgInvitation -InvitedUserEmailAddress a@b.example -InviteRedirectUrl https://myapps.microsoft.com',/403 \(Forbidden\)/,'invite scope');
 expectErr('none','New-MgInvitation -InvitedUserEmailAddress a@b.example -InviteRedirectUrl https://myapps.microsoft.com',/Authentication needed/,'invite no graph');
 expectErr('guestW','New-MgInvitation -InvitedUserEmailAddress a@b.example',/^\[Lab\].*InviteRedirectUrl/,'invite needs redirect');
-c=G.makeCtx('guestW'); let r=PS.run("New-MgInvitation -InvitedUserEmailAddress orla.fenwick@brightwater.example -InviteRedirectUrl https://myapps.microsoft.com",c);
+c=G.makeCtx('guestW'); let r=PS.run("New-MgInvitation -InvitedUserEmailAddress orvanne.fernwhistle@brightwater.example -InviteRedirectUrl https://myapps.microsoft.com",c);
 if(r.error||r.out[0].Status!=='PendingAcceptance'||r.out[0].SendInvitationMessage!==false) bad('invite default no email');
-const gu=c.t.users.find(u=>u.UserPrincipalName==='orla.fenwick_brightwater.example#EXT#@halvardco.onmicrosoft.com'); if(!gu||gu.UserType!=='Guest') bad('guest UPN shape');
-r=PS.run("Get-MgUser -Filter \"userType eq 'Guest'\" | Select-Object UserPrincipalName",c); if(!PS.formatOut(r.out,120).includes('orla.fenwick_brightwater.example#EXT#')) bad('guest listed by Get-MgUser');
+const gu=c.t.users.find(u=>u.UserPrincipalName==='orvanne.fernwhistle_brightwater.example#EXT#@halvardco.onmicrosoft.com'); if(!gu||gu.UserType!=='Guest') bad('guest UPN shape');
+r=PS.run("Get-MgUser -Filter \"userType eq 'Guest'\" | Select-Object UserPrincipalName",c); if(!PS.formatOut(r.out,120).includes('orvanne.fernwhistle_brightwater.example#EXT#')) bad('guest listed by Get-MgUser');
 c=G.makeCtx('contactOff'); r=PS.run("New-MailContact -Name X -ExternalEmailAddress x@y.example",c); if(!r.error||!/not recognized/.test(r.error.text())) bad('New-MailContact not loaded without EXO: '+(r.error&&r.error.text()));
 c=G.makeCtx('contactOn'); r=PS.run("New-MailContact -Name 'Saltmere Audit'",c); if(!r.error||!/missing mandatory parameters: ExternalEmailAddress/.test(r.error.text())) bad('mandatory ExternalEmailAddress');
 r=PS.run("New-MailContact -Name 'Saltmere Audit' -ExternalEmailAddress audit@saltmere.example",c); if(r.error) bad('contact create');

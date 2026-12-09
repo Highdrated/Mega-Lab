@@ -88,7 +88,7 @@ MEMORIES.push(
   setup: "reports",
   brief: {
     what: [
-      "A <b>calculated property</b> is a hashtable in Select-Object: <b>n</b> is the column name, <b>e</b> a script block that computes the value from <b>$_</b>. It turns raw data into the answer people actually asked for.",
+      "A <b>calculated property</b> is a hashtable inside Select-Object. <b>n</b> is the column name. <b>e</b> is a script block that works out the value from <b>$_</b>. It turns raw data into the answer people actually asked for.",
       "Common ones: days since last sign-in <b>((Get-Date) - $_.SignInActivity.LastSignInDateTime).Days</b>, a readable status <b>if ($_.AccountEnabled) {'Enabled'} else {'Disabled'}</b>, and free seats per license."
     ],
     daily: ["\"How long since they last signed in?\"", "Readable status columns for HR", "Anything a manager wants in one glance"],
@@ -286,7 +286,7 @@ MEMORIES.push(
     { code: "Get-MgUser @p | Select-Object DisplayName,Department", say: "Splat them with @." },
     { code: "$hires = Import-Csv ./newhires.csv; foreach ($h in $hires) { $p = @{ DisplayName = $h.DisplayName; UserPrincipalName = $h.UPN; MailNickname = $h.MailNickname; Department = $h.Department; JobTitle = $h.JobTitle; UsageLocation = 'BE'; AccountEnabled = $true; PasswordProfile = @{ Password = 'Halvard-Start-2026!'; ForceChangePasswordNextSignIn = $true } }; New-MgUser @p | Select-Object DisplayName,UserPrincipalName }", say: "The big one: three new hires from a CSV, one readable hashtable per row." }
   ],
-  trace: { ask: "Splat the prepared parameters.", tpl: "$p = @{ UserId = '" + U("corvin.ashby") + "'; JobTitle = 'Key Account Manager' }; Update-MgUser [[@p]]", check: { fn: (ctx) => userOf(ctx, "corvin.ashby").JobTitle === "Key Account Manager" }, wrong: "Splat with @, not $." },
+  trace: { ask: "Splat the prepared parameters.", tpl: "$p = @{ UserId = '" + U("corvin.ashvane") + "'; JobTitle = 'Key Account Manager' }; Update-MgUser [[@p]]", check: { fn: (ctx) => userOf(ctx, "corvin.ashvane").JobTitle === "Key Account Manager" }, wrong: "Splat with @, not $." },
   traceHints: ["Not $p.", "The splat character.", "@_", "Answer: @p"],
   recall: { ask: "Create the three people in newhires.csv using a splat per row: all CSV columns, usage location BE, enabled, with a password they must change.", setup: "bulk", check: { fn: (ctx) => ["nimue.clarthorn", "tamlin.jaspermoor", "liriel.maewood"].every((n) => { const u = userOf(ctx, n); return u && u.UsageLocation === "BE" && u.AccountEnabled && u.Department && u.JobTitle; }) }, wrong: "All three, with department, title, BE and enabled." },
   recallHints: ["Import, loop, build $p from $h.", "Keys: DisplayName, UserPrincipalName, MailNickname, Department, JobTitle, UsageLocation, AccountEnabled, PasswordProfile.", "foreach ($h in $hires) { $p = @{ ... }; New-MgUser @p }", "$hires = Import-Csv ./newhires.csv; foreach ($h in $hires) { $p = @{ DisplayName = $h.DisplayName; UserPrincipalName = $h.UPN; MailNickname = $h.MailNickname; Department = $h.Department; JobTitle = $h.JobTitle; UsageLocation = 'BE'; AccountEnabled = $true; PasswordProfile = @{ Password = 'Halvard-Start-2026!'; ForceChangePasswordNextSignIn = $true } }; New-MgUser @p }"],

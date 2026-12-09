@@ -586,7 +586,7 @@ const ROLES = [
   { name: "Global Reader", tpl: "f2ef992c-3afb-46b9-b7cf-a126ee74c451", desc: "Can read everything that a Global Administrator can, but not update anything." },
 ];
 const PEOPLE = [
-  ["Ysolde", "Marrow", "Finance", "Controller"], ["Brannoc", "Vale", "Sales", "Account Manager"], ["Corvin", "Ashby", "Sales", "Account Manager"],
+  ["Ysolde", "Marrow", "Finance", "Controller"], ["Brannoc", "Vale", "Sales", "Account Manager"], ["Corvin", "Ashvane", "Sales", "Account Manager"],
   ["Elowen", "Thistle", "IT", "IT Lead"], ["Maelis", "Grey", "Operations", "Planner"], ["Tamsin", "Rookwood", "Finance", "Accountant"],
   ["Orrin", "Hallowmere", "Operations", "Site Coordinator"], ["Isolde", "Fenn", "Legal", "Counsel"], ["Garrion", "Penhale", "Sales", "Sales Director"],
   ["Wren", "Callowmere", "Marketing", "Content Lead"], ["Aldric", "Moor", "Operations", "Technician"], ["Seren", "Blackwood", "HR", "HR Partner"],
@@ -3791,7 +3791,7 @@ const MEMORIES = [
   brief: {
     what: [
       "Mailboxes live in Exchange Online, which has its own module (ExchangeOnlineManagement) and its own connection. Being signed in to Graph does not sign you in to Exchange.",
-      "Connect-ExchangeOnline signs you in there. Its fast, modern commands start with <b>Get-EXO</b> (Get-EXOMailbox). On a Mac, connect to Graph <b>first</b>, then Exchange, in a fresh window: the two modules share a login library, and loading Exchange first can break Graph sign-in."
+      "Connect-ExchangeOnline signs you in there. Its fast, modern commands start with <b>Get-EXO</b> (Get-EXOMailbox). On a Mac, open a fresh window and connect to Graph <b>first</b>, then Exchange. The two modules share a login library. If Exchange loads first, the Graph sign-in can break."
     ],
     daily: ["Any mailbox, permission or mail-flow task", "Scripts that touch both users (Graph) and mailboxes (Exchange)", "End with Disconnect-ExchangeOnline -Confirm:$false so sessions do not pile up"],
     parts: [["Connect-ExchangeOnline", "sign in to Exchange Online"], ["-ShowBanner:$false", "a switch set to false: hide the long banner"], ["Get-EXOMailbox", "the fast, REST-based mailbox command"]],
@@ -3824,7 +3824,7 @@ const MEMORIES = [
       "At Halvard & Co every UPN follows the same pattern: <b>firstname.lastname@halvardco.onmicrosoft.com</b>. Most tenants have a pattern like this, so learning it saves you a search every time."
     ],
     daily: ["The first step of nearly every user ticket", "Checking that an account exists before you change it", "Getting the object Id other commands ask for"],
-    parts: [["Get-MgUser", "read users from Entra ID"], ["-UserId", "which one: UPN or object Id"], ["corvin.ashby@halvardco.onmicrosoft.com", "the UPN"]],
+    parts: [["Get-MgUser", "read users from Entra ID"], ["-UserId", "which one: UPN or object Id"], ["corvin.ashvane@halvardco.onmicrosoft.com", "the UPN"]],
     flow: [["Ticket", "\"check Corvin\""], ["UPN", "firstname.lastname@"], ["Get-MgUser -UserId", "one request"], ["One user", "or a 404"]],
     traps: [
       ["404 is a typo, usually", "Resource '...' does not exist means Graph found no one with that exact UPN. Check the spelling before anything else."],
@@ -3836,8 +3836,8 @@ const MEMORIES = [
     { code: "Get-MgUser -UserId " + U("elowen.thistle"), say: "One user, by UPN. You get the default columns: DisplayName, Id, Mail, UserPrincipalName." },
     { code: "Get-MgUser -UserId " + U("elowen.thistel"), say: "One letter swapped. Graph answers 404: nobody by that exact name. Always suspect spelling first." }
   ],
-  trace: { ask: "Look up Corvin Ashby.", tpl: "Get-MgUser -UserId [[corvin.ashby]]@" + DOMAIN, check: { out: "Get-MgUser -UserId " + U("corvin.ashby") }, wrong: "Look up Corvin by his UPN." },
-  traceHints: ["UPNs here are firstname.lastname.", "All lower case, a dot between the names.", "______.______@" + DOMAIN, "Answer: corvin.ashby"],
+  trace: { ask: "Look up Corvin Ashvane.", tpl: "Get-MgUser -UserId [[corvin.ashvane]]@" + DOMAIN, check: { out: "Get-MgUser -UserId " + U("corvin.ashvane") }, wrong: "Look up Corvin by his UPN." },
+  traceHints: ["UPNs here are firstname.lastname.", "All lower case, a dot between the names.", "______.______@" + DOMAIN, "Answer: corvin.ashvane"],
   recall: { ask: "HR asks about Seren Blackwood. Look her up.", setup: "read", check: { out: "Get-MgUser -UserId " + U("seren.blackwood") }, wrong: "Look up Seren with her full UPN." },
   recallHints: ["Same command, new person.", "Build her UPN from the pattern.", "Get-MgUser -UserId seren.______@" + DOMAIN, "Get-MgUser -UserId seren.blackwood@" + DOMAIN],
   real: ["Connect-MgGraph -Scopes User.Read.All", "Get-MgUser -UserId <your own UPN>", "Then look up a colleague you work with"],
@@ -3865,7 +3865,7 @@ const MEMORIES = [
     { code: "Get-MgUser -UserId " + U("elowen.thistle") + " | Select-Object DisplayName,Department", say: "Department comes back empty. No error, no warning. Graph simply did not send it." },
     { code: "Get-MgUser -UserId " + U("elowen.thistle") + " -Property DisplayName,Department | Select-Object DisplayName,Department", say: "Ask for it with -Property, and it is there. Same Select-Object, different result." }
   ],
-  trace: { ask: "Show Corvin's display name and job title.", tpl: "Get-MgUser -UserId " + U("corvin.ashby") + " -Property DisplayName,[[JobTitle]] | Select-Object DisplayName,JobTitle", check: { out: "Get-MgUser -UserId " + U("corvin.ashby") + " -Property DisplayName,JobTitle | Select-Object DisplayName,JobTitle" }, wrong: "Request the same property you select." },
+  trace: { ask: "Show Corvin's display name and job title.", tpl: "Get-MgUser -UserId " + U("corvin.ashvane") + " -Property DisplayName,[[JobTitle]] | Select-Object DisplayName,JobTitle", check: { out: "Get-MgUser -UserId " + U("corvin.ashvane") + " -Property DisplayName,JobTitle | Select-Object DisplayName,JobTitle" }, wrong: "Request the same property you select." },
   traceHints: ["What you select must also be requested.", "Look at what Select-Object asks for at the end.", "-Property DisplayName,J_______", "Answer: JobTitle"],
   recall: { ask: "Is Brannoc Vale's account enabled, and what department is he in? Show DisplayName, Department and AccountEnabled.", setup: "read", check: { out: "Get-MgUser -UserId " + U("brannoc.vale") + " -Property DisplayName,Department,AccountEnabled | Select-Object DisplayName,Department,AccountEnabled" }, wrong: "Request all three properties, then select the same three." },
   recallHints: ["Two places need the property names.", "-Property asks Graph, Select-Object shows them.", "Get-MgUser -UserId brannoc.vale@... -Property A,B,C | Select-Object A,B,C", "Get-MgUser -UserId " + U("brannoc.vale") + " -Property DisplayName,Department,AccountEnabled | Select-Object DisplayName,Department,AccountEnabled"],
@@ -3950,10 +3950,10 @@ const MEMORIES = [
     ]
   },
   watch: [
-    { code: "Update-MgUser -UserId " + U("corvin.ashby") + " -Department Marketing", say: "Read-only token, so Graph refuses. 403 always means: right command, wrong permissions." },
+    { code: "Update-MgUser -UserId " + U("corvin.ashvane") + " -Department Marketing", say: "Read-only token, so Graph refuses. 403 always means: right command, wrong permissions." },
     { code: "Connect-MgGraph -Scopes User.ReadWrite.All -NoWelcome", say: "Reconnect with write permission. Your old scopes stay; this one is added." },
-    { code: "Update-MgUser -UserId " + U("corvin.ashby") + " -Department Marketing", say: "Silence. That is what success looks like." },
-    { code: "Get-MgUser -UserId " + U("corvin.ashby") + " -Property DisplayName,Department | Select-Object DisplayName,Department", say: "And the habit: read it back to prove it." }
+    { code: "Update-MgUser -UserId " + U("corvin.ashvane") + " -Department Marketing", say: "Silence. That is what success looks like." },
+    { code: "Get-MgUser -UserId " + U("corvin.ashvane") + " -Property DisplayName,Department | Select-Object DisplayName,Department", say: "And the habit: read it back to prove it." }
   ],
   trace: { ask: "You are already allowed to write. Change Elara Wynn's job title to Account Manager.", setup: "write", tpl: "Update-MgUser -UserId " + U("elara.wynn") + " -[[JobTitle]] \"Account Manager\"", check: { fn: (ctx) => userOf(ctx, "elara.wynn").JobTitle === "Account Manager" }, wrong: "Use the parameter for the job title." },
   traceHints: ["The parameter has the same name as the property.", "Get-Member on a user lists it.", "-J_______", "Answer: -JobTitle"],
@@ -4006,8 +4006,8 @@ const GATE = {
       check: (ctx, hist, res) => res && res.out.length >= 1 && res.out.length <= 3 && res.out.some((o) => o && o.DisplayName === "Elowen Thistle" && o.JobTitle === "IT Lead") },
     { id: "t3", from: "Group finance", title: "How many disabled accounts?", body: "Finance is paying for licenses. How many accounts are disabled right now? A single number, please.", hint: "Filter accountEnabled eq false, get all, count.",
       check: (ctx, hist, res) => { const n = ctx.t.users.filter((u) => u.AccountEnabled === false).length; return res && res.out.length === 1 && (res.out[0] === n || (res.out[0] && res.out[0].Count === n)); } },
-    { id: "t4", from: "Halvard HR", title: "Corvin moved to Marketing", body: "Corvin Ashby is now in Marketing, same job title. Update his department.", hint: "Write permission first, then Update-MgUser -Department.",
-      check: (ctx) => userOf(ctx, "corvin.ashby").Department === "Marketing" },
+    { id: "t4", from: "Halvard HR", title: "Corvin moved to Marketing", body: "Corvin Ashvane is now in Marketing, same job title. Update his department.", hint: "Write permission first, then Update-MgUser -Department.",
+      check: (ctx) => userOf(ctx, "corvin.ashvane").Department === "Marketing" },
     { id: "t5", from: "Halvard HR", title: "Liora left in a hurry", body: "Liora Pennywhistle (Recruiter) walked out this morning and still has the company phone. Lock her out properly.", hint: "Block, then revoke.",
       check: (ctx) => { const r = ctx.t.revoked && ctx.t.revoked[U("liora.pennywhistle")]; return userOf(ctx, "liora.pennywhistle").AccountEnabled === false && !!r && r.afterBlock; } }
   ]
@@ -4271,7 +4271,7 @@ MEMORIES.push(
     { code: "Set-MailboxAutoReplyConfiguration -Identity " + U("hesper.reedmire") + " -AutoReplyState Enabled -InternalMessage \"Hesper is out, contact Ysolde.\" -ExternalMessage \"Hesper is out of office. Please contact finance@halvardco.onmicrosoft.com.\"", say: "Switch it on with two messages. Silence means success." },
     { code: "Get-MailboxAutoReplyConfiguration -Identity " + U("hesper.reedmire") + " | Select-Object AutoReplyState,InternalMessage", say: "Verify." }
   ],
-  trace: { ask: "Turn on Corvin Ashby's auto-reply (messages already filled in).", tpl: "Set-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashby") + " -AutoReplyState [[Enabled]] -InternalMessage \"Back Monday\" -ExternalMessage \"Back Monday\"", check: { fn: (ctx) => findMbxT(ctx, "Corvin Ashby")._arc.AutoReplyState === "Enabled" }, wrong: "Pick the state that switches it on." },
+  trace: { ask: "Turn on Corvin Ashvane's auto-reply (messages already filled in).", tpl: "Set-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashvane") + " -AutoReplyState [[Enabled]] -InternalMessage \"Back Monday\" -ExternalMessage \"Back Monday\"", check: { fn: (ctx) => findMbxT(ctx, "Corvin Ashvane")._arc.AutoReplyState === "Enabled" }, wrong: "Pick the state that switches it on." },
   traceHints: ["Three possible states.", "Not Disabled, not Scheduled.", "E______", "Answer: Enabled"],
   recall: { ask: "The Careers mailbox has been on holiday auto-reply for weeks. Switch it off.", setup: "exo", pre: ["Set-MailboxAutoReplyConfiguration -Identity Careers -AutoReplyState Enabled -InternalMessage \"Closed\" -ExternalMessage \"Closed\""], check: { fn: (ctx) => findMbxT(ctx, "Careers")._arc.AutoReplyState === "Disabled" }, wrong: "Set the state back to off." },
   recallHints: ["Same command, other state.", "Disabled.", "Set-MailboxAutoReplyConfiguration -Identity Careers -AutoReplyState ________", "Set-MailboxAutoReplyConfiguration -Identity Careers -AutoReplyState Disabled"],
@@ -4561,7 +4561,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>New-MgUser</b> creates an account. Five things are required: <b>-DisplayName</b>, <b>-UserPrincipalName</b>, <b>-MailNickname</b> (the part before the @), <b>-AccountEnabled</b> (a switch) and <b>-PasswordProfile</b>, a hashtable with the first password.",
-      "Set <b>ForceChangePasswordNextSignIn = $true</b> so the person picks their own password, and add <b>-UsageLocation BE</b> now so licensing works straight after."
+      "Set <b>ForceChangePasswordNextSignIn = $true</b>, so the person picks their own password. Add <b>-UsageLocation BE</b> now, so licensing works straight after."
     ],
     daily: ["Every new hire", "Service accounts", "Bulk onboarding from a CSV (Bulk sequence)"],
     parts: [["$pw = @{Password = '...'; ForceChangePasswordNextSignIn = $true}", "the password profile"], ["-DisplayName \"Nimue Clarthorn\"", "the name people see"], ["-UserPrincipalName nimue.clarthorn@...", "the sign-in name"], ["-MailNickname nimue.clarthorn", "before the @"], ["-AccountEnabled", "switch: allowed to sign in"]],
@@ -4651,7 +4651,7 @@ Object.assign(DRILLS, {
     { q: "Turn on an auto-reply for Info: internal and external both \"We are closed until Monday.\"", fn: (ctx) => { const a = findMbxT(ctx, "Info")._arc; return a.AutoReplyState === "Enabled" && a.InternalMessage === "We are closed until Monday." && a.ExternalMessage === "We are closed until Monday."; }, sol: ["Set-MailboxAutoReplyConfiguration -Identity Info -AutoReplyState Enabled -InternalMessage \"We are closed until Monday.\" -ExternalMessage \"We are closed until Monday.\""], hint: "Both messages, same text." },
     { q: "Try -AutoReplyState On for Info, read the error, then use the right value.", fn: (ctx) => findMbxT(ctx, "Info")._arc.AutoReplyState === "Enabled", sol: ["Set-MailboxAutoReplyConfiguration -Identity Info -AutoReplyState On", "Set-MailboxAutoReplyConfiguration -Identity Info -AutoReplyState Enabled"], hint: "The error lists the valid names." },
     { q: "Liora Pennywhistle left. Set an external auto-reply: \"Liora no longer works at Halvard. Please contact careers@" + DOMAIN + ".\" (internal can be the same).", fn: (ctx) => { const a = findMbxT(ctx, "Liora Pennywhistle")._arc; return a.AutoReplyState === "Enabled" && /careers@/.test(a.ExternalMessage || ""); }, sol: ["Set-MailboxAutoReplyConfiguration -Identity " + U("liora.pennywhistle") + " -AutoReplyState Enabled -InternalMessage \"Liora no longer works at Halvard. Please contact careers@" + DOMAIN + ".\" -ExternalMessage \"Liora no longer works at Halvard. Please contact careers@" + DOMAIN + ".\""], hint: "Quotes around both messages." },
-    { q: "Show only the AutoReplyState of Corvin Ashby.", out: "(Get-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashby") + ").AutoReplyState", hint: "(command).AutoReplyState" }
+    { q: "Show only the AutoReplyState of Corvin Ashvane.", out: "(Get-MailboxAutoReplyConfiguration -Identity " + U("corvin.ashvane") + ").AutoReplyState", hint: "(command).AutoReplyState" }
   ],
   shared: [
     { q: "How big is Ysolde Marrow's mailbox?", out: "Get-EXOMailboxStatistics -Identity " + U("ysolde.marrow"), hint: "Get-EXOMailboxStatistics" },
@@ -4830,7 +4830,7 @@ MEMORIES.push(
   setup: "reports",
   brief: {
     what: [
-      "A <b>calculated property</b> is a hashtable in Select-Object: <b>n</b> is the column name, <b>e</b> a script block that computes the value from <b>$_</b>. It turns raw data into the answer people actually asked for.",
+      "A <b>calculated property</b> is a hashtable inside Select-Object. <b>n</b> is the column name. <b>e</b> is a script block that works out the value from <b>$_</b>. It turns raw data into the answer people actually asked for.",
       "Common ones: days since last sign-in <b>((Get-Date) - $_.SignInActivity.LastSignInDateTime).Days</b>, a readable status <b>if ($_.AccountEnabled) {'Enabled'} else {'Disabled'}</b>, and free seats per license."
     ],
     daily: ["\"How long since they last signed in?\"", "Readable status columns for HR", "Anything a manager wants in one glance"],
@@ -5028,7 +5028,7 @@ MEMORIES.push(
     { code: "Get-MgUser @p | Select-Object DisplayName,Department", say: "Splat them with @." },
     { code: "$hires = Import-Csv ./newhires.csv; foreach ($h in $hires) { $p = @{ DisplayName = $h.DisplayName; UserPrincipalName = $h.UPN; MailNickname = $h.MailNickname; Department = $h.Department; JobTitle = $h.JobTitle; UsageLocation = 'BE'; AccountEnabled = $true; PasswordProfile = @{ Password = 'Halvard-Start-2026!'; ForceChangePasswordNextSignIn = $true } }; New-MgUser @p | Select-Object DisplayName,UserPrincipalName }", say: "The big one: three new hires from a CSV, one readable hashtable per row." }
   ],
-  trace: { ask: "Splat the prepared parameters.", tpl: "$p = @{ UserId = '" + U("corvin.ashby") + "'; JobTitle = 'Key Account Manager' }; Update-MgUser [[@p]]", check: { fn: (ctx) => userOf(ctx, "corvin.ashby").JobTitle === "Key Account Manager" }, wrong: "Splat with @, not $." },
+  trace: { ask: "Splat the prepared parameters.", tpl: "$p = @{ UserId = '" + U("corvin.ashvane") + "'; JobTitle = 'Key Account Manager' }; Update-MgUser [[@p]]", check: { fn: (ctx) => userOf(ctx, "corvin.ashvane").JobTitle === "Key Account Manager" }, wrong: "Splat with @, not $." },
   traceHints: ["Not $p.", "The splat character.", "@_", "Answer: @p"],
   recall: { ask: "Create the three people in newhires.csv using a splat per row: all CSV columns, usage location BE, enabled, with a password they must change.", setup: "bulk", check: { fn: (ctx) => ["nimue.clarthorn", "tamlin.jaspermoor", "liriel.maewood"].every((n) => { const u = userOf(ctx, n); return u && u.UsageLocation === "BE" && u.AccountEnabled && u.Department && u.JobTitle; }) }, wrong: "All three, with department, title, BE and enabled." },
   recallHints: ["Import, loop, build $p from $h.", "Keys: DisplayName, UserPrincipalName, MailNickname, Department, JobTitle, UsageLocation, AccountEnabled, PasswordProfile.", "foreach ($h in $hires) { $p = @{ ... }; New-MgUser @p }", "$hires = Import-Csv ./newhires.csv; foreach ($h in $hires) { $p = @{ DisplayName = $h.DisplayName; UserPrincipalName = $h.UPN; MailNickname = $h.MailNickname; Department = $h.Department; JobTitle = $h.JobTitle; UsageLocation = 'BE'; AccountEnabled = $true; PasswordProfile = @{ Password = 'Halvard-Start-2026!'; ForceChangePasswordNextSignIn = $true } }; New-MgUser @p }"],
@@ -5286,7 +5286,7 @@ MEMORIES.push(
   brief: {
     what: [
       "The <b>unified audit log</b> records actions across Exchange, Entra ID, SharePoint and Teams: rule created, permission added, login, mail sent. <b>Search-UnifiedAuditLog</b> searches it. <b>-StartDate and -EndDate are mandatory</b>. Default 100 results, -ResultSize up to 5000. Kept 180 days.",
-      "Each result has a short summary (CreationDate, UserIds, Operations) and <b>AuditData</b>: one long JSON text with everything else, including <b>ClientIP</b> and the rule's <b>Parameters</b>.",
+      "Each result has a short summary: CreationDate, UserIds and Operations. Everything else sits in <b>AuditData</b>, one long JSON text. That includes <b>ClientIP</b> and the rule's <b>Parameters</b>.",
       "JSON text is not an object yet. <b>$_.AuditData | ConvertFrom-Json</b> turns it into one, and then you can Select-Object and Where-Object on its properties."
     ],
     daily: ["\"Who gave Hesper access to the Finance Inbox?\"", "\"When was this rule created, and from where?\"", "Evidence for an incident report"],
@@ -5589,7 +5589,7 @@ const INCIDENT = {
 };
 GATE.need = (m) => m.seq <= 1;
 GATE.kind = "TAKEOVER · LEVEL 1 · LOGISTICS";
-GATE.allow = /corvin\.ashby|liora\.pennywhistle/i;
+GATE.allow = /corvin\.ashvane|liora\.pennywhistle/i;
 GATE.hero = "gate";
 GATE.doneMsg = "Halvard & Co is mapped, tidied and safe. Mailboxes is the next corridor.";
 const GATES = [GATE, INCIDENT];
@@ -5942,7 +5942,7 @@ const opsList = (ctx) => ctx.t.dls.find((x) => x.Name === "Operations Bruges").m
 const AUTOMATE = {
   id: "automate", type: "capstone", name: "The handover script", seq: 9, kind: "CAPSTONE · YOUR FIRST REAL TOOL", allow: /operations|torin|kestrel|anwen|maelis|orrin|rowenna|bastian|emberlyn|caius|ludovar/i, hero: "gate", setup: "scripts",
   need: (m) => m.seq === 9, mutate: SYNC_MUT,
-  story: "Garrion: 'Every time someone joins Operations, nobody adds them to the Operations Bruges list, and they miss the shift mails.' He wants a tool the next admin can run without you: Sync-DeptList.ps1 in ~/Documents/scripts. The grader runs your saved script on fresh copies of the tenant, so it has to work every time, not once.",
+  story: "Garrion: 'Every time someone joins Operations, nobody adds them to the Operations Bruges list, and they miss the shift mails.' He wants a tool the next admin can run without you: Sync-DeptList.ps1 in ~/Documents/scripts. The grader runs your saved script on fresh copies of the tenant. So it has to work every time, not just once.",
   doneMsg: "Sync-DeptList.ps1 works on a fresh tenant, rehearses with -WhatIf, survives a second run and logs what it did. That is a tool, not a one-liner.",
   tickets: [
     { id: "a1", from: "Garrion Penhale", title: "Parameters", body: "Create Sync-DeptList.ps1 with mandatory -Department and -List parameters and [CmdletBinding(SupportsShouldProcess)]. Running it without -Department must refuse.", hint: "[CmdletBinding(SupportsShouldProcess)] param([Parameter(Mandatory)][string]$Department, [Parameter(Mandatory)][string]$List)",
@@ -6042,7 +6042,7 @@ MEMORIES.push(
   setup: "thr",
   brief: {
     what: [
-      "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own; a big loop still runs into it.",
+      "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own. A big loop still runs into it.",
       "This lab allows <b>10 writes per 10 seconds</b> so you meet it quickly. <b>Start-Sleep</b> here moves a lab clock forward instead of making you actually wait. In real life it really waits, and that is fine. A script that takes 6 minutes and finishes beats one that takes 1 minute and skips 140 people.",
       "The pattern: per item, <b>try</b> the write; on a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
     ],
@@ -6071,7 +6071,7 @@ MEMORIES.push(
     what: [
       "A new account is written to Entra ID first, then copied to the other services. For a few seconds, adding it to a group can fail with 'does not exist'. A <b>mailbox</b> is only created after the <b>licence</b> lands, and that takes minutes (in real life 5 to 30). Scripts that create and immediately use fail at random.",
       "Don't guess with one long Start-Sleep. <b>Poll</b>: check, wait a bit, check again, with a <b>maximum</b>. <code>-ErrorAction SilentlyContinue</code> turns 'not found yet' into an empty result you can test.",
-      "In this lab users need 20 seconds before group changes work and mailboxes appear 3 minutes after licensing, on the lab clock."
+      "On the lab clock, a new user needs 20 seconds before group changes work. A mailbox appears 3 minutes after licensing."
     ],
     daily: ["Onboarding scripts", "Creating shared mailboxes then setting permissions", "Any create-then-configure step"],
     parts: [["Get-EXOMailbox -Identity $upn -ErrorAction SilentlyContinue", "empty instead of red"], ["do { Start-Sleep -Seconds 30; $m = ... } until ($m -or $tries -ge 20)", "poll with a cap"], ["if (-not $m) { throw 'Mailbox never appeared' }", "fail loudly after the cap"]],
@@ -6138,7 +6138,7 @@ const POLDER = {
       check: (ctx) => { const c = csvRows(ctx, "/Users/veyra/Desktop/polder.csv"); return !!c && c.rows.length === 240 && /DisplayName/.test(c.head) && c.head.includes(";"); } },
     { id: "p2", from: "Garrion Penhale", title: "Everyone to the depot", body: "Set OfficeLocation 'Zeebrugge Depot' for all 240. Expect throttling; nobody may be skipped.", hint: "foreach + do/until retry with Start-Sleep after a 429.",
       check: (ctx) => contractors(ctx).length === 240 && contractors(ctx).every((u) => u.OfficeLocation === "Zeebrugge Depot") },
-    { id: "p3", from: "Gate security", title: "New hire at the gate", body: "Lunet Verwyn (" + LUNET + ") starts now: create her in department Contractors, licence SPE_E3, add her to SG-Contractors, and once her mailbox exists, hide it from the address list.", hint: "Right after the bulk run Graph is still throttling you: even New-MgUser can get a 429, so wait or retry. Then create, retry the group add, licence, poll Get-EXOMailbox with -ErrorAction SilentlyContinue, and Set-Mailbox -HiddenFromAddressListsEnabled $true.",
+    { id: "p3", from: "Gate security", title: "New hire at the gate", body: "Lunet Verwyn (" + LUNET + ") starts now: create her in department Contractors, licence SPE_E3, add her to SG-Contractors, and once her mailbox exists, hide it from the address list.", hint: "Right after the bulk run, Graph is still throttling you. Even New-MgUser can get a 429, so wait or retry. Then create, retry the group add, licence, poll Get-EXOMailbox with -ErrorAction SilentlyContinue, and Set-Mailbox -HiddenFromAddressListsEnabled $true.",
       check: (ctx) => { const u = userOf(ctx, "lunet.verwyn"); if (!u) return false; const g = ctx.t.groups.find((x) => x.g.DisplayName === "SG-Contractors"); const m = ctx.t.mailboxes.find((x) => x.UserPrincipalName === LUNET); return g.members.includes(u.Id) && !!m && m.HiddenFromAddressListsEnabled === true && u.Department === "Contractors"; } }
   ]
 };
@@ -6201,7 +6201,7 @@ MEMORIES.push(
   brief: {
     what: [
       "Every person in a team has a <b>role</b>: <b>owner</b> (can manage the team, add people, change settings), <b>member</b> or <b>guest</b> (someone from outside). Get-TeamUser prints the role in lower case.",
-      "<b>Add-TeamUser</b> adds someone as a member, or with <b>-Role Owner</b> as an owner. On someone who is already a member, -Role Owner <b>promotes</b> them. <b>Remove-TeamUser</b> takes them out of the team; with <b>-Role Owner</b> it only takes the owner role away and they stay a member.",
+      "<b>Add-TeamUser</b> adds someone as a member, or with <b>-Role Owner</b> as an owner. On someone who is already a member, -Role Owner <b>promotes</b> them. <b>Remove-TeamUser</b> takes them out of the team. With <b>-Role Owner</b>, it only takes the owner role away, and they stay a member.",
       "The rule Teams enforces: the <b>last owner can't be removed</b>. Add the new owner first, then remove the old one. Two owners per team is the healthy minimum: holidays and leavers happen."
     ],
     daily: ["\"Can you add Tamsin to Sales Hub?\"", "\"Garrion is leaving, who takes over his team?\"", "\"Who can I ask to get into this team?\""],
@@ -6291,7 +6291,7 @@ MEMORIES.push(
     what: [
       "People leave, teams stay. A team whose only owner left has <b>nobody</b> who can add people, approve guests or clean it up. A disabled owner still shows up in Get-TeamUser, so count owners <b>and</b> check their account with Get-MgUser.",
       "The audit pattern: loop over <b>Get-Team</b>. For each team, ask <b>Get-TeamUser -Role Owner</b>. Keep the teams where that list is empty or every owner is disabled. A calculated property gives you an Owners column for a report.",
-      "Finished teams don't need deleting. <b>Set-TeamArchivedState -Archived:$true</b> makes the team read-only and keeps every message and file; add <b>-SetSpoSiteReadOnlyForMembers:$true</b> to freeze the files for members too. <b>-Archived:$false</b> brings it back."
+      "Finished teams don't need deleting. <b>Set-TeamArchivedState -Archived:$true</b> makes the team read-only and keeps every message and file. Add <b>-SetSpoSiteReadOnlyForMembers:$true</b> to freeze the files for members too. <b>-Archived:$false</b> brings it back."
     ],
     daily: ["Quarterly governance check", "\"Fenna left, what did she own?\"", "Cleaning up event and project teams"],
     parts: [["Get-Team | Where-Object { -not (Get-TeamUser -GroupId $_.GroupId -Role Owner) }", "no owner at all"], ["@{n='Owners';e={(Get-TeamUser -GroupId $_.GroupId -Role Owner).Count}}", "owner count as a column"], ["Get-MgUser -UserId $o.User -Property AccountEnabled", "is that owner still here?"], ["Set-TeamArchivedState -GroupId $t.GroupId -Archived:$true", "archive"], ["Get-Team -Archived $true", "what is archived"]],
@@ -6342,7 +6342,7 @@ Object.assign(DRILLS, {
     { q: "List only the private channels of Sales Hub: DisplayName.", out: TQ("Sales Hub") + "; Get-TeamChannel -GroupId $t.GroupId -MembershipType Private | Select-Object DisplayName", hint: "-MembershipType Private" },
     { q: "Add a standard channel 'Wins' with the description 'Closed deals' to Sales Hub.", fn: (ctx) => { const c = chanOf(ctx, "Sales Hub", "Wins"); return !!c && c.MembershipType === "Standard" && c.Description === "Closed deals"; }, sol: [TQ("Sales Hub") + "; New-TeamChannel -GroupId $t.GroupId -DisplayName 'Wins' -Description 'Closed deals'"], hint: "New-TeamChannel with -Description" },
     { q: "Who is in the private channel 'Key accounts' of Sales Hub? Name and Role.", out: TQ("Sales Hub") + "; Get-TeamChannelUser -GroupId $t.GroupId -DisplayName 'Key accounts' | Select-Object Name,Role", hint: "Get-TeamChannelUser" },
-    { q: "Corvin Ashby needs the private channel 'Key accounts' in Sales Hub.", fn: (ctx) => { const c = chanOf(ctx, "Sales Hub", "Key accounts"); return !!c && c.users.some((x) => x.upn === U("corvin.ashby")); }, sol: [TQ("Sales Hub") + "; Add-TeamChannelUser -GroupId $t.GroupId -DisplayName 'Key accounts' -User " + U("corvin.ashby")], hint: "He is already in the team." },
+    { q: "Corvin Ashvane needs the private channel 'Key accounts' in Sales Hub.", fn: (ctx) => { const c = chanOf(ctx, "Sales Hub", "Key accounts"); return !!c && c.users.some((x) => x.upn === U("corvin.ashvane")); }, sol: [TQ("Sales Hub") + "; Add-TeamChannelUser -GroupId $t.GroupId -DisplayName 'Key accounts' -User " + U("corvin.ashvane")], hint: "He is already in the team." },
     { q: "Theodwyn Gallow needs the private channel 'Board prep' in Halvard Leadership. She isn't in that team yet.", fn: (ctx) => { const c = chanOf(ctx, "Halvard Leadership", "Board prep"); return !!c && c.users.some((x) => x.upn === U("theodwyn.gallow")); }, sol: [TQ("Halvard Leadership") + "; Add-TeamUser -GroupId $t.GroupId -User " + U("theodwyn.gallow") + "; Add-TeamChannelUser -GroupId $t.GroupId -DisplayName 'Board prep' -User " + U("theodwyn.gallow")], hint: "Team first, then channel." },
     { q: "Try to name a channel 'Q4/Q1 plans' in Sales Hub, and read why it's refused.", fn: (ctx, res) => !!res.error && /invalid characters/.test(res.error.text()), sol: [TQ("Sales Hub") + "; New-TeamChannel -GroupId $t.GroupId -DisplayName 'Q4/Q1 plans'"], hint: "The slash." },
     { q: "Nobody uses 'Quotes' in Sales Hub any more. Remove the channel.", fn: (ctx) => !!teamOf(ctx, "Sales Hub") && !chanOf(ctx, "Sales Hub", "Quotes"), sol: [TQ("Sales Hub") + "; Remove-TeamChannel -GroupId $t.GroupId -DisplayName 'Quotes'"], hint: "Remove-TeamChannel" }
@@ -6533,7 +6533,7 @@ const inviteFor = (ctx, m) => (ctx.t.invites || []).filter((i) => i.InvitedUserE
 const contactBy = (ctx, a) => (ctx.t.contacts || []).find((c) => c.ExternalEmailAddress.toLowerCase() === a);
 const onlyRcd = (ctx, want) => ctx.t.sites.every((x) => x.RestrictContentOrgWideSearch === want.includes(x.Url));
 const STORY12 = "Halvard works with people outside the company every day: auditors, couriers, a freelance designer. And Copilot has started quoting the payroll site to people who should never read it. Exam AB-650 asks you to handle both.";
-const INV_ORLA = "New-MgInvitation -InvitedUserEmailAddress orla.fenwick@brightwater.example -InvitedUserDisplayName 'Orla Fenwick' -InviteRedirectUrl " + REDIRECT + " -SendInvitationMessage";
+const INV_ORLA = "New-MgInvitation -InvitedUserEmailAddress orvanne.fernwhistle@brightwater.example -InvitedUserDisplayName 'Orvanne Fernwhistle' -InviteRedirectUrl " + REDIRECT + " -SendInvitationMessage";
 
 MEMORIES.push(
 {
@@ -6543,7 +6543,7 @@ MEMORIES.push(
   brief: {
     what: [
       STORY12,
-      "A <b>guest</b> is a person from another company with an account in <b>your</b> tenant: UserType <b>Guest</b>, and a UPN made from their address: <code>orla.fenwick_brightwater.example#EXT#</code>, then @ and your own domain. Builds on Users: it is a normal Get-MgUser object.",
+      "A <b>guest</b> is a person from another company who has an account in <b>your</b> tenant. Their UserType is <b>Guest</b>. Their UPN is made from their own address: <code>orvanne.fernwhistle_brightwater.example#EXT#</code>, then @ and your domain. Builds on Users: it is a normal Get-MgUser object.",
       "<b>New-MgInvitation</b> needs two things: <b>-⁠InvitedUserEmailAddress</b> and <b>-⁠InviteRedirectUrl</b> (where they land after accepting). Add <b>-⁠SendInvitationMessage</b> to have Microsoft send the email; without it you send the InviteRedeemUrl yourself. The scope with the least power is <b>User.Invite.All</b>."
     ],
     daily: ["\"Our auditor needs the Finance team in Teams\"", "\"Can the freelancer open this SharePoint folder?\"", "Checking who never accepted their invitation"],
@@ -6554,12 +6554,12 @@ MEMORIES.push(
   watch: [
     { code: INV_ORLA, say: "Graph is connected with User.Read.All only. Reading users is not inviting them: 403." },
     { code: "Connect-MgGraph -Scopes User.Invite.All -NoWelcome", say: "The smallest scope that can invite. No need for User.ReadWrite.All." },
-    { code: INV_ORLA, say: "Invitation made, the email is on its way. Status stays PendingAcceptance until Orla clicks the link." },
+    { code: INV_ORLA, say: "Invitation made, the email is on its way. Status stays PendingAcceptance until Orvanne clicks the link." },
     { code: "Get-MgUser -Filter \"userType eq 'Guest'\" | Select-Object DisplayName,UserPrincipalName", say: "She is a user in Halvard now. Look at the UPN: her address with _ instead of @, then #EXT#." }
   ],
   trace: { ask: "Sign in with the smallest scope that can invite guests.", setup: "none", tpl: "Connect-MgGraph -Scopes User.[[Invite]].All -NoWelcome", check: { fn: (ctx) => hasScope(ctx, "User.Invite.All") }, wrong: "The scope is named after the action: inviting." },
-  traceHints: ["Not ReadWrite: that can change every user.", "What are you doing to Orla?", "User.I_____.All", "Answer: Invite"],
-  recall: { ask: "Invite Orla Fenwick (orla.fenwick@brightwater.example) as a guest. Microsoft should email her, and she lands on " + REDIRECT + ".", setup: "guestW", check: { fn: (ctx) => { const i = inviteFor(ctx, "orla.fenwick@brightwater.example"); const u = guestByMail(ctx, "orla.fenwick@brightwater.example"); return !!i && !!u && i.SendInvitationMessage === true && i.InviteRedirectUrl.replace(/\/+$/, "") === REDIRECT; } }, wrong: "One invitation, with the email sent and the right landing page." },
+  traceHints: ["Not ReadWrite: that can change every user.", "What are you doing to Orvanne?", "User.I_____.All", "Answer: Invite"],
+  recall: { ask: "Invite Orvanne Fernwhistle (orvanne.fernwhistle@brightwater.example) as a guest. Microsoft should email her, and she lands on " + REDIRECT + ".", setup: "guestW", check: { fn: (ctx) => { const i = inviteFor(ctx, "orvanne.fernwhistle@brightwater.example"); const u = guestByMail(ctx, "orvanne.fernwhistle@brightwater.example"); return !!i && !!u && i.SendInvitationMessage === true && i.InviteRedirectUrl.replace(/\/+$/, "") === REDIRECT; } }, wrong: "One invitation, with the email sent and the right landing page." },
   recallHints: ["New-MgInvitation, with the two values it can't do without.", "-InvitedUserEmailAddress and -InviteRedirectUrl, plus the switch that sends the email.", "New-MgInvitation -InvitedUserEmailAddress ... -InviteRedirectUrl ... -SendInvitationMessage", INV_ORLA],
   real: ["Connect-MgGraph -Scopes User.Read.All", "Get-MgUser -All -Filter \"userType eq 'Guest'\" -Property DisplayName,Mail,ExternalUserState | Select-Object DisplayName,Mail,ExternalUserState", "Read-only. How many guests never accepted?"],
   cheat: [["New-MgInvitation", "Invite a guest, with the parameters below"], ["-InvitedUserEmailAddress x@y", "Who (required)"], ["-InviteRedirectUrl <url>", "Where they land (required)"], ["-SendInvitationMessage", "Microsoft sends the email"], ["User.Invite.All", "Smallest scope"], ["Get-MgUser -Filter \"userType eq 'Guest'\"", "All guests"], ["ExternalUserState", "Accepted or PendingAcceptance"]]
@@ -6806,7 +6806,7 @@ const DEL = (() => {
   def("New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest", { module: "Microsoft.Graph.Identity.Governance", ver: "2.25.0", ctype: "Function", params: { BodyParameter: P(null), Action: P(null), PrincipalId: P(null), RoleDefinitionId: P(null), DirectoryScopeId: P(null), Justification: P(null), ScheduleInfo: P(null) },
     run({ ctx, b, name }) {
       need(ctx, name, "CreateExpanded", EL_W); seed0(ctx);
-      if (b.BodyParameter === undefined) throw lab("The expanded parameters (-Action, -PrincipalId and so on) are real, but this lab simulates -BodyParameter $params, the way Microsoft's PIM tutorial does it.");
+      if (b.BodyParameter === undefined) throw lab("The expanded parameters (-Action, -PrincipalId and so on) are real too. This lab only simulates -BodyParameter $params, the way Microsoft's PIM tutorial does it.");
       const h = b.BodyParameter;
       if (!E.isHT(h)) throw lab("-BodyParameter wants a hashtable: $params = @{ ... }.");
       const act = ACTIONS.find((a) => a.toLowerCase() === String(get(h, "Action") || "").toLowerCase());
@@ -7421,7 +7421,7 @@ function checkPractice(res) {
   const ok = GRADER.verdict(GRADER.drillCheck(d), setup, R.ctx, res, R.sessHist, d.pre);
   const cmp = ok ? "" : cmpHTML(GRADER.drillCheck(d), setup, d.pre, R.sessHist[R.sessHist.length - 1], res);
   if (!ok && !res.error && !cmp) {
-    showCompare('<p class="cmpnote">' + (res.out.length ? "It ran without errors, but this output isn't what the ticket asks for." : "It ran without errors, but nothing came back and the tenant didn't change the way the ticket asks.") + " Read the ticket once more. Hint is there if you need it.</p>");
+    showCompare('<p class="cmpnote">' + (res.out.length ? "It ran without errors, but this output isn't what the ticket asks for." : "It ran without errors, but nothing came back. The tenant didn't change the way the ticket asks either.") + " Read the ticket once more. Hint is there if you need it.</p>");
     $("term").classList.remove("soft"); void $("term").offsetWidth; $("term").classList.add("soft");
     R.jlineOverride = "Ran clean, not synced yet. Compare what you got with what the ticket asks."; R.jstate = "hint"; junie();
     jwPractice(false);
