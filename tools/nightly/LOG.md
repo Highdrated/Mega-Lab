@@ -170,6 +170,20 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
 
+### 2026-12-09, daytime loop, cycle 14 (last of the day)
+
+Checked (no lab file changed)
+- Rebased on main (nothing new).
+- Junos lab: a 29-command sequence through its own engine. A VLAN and a description only show after commit; `show | compare` lists the candidate; deleting a VLAN that a port still uses fails `commit check` and `commit` with the reason; after the member is removed the commit goes through and `show vlans` follows; `rollback 1` plus commit brings the VLAN back; `show system commit` lists the commits; `rollback 99` is refused. All as on a real switch.
+- End-of-day state: proxle, pockle, sprint, vigil, enrolle, hexle assist ALL OK; opsle and pockle sync NO ERRORS; syncle test.js to test5, t_teams, t_clock, t_ab650 FAIL 0; junos-lab 6477 passed, no-emoji and soak 8000 clean. Quick pass over all 34 pages at 1440x900 and 390x844: no page errors, no failed requests, no sideways scroll. main is at CACHE workshop-v189.
+
+Not reached today
+- Syncle: whether every Set-, Add- and Remove- cmdlet shows in the matching Get- afterwards (its suites pass, but that specific check was not written).
+- Sleeple's type and fix drills and Pyle's 209 drills run in order with earlier lines in scope.
+- A played Junle ticket in the room; Spelle's quest hints in node (last done 23 Nov).
+
+The daytime loop ends here. Fourteen cycles, 13 pushes with lab changes. The normal nightly check runs at 02:20.
+
 ### 2026-12-09, daytime loop, cycle 13
 
 Checked (no lab bug found this cycle)
