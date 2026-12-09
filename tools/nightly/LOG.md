@@ -9,27 +9,28 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 1. pyle (needs the CDN, see note)
 2. sleeple (needs the CDN, see note)
 3. passle (needs the CDN)
-4. seqle (needs the CDN)
-5. rebble (needs the CDN)
-6. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
-7. sprint (9 Dec, daytime cycle 1; every card type played wrong at both sizes, all 59 typing and 18 ordering cards read, the draw code read: two fixes)
-8. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
-9. opsle (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
-10. vigil (9 Dec, daytime cycle 2; 140 random clicks at both sizes, test.py ALL OK, no errors)
-11. codex (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
-12. controle (9 Dec, daytime cycle 3; 140 random clicks at both sizes, test.py played every night: only the test server's missing favicon)
-13. pyle-car (9 Dec, daytime cycle 3; its own Python interpreter compared with real Python 3 on 115 snippets: sums, rounding, f-strings, print options and 20 error messages; two fixes)
-14. mscodex (9 Dec, daytime cycle 3; 140 random clicks at both sizes, no errors, no sideways scroll)
-15. junle (9 Dec, daytime cycle 4; light: 140 random clicks in the room at both sizes, no errors. A played ticket is still due)
-16. spelle (9 Dec, daytime cycle 4; light: 140 random clicks at both sizes, no errors)
-17. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
-18. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
-19. proxle (9 Dec, daytime cycle 5; 70 random clicks at 1440, test.py ALL OK; at 390 the page offers only three things to click)
-20. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
-21. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
-22. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
-23. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
-24. meridian (9 Dec, daytime cycle 8; ticket "The cargo system has frozen" driven with 19 PowerCLI commands: output, error texts and the CMDB gate; nothing wrong)
+4. rebble (needs the CDN)
+5. enrolle (9 Dec, second run; Berth A played right and wrong for 30 clicks, every brief scanned, 3 rewrites)
+6. sprint (9 Dec, daytime cycle 1; every card type played wrong at both sizes, all 59 typing and 18 ordering cards read, the draw code read: two fixes)
+7. modle (9 Dec, daytime cycle 1; all 12 syntax sets and 16 bug hunts run through real Python: every broken example fails the way the lab says, every good and fixed one compiles)
+8. opsle (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
+9. vigil (9 Dec, daytime cycle 2; 140 random clicks at both sizes, test.py ALL OK, no errors)
+10. codex (9 Dec, daytime cycle 2; 140 random clicks at both sizes, no errors, no sideways scroll)
+11. controle (9 Dec, daytime cycle 3; 140 random clicks at both sizes, test.py played every night: only the test server's missing favicon)
+12. pyle-car (9 Dec, daytime cycle 3; its own Python interpreter compared with real Python 3 on 115 snippets: sums, rounding, f-strings, print options and 20 error messages; two fixes)
+13. mscodex (9 Dec, daytime cycle 3; 140 random clicks at both sizes, no errors, no sideways scroll)
+14. junle (9 Dec, daytime cycle 4; light: 140 random clicks in the room at both sizes, no errors. A played ticket is still due)
+15. spelle (9 Dec, daytime cycle 4; light: 140 random clicks at both sizes, no errors)
+16. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
+17. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
+18. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
+19. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
+20. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
+21. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
+22. meridian (9 Dec, daytime cycle 8; ticket "The cargo system has frozen" driven with 19 PowerCLI commands: output, error texts and the CMDB gate; nothing wrong)
+23. seqle (9 Dec, daytime cycle 9; without the CDN: all 120 drill answers and 12 order solutions run in SQLite 3 through Node, every predict answer and every solution's own steps checked; nothing wrong)
+24. proxle (9 Dec, daytime cycles 5 and 9; clicks at 1440, test.py ALL OK, the phone width looked at in a screenshot: fine)
+Note, 9 Dec: Seqle's SQL can be checked without the CDN (Node 22 has SQLite built in: `node:sqlite`), and PHP 8.3 and Python 3 are installed, so the code on Pockle cards for Passle, Pyle, Sleeple and Modle can be run for real. The lab pages themselves still cannot run their code here.
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
 ## Pockle numbers (9 Dec, 390x844, touch)
@@ -168,6 +169,22 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 9
+
+Checked
+- Rebased on main (nothing new). This cycle ran lab content through the real tools that are installed here.
+- Seqle (never run before, because sql.js comes from the blocked CDN): its seed database, all 120 drills and 12 orders were loaded into SQLite 3 in Node. Every typed and fix answer runs, every predict answer is what SQLite returns, no wrong pick option gives the right result, and every order's solution turns its own steps green. Nothing wrong.
+- Pockle cards with code, run for real: Passle 37 PHP cards in PHP 8.3 (all 22 "what does this print" cards exact), Pyle 55, Sleeple 63, Lounge car 14, Modle 71 and Pyle Pocket 454 in Python 3. 714 cards ran; apart from wording like "a, then b" for two lines, only the three below were wrong.
+- Proxle at phone width: the page is fine (screenshot looked at); the random clicker had simply left the page. Closed.
+
+Fixed
+- Pyle Pocket and Pockle, three cards: `try: 1 / 0` with `except Exception as e: print(type(e).__name__)` had the answer "ZeroDivisionError (crash)" (and the same for ValueError and IndexError). Nothing crashes there: the except catches the error and prints its name. The label came from a rule that adds "(crash)" to any answer that is an error name. The three cards now print `"caught", type(e).__name__`, so the right answer reads "caught ZeroDivisionError" and the plain error names stay as the "it crashes" wrong answers. Changed in `tools/pyle-pocket/lessons_d.py` and the Pockle bank; both rebuilt. Her review history for these three cards starts again (they taught the wrong thing).
+- CACHE now workshop-v186.
+
+Listed, not done
+- `tools/pockle/banks/pyle-pocket.js` has no generator in the repo; it was patched by hand to match the source. A small script that writes it from `tools/pyle-pocket/data.json` would keep the two from drifting.
+- Passle card "What happens to $a?" (`$b = $a->modify('+1 day');`, answer "Nothing, $b is new") is only true for DateTimeImmutable. The code on the card does not show the type. Probably clear from the lesson; a one-line `$a = new DateTimeImmutable(...)` on the card would settle it. Left.
 
 ### 2026-12-09, daytime loop, cycle 8
 

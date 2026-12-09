@@ -94,8 +94,8 @@ def x_errors(b):
         b.predict(f'try:\n    print(8 / {v})\nexcept ZeroDivisionError:\n    print("zero")\nexcept TypeError:\n    print("type")',
                   ['print("zero")', 'print("type")', "print(2.0)"], why="Python picks the except that matches the error. No error: no except.")
     for code in ["1 / 0", 'int("x")', "[1][5]"]:
-        b.predict(f"try:\n    {code}\nexcept Exception as e:\n    print(type(e).__name__)", ['print("Exception")', 'print("e")', "print(None)"],
-                  extra=["ZeroDivisionError", "ValueError", "IndexError"], why="except Exception catches almost everything. type(e).__name__ is the error's name.")
+        b.predict(f"try:\n    {code}\nexcept Exception as e:\n    print(\"caught\", type(e).__name__)", ['print("caught Exception")', 'print("caught e")', 'print("caught")'],
+                  extra=["ZeroDivisionError", "ValueError", "IndexError"], why="except Exception catches almost everything, so nothing crashes. type(e).__name__ is the error's name.")
     b.predict('try:\n    print("a")\nfinally:\n    print("b")', ['print("a")', 'print("b")'], why="finally runs no matter what.")
     b.fill('try:\n    x = 1 / 0\nexcept ZeroDivisionError:\n    print("oops")\n___:\n    print("always")', ["finally", "else", "except"],
            why="finally runs every time. else would only run if there was no error.")
