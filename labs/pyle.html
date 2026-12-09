@@ -9706,7 +9706,7 @@ function pmShow() {
   if (q("#pmRestart")) q("#pmRestart").addEventListener("click", () => { pm.i = 0; pm.res = {}; pmSave(); pmShow(); });
   if (q("#pmCopy")) q("#pmCopy").addEventListener("click", () => {
     const txt = q(".pm-code").textContent;
-    try { navigator.clipboard.writeText(txt); q("#pmCopy").textContent = "copied ✓"; } catch (e) {}
+    try { navigator.clipboard.writeText(txt).then(() => { q("#pmCopy").textContent = "copied ✓"; }, () => {}); } catch (e) {}
   });
   pane.querySelectorAll(".pm-choice").forEach(b => b.addEventListener("click", () => pmChoice(+b.dataset.k, b)));
   const inp = q("#pmIn");

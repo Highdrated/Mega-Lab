@@ -2227,7 +2227,7 @@ $('b-theme').onclick=()=>{const i=THEMES.findIndex(t=>t[0]===S.theme);S.theme=TH
 $('b-sfx').onclick=()=>{S.sfx=!S.sfx;save();renderTop()};
 $('b-save').onclick=()=>{$('dlg-code').value=packCode();$('dlg').showModal()};
 $('dlg-close').onclick=()=>$('dlg').close();
-$('dlg-copy').onclick=()=>{try{navigator.clipboard.writeText($('dlg-code').value);toast('Code copied')}catch(e){$('dlg-code').select()}};
+$('dlg-copy').onclick=()=>{const pick=()=>{$('dlg-code').select();toast('Could not copy. The code is selected: press Ctrl+C or Cmd+C')};try{navigator.clipboard.writeText($('dlg-code').value).then(()=>toast('Code copied'),pick)}catch(e){pick()}};
 $('dlg-load').onclick=()=>{try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),unpackCode($('dlg-code').value));save();$('dlg').close();render();toast('Progress loaded')}catch(e){toast('That code could not be read.',true)}};
 window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
 

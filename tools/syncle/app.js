@@ -633,7 +633,7 @@ function renderDrawer() {
   $("dbody").querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
     const c = b.dataset.c;
     if (R.view === "memory") { $("cmd").value = c; drawer(false); $("cmd").focus(); }
-    else { try { navigator.clipboard.writeText(c); toast("Copied"); } catch (e) { toast(c); } }
+    else { try { navigator.clipboard.writeText(c).then(() => toast("Copied"), () => toast(c)); } catch (e) { toast(c); } }
   });
 }
 $("cheatbtn").onclick = () => drawer(undefined, "cheat");

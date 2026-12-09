@@ -5315,7 +5315,7 @@ function renderLab(box){
   $('#lDur').onchange = play;
   $('#lPlay').onclick = play;
   $('#lLoop').onclick = () => { if (loop) { clearInterval(loop); loop = null; $('#lLoop').classList.remove('acc'); return; } play(); loop = setInterval(() => { if (S.view !== 'gym' || !document.body.contains(svg)) { clearInterval(loop); loop = null; return; } if (!document.hidden) play(); }, dur + 700); $('#lLoop').classList.add('acc'); };
-  $('#lCopy').onclick = () => { try { navigator.clipboard.writeText($('#lOut').textContent); $('#lCopy').textContent = 'Copied ✓'; } catch (x) {} };
+  $('#lCopy').onclick = () => { try { navigator.clipboard.writeText($('#lOut').textContent).then(() => { $('#lCopy').textContent = 'Copied ✓'; }, () => {}); } catch (x) {} };
   $('#gBack').onclick = () => { if (loop) clearInterval(loop); renderGym('hub'); };
   draw(); setTimeout(play, 300);
 }
@@ -5432,7 +5432,7 @@ function openCheat(){
   d.querySelector('#chClose').onclick = closeCheat;
   d.querySelectorAll('.chnav button').forEach((b) => b.onclick = () => { const x = d.querySelector('#' + b.dataset.j); if (x) d.scrollTo({top: x.offsetTop - 70, behavior: 'smooth'}); });
   d.querySelectorAll('.chnote2').forEach((b) => b.onclick = () => { closeCheat(); S.ch = +b.dataset.ci; save(); renderChap(); goTarget(+b.dataset.ti); });
-  d.querySelectorAll('.chcode').forEach((p) => p.onclick = () => { try { navigator.clipboard.writeText(p.textContent); toast('Copied'); } catch (x) {} });
+  d.querySelectorAll('.chcode').forEach((p) => p.onclick = () => { try { navigator.clipboard.writeText(p.textContent).then(() => toast('Copied'), () => {}); } catch (x) {} });
   d.querySelectorAll('.chnow button').forEach((b) => b.onclick = () => { const x = d.querySelector('#chf' + b.dataset.f); if (x) d.scrollTo({top: x.offsetTop - 70, behavior: 'smooth'}); });
   d.scrollTop = 0;
 }
