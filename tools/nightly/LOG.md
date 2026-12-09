@@ -25,11 +25,11 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 17. shelle (9 Dec, daytime cycle 4; all 10 scenarios read step by step against the folder they are typed in and against each other's output; one fix)
 18. junos-lab (9 Dec, daytime cycle 5; 140 random clicks at both sizes, 6477 tests passed, no errors)
 19. proxle (9 Dec, daytime cycle 5; 70 random clicks at 1440, test.py ALL OK; at 390 the page offers only three things to click)
-20. meridian (9 Dec, daytime cycle 5; 140 random clicks at both sizes: the Copy button fix)
-21. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
-22. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
-23. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
-24. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
+20. hexle (9 Dec, daytime cycle 6; light: 140 random clicks at both sizes, assist suite ALL OK)
+21. webble (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, the two copy buttons fixed in cycle 5)
+22. syncle (9 Dec, daytime cycles 5 and 6; light: 140 random clicks at both sizes, all suites FAIL 0, the two copy buttons fixed in cycle 5)
+23. git-lab (9 Dec, daytime cycle 7; 54 commands run in the lab and in real git 2.43 side by side: staging per file, restore, reset --soft and --hard, branch -d before and after a merge, tag, revert, wrong names; two messages fixed)
+24. meridian (9 Dec, daytime cycle 8; ticket "The cargo system has frozen" driven with 19 PowerCLI commands: output, error texts and the CMDB gate; nothing wrong)
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
 ## Pockle numbers (9 Dec, 390x844, touch)
@@ -121,9 +121,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Junle classic (`junle.html?classic=1`) has no phone layout: at 390 px the terminal text is cut off on the left and the drill panel squeezes it. The launcher opens the room instead. Layout decision.
 - Junle: the first wrong answer only says "rejected. retry."; the hint starts at the second miss. Design choice.
 - Codex: Python, JavaScript, PHP, Git, Shell and SQL volumes, Recipes and the Glossary now read line by line (SQL, Recipes and Glossary on 22 Nov, fourth run: nothing wrong found). The Hexle and Passle rulebooks were read on 24 Nov: nothing wrong found, 16 long lines split. Small note left alone: Shell says `ssh -v` shows UNPROTECTED PRIVATE KEY FILE, which appears without -v too.
-- Git Lab: a mission step wants the exact commit message from the briefing; your own wording commits but the step stays put. `git branch <name>`, `git restore .`, `git restore --staged <file>`, `git merge --no-ff` and options after the ref (`git reset HEAD~1 --soft`) are answered with "unknown command" or a pathspec error although they are real. Adding commands to the simulator is a feature: her call.
-- Git Lab: after `git init` the lab always says branch `main`. Real git names the first branch `master` unless `init.defaultBranch` is set or you type `git init -b main`. One line in mission 0 could say so: her call.
-- Git Lab: `git add <file>` stages every change, not just that file (the simulator has one staged flag, no per-file index). Real commands still answered "unknown command" in free flight: `git status -s`, `git diff --staged`, `git commit -am`, `git branch -a`, `-v`, `-d`, `git tag`, `git show`, `git stash`, `git rm --cached`, `ls -la`, `git --version`, `git config`, `git help`. `pwd` prints `~/shop` where a real shell prints the full path. Simulator scope: her call.
+- Git Lab (list rewritten 9 Dec, daytime cycle 8, after re-testing every command the old lines named): all of them work now (`git status -s`, `git diff --staged`, `git commit -am`, `git branch -a`, `-v`, `-d`, a new branch by name, `git tag`, `git show`, `git stash`, `git rm --cached`, `git mv`, `git rm`, `git commit --amend`, `git restore .`, `git reset HEAD~1 --soft`, `git merge --no-ff`, `ls -la`, `mkdir -p`, `echo ... > file`, `git --version`, `git help`, per-file staging, and the line about master after `git init`). Still open, her call: a mission step wants the exact commit message from the briefing. Small: `ls -la` shows "." with 3 links and 128 bytes whatever the folder holds.
 - Git Lab: `write <file> <text>` and `pr open` are lab-only commands (no real equivalents typed that way). On a phone the console shows only two lines. Detective mode was not played this run.
 - Modle: the Web, PHP and C++ buttons can be selected but hold no content yet (only a tooltip says so). The home shows "4 due" on a first visit before anything was practised. The subnet puzzle asks for the "smallest prefix" where it means the longest prefix that still fits.
 - Opsle: its bank list lacks proxle, meridian and syncle. No mission needs them yet, so nothing is broken.
@@ -152,7 +150,6 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Webble: the floating "this screen uses ..." chip is fixed to the bottom right and, at phone width, sits on top of the progress card on Home. Moving or hiding it changes the look: her call.
 - Spelle: the four Delve drills have prose hints, not runnable ones; on Delve III the wall follower runs past the 600-step limit without the key. Looks intended for a final challenge; left alone.
 
-- Git Lab, still answered "unknown command" although real (simulator scope, her call): `git diff`, `git fetch`, `git revert HEAD` (the revert quest wants a commit id), `git mv`, `git rm`, `git commit --amend`, `mkdir -p`, `ls -a`, `echo ... > file`. `cd ..` and `cd` print the new path; a real shell prints nothing. `cd /` goes home instead of to the root.
 - Junle: every ticket step I read (001 to 007) matches ELS syntax; nothing to change. The rescue save also clearing the minor alarm matches EX behaviour.
 - Syncle: script files are found case-sensitively (`./get-staleusers.ps1` for `Get-StaleUsers.ps1` is "not recognized"). A Mac's disk is case-insensitive by default, so a real Mac would run it. Small; engine change.
 - Opsle: "Ship the ops portal" promises "a pwsh smoke test" in its story and result, but none of its four stages (Passle, Webble, Shelle, Git Lab) writes one. Adding a Syncle stage is new content: her call.
@@ -171,6 +168,19 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-09, daytime loop, cycle 8
+
+Checked
+- Rebased on main (nothing new). Meridian: the ticket "The cargo system has frozen" driven through its own console with 19 PowerCLI commands. Meridian keeps one world (hosts, VMs, datastores, snapshots) and every Get- reads from it, so a change cannot go missing the way it did in Shelle's fixed replies. Error texts match PowerShell ("The term 'Get-Foo' is not recognized ...", "Missing an argument for parameter 'Name'"). Changes before the CMDB lookup are blocked on purpose. Nothing wrong found.
+- Git Lab: every command the Open findings list called "unknown" was typed again (32 commands). All work now; the four old lines are replaced by one.
+
+Fixed
+- Git Lab: plain `git fetch` in a repo with no remote said "fatal: 'origin' does not appear to be a git repository". Real git 2.43 prints nothing there and exits clean; that error only comes when you name the remote (`git fetch origin`). The lab now does the same, with one grey line that explains why nothing happened.
+- CACHE now workshop-v185.
+
+Needs her decision
+- Her own name. Her rule of 26 Nov says it must not appear in any lab. It still does, as the operator: Pyle 37 times, Meridian 23 (the vCenter user MERIDIAN\kaatje, snapshot names), Junle 16, Proxle 14, the Junle room 11, Spelle 8, Codex 6, Pockle 6, Hexle 4, Opsle 4, the Junos lab's files, and three Pockle banks. The nightly task's own text still says her name stays, and Vigil's says Vigil keeps it. Replacing it touches expected outputs, tests and saved text in twelve labs, so it waits for her: which name should the operator get, and does Vigil keep hers?
 
 ### 2026-12-09, daytime loop, cycle 7
 
