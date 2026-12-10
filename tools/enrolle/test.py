@@ -220,6 +220,43 @@ def loop_check(pg, w, h, first):
     assert st["rewards"] == [] and st["firstFix"] == "" and st["streak"] == 0, "Reset clears pennants and the daily offer"
 
 
+def dock_check(pg, w, h, first):
+    tag = f"{w}x{h} docks"
+    pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
+    assert pg.locator("button.dock").count() == 5 and "sel" in pg.get_attribute('.dock[data-dock="0"]', "class") and pg.get_attribute('.dock[data-dock="0"]', "aria-pressed") == "true", ("five dock buttons, Dock 1 shown first", tag)
+    guide = {1: ["Deploy and upgrade Windows clients by using cloud-based tools", "Plan and implement device configuration profiles", "Implement Intune Suite add-on capabilities", "Perform remote actions on devices"], 2: ["Configure endpoint security", "Manage device updates"], 3: ["Deploy and update apps", "Plan and implement app protection and app configuration policies"], 4: ["Automate management tasks", "Monitor and optimize health"]}
+    for theme in (["drafting", "orbital", "vellum"] if first else ["drafting"]):
+        pg.click(f'#themes button[data-t="{theme}"]')
+        for di, subs in guide.items():
+            pg.click(f'.dock[data-dock="{di}"]')
+            rail = pg.inner_text("#berths")
+            assert f"DOCK {di + 1} · BEING BUILT" in rail.upper() and all(t in rail for t in subs) and pg.locator("#berths .berth.locked").count() == len(subs), ("the dock shows its study guide parts", di, tag)
+            assert pg.locator("#berths .picker").count() == 0 and pg.locator("#bExam").count() == 0 and pg.locator("#berths button.berth").count() == 0, ("nothing to start in a dock that is not built", di, tag)
+            assert "sel" in pg.get_attribute(f'.dock[data-dock="{di}"]', "class") and "sel" not in pg.get_attribute('.dock[data-dock="0"]', "class") and pg.get_attribute(f'.dock[data-dock="{di}"]', "aria-pressed") == "true", ("only the chosen dock is marked", di, tag)
+            fit = pg.evaluate("(() => { const r = document.querySelector('.berths'); return r.scrollHeight <= r.clientHeight + 1 && [...document.querySelectorAll('.dock .n, .dock .t, #berths .berth, #berths .dnote, #bDock1')].every(e => e.scrollWidth <= e.clientWidth + 1); })()")
+            assert fit, ("the dock strip and the rail fit with nothing cut", di, tag)
+            overflow(pg, f"{tag} {theme} dock{di + 1}")
+            if di == 1:
+                pg.wait_for_timeout(300); pg.screenshot(path=f"{shots}/{w}x{h}-dock2-{theme}.png")
+        assert pg.inner_text(".head .label").upper().startswith("DOCK 1 · BERTH A"), ("the lesson on the stage does not change", tag)
+        pg.click("#bDock1")
+        assert pg.locator("#berths .picker").count() == 1 and "sel" in pg.get_attribute('.dock[data-dock="0"]', "class"), ("Back to Dock 1 shows its berths again", tag)
+    pg.click('#themes button[data-t="drafting"]')
+    pg.click('.dock[data-dock="2"]')
+    pg.click("#bNext")
+    a = pg.evaluate("ENROLLE.run().lesson.checks[0].a")
+    pg.keyboard.press(str(a + 1))
+    assert "sel" in pg.get_attribute('.dock[data-dock="2"]', "class") and pg.locator("#berths .picker").count() == 0, ("answering a check keeps the dock view", tag)
+    pg.click('.dock[data-dock="0"]')
+    pg.click('.berth[data-id="l0"]')
+    assert pg.locator("#berths .picker").count() == 1, ("starting a lesson shows Dock 1", tag)
+    pg.click('.dock[data-dock="3"]')
+    pg.reload(); pg.wait_for_timeout(300)
+    assert "sel" in pg.get_attribute('.dock[data-dock="0"]', "class") and pg.locator("#berths .picker").count() == 1, ("a reload opens on Dock 1", tag)
+    st = pg.evaluate("Object.keys(ENROLLE.state()).sort().join()")
+    assert "dock" not in st.lower(), ("the dock view is not saved in enrolle.v1", st)
+
+
 def life_check(pg, w, h, first):
     tag = f"{w}x{h} life"
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.evaluate(SPY)
@@ -385,6 +422,7 @@ with sync_playwright() as p:
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.goto(url)
         exam_check(pg, w, h, True)
+        dock_check(pg, w, h, n == 0)
         life_check(pg, w, h, n == 0)
         loop_check(pg, w, h, n == 0)
         if n == 0:
