@@ -523,7 +523,7 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 2px 7px 4px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
 .cbook button i{font-style:normal;font-size:9.5px;letter-spacing:0;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -573,6 +573,7 @@ html.hid *{animation-play-state:paused!important}
 .zh{font-size:13px;font-weight:600;margin:0 0 8px}.zadd{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .regbar{height:44px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:#1f3b36;color:#e8f2ef;font-size:12px;white-space:nowrap;overflow:hidden}.regbar b{font-size:14px;letter-spacing:.04em;font-weight:600}.regbar span{color:#b9d3cc;overflow:hidden;text-overflow:ellipsis}.regbar .rwho{margin-left:auto;color:#e8f2ef}
+.hemf{display:flex;gap:8px;align-items:center}.hemf input{flex:1;min-width:0}.hems{display:flex;flex-direction:column;gap:6px;margin-top:10px}.hem{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;padding:6px 10px;border:1px solid #e6e3de;border-radius:4px;background:#faf9f7;min-width:0}.hsvc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.hsvc .chk{min-width:0}
 .regf{display:grid;grid-template-columns:110px minmax(0,90px) minmax(0,1fr);gap:8px;align-items:end}.regf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#555;min-width:0}.regf select,.regf input{width:100%;min-width:0}
 .paddf{display:flex;gap:6px;max-width:420px}.paddf input{flex:1;min-width:0}
 .tpl{display:grid;gap:6px;max-width:520px}.tpl button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:8px 10px;border:1px solid #e6e3de;background:#fff;font-size:13px}.tpl button:hover{border-color:#0f6cbd}.tpl button em{font-style:normal;color:#666;font-size:12px}
@@ -1287,7 +1288,8 @@ const BOOK = [
   { id: "lantern", no: CASEX.lantern.no, t: CASEX.lantern.t, who: "thessaly", needs: CASEX.lantern.needs },
   { id: "post", no: CASEX.post.no, t: CASEX.post.t, who: "thessaly", needs: CASEX.post.needs },
   { id: "seats", no: CASEX.seats.no, t: CASEX.seats.t, who: "quillon", needs: CASEX.seats.needs },
-  { id: "mere", no: CASEX.mere.no, t: CASEX.mere.t, who: "varenne", needs: CASEX.mere.needs }
+  { id: "mere", no: CASEX.mere.no, t: CASEX.mere.t, who: "varenne", needs: CASEX.mere.needs },
+  { id: "bell", no: CASEX.bell.no, t: CASEX.bell.t, who: "corwen", needs: CASEX.bell.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -4267,6 +4269,139 @@ NC.mere = {
     nLog("info", MDOM + " is set up with no services. The MX record still sends its mail to Crestward Names.");
     nComplete("verify");
     kLater(K, () => { nLog("say", CAST.varenne[0] + ": Then the mail is safe until next month. Thank you, Keeper."); kLater(K, () => { K.a3 = true; nLog("say", CAST.quillon[0] + ": Two good names now. May I remove the old halcyon.onmicrosoft.com from the list, to keep it tidy?"); }, 1400); }, 1200);
+  }
+};
+const HSVC = [["exo", "Exchange Online"], ["teams", "Microsoft Teams"], ["spo", "SharePoint Online"], ["od", "OneDrive for Business"], ["cop", "Microsoft 365 Copilot"], ["apps", "Microsoft 365 apps"]];
+const HISS = {
+  ex: { id: "EX884120", t: "Some users can't send email from Outlook", svc: "exo", cls: "Incident", st: "Service degradation", at: "Today, 06:12", imp: "Users may be unable to send email from Outlook clients. Receiving email is not affected.", up: "We've found a recent change to the service that sends mail and are rolling it back. Next update within two hours." },
+  tm: { id: "TM883507", t: "Some users may see a delayed presence status in Teams", svc: "teams", cls: "Advisory", st: "Investigating", at: "Today, 04:40", imp: "For some users, a presence status such as Busy or Away may take a few minutes to update. Chats and calls work.", up: "We're looking at service data to find the cause." },
+  sp: { id: "SP881204", t: "Some users saw slow page loads in SharePoint Online", svc: "spo", cls: "Advisory", st: "Service restored", at: "3 days ago", imp: "Some pages took longer than usual to load.", up: "A fix has been applied and the service is healthy." , d: 3 },
+  ex2: { id: "EX879911", t: "Delayed delivery of some mail from outside the organization", svc: "exo", cls: "Advisory", st: "Service restored", at: "12 days ago", imp: "Some mail from outside senders arrived up to an hour late.", up: "The delay is resolved. No mail was lost.", d: 12 }
+};
+const HMAIL = ["treasury@halcyon.guild", "mirethil@halcyon.guild"];
+NC.bell = {
+  gid: "tenant",
+  letter: "Keeper, since dawn the clerks cannot send mail from Outlook, and the merchants wait for their letters. Did we break something, or is it Microsoft? I must know before I tell Magister Thessaly. And the next time our mail or Teams breaks, I want the Treasury desk, treasury@halcyon.guild, and Keeper Mirethil, mirethil@halcyon.guild, to hear it by mail before the clerks start shouting. Only the real outages, please, not every small notice.",
+  first: "Look before you change: Health > Message center in the Microsoft 365 admin center is open.",
+  nothingT: "Not on this page", nothingP: "This page is real, but it does not tell you what is broken right now.",
+  kline: "The mail trouble was Microsoft's, and the Treasury desk and Keeper Mirethil now hear about the next mail or Teams incident by mail.",
+  closedH: "A bell before the shouting", closedP: "Message center holds planned changes, so you went to Health > Service health. Exchange Online showed an incident: the service was broken for users, and Microsoft was already fixing it, so there was nothing to report. Under Customize > Email you sent incidents for Exchange Online and Microsoft Teams to two addresses, the most one admin can add. Resolved issues stay under Issue history for 7 or 30 days.",
+  goals: [
+    { id: "find", t: "Find out who broke the mail, and tell Corwen what Microsoft calls it.", w: "Health > Service health > Active issues Microsoft is working on: Exchange Online, Incident. Open it and read the user impact. No need to report it: it is already listed.", s: ["s08"] },
+    { id: "mail", t: "Make sure the Treasury desk and Keeper Mirethil hear about the next mail or Teams outage.", w: "Service health > Customize > Email: Send me email notifications about service health, two addresses, Incidents only, Exchange Online and Microsoft Teams, Save.", s: ["s08"] },
+    { id: "hist", t: "Answer Corwen's last question.", w: "Service health > Issue history: incidents and advisories resolved in the last 7 or 30 days, with their details.", s: ["s08"] }
+  ],
+  hints: {
+    find: ["Message center tells you about planned changes. What is broken now lives somewhere else under Health.", "Health > Service health lists the active issues Microsoft is working on.", "Open the Exchange Online issue, read its classification, then tell Corwen."],
+    mail: ["Service health can send mail by itself. Look at the buttons at the top of the page.", "Customize > Email. Tick Send me email notifications about service health.", "Add both addresses, keep Incidents, clear Advisories, keep only Exchange Online and Microsoft Teams, then Save."],
+    hist: ["The issue is not open any more. Resolved issues move to another tab.", "Service health has three tabs: Overview, Issue history, Reported issues.", "Tell Corwen: Issue history, where resolved issues stay for 7 or 30 days."]
+  },
+  init() { return { pid: "m365", item: "mc", ht: "ov", hp: 7, iss: null, seen: false, cz: false, on: false, em: [], emq: "", inc: true, adv: true, sv: HSVC.map(s => s[0]), sav: null, rest: false, a3: false, ans: "", ans3: "" }; },
+  form: {
+    find: () => `<form class="tform" data-kf="hans"><label for="khans">Reply to Corwen · what is it?</label><div><input id="khans" data-kv="ans" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ans)}"><button class="btn solid">Send</button></div></form>`,
+    hist: () => K.a3 ? `<form class="tform" data-kf="hans3"><label for="khans3">Reply to Corwen · where to read it?</label><div><input id="khans3" data-kv="ans3" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ans3)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f === "hadd") return nAct("hadd");
+    if (f === "hans") {
+      const v = norm(K.ans); if (!v) return;
+      if (!K.seen) { nLog("info", "Vigil: open the issue and read it before you answer Corwen. Nothing was sent."); return; }
+      if (/\bincident\b/.test(v) && !/\badvisor/.test(v)) { nLog("info", "Sent to Corwen: " + K.ans.trim()); nComplete("find"); nSay("corwen", "So it is Microsoft's, and they are on it. I will tell Thessaly the clerks did nothing wrong.", 1200); this.both(); return; }
+      nBad("That is not what Service health calls the mail problem.", "An incident means the service or a major function is unavailable, like sending mail. An advisory affects some users while the service still works.", "h_kind");
+      return;
+    }
+    if (f === "hans3") {
+      const v = norm(K.ans3); if (!v) return;
+      if (/\bissue history\b/.test(v)) { nLog("info", "Sent to Corwen: " + K.ans3.trim()); nComplete("hist"); nSay("corwen", "Issue history. I wrote it down this time.", 1200); return; }
+      nBad("That is not where a resolved issue is kept.", "Service health > Issue history shows the incidents and advisories resolved in the last 7 or 30 days.", "h_hist");
+    }
+  },
+  dlg() { return ""; },
+  both() {
+    if (!K.done.includes("find") || !K.done.includes("mail") || K.rest) return;
+    kLater(K, () => {
+      K.rest = true; K.iss = K.iss === "ex" ? null : K.iss;
+      nLog("info", "Service health: EX884120 is now Service restored. It left Active issues and moved to Issue history.");
+      kLater(K, () => { K.a3 = true; nLog("say", CAST.corwen[0] + ": The clerks are sending again! Thessaly wants to read later what went wrong. Where do I look once it is fixed?"); }, 1400);
+      nRender();
+    }, 1600);
+  },
+  issRows(list) {
+    return `<table class="t"><tr><th>Title</th><th>Service</th><th>Classification</th><th>Status</th></tr>${list.map(k => { const I = HISS[k]; return `<tr class="click${K.iss === k ? " sel" : ""}" data-k="hiss:${k}"><td style="color:#0f5ea8;font-weight:500">${esc(I.t)} <span class="lmute">· ${I.id}</span></td><td>${esc(HSVC.find(s => s[0] === I.svc)[1])}</td><td>${I.cls}</td><td>${k === "ex" && K.rest ? "Service restored" : I.st}</td></tr>`; }).join("")}</table>`;
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.iss = null; K.cz = false; K.panel = null; }
+    if (k === "m365.mc") return `<div class="crumb">Health  ›  Message center</div><h4>Message center</h4><p class="sub">Announcements of new and changed features and planned changes.</p><table class="t"><tr><th>Message title</th><th>Service</th><th>Last updated</th></tr>${[["MC1180023", "A new layout for meeting recaps", "Microsoft Teams", "2 days ago"], ["MC1179410", "Retiring an older sharing dialog", "SharePoint Online", "5 days ago"], ["MC1176852", "Copilot Chat: new prompts in the gallery", "Microsoft 365 Copilot", "1 week ago"]].map(r => `<tr class="click" data-k="hmc"><td style="color:#0f5ea8;font-weight:500">${r[1]} <span class="lmute">· ${r[0]}</span></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</table>`;
+    if (k !== "m365.health") return null;
+    const T = [["ov", "Overview"], ["hist", "Issue history"], ["rep", "Reported issues"]];
+    let body = "";
+    if (K.ht === "ov") {
+      const act = K.rest ? ["tm"] : ["ex", "tm"];
+      const stat = s => { const n = act.filter(x => HISS[x].svc === s); if (!n.length) return "Healthy"; const I = HISS[n[0]]; return `<span class="pill ${I.cls === "Incident" ? "bad" : "warn"}">${I.cls === "Incident" ? "1 incident" : "1 advisory"}</span>`; };
+      body = `<div class="setting"><b>Active issues Microsoft is working on</b>${this.issRows(act)}</div><div class="setting"><b>Service status</b><table class="t"><tr><th>Service</th><th>Health</th></tr>${HSVC.map(s => `<tr><td>${s[1]}</td><td>${stat(s[0])}</td></tr>`).join("")}</table></div>`;
+    } else if (K.ht === "hist") {
+      const list = (K.rest ? ["ex"] : []).concat(["sp", "ex2"].filter(x => HISS[x].d <= K.hp));
+      body = `<div class="tool"><label class="chk" style="cursor:default">Show issues resolved in the<select data-k="hhp" aria-label="Period" style="margin-left:6px"><option value="7" ${K.hp === 7 ? "selected" : ""}>Last 7 days</option><option value="30" ${K.hp === 30 ? "selected" : ""}>Last 30 days</option></select></label><span style="font-size:12px;color:#666;margin-left:auto">${list.length} issues</span></div>${this.issRows(list)}`;
+    } else body = `<p class="note">Issues your organization reports with Report an issue, and their status. Nobody here has reported an issue.</p>`;
+    return `<div class="crumb">Health  ›  Service health</div><h4>Service health</h4><div class="tool"><button class="pbtn" data-k="hrep">Report an issue</button><button class="pbtn" data-k="hcz">Customize</button></div><div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de">${T.map(t => `<button class="${K.ht === t[0] ? "on" : ""}" data-k="htab:${t[0]}">${t[1]}</button>`).join("")}</div>${body}${this.pane()}`;
+  },
+  pane() {
+    const sb = kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar');
+    if (K.cz) {
+      K.panel = "cz";
+      const on = K.on;
+      const body = `<div class="setting"><label class="chk"><input type="checkbox" data-k="hon" ${on ? "checked" : ""}>Send me email notifications about service health</label></div>${on ? `<div class="setting"><b>Send email to</b><p>Up to two email addresses.</p><form class="hemf" data-kf="hadd"><input id="khem" data-kv="emq" class="psearch" autocomplete="off" spellcheck="false" placeholder="name@example.com" value="${esc(K.emq)}"><button type="submit" class="pbtn">Add</button></form>${K.em.length ? `<div class="hems">${K.em.map((e, i) => `<span class="hem">${esc(e)}<button class="llnk" data-k="hrm:${i}" aria-label="Remove ${esc(e)}">Remove</button></span>`).join("")}</div>` : ""}</div><div class="setting"><b>Include these issues</b><label class="chk"><input type="checkbox" data-k="hinc" ${K.inc ? "checked" : ""}>Incidents</label><label class="chk" style="margin-top:6px"><input type="checkbox" data-k="hadv" ${K.adv ? "checked" : ""}>Advisories</label></div><div class="setting"><b>Include these services</b><div class="hsvc">${HSVC.map(s => `<label class="chk"><input type="checkbox" data-k="hsv:${s[0]}" ${K.sv.includes(s[0]) ? "checked" : ""}>${s[1]}</label>`).join("")}</div></div>` : ""}`;
+      return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>Customize</h5><div class="u">Service health · your own preferences</div><div class="ptabs"><button class="on">Email</button></div></div><div class="pb">${sb}${body}</div><div class="pf"><button class="pbtn pri" data-k="hsave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="hczx">Cancel</button></div></div>`;
+    }
+    if (!K.iss) return "";
+    K.panel = "iss:" + K.iss;
+    const I = HISS[K.iss], st = K.iss === "ex" && K.rest ? "Service restored" : I.st;
+    return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>${esc(I.t)}</h5><div class="u">${I.id} · ${esc(HSVC.find(s => s[0] === I.svc)[1])}</div></div><div class="pb"><dl class="kv"><dt>Issue ID</dt><dd class="mono2">${I.id}</dd><dt>Affected services</dt><dd>${esc(HSVC.find(s => s[0] === I.svc)[1])}</dd><dt>Classification</dt><dd><b>${I.cls}</b></dd><dt>Status</dt><dd>${st}</dd><dt>Start time</dt><dd>${I.at}</dd><dt>User impact</dt><dd>${esc(I.imp)}</dd><dt>Latest update</dt><dd>${esc(st === "Service restored" && K.iss === "ex" ? "The change has been rolled back and users can send email again." : I.up)}</dd></dl>${I.d || st === "Service restored" ? "" : `<div class="acts" style="border:0;margin:0;padding:0"><button data-k="hone">Manage notifications for this issue</button></div>`}</div><div class="pf"><button class="pbtn" data-k="hissx">Close</button></div></div>`;
+  },
+  act(a, el) {
+    if (a === "hmc") { nLog("info", "Vigil: a Message center post's own page is real, but not simulated in this case. Message center tells you about planned changes, not what is broken now."); return false; }
+    if (a.startsWith("htab:")) { K.ht = a.slice(5); K.iss = null; K.cz = false; K.panel = null; return true; }
+    if (a === "hhp") { K.hp = +el.value; K.iss = null; return true; }
+    if (a.startsWith("hiss:")) { K.iss = a.slice(5); K.cz = false; if (K.iss === "ex") K.seen = true; return true; }
+    if (a === "hissx") { K.iss = null; K.panel = null; return true; }
+    if (a === "hrep") {
+      if (!K.rest) return nBad("The mail problem is already listed on Service health. Report an issue is for a problem you do not see listed.", "Microsoft is already working on EX884120. Follow it there. Nothing was sent.", "h_dup"), true;
+      nLog("info", "Vigil: the Report an issue form is real, but not simulated in this case. Nothing is broken now."); return false;
+    }
+    if (a === "hone") return nBad("Manage notifications for this issue sends mail about this one issue only.", "Corwen wants to hear about the next outage too. Use Customize > Email for every incident of the services you choose. Nothing changed.", "h_one"), true;
+    if (a === "hcz") { K.cz = true; K.iss = null; K.saving = null; const s = K.sav; if (s) Object.assign(K, { on: s.on, em: s.em.slice(), inc: s.inc, adv: s.adv, sv: s.sv.slice() }); return true; }
+    if (a === "hczx") { K.cz = false; K.panel = null; K.saving = null; return true; }
+    if (a === "hon") { K.on = el.checked; if (K.on) K.focus = "khem"; return true; }
+    if (a === "hinc") { K.inc = el.checked; return true; }
+    if (a === "hadv") { K.adv = el.checked; return true; }
+    if (a.startsWith("hsv:")) { const s = a.slice(4); K.sv = el.checked ? K.sv.concat([s]) : K.sv.filter(x => x !== s); return true; }
+    if (a.startsWith("hrm:")) { K.em.splice(+a.slice(4), 1); return true; }
+    if (a === "hadd") {
+      const v = K.emq.trim().toLowerCase(); if (!v) return false;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { nLog("info", "Vigil: " + K.emq.trim() + " is not an email address. Nothing added."); K.focus = "khem"; return true; }
+      if (K.em.includes(v)) { nLog("info", "Vigil: " + v + " is already on the list."); K.emq = ""; K.focus = "khem"; return true; }
+      if (K.em.length >= 2) return nBad("Service health sends to up to two email addresses for each admin.", "Remove one address before you add another. Nothing added.", "h_max"), K.focus = "khem", true;
+      K.em.push(v); K.emq = ""; K.focus = "khem"; snd("key"); return true;
+    }
+    if (a === "hsave") {
+      if (K.saving === "busy") return false;
+      const P = { on: K.on, em: K.em.slice(), inc: K.inc, adv: K.adv, sv: K.sv.slice() };
+      if (P.on && !P.em.length) { nLog("info", "Vigil: add at least one email address first. Nothing saved."); K.focus = "khem"; return true; }
+      if (P.on && !P.inc && !P.adv) { nLog("info", "Vigil: with neither Incidents nor Advisories, no mail would ever come. Nothing saved."); return false; }
+      if (P.on && !P.sv.length) { nLog("info", "Vigil: choose at least one service. Nothing saved."); return false; }
+      kSave(() => {
+        K.sav = P;
+        if (!P.on) { nLog("info", "Saved. Service health sends you no email."); return; }
+        if (P.adv || !P.inc) return nBad("Saved, but " + (P.inc ? "advisories are included too: every small notice would reach the Treasury desk." : "incidents are not included: the next outage would send no mail."), "Corwen asked for the real outages only: Incidents on, Advisories off.", "h_set");
+        const miss = HMAIL.filter(m => !P.em.includes(m)), sv = P.sv.slice().sort().join();
+        if (miss.length || P.em.length !== 2) { nLog("info", "Saved, but Corwen asked for mail to the Treasury desk and Keeper Mirethil: " + HMAIL.join(" and ") + "."); return; }
+        if (sv !== "exo,teams") { nLog("info", "Saved, but Corwen asked only for the mail and Teams: Exchange Online and Microsoft Teams."); return; }
+        nLog("info", "Service health now emails " + HMAIL.join(" and ") + " about incidents in Exchange Online and Microsoft Teams.");
+        nComplete("mail"); nSay("corwen", "Good. Next time the desk hears it before the clerks do.", 1200); this.both();
+      });
+      return true;
+    }
+    return false;
   }
 };
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
