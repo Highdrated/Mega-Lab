@@ -1,4 +1,4 @@
-const CACHE = "workshop-v189";
+const CACHE = "workshop-v190";
 const PRECACHE = [
   "./",
   "./index.html",

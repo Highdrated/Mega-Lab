@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-10-1 · Sprint · start screen banner, the track (needs her yes first)
+- file: `labs/img/sprint/track.webp` (new folder `labs/img/sprint/`)
+- why: Sprint has no art at all. Its story is a race track with an official and stands, but the start screen is plain text and buttons with half the screen empty below them.
+- size: 1200x300, transparent background (WEBP with alpha, so it sits on both the Drafting and the Orbital theme)
+- existing look to match: Sprint shares Enrolle's drafting look. Drafting is pale blue-grey grid paper with thin cobalt-blue ink lines and small mono labels; Orbital is the same layout in dark navy. There is no painted art in either lab yet, so the banner should look like a fine technical line drawing, not a painting.
+- positive: wide technical line drawing of a fantasy racing track seen in three-quarter view from above, an oval track with lane lines curving away, a small stone starting arch with banners at the left, a tall slim official in a long coat holding a raised flag beside the start line, rows of empty tiered stone stands along the far side, a tall clock tower with a large round dial on the right, fine cobalt-blue ink lines of even weight on a transparent background, blueprint and architectural drafting style, light hatching for shade, small dimension tick marks along the track edge, calm and precise, lots of empty space in the middle
+- negative: text, letters, numbers, logo, watermark, colour fill, painted shading, photo, 3D render, cars, horses, crowd faces, modern stadium, neon, cartoon, anime, heavy black lines, background paper texture, grid
+- placing: in `tools/sprint/sprint.template.html`, `home()` (about line 228): after the `h1` "Sprint" line, append `el("img", "track")` with `src = "img/sprint/track.webp"` and `alt = ""`, and add a rule `.track{display:block; width:100%; max-width:720px; height:auto; margin:4px 0 14px}` next to the `.call` rules (line 71). In the Orbital theme give it `filter: invert(1) hue-rotate(180deg)` or ask her which colour she wants there. Rebuild with `node tools/sprint/build.js`, check 1440 and 390 in both themes, and keep `tools/sprint/test.py` ALL OK.
+- status: todo
+
 ## 2026-12-09-1 · Enrolle · portrait of Quartermaster Brindle (needs her yes first)
 - file: `labs/img/enrolle/npc-brindle.webp` (new folder `labs/img/enrolle/`)
 - why: Enrolle has no art at all yet (its PLAN says prompts go here). Brindle answers every question in the right rail, but only as a name. Vigil and Meridian helpers have painted portraits.

@@ -26,7 +26,7 @@ export const bugs = [
       "    return pair"
     ],
     bad: 3,
-    why: "By line 4, pair[0] has already been overwritten — so pair[1] gets the value that was just copied in, not the original. Both slots end up holding the same thing.",
+    why: "By line 4, pair[0] has already been overwritten. So pair[1] gets the value that was just copied in, not the original one. Both slots end up holding the same thing.",
     fix: "    pair[1] = a"
   },
   {
@@ -191,7 +191,7 @@ export const bugs = [
       "    return copy"
     ],
     bad: 1,
-    why: "This gives the same list a second name rather than making a copy, so appending changes the caller's original list too. The function looks pure and quietly is not.",
+    why: "This gives the same list a second name. It does not make a copy. So appending also changes the caller's original list. The function looks like it leaves its input alone, but it does not.",
     fix: "    copy = items[:]"
   },
   {

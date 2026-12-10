@@ -120,7 +120,7 @@ POCKET.register({
     {"u": "bits", "q": "Convert this octet to decimal.", "code": "11111100", "o": ["248", "254", "252", "240"], "a": 2, "why": "255 minus the last two bits (2 + 1) = 252."},
     {"u": "prefix", "q": "What prefix is 255.255.255.248?", "o": ["/29", "/28", "/30", "/27"], "a": 0, "why": "24 + 5 ones (248 = 11111000) = /29."},
     {"u": "prefix", "q": "What prefix is 255.255.240.0?", "o": ["/16", "/24", "/22", "/20"], "a": 3, "why": "16 + 4 ones (240 = 11110000) = /20."},
-    {"u": "block", "q": "Address .100 on a /28 sits in which block?", "o": ["96 - 111", "100 - 115", "80 - 95", "96 - 127"], "a": 0, "why": "Block 16: 96 is the last multiple of 16 below 100."},
+    {"u": "block", "q": "Address .100 on a /28 sits in which block?", "o": ["96 - 111", "100 - 115", "80 - 95", "96 - 127"], "a": 0, "why": "A /28 has blocks of 16. The last multiple of 16 below 100 is 96, so the block runs 96 to 111."},
     {"u": "block", "q": "Block size in the 3rd octet for /21 (mask 248)?", "o": ["4", "16", "8", "21"], "a": 2, "why": "256 - 248 = 8."},
     {"u": "netbc", "q": "Broadcast of 192.168.50.130/25?", "o": ["192.168.50.127", "192.168.50.255", "192.168.50.131", "192.168.51.0"], "a": 1, "why": "Block 128: 130 sits in 128 - 255."},
     {"u": "netbc", "q": "Network address of 10.10.10.77/28?", "o": ["10.10.10.64", "10.10.10.72", "10.10.10.0", "10.10.10.76"], "a": 0, "why": "Block 16: 77 sits in 64 - 79."},

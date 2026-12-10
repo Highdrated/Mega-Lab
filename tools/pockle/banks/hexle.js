@@ -84,7 +84,7 @@ POCKET.register({
     {"u":"master2","q":"Where does caption go in a table?","o":["Above the table","In thead","First inside the table","In tfoot"],"a":2,"why":"caption gives the table a title. It goes first inside the table."},
     {"u":"master2","q":"A th labels the cells to its right. Which scope?","o":["scope=\"col\"","scope=\"right\"","scope=\"all\"","scope=\"row\""],"a":3,"why":"scope=\"row\" says this th labels its row. scope=\"col\" would label the column below it."},
     {"u":"master3","q":"A badge with position: absolute flies to the page corner. What is missing?","o":["z-index","display: block","a width","position: relative on its parent"],"a":3,"why":"absolute measures from the nearest positioned parent."},
-    {"u":"master3","q":"Does an absolute element still take up space in the flow?","o":["No","Yes","Only its height","Only on phones"],"a":0,"why":"It is taken out of the flow."},
+    {"u":"master3","q":"Does an absolute element still take up space in the flow?","o":["No","Yes","Only its height","Only on phones"],"a":0,"why":"No. position: absolute takes it out of the flow, so the elements around it close the gap."},
     {"u":"master3","q":"A sticky header never sticks. Most likely missing?","o":["z-index","display: flex","a border","top: 0"],"a":3,"why":"sticky needs a top value to know where to stick."},
     {"u":"master3","q":"aspect-ratio squashes your photo. What do you add?","o":["display: block","height: 100%","object-fit: cover","border-radius"],"a":2,"why":"cover fills the box and crops the edges."},
     {"u":"master3","q":"Which image should NOT get loading=\"lazy\"?","o":["A card far down","A footer logo","Gallery images","The big picture at the top"],"a":3,"why":"It is on screen at once, so load it now."},
