@@ -94,6 +94,19 @@ with sync_playwright() as p:
             assert c["x"] == "md"
             answer(pg, c, True); pg.wait_for_timeout(700)
         pg.click('#themes button[data-t="orbital"]'); pg.wait_for_timeout(200); pg.screenshot(path=f"{shots}/{tag}-orbital.png")
+        back = pg.evaluate("SPRINT.CARDS.filter(c => c.x === 'ab' && c.t === 'mc').slice(3, 6).map(c => c.id)")
+        pg.evaluate("ids => { const o = JSON.parse(localStorage.getItem('sprint.v1')); o.miss = ids; o.pick = 'all'; localStorage.setItem('sprint.v1', JSON.stringify(o)); }", back)
+        pg.reload(); pg.click("#bStart")
+        first = []
+        for _ in range(3):
+            c = pg.evaluate("SPRINT.game().card")
+            first.append(c["id"])
+            answer(pg, c, True); pg.wait_for_timeout(700)
+        assert sorted(first) == sorted(back), ("missed cards come back first", first, back)
+        assert pg.evaluate("SPRINT.state().miss.length") == 0
+        three = pg.evaluate("SPRINT.CARDS.find(c => c.t === 'mc' && c.o.length === 3).id")
+        pg.evaluate("id => SPRINT.play(id)", three)
+        assert pg.inner_text(".card .label").lower().endswith("keys 1 to 3"), pg.inner_text(".card .label")
         ctx.close()
     b.close()
 for f in flags: print("OVERFLOW", f)

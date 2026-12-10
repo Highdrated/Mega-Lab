@@ -3400,7 +3400,7 @@ function openBackup(){
    document.body.appendChild(v);
    v.onclick=e=>{if(e.target===v)v.classList.remove('on')};$('bclose').onclick=()=>{sfx.click();v.classList.remove('on')};
    document.addEventListener('keydown',e=>{if(e.key==='Escape')v.classList.remove('on')});
-   $('bcopy').onclick=()=>{const t=$('btext');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}$('bmsg').textContent='Copied. Keep it somewhere safe.';sfx.ok()};
+   $('bcopy').onclick=()=>{const t=$('btext'),ok=()=>{$('bmsg').textContent='Copied. Keep it somewhere safe.';sfx.ok()},fb=()=>{t.select();let d=false;try{d=document.execCommand('copy')}catch(e){}if(d)ok();else $('bmsg').textContent='Could not copy. The code is selected: press Ctrl+C or Cmd+C.'};t.select();try{navigator.clipboard.writeText(t.value).then(ok,fb)}catch(e){fb()}};
    $('bdl').onclick=()=>{dl(URL.createObjectURL(new Blob([$('btext').value],{type:'text/plain'})),'hexle-backup-'+new Date().toISOString().slice(0,10)+'.txt');sfx.blip()};
    $('bload').onclick=()=>{try{const o=b64d($('btext').value);if(!o||typeof o!=='object'||!o.learned)throw new Error('not a Hexle backup');S=Object.assign({theme:'grove',t:0,stage:'school',drill:0,code:{},css:{},js:{},builtCss:{},builtJs:{},done:{},built:{},learned:[],flag:[],sfx:true,vol:70,keys:false,ft:0},o);save();$('ed').dataset.t='';render();$('bmsg').textContent='Restored: '+Object.keys(S.done).filter(k=>S.done[k]).length+' targets done, '+S.learned.length+' rules learned.';sfx.target()}catch(e){$('bmsg').textContent='That is not a Hexle backup code. Copy the whole code and try again.';sfx.bad()}};
   }

@@ -120,7 +120,7 @@ POCKET.register({
     {"u": "bits", "q": "Convert this octet to decimal.", "code": "11111100", "o": ["248", "254", "252", "240"], "a": 2, "why": "255 minus the last two bits (2 + 1) = 252."},
     {"u": "prefix", "q": "What prefix is 255.255.255.248?", "o": ["/29", "/28", "/30", "/27"], "a": 0, "why": "24 + 5 ones (248 = 11111000) = /29."},
     {"u": "prefix", "q": "What prefix is 255.255.240.0?", "o": ["/16", "/24", "/22", "/20"], "a": 3, "why": "16 + 4 ones (240 = 11110000) = /20."},
-    {"u": "block", "q": "Address .100 on a /28 sits in which block?", "o": ["96 - 111", "100 - 115", "80 - 95", "96 - 127"], "a": 0, "why": "Block 16: 96 is the last multiple of 16 below 100."},
+    {"u": "block", "q": "Address .100 on a /28 sits in which block?", "o": ["96 - 111", "100 - 115", "80 - 95", "96 - 127"], "a": 0, "why": "A /28 has blocks of 16. The last multiple of 16 below 100 is 96, so the block runs 96 to 111."},
     {"u": "block", "q": "Block size in the 3rd octet for /21 (mask 248)?", "o": ["4", "16", "8", "21"], "a": 2, "why": "256 - 248 = 8."},
     {"u": "netbc", "q": "Broadcast of 192.168.50.130/25?", "o": ["192.168.50.127", "192.168.50.255", "192.168.50.131", "192.168.51.0"], "a": 1, "why": "Block 128: 130 sits in 128 - 255."},
     {"u": "netbc", "q": "Network address of 10.10.10.77/28?", "o": ["10.10.10.64", "10.10.10.72", "10.10.10.0", "10.10.10.76"], "a": 0, "why": "Block 16: 77 sits in 64 - 79."},
@@ -146,6 +146,21 @@ POCKET.register({
     {"u": "sizing", "q": "Exactly 14 devices. Does a /28 fit?", "o": ["Yes, exactly 14 usable", "No, need a /27", "No, need a /29"], "a": 0, "why": "16 addresses - 2 = 14."},
     {"u": "sizing", "q": "How many addresses does every subnet lose to network and broadcast?", "o": ["0", "1", "2", "4"], "a": 2, "why": "The first is the network, the last is the broadcast. Neither goes to a device."},
     {"u": "sizing", "q": "Usable hosts in a /29?", "o": ["8", "6", "4", "14"], "a": 1, "why": "8 addresses - 2 = 6."},
-    {"u": "sizing", "q": "100 devices now, double that next year. Which prefix?", "o": ["/25", "/24", "/23", "/26"], "a": 1, "why": "200 needed. /25 = 126, too few. /24 = 254."}
+    {"u": "sizing", "q": "100 devices now, double that next year. Which prefix?", "o": ["/25", "/24", "/23", "/26"], "a": 1, "why": "200 needed. /25 = 126, too few. /24 = 254."},
+    {"u": "bits", "q": "Convert 224 to binary.", "o": ["11110000", "11100000", "11000000", "11100001"], "a": 1, "why": "128 + 64 + 32 = 224, so the first three bits are on."},
+    {"u": "bits", "q": "Convert 10101010 to decimal.", "o": ["85", "170", "160", "172"], "a": 1, "why": "128 + 32 + 8 + 2 = 170."},
+    {"u": "bits", "q": "What is the 3rd bit from the left worth?", "o": ["64", "16", "32", "4"], "a": 2, "why": "The values run 128, 64, 32, 16, 8, 4, 2, 1."},
+    {"u": "bits", "q": "How many different values can one octet hold?", "o": ["255", "256", "128", "8"], "a": 1, "why": "0 to 255 is 256 values: 2 to the power of 8."},
+    {"u": "bits", "q": "The mask octet 192 in binary is...", "o": ["11000000", "10000000", "11100000", "00000011"], "a": 0, "why": "128 + 64 = 192. Mask bits fill from the left."},
+    {"u": "block", "q": "Address .130 on a /26 sits in which block?", "o": [".64", ".128", ".130", ".192"], "a": 1, "why": "A /26 block is 64 wide: 0, 64, 128, 192. 130 falls in the one that starts at 128."},
+    {"u": "block", "q": "Block size for a /25 in the 4th octet?", "o": ["64", "128", "126", "2"], "a": 1, "why": "256 - 128 = 128. A /25 cuts a /24 in two halves."},
+    {"u": "block", "q": "Block size in the 3rd octet for /20 (mask 240)?", "o": ["16", "8", "32", "240"], "a": 0, "why": "256 - 240 = 16. The networks go 0, 16, 32, 48 in the 3rd octet."},
+    {"u": "block", "q": "Address 10.0.0.45/29 sits in which block?", "o": ["10.0.0.32", "10.0.0.44", "10.0.0.40", "10.0.0.48"], "a": 2, "why": "A /29 block is 8 wide: 32, 40, 48. 45 falls in the one that starts at 40."},
+    {"u": "block", "q": "A /27 block starts at .96. Where does the next one start?", "o": [".112", ".127", ".128", ".160"], "a": 2, "why": "A /27 block is 32 wide. 96 + 32 = 128."},
+    {"u": "split", "q": "A /24 split into /27s. How many subnets?", "o": ["4", "8", "16", "32"], "a": 1, "why": "3 borrowed bits: 2 x 2 x 2 = 8."},
+    {"u": "split", "q": "A /26 split into /28s. How many?", "o": ["2", "4", "8", "16"], "a": 1, "why": "2 borrowed bits: 2 x 2 = 4."},
+    {"u": "split", "q": "172.16.0.0/22 cut into /24s. Network of subnet #3?", "o": ["172.16.3.0", "172.16.2.0", "172.16.0.128", "172.16.4.0"], "a": 1, "why": "Subnet #1 is .0.0, #2 is .1.0, #3 is .2.0."},
+    {"u": "split", "q": "10.0.0.0/24 cut into /28s. Network of subnet #6?", "o": ["10.0.0.96", "10.0.0.64", "10.0.0.80", "10.0.0.6"], "a": 2, "why": "A /28 block is 16 wide. Subnet #6 starts at 5 x 16 = 80."},
+    {"u": "split", "q": "A /23 split into /25s. How many?", "o": ["2", "4", "8", "6"], "a": 1, "why": "2 borrowed bits: 2 x 2 = 4."}
   ]
 });

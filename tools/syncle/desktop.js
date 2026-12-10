@@ -112,7 +112,7 @@ function ctxMenu(x, y, p, isDir) {
   m.style.left = Math.min(x, window.innerWidth - 260) + "px"; m.style.top = Math.min(y, window.innerHeight - 260) + "px";
   m.classList.remove("hide");
 }
-function copyText(t) { try { navigator.clipboard.writeText(t); } catch (e) {} }
+function copyText(t) { try { navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} }
 function download(p) {
   const f = dctx().fs[p]; if (!f) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([f.text], { type: "text/plain" })); a.download = pname(p); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);

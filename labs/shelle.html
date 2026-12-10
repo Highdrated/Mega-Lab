@@ -248,7 +248,7 @@ function promptStr(){
 }
 const CONT = "> ";
 
-const LS_LA = "total 32\ndrwxr-xr-x   8 user    staff   256 Oct 19 18:40 .\ndrwxr-xr-x   5 user    staff   160 Oct 12 09:02 ..\n-rw-r--r--   1 user    staff    94 Oct 12 09:02 .env\ndrwxr-xr-x  12 user    staff   384 Oct 19 18:40 .git\n-rw-r--r--   1 user    staff   612 Oct 18 21:15 README.md\n-rw-r--r--   1 user    staff   418 Oct 18 21:15 deploy.sh\n-rw-r--r--   1 user    staff   803 Oct 17 14:22 docker-compose.yml\ndrwxr-xr-x   4 user    staff   128 Oct 19 18:40 logs\ndrwxr-xr-x   6 user    staff   192 Oct 19 18:31 src\n";
+const LS_LA = "total 40\ndrwxr-xr-x  10 user    staff   320 Oct 19 18:40 .\ndrwxr-xr-x   5 user    staff   160 Oct 12 09:02 ..\n-rw-r--r--   1 user    staff    94 Oct 12 09:02 .env\ndrwxr-xr-x  12 user    staff   384 Oct 19 18:40 .git\n-rw-r--r--   1 user    staff   612 Oct 18 21:15 README.md\n-rw-r--r--   1 user    staff   418 Oct 18 21:15 deploy.sh\n-rw-r--r--   1 user    staff   803 Oct 17 14:22 docker-compose.yml\ndrwxr-xr-x   6 user    staff   192 Oct 19 18:40 logs\n-rw-r--r--   1 user    staff   215 Oct 15 11:07 notes.txt\ndrwxr-xr-x   6 user    staff   192 Oct 19 18:31 src\n";
 const DOCKER_PS = "CONTAINER ID   IMAGE          COMMAND                  CREATED       STATUS       PORTS                  NAMES\n3f9c2a7d1e04   nginx:1.27     \"/docker-entrypoint.…\"   2 hours ago   Up 2 hours   0.0.0.0:8080->80/tcp   web\n";
 const PING = "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n64 bytes from 203.0.113.20: icmp_seq=0 ttl=57 time=11.842 ms\n64 bytes from 203.0.113.20: icmp_seq=1 ttl=57 time=12.107 ms\n64 bytes from 203.0.113.20: icmp_seq=2 ttl=57 time=11.630 ms\n64 bytes from 203.0.113.20: icmp_seq=3 ttl=57 time=11.981 ms\n\n--- 203.0.113.20 ping statistics ---\n4 packets transmitted, 4 packets received, 0.0% packet loss\nround-trip min/avg/max/stddev = 11.630/11.890/12.107/0.176 ms\n";
 
@@ -373,9 +373,13 @@ const CASES = [
   {cmd:["docker run -d -p 8080:80 station-app", "docker run -d --name web -p 8080:80 station-app"], out:"docker: Error response from daemon: driver failed programming external connectivity on endpoint quirky_hopper: Bind for 0.0.0.0:8080 failed: port is already allocated.\n", err:true, clue:"error", needs:"!killed"},
   {cmd:["docker ps", "docker ps -a"], out:"CONTAINER ID   IMAGE          COMMAND                  CREATED      STATUS      PORTS                    NAMES\n7a2d9c4e1b03   mariadb:11.4   \"docker-entrypoint.s…\"   3 days ago   Up 3 days   0.0.0.0:3306->3306/tcp   db\n", clue:"nodocker"},
   {cmd:["lsof -i :8080", "sudo lsof -i :8080", "lsof -i tcp:8080", "lsof -nP -i :8080"], out:"COMMAND  PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nphp     4312 user      4u  IPv4 0x8f3c2b1e7d0a4c11      0t0  TCP localhost:http-alt (LISTEN)\n", clue:"lsof", needs:"!killed"},
-  {cmd:["ps -p 4312 -o pid,lstart,command", "ps -p 4312 -o command", "ps -p 4312", "ps aux | grep 4312", "ps aux | grep php"], out:"  PID STARTED                      COMMAND\n 4312 Thu Oct 16 20:11:37 2026     php -S localhost:8080 -t public\n", clue:"which"},
-  {cmd:["lsof -p 4312 | grep cwd", "lsof -a -p 4312 -d cwd"], out:"php     4312 user    cwd    DIR   1,16      192 9123847 /Users/user/Projects/passle-kitchen\n", clue:"which"},
+  {cmd:["ps -p 4312 -o pid,lstart,command", "ps -p 4312 -o command", "ps -p 4312", "ps aux | grep 4312", "ps aux | grep php"], out:"  PID STARTED                      COMMAND\n 4312 Thu Oct 16 20:11:37 2026     php -S localhost:8080 -t public\n", clue:"which", needs:"!killed"},
+  {cmd:["lsof -p 4312 | grep cwd", "lsof -a -p 4312 -d cwd"], out:"php     4312 user    cwd    DIR   1,16      192 9123847 /Users/user/Projects/passle-kitchen\n", clue:"which", needs:"!killed"},
   {cmd:["kill 4312"], out:"", sets:"killed", note:"stopped. docker run on 8080 works now."},
+  {cmd:["ps -p 4312 -o pid,lstart,command", "ps -p 4312 -o command", "ps -p 4312"], out:"  PID STARTED                      COMMAND\n", needs:"killed", note:"only the header: process 4312 is gone."},
+  {cmd:["ps aux | grep 4312"], out:"user    4391   0.0  0.0 34122148    828 s003  S+    8:12PM   0:00.00 grep 4312\n", needs:"killed", note:"the only match is the grep itself: process 4312 is gone."},
+  {cmd:["ps aux | grep php"], out:"user    4391   0.0  0.0 34122148    828 s003  S+    8:12PM   0:00.00 grep php\n", needs:"killed", note:"the only match is the grep itself: the php server is gone."},
+  {cmd:["lsof -p 4312 | grep cwd", "lsof -a -p 4312 -d cwd"], out:"", needs:"killed"},
   {cmd:["lsof -i :8080", "sudo lsof -i :8080", "lsof -i tcp:8080", "lsof -nP -i :8080"], out:"", needs:"killed"},
   {cmd:["docker run -d -p 8080:80 station-app", "docker run -d --name web -p 8080:80 station-app"], out:"e4b8d2f6a0c4e8b2d6f0a4c8e2b6d0f4a8c2e6b0d4f8a2c6e0b4d8f2a6c0e4b8\n", needs:"killed"},
   {cmd:["docker run -d -p 8081:80 station-app"], out:"c5e1f3a7b9d2e4f6a8c0b2d4e6f8a1c3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f5\n", note:"another port works too, but the old dev server is still running in the background."}
@@ -403,15 +407,23 @@ const CASES = [
   {id:"dangling", t:"docker images shows dozens of <none> images: old builds that lost their tag."}
  ],
  map:[
-  {cmd:["docker compose build", "docker compose up -d --build"], out:" => ERROR [app 4/7] RUN composer install --no-dev\n------\nfailed to solve: failed to copy files: write /var/lib/docker/overlay2/ 9b2f.../vendor/autoload.php: no space left on device\n", err:true},
-  {cmd:["df -h", "df -h /"], out:"Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        57G   57G     0 100% /\ntmpfs           1.9G     0  1.9G   0% /dev/shm\n/dev/sda1       511M  6.1M  505M   2% /boot/efi\n", clue:"full"},
-  {cmd:["sudo du -sh /var/lib/docker", "du -sh /var/lib/docker"], out:"38G\t/var/lib/docker\n", clue:"docker"},
-  {cmd:["sudo du -sh /var/*", "sudo du -sh /var/* | sort -h", "du -sh /var/* | sort -h"], out:"4.0K\t/var/mail\n8.0K\t/var/tmp\n120M\t/var/cache\n1.2G\t/var/log\n38G\t/var/lib\n", clue:["docker", "logs"]},
+  {cmd:["docker compose build", "docker compose up -d --build"], out:" => ERROR [app 4/7] RUN composer install --no-dev\n------\nfailed to solve: failed to copy files: write /var/lib/docker/overlay2/ 9b2f.../vendor/autoload.php: no space left on device\n", err:true, needs:"!pruned"},
+  {cmd:["df -h", "df -h /"], out:"Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        57G   57G     0 100% /\ntmpfs           1.9G     0  1.9G   0% /dev/shm\n/dev/sda1       511M  6.1M  505M   2% /boot/efi\n", clue:"full", needs:"!pruned"},
+  {cmd:["sudo du -sh /var/lib/docker", "du -sh /var/lib/docker"], out:"38G\t/var/lib/docker\n", clue:"docker", needs:"!pruned"},
+  {cmd:["sudo du -sh /var/*", "sudo du -sh /var/* | sort -h", "du -sh /var/* | sort -h"], out:"4.0K\t/var/mail\n8.0K\t/var/tmp\n120M\t/var/cache\n1.2G\t/var/log\n38G\t/var/lib\n", clue:["docker", "logs"], needs:"!pruned"},
   {cmd:["sudo du -sh /var/log", "du -sh /var/log"], out:"1.2G\t/var/log\n", clue:"logs"},
-  {cmd:["docker system df"], out:"TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          47        3         31.4GB    27.1GB (86%)\nContainers      3         3         12MB      0B (0%)\nLocal Volumes   5         2         1.8GB     640MB (35%)\nBuild Cache     212       0         6.03GB    6.03GB\n", clue:"images"},
-  {cmd:["docker images", "docker image ls"], out:"REPOSITORY    TAG       IMAGE ID       CREATED        SIZE\nstation-app   latest    4c1e9a7f2b3d   2 days ago     684MB\n<none>        <none>    8d2f6b1c9e4a   3 days ago     684MB\n<none>        <none>    1a7c3e5f9b2d   4 days ago     683MB\n<none>        <none>    6e9b2d4f1a8c   6 days ago     681MB\n<none>        <none>    3f5a7c9e1b2d   8 days ago     679MB\nmariadb       11.4      b2d4f6a8c0e1   3 weeks ago    406MB\n... 41 more\n", clue:"dangling"},
-  {cmd:["docker images -f dangling=true", "docker images --filter dangling=true"], out:"REPOSITORY   TAG       IMAGE ID       CREATED       SIZE\n<none>       <none>    8d2f6b1c9e4a   3 days ago    684MB\n<none>       <none>    1a7c3e5f9b2d   4 days ago    683MB\n<none>       <none>    6e9b2d4f1a8c   6 days ago    681MB\n... 37 more\n", clue:"dangling"},
-  {cmd:["docker image prune -f"], out:"Total reclaimed space: 26.8GB\n", note:"that freed the space. The build cache (6GB) can go too with docker builder prune -f."},
+  {cmd:["docker system df"], out:"TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          47        3         31.4GB    27.1GB (86%)\nContainers      3         3         12MB      0B (0%)\nLocal Volumes   5         2         1.8GB     640MB (35%)\nBuild Cache     212       0         6.03GB    6.03GB\n", clue:"images", needs:"!pruned"},
+  {cmd:["docker images", "docker image ls"], out:"REPOSITORY    TAG       IMAGE ID       CREATED        SIZE\nstation-app   latest    4c1e9a7f2b3d   2 days ago     684MB\n<none>        <none>    8d2f6b1c9e4a   3 days ago     684MB\n<none>        <none>    1a7c3e5f9b2d   4 days ago     683MB\n<none>        <none>    6e9b2d4f1a8c   6 days ago     681MB\n<none>        <none>    3f5a7c9e1b2d   8 days ago     679MB\nmariadb       11.4      b2d4f6a8c0e1   3 weeks ago    406MB\n... 41 more\n", clue:"dangling", needs:"!pruned"},
+  {cmd:["docker images -f dangling=true", "docker images --filter dangling=true"], out:"REPOSITORY   TAG       IMAGE ID       CREATED       SIZE\n<none>       <none>    8d2f6b1c9e4a   3 days ago    684MB\n<none>       <none>    1a7c3e5f9b2d   4 days ago    683MB\n<none>       <none>    6e9b2d4f1a8c   6 days ago    681MB\n... 37 more\n", clue:"dangling", needs:"!pruned"},
+  {cmd:["docker image prune -f"], out:"Total reclaimed space: 26.8GB\n", note:"that freed the space. The build cache (6GB) can go too with docker builder prune -f.", needs:"!pruned", sets:"pruned"},
+  {cmd:["docker image prune -f"], out:"Total reclaimed space: 0B\n", needs:"pruned"},
+  {cmd:["docker compose build", "docker compose up -d --build"], out:" => [app 4/7] RUN composer install --no-dev\n => [app 7/7] COPY . /var/www/html/\n => exporting to image\n => naming to docker.io/library/station-app\n", needs:"pruned", note:"the build has room again."},
+  {cmd:["df -h", "df -h /"], out:"Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        57G   30G   24G  56% /\ntmpfs           1.9G     0  1.9G   0% /dev/shm\n/dev/sda1       511M  6.1M  505M   2% /boot/efi\n", needs:"pruned"},
+  {cmd:["sudo du -sh /var/lib/docker", "du -sh /var/lib/docker"], out:"11G\t/var/lib/docker\n", needs:"pruned"},
+  {cmd:["sudo du -sh /var/*", "sudo du -sh /var/* | sort -h", "du -sh /var/* | sort -h"], out:"4.0K\t/var/mail\n8.0K\t/var/tmp\n120M\t/var/cache\n1.2G\t/var/log\n11G\t/var/lib\n", needs:"pruned"},
+  {cmd:["docker system df"], out:"TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          7         3         4.6GB     300MB (6%)\nContainers      3         3         12MB      0B (0%)\nLocal Volumes   5         2         1.8GB     640MB (35%)\nBuild Cache     212       0         6.03GB    6.03GB\n", needs:"pruned"},
+  {cmd:["docker images", "docker image ls"], out:"REPOSITORY    TAG       IMAGE ID       CREATED        SIZE\nstation-app   latest    4c1e9a7f2b3d   2 days ago     684MB\nmariadb       11.4      b2d4f6a8c0e1   3 weeks ago    406MB\n... 5 more\n", needs:"pruned"},
+  {cmd:["docker images -f dangling=true", "docker images --filter dangling=true"], out:"REPOSITORY   TAG       IMAGE ID       CREATED       SIZE\n", needs:"pruned"},
   {cmd:["docker builder prune -f"], out:"Total:\t6.03GB\n"},
   {cmd:["docker system prune -a --volumes"], out:"WARNING! This will remove:\n  - all stopped containers\n  - all networks not used by at least one container\n  - all anonymous volumes not used by at least one container\n  - all images without at least one container associated to them\n  - all build cache\n\nAre you sure you want to continue? [y/N] ", note:"careful: this also deletes unused volumes, which can hold database data. Answer N here and prune images first.", warn:true}
  ],
@@ -441,15 +453,17 @@ const CASES = [
  map:[
   {cmd:["./deploy.sh"], out:"zsh: permission denied: ./deploy.sh\n", err:true, clue:"denied", needs:"!chmod"},
   {cmd:["./deploy.sh"], out:"→ building assets\n→ syncing to 203.0.113.20\nsending incremental file list\nsent 1,204 bytes  received 64 bytes\n→ done\n", needs:"chmod"},
-  {cmd:["sudo ./deploy.sh"], out:"Password:\nsudo: ./deploy.sh: command not found\n", err:true, clue:"sudo"},
+  {cmd:["sudo ./deploy.sh"], out:"Password:\n→ building assets\n→ syncing to 203.0.113.20\n→ done\n", needs:"chmod", note:"it runs now, but as root. The script never needed sudo, only the x."},
+  {cmd:["sudo ./deploy.sh"], out:"Password:\nsudo: ./deploy.sh: command not found\n", err:true, clue:"sudo", needs:"!chmod"},
   {cmd:["ls -l deploy.sh", "ls -la deploy.sh", "ls -l"], out:"-rw-r--r--  1 user    staff  418 Oct 19 18:20 deploy.sh\n", clue:["owner", "nox"], needs:"!chmod"},
   {cmd:["ls -l deploy.sh", "ls -la deploy.sh", "ls -l"], out:"-rwxr-xr-x  1 user    staff  418 Oct 19 18:20 deploy.sh\n", needs:"chmod"},
   {cmd:["whoami"], out:"user\n", clue:"owner"},
   {cmd:["head -n 3 deploy.sh", "cat deploy.sh"], out:"#!/bin/zsh\nset -e\necho \"→ building assets\"\n"},
-  {cmd:["git ls-files -s deploy.sh", "git ls-files --stage deploy.sh"], out:"100644 6f2a9c1e4b7d3f8a0c5e2b9d1f4a7c3e6b8d0f2a 0\tdeploy.sh\n", clue:"git"},
+  {cmd:["git ls-files -s deploy.sh", "git ls-files --stage deploy.sh"], out:"100644 6f2a9c1e4b7d3f8a0c5e2b9d1f4a7c3e6b8d0f2a 0\tdeploy.sh\n", clue:"git", needs:"!gitx"},
+  {cmd:["git ls-files -s deploy.sh", "git ls-files --stage deploy.sh"], out:"100755 6f2a9c1e4b7d3f8a0c5e2b9d1f4a7c3e6b8d0f2a 0\tdeploy.sh\n", needs:"gitx"},
   {cmd:["chmod +x deploy.sh", "chmod 755 deploy.sh", "chmod u+x deploy.sh"], out:"", sets:"chmod", note:"x added on this Mac. To fix it for every clone: git update-index --chmod=+x deploy.sh and commit."},
   {cmd:["zsh deploy.sh", "sh deploy.sh", "bash deploy.sh"], out:"→ building assets\n→ syncing to 203.0.113.20\n→ done\n", note:"that works because zsh reads the file itself; it doesn't need the x bit. ./deploy.sh still won't."},
-  {cmd:["git update-index --chmod=+x deploy.sh"], out:""}
+  {cmd:["git update-index --chmod=+x deploy.sh"], out:"", sets:"gitx"}
  ],
  hints:[
   {cmd:"./deploy.sh", clue:"denied"},
@@ -586,7 +600,7 @@ const MANUAL_PARAMS = {
  "cut":["-d","-f","-c"],
  "wc":["-l","-w","-c"]
 };
-const FS = {"~/":["Desktop/","Documents/","Downloads/","Projects/",".ssh/",".zshrc"],"~/Projects/":["station-site/","lunch-tool/","notes.txt"],"~/.ssh/":["config","id_ed25519","id_ed25519.pub","known_hosts"],"./":["README.md","deploy.sh","docker-compose.yml","logs/","src/",".env"],"logs/":["app.log","app-2026-10-01.log","app-2026-10-04.log","app-2026-10-08.log"],"src/":["api/","js/","index.php"],"/var/":["lib/","log/","cache/","tmp/"]};
+const FS = {"~/":["Desktop/","Documents/","Downloads/","Projects/",".ssh/",".zshrc"],"~/Projects/":["station-site/","lunch-tool/","notes.txt"],"~/.ssh/":["config","id_ed25519","id_ed25519.pub","known_hosts"],"./":["README.md","deploy.sh","docker-compose.yml","logs/","notes.txt","src/",".env"],"logs/":["app.log","app-2026-10-01.log","app-2026-10-04.log","app-2026-10-08.log"],"src/":["api/","js/","index.php"],"/var/":["lib/","log/","cache/","tmp/"]};
 const AUTO_VARS = ["$HOME","$PATH","$USER","$SHELL","$PWD","$?","$EDITOR"];
 const KEYWORDS = ["if","then","else","elif","fi","for","in","do","done","while","until","case","esac","function","time","!","{","}","&&","||"];
 const WD = "*?_-.[]~=/&;!#$%^(){}<>";

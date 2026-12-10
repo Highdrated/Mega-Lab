@@ -8249,7 +8249,7 @@ const BUGS = [
   {
     "code": ["mode = \"auto\"", "if mode = \"auto\":", "    print(\"autopilot\")"],
     "bad": 1,
-    "err": "SyntaxError: invalid syntax. Maybe you meant '==' instead of '='? (line 2)",
+    "err": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (line 2)",
     "fix": "if mode == \"auto\":",
     "hint": "One = assigns. Two == compares. The if wants a comparison."
   },
@@ -9706,7 +9706,7 @@ function pmShow() {
   if (q("#pmRestart")) q("#pmRestart").addEventListener("click", () => { pm.i = 0; pm.res = {}; pmSave(); pmShow(); });
   if (q("#pmCopy")) q("#pmCopy").addEventListener("click", () => {
     const txt = q(".pm-code").textContent;
-    try { navigator.clipboard.writeText(txt); q("#pmCopy").textContent = "copied ✓"; } catch (e) {}
+    try { navigator.clipboard.writeText(txt).then(() => { q("#pmCopy").textContent = "copied ✓"; }, () => {}); } catch (e) {}
   });
   pane.querySelectorAll(".pm-choice").forEach(b => b.addEventListener("click", () => pmChoice(+b.dataset.k, b)));
   const inp = q("#pmIn");

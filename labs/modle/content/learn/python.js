@@ -321,7 +321,7 @@ len(nums)  ->  4</code></pre>
     body: `
 <p><code>ceil()</code> rounds <em>up</em> to the next whole number, always — even for 2.01.</p>
 <pre><code>ceil(53 / 8)  ->  7</code></pre>
-<p>53 items at 8 per page is 6.625 pages. But you cannot have 0.625 of a page, and the leftover items still need somewhere to go — so it's 7.</p>
+<p>53 items at 8 per page is 6.625 pages. But you cannot have 0.625 of a page. The leftover items still need a page of their own, so it's 7.</p>
 <p>Beginners ship this bug more than any other. Use normal rounding and 53 items gives 7 pages, which is right. But 51 items gives 6 pages, and three items vanish off the end of your site.</p>
 <h4>Percentages off</h4>
 <pre><code>price * (1 - 25/100)</code></pre>
@@ -351,4 +351,4 @@ y = height - (lat - min_lat) / (max_lat - min_lat) * height</code></pre>
   }
 ];
 
-export const intro = "Short pages. Read one, then drill it — the button at the bottom of each page drops you straight into matching puzzles.";
+export const intro = "Short pages. Read one, then drill it. The button at the bottom of each page takes you straight to matching puzzles.";

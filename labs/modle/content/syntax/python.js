@@ -28,7 +28,7 @@ export const sets = [
     kind: "unbalanced bracket",
     bad: "values = [1, 2, 3\nprint(len(values))",
     fix: "values = [1, 2, 3]",
-    why: "The list is opened but never closed, so Python keeps reading the next line as part of it and then falls over. Unbalanced brackets often report the error on the line after the real mistake.",
+    why: "The list is opened but never closed. Python keeps reading the next line as part of the list, then gives up. Python 3.10 and later says '[' was never closed and points at the line where the bracket opened.",
     good: [
       "values = [1, 2, 3]",
       "pairs = {'a': 1, 'b': 2}",
