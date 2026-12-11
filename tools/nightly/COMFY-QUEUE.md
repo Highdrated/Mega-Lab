@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-11-1 · Vigil · Tonight header, the observatory dome (needs her yes first)
+- file: `labs/img/vigil/dome.webp`
+- why: Tonight is the screen she opens every evening, and it is all text, lines and boxes. The only art on it is Mirethil's 30 px portrait. The right half of the greeting card (above the night track) is empty.
+- size: 560x200, transparent background (WEBP with alpha)
+- existing art to match: Vigil's look is a technical blueprint: thin dark ink lines (#232a31) on warm off-white paper, a pale grey grid, one orange accent (#e8772e) and one teal accent, degree scales and constellation line-work. The two images it has (Mirethil and the lock screen) are fine ink engravings with light cross-hatching, not paintings.
+- positive: wide fine ink line engraving of a small stone observatory on a cliff at night, a round dome with its slit open, a slender brass telescope pointing out of the slit, a thin arc of degree ticks across the sky above it, a few stars joined by thin constellation lines, one star marked with a small orange accent, light cross-hatching on the stone, thin uniform dark lines, technical drawing style, calm and precise, the building on the right third, open empty sky on the left, isolated on a transparent background
+- negative: text, letters, numbers, logo, watermark, colour painting, filled night sky, heavy shading, photo, 3D render, cartoon, anime, glow, moon face, people, busy background, frame border
+- placing: in `tools/vigil/demo.template.html`, `#whead` (about line 4653): the greeting is a flex row with the heading block on the left and `.wdate` on the right. Put `<img class="wdome" src="img/vigil/dome.webp" alt="">` between them, with a rule `.wdome{height:110px;width:auto;align-self:flex-end;opacity:.9}` and hide it under 760 px. Rebuild with `node tools/vigil/build.js`, check 1440 and 390, keep `tools/vigil/test.py` ALL OK. Vigil's look is her own design, so ask before placing.
+- status: todo
+
 ## 2026-12-10-1 · Sprint · start screen banner, the track (needs her yes first)
 - file: `labs/img/sprint/track.webp` (new folder `labs/img/sprint/`)
 - why: Sprint has no art at all. Its story is a race track with an official and stands, but the start screen is plain text and buttons with half the screen empty below them.

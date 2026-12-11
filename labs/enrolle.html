@@ -60,6 +60,16 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .dock.open .t{color:var(--ink); font-weight:600}
 .dock.open .n{color:var(--accent)}
 .dock.open::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--accent)}
+.dock{text-align:left; border-radius:0}
+.dock:hover{background:var(--accent-soft)}
+.dock.sel{background:var(--accent-soft)}
+.dock.sel .t{color:var(--ink)}
+.dock:not(.open).sel::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--muted)}
+.dock:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.dock .sh{display:none}
+@media (max-width:1540px){.dock .lg{display:none} .dock .sh{display:inline}}
+.dnote{padding:0 20px 10px; font-size:13px; line-height:1.5; color:var(--muted)}
+.berth.locked .i{color:var(--muted)}
 .yard{display:grid; grid-template-columns:250px minmax(0,1fr) 290px; min-height:0}
 .berths{border-right:1px solid var(--line); background:var(--panel); padding:18px 0; overflow:auto}
 .berths .label{padding:0 20px 8px}
@@ -249,11 +259,11 @@ html.hid .plan .scan{animation-play-state:paused}
 </main>
 <script>
 const DOCKS = [
-  {n:"Dock 1", t:"Prepare infrastructure for devices", w:"20-25%", g:22.5, open:true},
-  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5},
-  {n:"Dock 3", t:"Protect devices", w:"15-20%", g:17.5},
-  {n:"Dock 4", t:"Manage and secure applications", w:"15-20%", g:17.5},
-  {n:"Dock 5", t:"Automation, monitoring, reporting", w:"10-15%", g:12.5}
+  {n:"Dock 1", t:"Prepare infrastructure for devices", w:"20-25%", g:22.5, open:true, sub:["Add devices to Microsoft Entra ID", "Enroll devices to Microsoft Intune", "Implement identity and compliance"]},
+  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5, sub:["Deploy and upgrade Windows clients by using cloud-based tools", "Plan and implement device configuration profiles", "Implement Intune Suite add-on capabilities", "Perform remote actions on devices"]},
+  {n:"Dock 3", t:"Protect devices", w:"15-20%", g:17.5, sub:["Configure endpoint security", "Manage device updates"]},
+  {n:"Dock 4", t:"Manage and secure applications", w:"15-20%", g:17.5, sub:["Deploy and update apps", "Plan and implement app protection and app configuration policies"]},
+  {n:"Dock 5", t:"Automation, monitoring, reporting", s:"Automate, monitor", w:"10-15%", g:12.5, sub:["Automate management tasks", "Monitor and optimize health"]}
 ];
 
 const JOIN_TABLE = '<table class="sheet"><tr><th>Type</th><th>Who owns it</th><th>Sign in to the device with</th><th>Needs on-premises AD</th></tr>' +
@@ -1672,7 +1682,7 @@ function snd(kind){
     });
   } catch (e) {}
 }
-let planSeen = null, shownStreak = null;
+let planSeen = null, shownStreak = null, dockView = 0;
 const dayKey = d => d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
 
 let run = null;
@@ -1717,7 +1727,7 @@ function examTick(){
 }
 
 function startLesson(id){
-  stopClock();
+  stopClock(); dockView = 0;
   const lesson = LESSONS.find(l => l.id === id);
   S.current = id; save();
   const steps = [{t:"brief"}];
@@ -1815,12 +1825,23 @@ function renderChrome(){
   document.querySelectorAll("#themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === S.theme));
   $("bSound").textContent = S.sound ? "Sound on" : "Sound off"; $("bSound").setAttribute("aria-pressed", !!S.sound);
   const docks = $("docks"); docks.innerHTML = "";
-  DOCKS.forEach(d => {
-    const n = el("div", "dock" + (d.open ? " open" : ""), '<div class="n"><span>' + d.n + (d.open ? "" : '<span class="soon"> · later</span>') + '</span><span>' + d.w + '</span></div><div class="t">' + d.t + '</div>');
-    n.style.flex = d.g + " 1 0";
+  DOCKS.forEach((d,di) => {
+    const n = el("button", "dock" + (d.open ? " open" : "") + (di === dockView ? " sel" : ""), '<div class="n"><span>' + d.n + (d.open ? "" : '<span class="soon"> · later</span>') + '</span><span>' + d.w + '</span></div><div class="t">' + (d.s ? '<span class="lg">' + d.t + '</span><span class="sh">' + d.s + '</span>' : d.t) + '</div>');
+    n.style.flex = d.g + " 1 0"; n.dataset.dock = di; n.setAttribute("aria-pressed", di === dockView);
+    n.title = d.n + " · " + d.t + (d.open ? "" : " · being built");
+    n.onclick = () => { if (dockView === di) return; dockView = di; renderChrome(); };
     docks.appendChild(n);
   });
   const berths = $("berths"); berths.innerHTML = "";
+  if (dockView){
+    const d = DOCKS[dockView];
+    berths.appendChild(el("div", "label", d.n + " · Being built"));
+    berths.appendChild(el("p", "dnote", "No berths here yet. The study guide puts " + d.w + " of the exam on this dock, in " + d.sub.length + " parts:"));
+    d.sub.forEach((t,i) => berths.appendChild(el("div", "berth locked", '<span class="i">' + String(i+1).padStart(2,"0") + '</span><span>' + t + '</span>')));
+    const back = el("button", "xbtn dback", "Back to Dock 1"); back.id = "bDock1"; back.onclick = () => { dockView = 0; renderChrome(); };
+    const w = el("div", "later"); w.appendChild(back); berths.appendChild(w);
+    paintPlan(); return;
+  }
   const view = (run && !run.repair && !run.exam ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth;
   const picker = el("div", "picker");
   BERTHS.forEach(b => {
@@ -1845,6 +1866,11 @@ function renderChrome(){
   const xo = examOpen(), later = el("div", "later", '<div class="label">Dock 1 exam</div>' + (xo ? '<div>' + (BERTHS.length * EXAM_Q + EXAM_T) + ' questions · ' + EXAM_MIN + ' minutes · ' + (S.exam.best == null ? "not taken yet" : "best " + S.exam.best + " of 1000") + '</div>' : '<div>Opens when Berths A to ' + BERTHS[BERTHS.length - 1].id + ' are done.</div>'));
   if (xo){ const busy = !!(run && run.exam && run.steps[run.idx].t !== "xdone"), xb = el("button", "xbtn", busy ? "In progress" : S.exam.runs ? "Sit it again" : "Take the exam"); xb.id = "bExam"; xb.disabled = busy; xb.onclick = startExam; later.appendChild(xb); }
   berths.appendChild(later);
+  paintPlan(view);
+}
+
+function paintPlan(view){
+  view = view || (run && !run.repair && !run.exam ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth;
   const built = view.lessons.filter(l => S.done[l.id]).length, lit = Math.round(built / view.lessons.length * 8);
   const grew = planSeen && planSeen.b === view.id && lit > planSeen.lit;
   const parts = [...document.querySelectorAll("#plan .part")], pc = $("planCount");
