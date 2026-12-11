@@ -523,7 +523,7 @@ html.hid *{animation-play-state:paused!important}
 @media (max-width:1599px){.examchip .meta{display:none}.crest small{display:none}}
 @media (max-width:1380px){.bar{gap:14px}nav.tabs button{padding:0 10px}nav.tabs button.on:after{left:10px;right:10px}.sndb .sl{display:none}.sndb{padding:7px 8px}}
 @media (max-height:820px){.side{gap:10px}.keeper{padding:12px 16px}.keeper .who{margin-bottom:6px}.keeper p{font-size:13px;line-height:1.5}.ready{padding:11px 16px 12px}.ready .top{margin:4px 0 6px}.ready .big{font-size:34px}.dbar{margin-top:7px}.next{padding:10px 16px 4px}.next .row{padding:7px 0}.rank{padding:9px 16px}}
-.cbook{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:14px}
+.cbook{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:14px}
 .cbook button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 2px 7px 4px;border:1px solid var(--line);border-radius:2px;background:#fff;text-align:left;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow .2s;min-width:0}
 .cbook button i{font-style:normal;font-size:9.5px;letter-spacing:0;text-transform:uppercase;color:var(--ink);font-weight:600;white-space:nowrap}
 .cbook button span{font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -783,7 +783,7 @@ const PORTALS = [
   { id: "teams", name: "Teams admin center", url: "admin.teams.microsoft.com", tree: [
     ["Teams", [["manage", "Manage teams", "every team with its owners, members and channels"], ["tpol", "Teams policies", "who may create private and shared channels"]]],
     ["Meetings", [["mpol", "Meeting policies", "recording, transcription and Copilot settings for meetings"]]],
-    ["Users", [["ext", "External access", "chat and calls with people in other organisations"], ["guest", "Guest access", "what guests may do inside teams"]]]
+    ["Users", [["users", "Manage users", "every Teams user with the policies they have"], ["ext", "External access", "chat and calls with people in other organisations"], ["guest", "Guest access", "what guests may do inside teams"]]]
   ] },
   { id: "spo", name: "SharePoint admin center", url: "halcyon-admin.sharepoint.com", tree: [
     ["Sites", [["active", "Active sites", "every site with its owners, sharing and site-level settings"], ["delsites", "Deleted sites", "sites that can still be restored"]]],
@@ -813,7 +813,7 @@ const GROUPS = [
   { id: "workloads", d: 1, builds: "Builds on steps 2 to 4. People can sign in. Now you give them mailboxes, teams and SharePoint sites to work in.", gloss: [["Workload", "One Microsoft 365 service that people work in: Exchange (mail), Teams or SharePoint."], ["Shared mailbox", "One address that a team reads together, like stables@. Nobody signs in to it directly."], ["Oversharing", "When a file or site is open to far more people than need it."]], tag: "Workloads", title: "Manage Microsoft 365 workloads",
     intro: "Workloads are the services people use all day: mail, Teams and SharePoint. The exam checks the everyday admin jobs, and how each workload is prepared for Copilot.",
     where: [["Create a shared mailbox", "m365", "Teams & groups > Shared mailboxes"], ["Mailbox delegation in detail", "exo", "Recipients > Mailboxes"], ["Owners, members and channels of any team", "teams", "Teams > Manage teams"], ["Copilot and transcription in meetings", "teams", "Meetings > Meeting policies"], ["Create a site, change its owners or sharing", "spo", "Sites > Active sites"], ["Organisation-wide external sharing", "spo", "Policies > Sharing"], ["Find overshared sites", "spo", "Reports > Data access governance"]],
-    facts: ["A shared mailbox needs no licence up to 50 GB. It needs one above 50 GB, or for an archive or litigation hold.", "Full Access lets someone open the mailbox. Send As sends as the mailbox with no trace of the sender. Send on Behalf shows both names.", "To keep a leaver's mail without paying, convert the mailbox to a shared mailbox, then remove the licence.", "A team has owners and members. Keep at least two owners. Standard channels live in the team's SharePoint site. Each private or shared channel gets its own site.", "The Copilot setting in a Teams meeting policy has the values On and On only with retained transcript. The second one means Copilot only works when the transcript is kept.", "A site can never share more openly than the organisation-wide level allows. It can be stricter.", "The three default SharePoint groups are Owners (Full Control), Members (Edit) and Visitors (Read).", "SharePoint Advanced Management comes with the Microsoft 365 Copilot licence. It brings data access governance reports, Restricted Content Discovery, restricted access control and site lifecycle policies.", "Restricted Content Discovery hides a site from Copilot and from organisation-wide search. People who already have access can still open the site.", "Restricted SharePoint Search, the old allow list of at most 100 sites, is being retired. New tenants cannot turn it on after 31 July 2026. Use Restricted Content Discovery instead.", "A data access governance report can start a site access review. The site owners get an email and fix the sharing themselves."],
+    facts: ["A shared mailbox needs no licence up to 50 GB. It needs one above 50 GB, or for an archive or litigation hold.", "Full Access lets someone open the mailbox. Send As sends as the mailbox with no trace of the sender. Send on Behalf shows both names.", "To keep a leaver's mail without paying, convert the mailbox to a shared mailbox, then remove the licence.", "A team has owners and members. Keep at least two owners. Standard channels live in the team's SharePoint site. Each private or shared channel gets its own site.", "A Teams meeting policy has a Copilot setting with four values. The default, On with saved transcript required, keeps a transcript so Copilot works during and after the meeting, and organizers cannot change it.", "A site can never share more openly than the organisation-wide level allows. It can be stricter.", "The three default SharePoint groups are Owners (Full Control), Members (Edit) and Visitors (Read).", "SharePoint Advanced Management comes with the Microsoft 365 Copilot licence. It brings data access governance reports, Restricted Content Discovery, restricted access control and site lifecycle policies.", "Restricted Content Discovery hides a site from Copilot and from organisation-wide search. People who already have access can still open the site.", "Restricted SharePoint Search, the old allow list of at most 100 sites, is being retired. New tenants cannot turn it on after 31 July 2026. Use Restricted Content Discovery instead.", "A data access governance report can start a site access review. The site owners get an email and fix the sharing themselves."],
     watch: ["Restricted Content Discovery does not change permissions. It only stops discovery.", "External access (chat with other organisations) is not guest access (guests inside a team).", "Copilot respects permissions. An overshared site is the real problem, not Copilot."],
     roles: "Exchange Administrator for mailboxes, Teams Administrator for teams and meeting policies, SharePoint Administrator for sites and SharePoint Advanced Management." },
   { id: "identities", d: 2, builds: "Builds on step 1. You know where the admin centers are. Now you fill the tenant with people, groups and admins.", gloss: [["Identity", "Anything that can sign in or be given access: a user, a guest, an app or an agent."], ["Microsoft Entra", "Microsoft's identity service. Every user and group in Microsoft 365 lives there."], ["Role", "A set of admin rights, like User Administrator. Give people the smallest role that does the job."]], tag: "Identities", title: "Manage identities in Microsoft Entra",
@@ -1258,6 +1258,15 @@ const CASEX = {
     h_max: { q: "How many email addresses can one admin enter for service health email notifications?", a: ["two", "2", "up to two", "up to 2", "two addresses", "2 addresses"], show: "Up to two", why: "Each admin can send service health mail to up to two addresses. Another admin can set their own two.", no: ["One", "Five", "As many as you like"] },
     h_set: { q: "Corwen wants mail only for real outages, not every small notice. Which kind of issue do you include?", a: ["incidents", "incidents only", "only incidents", "incident", "just incidents"], show: "Incidents only", why: "An incident means the service or a major function is unavailable. An advisory is a smaller problem that affects some users.", no: ["Advisories only", "Incidents and advisories", "Neither"] },
     h_hist: { q: "A service health incident is resolved. Where do you read about it later?", a: ["issue history", "the issue history", "issue history tab", "the issue history tab", "service health > issue history", "health > service health > issue history"], show: "Service health > Issue history", why: "Issue history shows the incidents and advisories resolved in the last 7 or 30 days. Open one to read what went wrong.", no: ["Message center", "Reported issues", "Active issues Microsoft is working on"] }
+  } },
+  minutes: { no: "26", t: "The library's lost minutes", who: "ysolde", needs: ["workloads"], redo: {
+    m_on: { q: "A meeting policy's Copilot setting is On. Which Copilot option do organizers start with in their meeting options?", a: ["only during the meeting", "during the meeting only", "only during", "only during the meeting, no transcript"], show: "Only during the meeting", why: "With On, meetings start with Only during the meeting. No transcript is kept for later, and organizers may change the option.", no: ["During and after the meeting", "Off", "Always with a transcript"] },
+    m_def: { q: "Which Copilot value in a meeting policy keeps a transcript and stops organizers from changing it?", a: ["on with saved transcript required", "saved transcript required", "enabledwithtranscript", "on with saved transcript required (the default)"], show: "On with saved transcript required", why: "Only this value is enforced, and it is also the default. On with transcript saved by default still lets organizers change it.", no: ["On with transcript saved by default", "On", "Off"] },
+    m_off: { q: "A meeting policy's Copilot setting is Off. Can organizers still turn Copilot on in their meeting options?", a: ["yes", "yes they can", "yes, they can", "yes, in meeting options", "yes in meeting options"], show: "Yes", why: "Off is only the starting value. Organizers can change it to Only during the meeting or to During and after the meeting.", no: ["No, never", "Only a Global Administrator can", "Only after a licence change"] },
+    m_tr: { q: "A meeting policy needs a saved transcript for Copilot, but its Transcription setting is off. Can these users use Copilot in their meetings?", a: ["no", "no they cannot", "no, they cannot", "no, not without a transcript", "no not without a transcript", "no, they can't", "no they can't"], show: "No, not without a transcript", why: "During and after the meeting needs a transcript. With Transcription off, Copilot only works if another participant who may transcribe starts one.", no: ["Yes, during the meeting", "Yes, after the meeting", "Yes, always"] },
+    m_glob: { q: "Only the library needs a different meeting setting. Which policy do you change?", a: ["a new policy", "a custom policy", "a new custom policy", "new policy", "custom policy", "a policy of its own", "its own policy", "a new meeting policy", "a custom meeting policy"], show: "A custom policy for the library", why: "Global (Org-wide default) covers everyone without another policy. Make a custom policy and assign it to the library's group.", no: ["Global (Org-wide default)", "Each user's settings one by one", "The Teams policy"] },
+    m_wide: { q: "You assign a meeting policy to the All household group. Who gets it?", a: ["everyone", "everybody", "the whole household", "all household", "every member", "all members", "every member of the group", "all of them"], show: "Every member of the group", why: "A group assignment reaches every direct member, unless they have a direct assignment or a group with a higher ranking.", no: ["Only the group owners", "Only new members", "Nobody until you add users"] },
+    m_dir: { q: "Wren has a meeting policy assigned directly, and her group has another one. Which policy does she get?", a: ["the direct one", "direct", "the direct assignment", "direct assignment", "her direct policy", "the direct policy", "the one assigned directly", "the one assigned to her directly"], show: "The direct assignment", why: "A direct assignment always wins over a group assignment. Remove it first if the user should get the group's policy.", no: ["The group's policy", "The one with rank 1", "Global (Org-wide default)"] }
   } }
 };
 
@@ -1814,7 +1823,8 @@ const BOOK = [
   { id: "post", no: CASEX.post.no, t: CASEX.post.t, who: "thessaly", needs: CASEX.post.needs },
   { id: "seats", no: CASEX.seats.no, t: CASEX.seats.t, who: "quillon", needs: CASEX.seats.needs },
   { id: "mere", no: CASEX.mere.no, t: CASEX.mere.t, who: "varenne", needs: CASEX.mere.needs },
-  { id: "bell", no: CASEX.bell.no, t: CASEX.bell.t, who: "corwen", needs: CASEX.bell.needs }
+  { id: "bell", no: CASEX.bell.no, t: CASEX.bell.t, who: "corwen", needs: CASEX.bell.needs },
+  { id: "minutes", no: CASEX.minutes.no, t: CASEX.minutes.t, who: "ysolde", needs: CASEX.minutes.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -4929,6 +4939,155 @@ NC.bell = {
     return false;
   }
 };
+const TCOP = [["on", "On", "Enabled"], ["req", "On with saved transcript required", "EnabledWithTranscript"], ["def", "On with transcript saved by default", "EnabledWithTranscriptDefaultOn"], ["off", "Off", "Disabled"]];
+const TU = [["ysolde", "Sister Ysolde", "Librarian"], ["wren", "Wren Thistlewyn", "Page, helps in the library"], ["odalie", "Odalie Fenwick", "Archivist"], ["merrin", "Merrin Ashcombe", "Archivist"], ["elowen", "Elowen Brightmere", "Binder"], ["rook", "Rook Tallowby", "Binder"], ["fenna", "Fenna Grisholt", "Map keeper"], ["quillon", "Quillon Ashgrove", "Steward"], ["corwen", "Corwen Fallowmere", "Treasury clerk"], ["pell", "Pell Ambrevale", "Courier"]];
+const TMEM = { lib: ["ysolde", "wren", "odalie", "merrin", "elowen", "rook", "fenna"], all: TU.map(u => u[0]), treas: ["corwen"], stab: ["pell"], scrip: [] };
+const tcopN = v => TCOP.find(c => c[0] === v)[1];
+NC.minutes = {
+  gid: "workloads",
+  letter: "Keeper, the library meets every morning to plan the day's copying. Half the time nobody starts the transcript, and when I ask Copilot afterwards what we decided, it has nothing to read. I want every Library meeting to keep its transcript, so Copilot can recap it later, and no organizer may switch that off. The rest of the household stays as it is: their meetings are their own business.",
+  first: "Look before you change: Meetings > Meeting policies in the Teams admin center is open.",
+  nothingT: "Not on this page", nothingP: "This page is real, but it does not set what happens in the library's meetings.",
+  kline: "Every Library meeting now keeps its transcript, so Copilot can recap it afterwards.",
+  closedH: "The library's lost minutes", closedP: "You left the Global policy alone and made a meeting policy of its own for the Library: Transcription on, Copilot On with saved transcript required. That value is the default, and the only one organizers cannot change. You gave the policy to the Library group under Group policy assignment. Wren kept her own policy, because a direct assignment always wins over a group.",
+  goals: [
+    { id: "create", t: "Make a meeting policy that keeps a transcript of every meeting, and organizers cannot switch that off.", w: "Meetings > Meeting policies > Add: a name, Transcription On, Copilot On with saved transcript required, Save. Not the Global (Org-wide default) policy.", s: ["s11"] },
+    { id: "assign", t: "Give that policy to the library, and only to the library.", w: "Meeting policies > Group policy assignment > Add group: the Library group, a rank, your new policy, Apply.", s: ["s11"] },
+    { id: "why", t: "Answer Ysolde's question about Wren.", w: "Users > Manage users > Wren > Policies: Pages meetings, assigned directly. A direct assignment always wins over a group assignment.", s: ["s11"] }
+  ],
+  hints: {
+    create: ["Ysolde asked for the Library only. A change to the Global policy would reach the whole household.", "Meeting policies > Add. Give it a name, then look at Recording & transcription.", "Keep Transcription on, set Copilot to On with saved transcript required, then Save."],
+    assign: ["A policy does nothing until someone has it. Meeting policies has a second tab.", "Group policy assignment > Add group. Search for the Library.", "Pick the Library, leave the rank empty, pick your new policy, then Apply."],
+    why: ["Look at Wren herself. The Teams admin center lists every user.", "Users > Manage users > Wren Thistlewyn > Policies.", "Her meeting policy is assigned to her directly. Tell Ysolde: a direct assignment wins over a group."]
+  },
+  init() { return { pid: "teams", item: "mpol", mt: "pol", pols: [{ id: "glob", n: "Global (Org-wide default)", d: "Applies to everyone without another meeting policy.", cop: "on", tr: true }, { id: "pages", n: "Pages meetings", d: "Morning briefings of the pages.", cop: "on", tr: false }], pe: null, ga: [], gp: false, gq: "", gs: null, rank: "", gpol: "", tu: null, ut: "acc", seenW: false, a3: false, ans: "" }; },
+  form: {
+    why: () => K.a3 ? `<form class="tform" data-kf="tans"><label for="ktans">Reply to Ysolde · why is Wren different?</label><div><input id="ktans" data-kv="ans" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ans)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f !== "tans") return;
+    const v = norm(K.ans); if (!v) return;
+    if (!K.seenW) { nLog("info", "Vigil: look at Wren's own policies in Users > Manage users before you answer Ysolde. Nothing was sent."); return; }
+    if (/\bdirect/.test(v) && !/\b(not|no|isn.?t)\s+(a\s+)?direct/.test(v) && !/\bgroup (wins|beats|comes first)/.test(v)) { nLog("info", "Sent to Ysolde: " + K.ans.trim()); nComplete("why"); nSay("ysolde", "So her own policy wins. I will ask Wren whether she still needs it before anyone removes it.", 1200); return; }
+    nBad("That is not why Wren is different.", "Wren has Pages meetings assigned to her directly. A direct assignment always wins over a group assignment.", "m_dir");
+  },
+  dlg() { return ""; },
+  pol(id) { return K.pols.find(p => p.id === id); },
+  mp(uid) {
+    if (uid === "wren") return [this.pol("pages"), "Direct"];
+    const g = K.ga.find(x => (TMEM[x.g] || []).includes(uid));
+    if (g) return [this.pol(g.p), "Group · " + SG.find(s => s[0] === g.g)[1]];
+    return [this.pol("glob"), "Org-wide default"];
+  },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.pe = null; K.gp = false; K.tu = null; K.panel = null; }
+    if (k === "teams.users") return this.upage();
+    if (k !== "teams.mpol") return null;
+    if (K.pe) return this.editor();
+    const T = [["pol", "Manage policies"], ["grp", "Group policy assignment"]];
+    let body;
+    if (K.mt === "pol") body = `<div class="tool"><button class="pbtn pri" data-k="tadd">Add</button><span style="font-size:12px;color:#666;margin-left:auto">${K.pols.length} policies</span></div><table class="t"><tr><th>Name</th><th>Description</th></tr>${K.pols.map(p => `<tr class="click" data-k="tpol:${p.id}"><td style="color:#0f5ea8;font-weight:500">${esc(p.n)}</td><td>${esc(p.d)}</td></tr>`).join("")}</table>`;
+    else body = `<div class="tool"><button class="pbtn pri" data-k="tgadd">Add group</button><span style="font-size:12px;color:#666;margin-left:auto">${K.ga.length === 1 ? "1 group" : K.ga.length + " groups"}</span></div>${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}${K.ga.length ? `<table class="t"><tr><th>Group</th><th>Rank</th><th>Policy</th><th></th></tr>${K.ga.map((x, i) => `<tr><td>${esc(SG.find(s => s[0] === x.g)[1])}</td><td>${i + 1}</td><td>${esc(this.pol(x.p).n)}</td><td style="text-align:right"><button class="llnk" data-k="tgrm:${x.g}">Remove</button></td></tr>`).join("")}</table>` : `<p class="note">No group has a meeting policy assigned. Users without a policy of their own get Global (Org-wide default).</p>`}${this.gpane()}`;
+    return `<div class="crumb">Meetings  ›  Meeting policies</div><h4>Meeting policies</h4><p class="sub">Meeting policies control what organizers and attendees can do in meetings.</p><div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de">${T.map(t => `<button class="${K.mt === t[0] ? "on" : ""}" data-k="tmt:${t[0]}">${t[1]}</button>`).join("")}</div>${body}`;
+  },
+  editor() {
+    const E = K.pe, nw = !E.id, P = nw ? null : this.pol(E.id);
+    return `<div class="crumb">Meetings  ›  Meeting policies  ›  ${esc(nw ? "Add" : P.n)}</div><h4>${esc(nw ? "Add a meeting policy" : P.n)}</h4>${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}<div class="setting"><b>Name</b>${nw ? `<input id="ktpn" data-kv="pe.name" class="psearch" style="width:100%;max-width:420px" placeholder="Add a name for your policy" value="${esc(E.name)}" autocomplete="off" spellcheck="false">` : `<p style="margin:0">${esc(P.n)}</p>`}</div><div class="setting"><b>Description</b><input id="ktpd" data-kv="pe.d" class="psearch" style="width:100%;max-width:420px" placeholder="Add a description" value="${esc(E.d)}" autocomplete="off" spellcheck="false"></div><div class="setting"><b>Recording & transcription</b><p>The other settings of this section are real, but not simulated in this case.</p><table class="t"><tr><td style="width:46%">Transcription</td><td><span class="tog${E.tr ? " on" : ""}" data-k="ttr" role="switch" aria-checked="${E.tr}" tabindex="0"><i></i>${E.tr ? "On" : "Off"}</span></td></tr><tr><td>Copilot</td><td><select data-k="tcop" aria-label="Copilot" style="max-width:100%">${TCOP.map(c => `<option value="${c[0]}" ${E.cop === c[0] ? "selected" : ""}>${c[1]}</option>`).join("")}</select></td></tr></table></div><div class="tool"><button class="pbtn pri" data-k="tsave" ${K.saving === "busy" ? "disabled" : ""}>Save</button><button class="pbtn" data-k="tcx">Cancel</button></div>`;
+  },
+  gpane() {
+    if (!K.gp) return "";
+    K.panel = "ga";
+    const n = norm(K.gq), hits = n && !K.gs ? SG.filter(g => norm(g[1]).includes(n)) : [], sel = K.gs && SG.find(g => g[0] === K.gs), cus = K.pols.filter(p => p.id !== "glob");
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Assign policy to group</h5><div class="u">Meeting policies</div></div><div class="pb"><div class="setting"><b>Select a group</b><p>Search for the group, then select its name.</p><input id="kmgq" class="psearch" style="width:100%" placeholder="Search for a group" value="${esc(sel ? sel[1] : K.gq)}" autocomplete="off" spellcheck="false">${hits.length ? `<div class="tpl" style="margin-top:6px">${hits.map(g => `<button data-k="tgpick:${g[0]}"><span>${esc(g[1])}</span><span style="color:#666;font-size:12px">${esc(g[2])} · ${g[3]}</span></button>`).join("")}</div>` : n && !sel ? `<p class="note" style="margin-top:6px">No group matches "${esc(K.gq)}".</p>` : ""}</div><div class="setting"><b>Select rank</b><p>1 is the highest ranking. Leave it empty for the lowest.</p><input id="kmgr" type="number" min="1" step="1" data-kv="rank" class="psearch" style="width:90px" value="${esc(K.rank)}" aria-label="Rank"></div><div class="setting"><b>Select a policy</b><select data-k="tgpol" aria-label="Policy" style="width:100%"><option value="" ${K.gpol ? "" : "selected"}>Select a policy</option>${cus.map(p => `<option value="${p.id}" ${K.gpol === p.id ? "selected" : ""}>${esc(p.n)}</option>`).join("")}</select></div></div><div class="pf"><button class="pbtn pri" data-k="tgapply" ${K.gs && K.gpol && K.saving !== "busy" ? "" : "disabled"}>Apply</button><button class="pbtn" data-k="tgcx">Cancel</button></div></div>`;
+  },
+  upage() {
+    return `<div class="crumb">Users  ›  Manage users</div><h4>Manage users</h4><p class="sub">Every user in Teams. Select a name to see their account and policies.</p><table class="t"><tr><th>Display name</th><th>Username</th><th>Title</th></tr>${TU.map(u => `<tr class="click${K.tu === u[0] ? " sel" : ""}" data-k="tusr:${u[0]}"><td style="color:#0f5ea8;font-weight:500">${esc(u[1])}</td><td>${u[0]}@halcyon.guild</td><td>${esc(u[2])}</td></tr>`).join("")}</table>${this.upane()}`;
+  },
+  upane() {
+    if (!K.tu) return "";
+    K.panel = "u:" + K.tu;
+    const u = TU.find(x => x[0] === K.tu), T = [["acc", "Account"], ["pol", "Policies"]];
+    let body;
+    if (K.ut === "acc") body = `<dl class="kv"><dt>Display name</dt><dd>${esc(u[1])}</dd><dt>Username</dt><dd>${u[0]}@halcyon.guild</dd><dt>Title</dt><dd>${esc(u[2])}</dd><dt>Groups</dt><dd>${esc(Object.keys(TMEM).filter(g => g !== "all" && TMEM[g].includes(u[0])).map(g => SG.find(s => s[0] === g)[1]).concat(["All household"]).join(", "))}</dd></dl>`;
+    else { const [P, how] = this.mp(u[0]); body = `<table class="t"><tr><th>Policy type</th><th>Policy name</th><th>Assigned</th></tr><tr><td>Meeting policy</td><td>${esc(P.n)}</td><td>${esc(how)}</td></tr></table><p class="note" style="margin-top:10px">The other policy types are real, but not simulated in this case.</p><div class="acts" style="border:0;margin:10px 0 0;padding:0"><button data-k="tued">Edit</button></div>`; }
+    return `<div class="panel wide${kPanelEnter()}"><div class="ph"><h5>${esc(u[1])}</h5><div class="u">${u[0]}@halcyon.guild · ${esc(u[2])}</div><div class="ptabs">${T.map(t => `<button class="${K.ut === t[0] ? "on" : ""}" data-k="tut:${t[0]}">${t[1]}</button>`).join("")}</div></div><div class="pb">${body}</div><div class="pf"><button class="pbtn" data-k="tux">Close</button></div></div>`;
+  },
+  judge(P) {
+    if (P.cop === "req" && P.tr) { nLog("info", P.n + " saved: Transcription On, Copilot On with saved transcript required."); if (!K.done.includes("create")) { nComplete("create"); nSay("ysolde", "Good. Now it only has to reach the library, and nobody else.", 1200); } this.chk(); return; }
+    if (P.cop === "req") return nBad("Saved, but Transcription is off. The library's own people cannot start a transcript, and without one Copilot does not work in these meetings.", "Turn Transcription on in the same policy.", "m_tr");
+    if (P.cop === "on") return nBad("Saved, but with On, meetings start with Only during the meeting. No transcript is kept, so Copilot has nothing to recap afterwards.", "Ysolde wants a kept transcript that organizers cannot switch off: On with saved transcript required.", "m_on");
+    if (P.cop === "def") return nBad("Saved, but On with transcript saved by default is only where meetings start. Organizers can still change it to Only during the meeting or Off.", "Only On with saved transcript required is enforced.", "m_def");
+    return nBad("Saved, but Off is only where meetings start. Organizers can still turn Copilot on, and no transcript is kept for a recap.", "Ysolde wants a kept transcript that organizers cannot switch off: On with saved transcript required.", "m_off");
+  },
+  chk() {
+    if (K.done.includes("assign") || !K.done.includes("create")) return;
+    const lib = K.ga.find(x => x.g === "lib"); if (!lib) return;
+    const P = this.pol(lib.p);
+    if (P.id === "pages") { nLog("info", "Vigil: the Library now has Pages meetings, the pages' policy. Remove it and assign your new policy."); return; }
+    if (!(P.cop === "req" && P.tr)) { nLog("info", "Vigil: the Library has " + P.n + ", which does not keep a transcript that organizers cannot switch off."); return; }
+    const ex = K.ga.filter(x => x.g !== "lib" && x.p === lib.p);
+    if (ex.length) { nLog("info", "Vigil: " + ex.map(x => SG.find(s => s[0] === x.g)[1]).join(" and ") + " also get " + P.n + ". Ysolde asked for the Library only. Remove the other assignment."); return; }
+    nComplete("assign"); nSay("ysolde", "Every meeting I make now keeps its transcript, and I cannot switch it off. Exactly right.", 1200);
+    kLater(K, () => { K.a3 = true; nLog("say", CAST.ysolde[0] + ": But Wren says her morning meeting still starts with Only during the meeting, and she can switch Copilot off. She is in the Library group like the rest of us. Why is Wren different?"); }, 2800);
+  },
+  act(a, el) {
+    if (a.startsWith("tmt:")) { K.mt = a.slice(4); K.gp = false; K.panel = null; K.saving = null; return true; }
+    if (a === "tadd") { K.pe = { id: null, name: "", d: "", cop: "req", tr: true }; K.saving = null; K.focus = "ktpn"; return true; }
+    if (a.startsWith("tpol:")) { const P = this.pol(a.slice(5)); K.pe = { id: P.id, name: P.n, d: P.d, cop: P.cop, tr: P.tr }; K.saving = null; return true; }
+    if (a === "tcx") { K.pe = null; K.saving = null; return true; }
+    if (a === "ttr") { K.pe.tr = !K.pe.tr; return true; }
+    if (a === "tcop") { K.pe.cop = el.value; return true; }
+    if (a === "tsave") {
+      if (K.saving === "busy") return false;
+      const E = Object.assign({}, K.pe), nm = E.name.trim();
+      if (!E.id && !nm) { nLog("info", "Vigil: a new policy needs a name. Nothing saved."); K.focus = "ktpn"; return true; }
+      if (!E.id && K.pols.some(p => norm(p.n) === norm(nm))) { nLog("info", "Vigil: a meeting policy named " + nm + " already exists. Nothing saved."); K.focus = "ktpn"; return true; }
+      const O = E.id && this.pol(E.id);
+      if (O && O.cop === E.cop && O.tr === E.tr && O.d === E.d) { K.pe = null; nLog("info", "Saved. Nothing changed in " + O.n + "."); return true; }
+      kSave(() => {
+        let P;
+        if (O) { Object.assign(O, { cop: E.cop, tr: E.tr, d: E.d }); P = O; } else { P = { id: "p" + K.pols.length, n: nm, d: E.d.trim(), cop: E.cop, tr: E.tr }; K.pols.push(P); }
+        K.pe = null;
+        if (P.id === "glob") {
+          if (P.cop === "on" && P.tr) { nLog("info", "Saved. Global (Org-wide default) is back to Copilot On and Transcription On."); return; }
+          return nBad("Saved, but Global (Org-wide default) covers every meeting in the household without another policy.", "Ysolde asked for the Library only. Set Global back to Copilot On and Transcription On, and make a policy of its own for the Library.", "m_glob");
+        }
+        if (P.id === "pages") { nLog("info", "Saved. Pages meetings is the pages' policy, though. Ysolde wrote about the Library."); return; }
+        this.judge(P);
+      });
+      return true;
+    }
+    if (a === "tgadd") { K.gp = true; K.gq = ""; K.gs = null; K.rank = ""; K.gpol = ""; K.saving = null; K.focus = "kmgq"; return true; }
+    if (a === "tgcx") { K.gp = false; K.panel = null; return true; }
+    if (a.startsWith("tgpick:")) { K.gs = a.slice(7); return true; }
+    if (a === "tgpol") { K.gpol = el.value; return true; }
+    if (a === "tgapply") {
+      if (!K.gs || !K.gpol || K.saving === "busy") return false;
+      const g = SG.find(x => x[0] === K.gs), P = this.pol(K.gpol);
+      if (K.ga.some(x => x.g === g[0])) { nLog("info", g[1] + " already has a meeting policy assigned. To change it, remove that assignment first, then add the group again."); return true; }
+      const r = parseInt(K.rank, 10), at = r >= 1 ? Math.min(r - 1, K.ga.length) : K.ga.length;
+      kSave(() => {
+        K.ga.splice(at, 0, { g: g[0], p: P.id }); K.gp = false; K.panel = null;
+        nLog("info", P.n + " is assigned to " + g[1] + " with rank " + (at + 1) + ". Its members get the policy as the assignment spreads, which can take a while in a big group.");
+        if (g[0] === "all") nBad("Every member of All household now gets " + P.n + ": " + g[3] + " people, not only the library.", "Remove the All household assignment and give the policy to the Library group.", "m_wide");
+        else if (g[0] !== "lib") nLog("info", "Vigil: Ysolde wrote about the Library, not " + g[1] + ".");
+        this.chk();
+      });
+      return true;
+    }
+    if (a.startsWith("tgrm:")) {
+      if (K.saving === "busy") return false;
+      const id = a.slice(5), g = SG.find(x => x[0] === id);
+      kSave(() => { K.ga = K.ga.filter(x => x.g !== id); nLog("info", "Removed the meeting policy assignment of " + g[1] + ". Its members fall back to the next policy in line."); this.chk(); });
+      return true;
+    }
+    if (a.startsWith("tusr:")) { K.tu = a.slice(5); K.ut = "acc"; return true; }
+    if (a.startsWith("tut:")) { K.ut = a.slice(4); if (K.ut === "pol" && K.tu === "wren") K.seenW = true; return true; }
+    if (a === "tux") { K.tu = null; K.panel = null; return true; }
+    if (a === "tued") { nLog("info", "Vigil: changing " + TU.find(u => u[0] === K.tu)[1] + "'s policies here is real, but not simulated in this case. Ysolde only asked why."); return false; }
+    return false;
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -4958,6 +5117,7 @@ document.addEventListener("input", e => {
   if (t.id === "kpuq") { K.q = t.value; K.u = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kpuq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "klaq") { K.q = t.value; K.ag = null; const pos = t.selectionStart; nGlass(); const n = $("#klaq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kxgq") { K.gq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kxgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "kmgq") { K.gq = t.value; K.gs = null; const pos = t.selectionStart; nGlass(); const n = $("#kmgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kslq") { K.sq = t.value; K.sg = null; const pos = t.selectionStart; nGlass(); const n = $("#kslq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kpkq") { K.pkq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kpkq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kname" && K.ed) { K.ed.name = t.value; return; }
