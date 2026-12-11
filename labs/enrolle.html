@@ -260,7 +260,7 @@ html.hid .plan .scan{animation-play-state:paused}
 <script>
 const DOCKS = [
   {n:"Dock 1", t:"Prepare infrastructure for devices", w:"20-25%", g:22.5, open:true, sub:["Add devices to Microsoft Entra ID", "Enroll devices to Microsoft Intune", "Implement identity and compliance"]},
-  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5, sub:["Deploy and upgrade Windows clients by using cloud-based tools", "Plan and implement device configuration profiles", "Implement Intune Suite add-on capabilities", "Perform remote actions on devices"]},
+  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5, open:true, sub:["Deploy and upgrade Windows clients by using cloud-based tools", "Plan and implement device configuration profiles", "Implement Intune Suite add-on capabilities", "Perform remote actions on devices"]},
   {n:"Dock 3", t:"Protect devices", w:"15-20%", g:17.5, sub:["Configure endpoint security", "Manage device updates"]},
   {n:"Dock 4", t:"Manage and secure applications", w:"15-20%", g:17.5, sub:["Deploy and update apps", "Plan and implement app protection and app configuration policies"]},
   {n:"Dock 5", t:"Automation, monitoring, reporting", s:"Automate, monitor", w:"10-15%", g:12.5, sub:["Automate management tasks", "Monitor and optimize health"]}
@@ -1645,6 +1645,83 @@ const LESSONS_G = [
  }
 ];
 
+const LESSONS_H = [
+ {
+  id: "h0", title: "Two kinds of Autopilot",
+  brief: "<p><strong>Windows Autopilot</strong> sets up a new Windows device straight from the box, with no image to build. Intune has two kinds of it:</p><table class=\"sheet\"><tr><th></th><th>Windows Autopilot</th><th>Autopilot device preparation</th></tr><tr><td>Set up with</td><td>A deployment profile</td><td>A device preparation policy</td></tr><tr><td>Register devices first</td><td>Yes</td><td>No</td></tr><tr><td>Join types</td><td>Microsoft Entra join and hybrid join</td><td>Microsoft Entra join only</td></tr></table>",
+  checks: [
+   {q: "A new ship must be Microsoft Entra hybrid joined. Which kind do you use?", o: ["Autopilot device preparation", "Windows Autopilot", "Either of them", "Neither of them"], a: 1, hint: "Look at the join types row.", why: "Only Windows Autopilot does hybrid join. Device preparation does Microsoft Entra join only."},
+   {q: "New ships arrive that nobody registered with the yard. Which kind works without registering them?", o: ["Windows Autopilot", "Neither, both need it", "Autopilot device preparation", "Only a hybrid join"], a: 2, hint: "Look at the register row.", why: "Autopilot device preparation needs no device registration. Windows Autopilot does."}
+  ],
+  drills: [
+   {p: "Type what Windows Autopilot is set up with.", a: "deployment profile", show: true, hint: "Two words."},
+   {p: "From memory: what Autopilot device preparation is set up with.", a: "device preparation policy", show: false, hint: "Three words, the last one is policy."}
+  ]
+ },
+ {
+  id: "h1", title: "Three ways to set sail",
+  brief: "<p>Builds on the last lesson: a Windows Autopilot deployment runs in one of three modes.</p><table class=\"sheet\"><tr><th>Mode</th><th>For</th><th>Who signs in</th></tr><tr><td><strong>User-driven</strong></td><td>One person's device</td><td>The user, during setup</td></tr><tr><td><strong>Pre-provisioned</strong></td><td>One person's device, prepared ahead</td><td>A technician first, then the user</td></tr><tr><td><strong>Self-deploying</strong></td><td>A kiosk or a shared device</td><td>Nobody: no user is assigned</td></tr></table><p>Pre-provisioned and self-deploying check the device's TPM, so they need a physical device, not a virtual machine. Self-deploying can't do hybrid join.</p>",
+  checks: [
+   {q: "The harbour gate gets a kiosk that nobody signs in to. Which mode?", o: ["User-driven", "Pre-provisioned", "Self-deploying", "Hybrid join"], a: 2, hint: "No user at all.", why: "Self-deploying is for kiosks and shared devices. No user is assigned."},
+   {q: "A partner installs the apps before the captain gets the ship. Which mode?", o: ["Pre-provisioned", "Self-deploying", "User-driven", "Device preparation"], a: 0, hint: "Someone goes first.", why: "Pre-provisioned splits the work: a technician first, then the user."}
+  ],
+  drills: [
+   {p: "Type the mode for a kiosk.", a: "Self-deploying", show: true, hint: "Self, a hyphen, deploying."},
+   {p: "From memory: the mode where a technician goes first, then the user.", a: "Pre-provisioned", show: false, hint: "Starts with Pre and a hyphen."}
+  ]
+ },
+ {
+  id: "h2", title: "The deployment profile",
+  brief: "<p>Builds on the last two lessons: the mode is set in a Windows Autopilot deployment profile.</p><p><code>Devices &gt; Enrollment &gt; Windows tab &gt; Windows Autopilot &gt; Deployment profiles &gt; Create profile &gt; Windows PC</code></p><table class=\"sheet\"><tr><th>Setting</th><th>What it does</th></tr><tr><td>Convert all targeted devices to Autopilot</td><td>Yes registers every device in the assigned groups.</td></tr><tr><td>Deployment mode</td><td>Only two choices: User-driven or Self-deploying.</td></tr><tr><td>Allow pre-provisioned deployment</td><td>Yes lets a technician pre-provision. With No, it fails with error 0x80180005.</td></tr></table>",
+  checks: [
+   {q: "Deployment mode shows only two modes. How do you allow pre-provisioning?", o: ["Pick Self-deploying", "Set Allow pre-provisioned deployment to Yes", "Pick hybrid join", "Use device preparation"], a: 1, hint: "A separate setting.", why: "Pre-provisioning is not in the mode list. Set Allow pre-provisioned deployment to Yes."},
+   {q: "Older ships in a group were never registered. Which setting registers them?", o: ["Allow pre-provisioned deployment", "Apply device name template", "Deployment mode", "Convert all targeted devices to Autopilot"], a: 3, hint: "It converts.", why: "Convert all targeted devices to Autopilot set to Yes registers every device in the assigned groups."}
+  ],
+  drills: [
+   {p: "Type the setting that allows pre-provisioning.", a: "Allow pre-provisioned deployment", show: true, hint: "Starts with Allow."},
+   {p: "From memory: the setting that registers every device in the assigned groups.", a: "Convert all targeted devices to Autopilot", show: false, hint: "Starts with Convert."}
+  ]
+ },
+ {
+  id: "h3", title: "Names for the fleet",
+  brief: "<p>Builds on the last lesson: the same profile can name each device. Set <strong>Apply device name template</strong> to Yes. It works for Microsoft Entra join. Hybrid joined devices only get a prefix, set in a domain join profile.</p><table class=\"sheet\"><tr><th>Rule</th><th>Meaning</th></tr><tr><td>Length</td><td>15 characters or less: letters, numbers and hyphens, never all numbers</td></tr><tr><td><code>%SERIAL%</code></td><td>Adds the hardware serial number</td></tr><tr><td><code>%RAND:x%</code></td><td>Adds x random digits</td></tr></table>",
+  checks: [
+   {q: "What is the longest device name the template allows?", o: ["15 characters", "63 characters", "8 characters", "255 characters"], a: 0, hint: "Short, like an old computer name.", why: "Names must be 15 characters or less."},
+   {q: "Which template adds four random digits after HY-?", o: ["HY-%SERIAL:4%", "HY-%RAND:4%", "HY-####", "HY-%RANDOM%"], a: 1, hint: "RAND, a colon and the number.", why: "%RAND:x% adds x random digits, so HY-%RAND:4% gives names like HY-4821."}
+  ],
+  drills: [
+   {p: "Type a template: HY- and the serial number.", a: "HY-%SERIAL%", show: true, hint: "The macro sits between percent signs."},
+   {p: "From memory: a template with YARD- and three random digits.", a: "YARD-%RAND:3%", show: false, hint: "RAND, a colon, then 3."}
+  ]
+ },
+ {
+  id: "h4", title: "The status page",
+  brief: "<p>Builds on the last lessons: while Autopilot runs, the <strong>Enrollment Status Page</strong> (ESP) shows the user how far setup has come.</p><p><code>Devices &gt; Enrollment &gt; Windows tab &gt; Windows Autopilot &gt; Enrollment Status Page &gt; Create</code></p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Show app and profile configuration progress</td><td>Yes turns the page on.</td></tr><tr><td>Time limit</td><td>An error shows after 60 minutes by default.</td></tr><tr><td>Device preparation</td><td>Doesn't use the ESP.</td></tr></table>",
+  checks: [
+   {q: "Setup runs long. After how many minutes does the ESP show an error by default?", o: ["30", "90", "60", "120"], a: 2, hint: "One hour.", why: "The default time limit is 60 minutes."},
+   {q: "A ship is set up with Autopilot device preparation. What does its ESP show?", o: ["The app progress", "Nothing: device preparation doesn't use the ESP", "Only the profiles", "Only the errors"], a: 1, hint: "Look at the last row.", why: "Windows Autopilot device preparation doesn't use the Enrollment Status Page."}
+  ],
+  drills: [
+   {p: "Type the setting that turns the page on.", a: "Show app and profile configuration progress", show: true, hint: "Starts with Show app."},
+   {p: "From memory: the full name of the ESP.", a: "Enrollment Status Page", show: false, hint: "Three words."}
+  ]
+ },
+ {
+  id: "h5", title: "Berth inspection",
+  brief: "<p>Six questions on Windows Autopilot: the two kinds, the modes, the profile, names and the status page.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Which kind of Autopilot needs the devices registered first?", o: ["Windows Autopilot", "Autopilot device preparation", "Both", "Neither"], a: 0, hint: "The older kind.", why: "Windows Autopilot needs registered devices. Device preparation doesn't."},
+   {q: "Which mode needs nobody to sign in?", o: ["User-driven", "Self-deploying", "Pre-provisioned", "Hybrid join"], a: 1, hint: "Kiosks.", why: "Self-deploying assigns no user, so nobody signs in."},
+   {q: "Pre-provisioning fails with error 0x80180005. Which setting was left at No?", o: ["Apply device name template", "Convert all targeted devices to Autopilot", "Allow pre-provisioned deployment", "Deployment mode"], a: 2, hint: "It allows something.", why: "With Allow pre-provisioned deployment at No, pre-provisioning fails with 0x80180005."},
+   {q: "A template reads HALCYON-YARDS-%SERIAL%. What is wrong?", o: ["It is longer than 15 characters", "Hyphens are not allowed", "%SERIAL% needs hybrid join", "Nothing"], a: 0, hint: "Count the letters.", why: "Names must be 15 characters or less, and HALCYON-YARDS- alone is already 14."},
+   {q: "Which kind of Autopilot does Microsoft Entra join only?", o: ["Windows Autopilot", "Both", "Neither", "Autopilot device preparation"], a: 3, hint: "The newer kind.", why: "Device preparation does Microsoft Entra join only. Windows Autopilot also does hybrid join."},
+   {q: "What do pre-provisioned and self-deploying need?", o: ["Any virtual machine", "A physical device with a TPM", "A hybrid join", "A user account"], a: 1, hint: "They check a chip.", why: "Both check the TPM, so they need a physical device, not a virtual machine."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
+
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -1652,10 +1729,12 @@ const BERTHS = [
   {id:"D", name:"Enroll Android devices", ship:"Barge HY-04", lessons:LESSONS_D, outro:"You know Managed Google Play, the work profile, the three company types and the bulk methods."},
   {id:"E", name:"Roles and approvals", ship:"Pinnace HY-05", lessons:LESSONS_E, outro:"You can pick the smallest role and assign it to the right groups. You can tag what admins see, and ask a second admin to approve."},
   {id:"F", name:"Compliance and access", ship:"Corvette HY-06", lessons:LESSONS_F, outro:"You can set the tenant-wide rules, build a policy per platform, choose actions and block what is not compliant."},
-  {id:"G", name:"Hello, LAPS and local admins", ship:"Frigate HY-07", lessons:LESSONS_G, outro:"You can set up Hello at enrolment and after it. You can back up and rotate a local admin password. And you can edit local groups without surprises."}
+  {id:"G", name:"Hello, LAPS and local admins", ship:"Frigate HY-07", lessons:LESSONS_G, outro:"You can set up Hello at enrolment and after it. You can back up and rotate a local admin password. And you can edit local groups without surprises."},
+  {id:"H", dock:1, name:"Windows Autopilot", ship:"Schooner HY-08", lessons:LESSONS_H, outro:"You can pick the kind of Autopilot and its mode, set up the profile, name the fleet and show the status page."}
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
+const DOCK1 = BERTHS.filter(b => !b.dock);
 
 const KEY = "enrolle.v1";
 const fresh = () => ({done:{}, plates:0, streak:0, lastDay:"", mistakes:[], theme:"drafting", current:"l0", exam:{best:null, last:null, runs:0}, sound:false, rewards:[], firstFix:""});
@@ -1703,17 +1782,17 @@ const EXAM_TY = [
 ];
 let clock = null;
 function stopClock(){ if (clock){ clearInterval(clock); clock = null; } }
-function examOpen(){ return LESSONS.every(l => S.done[l.id]); }
+function examOpen(){ return DOCK1.every(b => b.lessons.every(l => S.done[l.id])); }
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function startExam(){
   stopClock();
   const qs = [];
-  BERTHS.forEach(b => {
+  DOCK1.forEach(b => {
     const pool = [];
     b.lessons.forEach(l => l.checks.forEach((c, ci) => pool.push(Object.assign({key:l.id + ":" + ci, berth:b.id, kind:"q"}, c))));
     shuffle(pool).slice(0, EXAM_Q).forEach(x => qs.push(x));
   });
-  const typed = shuffle(BERTHS.map(b => shuffle(EXAM_TY.filter(x => x[0] === b.id))[0]).filter(Boolean)).slice(0, EXAM_T).map(x => ({berth:x[0], kind:"t", p:x[1], a:x[2]}));
+  const typed = shuffle(DOCK1.map(b => shuffle(EXAM_TY.filter(x => x[0] === b.id))[0]).filter(Boolean)).slice(0, EXAM_T).map(x => ({berth:x[0], kind:"t", p:x[1], a:x[2]}));
   const all = shuffle(qs.concat(typed));
   const steps = [{t:"xbrief"}].concat(all.map((q, i) => ({t:q.kind === "q" ? "xq" : "xt", i}))).concat([{t:"xdone"}]);
   run = {exam:true, lesson:{id:"exam1", title:"Dock 1 exam", qs:all}, steps, idx:0, ans:[], end:0, tried:false, first:0, repair:false};
@@ -1727,8 +1806,9 @@ function examTick(){
 }
 
 function startLesson(id){
-  stopClock(); dockView = 0;
+  stopClock();
   const lesson = LESSONS.find(l => l.id === id);
+  dockView = lesson.berth.dock || 0;
   S.current = id; save();
   const steps = [{t:"brief"}];
   lesson.checks.forEach((c,i) => steps.push({t:"check", i}));
@@ -1833,7 +1913,8 @@ function renderChrome(){
     docks.appendChild(n);
   });
   const berths = $("berths"); berths.innerHTML = "";
-  if (dockView){
+  const inDock = BERTHS.filter(b => (b.dock || 0) === dockView);
+  if (!inDock.length){
     const d = DOCKS[dockView];
     berths.appendChild(el("div", "label", d.n + " · Being built"));
     berths.appendChild(el("p", "dnote", "No berths here yet. The study guide puts " + d.w + " of the exam on this dock, in " + d.sub.length + " parts:"));
@@ -1842,16 +1923,16 @@ function renderChrome(){
     const w = el("div", "later"); w.appendChild(back); berths.appendChild(w);
     paintPlan(); return;
   }
-  const view = (run && !run.repair && !run.exam ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth;
+  const seen = (run && !run.repair && !run.exam ? run.lesson : LESSONS.find(l => l.id === S.current) || LESSONS[0]).berth, view = inDock.includes(seen) ? seen : inDock[0];
   const picker = el("div", "picker");
-  BERTHS.forEach(b => {
+  inDock.forEach(b => {
     const open = unlocked(LESSONS.indexOf(b.lessons[0])), all = b.lessons.every(l => S.done[l.id]);
     const pb = el("button", (b === view ? "current" : "") + (all ? " done" : ""), b.id);
     pb.dataset.berth = b.id; pb.title = "Berth " + b.id + " · " + b.name;
     if (open) pb.onclick = () => startLesson((b.lessons.find(l => !S.done[l.id]) || b.lessons[0]).id); else pb.disabled = true;
     picker.appendChild(pb);
   });
-  berths.appendChild(el("div", "label", "Dock 1 · Berths"));
+  berths.appendChild(el("div", "label", DOCKS[dockView].n + " · Berths"));
   berths.appendChild(picker);
   berths.appendChild(el("div", "label", "Berth " + view.id + " · " + view.name));
   view.lessons.forEach((l,n) => {
@@ -1863,7 +1944,13 @@ function renderChrome(){
     if (open) b.onclick = () => startLesson(l.id); else b.disabled = true;
     berths.appendChild(b);
   });
-  const xo = examOpen(), later = el("div", "later", '<div class="label">Dock 1 exam</div>' + (xo ? '<div>' + (BERTHS.length * EXAM_Q + EXAM_T) + ' questions · ' + EXAM_MIN + ' minutes · ' + (S.exam.best == null ? "not taken yet" : "best " + S.exam.best + " of 1000") + '</div>' : '<div>Opens when Berths A to ' + BERTHS[BERTHS.length - 1].id + ' are done.</div>'));
+  if (dockView){
+    const f = LESSONS.indexOf(inDock[0].lessons[0]), prev = LESSONS[f - 1];
+    if (!unlocked(f)) berths.appendChild(el("p", "dnote", "Berth " + inDock[0].id + " opens when Berth " + prev.berth.id + " of " + DOCKS[prev.berth.dock || 0].n + " is done."));
+    berths.appendChild(el("div", "later", '<div class="label">' + DOCKS[dockView].n + ' · still to come</div><div>More berths for this dock arrive with the daily build.</div>'));
+    paintPlan(view); return;
+  }
+  const xo = examOpen(), later = el("div", "later", '<div class="label">Dock 1 exam</div>' + (xo ? '<div>' + (DOCK1.length * EXAM_Q + EXAM_T) + ' questions · ' + EXAM_MIN + ' minutes · ' + (S.exam.best == null ? "not taken yet" : "best " + S.exam.best + " of 1000") + '</div>' : '<div>Opens when Berths A to ' + DOCK1[DOCK1.length - 1].id + ' are done.</div>'));
   if (xo){ const busy = !!(run && run.exam && run.steps[run.idx].t !== "xdone"), xb = el("button", "xbtn", busy ? "In progress" : S.exam.runs ? "Sit it again" : "Take the exam"); xb.id = "bExam"; xb.disabled = busy; xb.onclick = startExam; later.appendChild(xb); }
   berths.appendChild(later);
   paintPlan(view);
@@ -1890,7 +1977,7 @@ function renderStage(){
   const stage = $("stage"); stage.innerHTML = "";
   const {lesson, steps, idx} = run, step = steps[idx];
   const head = el("div", "head");
-  head.appendChild(el("div", "label", run.exam ? "Dock 1 exam · " + (step.t === "xq" || step.t === "xt" ? "Question " + (step.i + 1) + " of " + lesson.qs.length + ' · <span id="xclock"></span>' : lesson.qs.length + " questions · " + EXAM_MIN + " minutes") : run.repair ? "Repair bay · missed questions" : "Dock 1 · Berth " + lesson.berth.id + " · Lesson " + (lesson.berth.lessons.indexOf(lesson)+1) + " of " + lesson.berth.lessons.length));
+  head.appendChild(el("div", "label", run.exam ? "Dock 1 exam · " + (step.t === "xq" || step.t === "xt" ? "Question " + (step.i + 1) + " of " + lesson.qs.length + ' · <span id="xclock"></span>' : lesson.qs.length + " questions · " + EXAM_MIN + " minutes") : run.repair ? "Repair bay · missed questions" : DOCKS[lesson.berth.dock || 0].n + " · Berth " + lesson.berth.id + " · Lesson " + (lesson.berth.lessons.indexOf(lesson)+1) + " of " + lesson.berth.lessons.length));
   head.appendChild(el("h1", "", lesson.title));
   const ticks = el("div", "ticks");
   steps.forEach((s,i) => ticks.appendChild(el("span", i <= idx ? "on" : "")));
@@ -2035,7 +2122,7 @@ function examStage(step, body, hintBtn, next){
   const qs = run.lesson.qs;
   hintBtn.style.visibility = "hidden";
   if (step.t === "xbrief"){
-    body.innerHTML = '<p>A mixed inspection over all seven berths of Dock 1: <strong>' + (BERTHS.length * EXAM_Q) + ' questions to pick</strong> and <strong>' + EXAM_T + ' to type from memory</strong>, in random order.</p><p>You have <strong>' + EXAM_MIN + ' minutes</strong>. The clock starts when you press Start. Brindle stays quiet, and you see no right or wrong until the end. You answer in order and cannot go back.</p><p>The lab passes you at <strong>700 of 1000</strong>, like the real exam. Missed questions go to the Repair bay.</p>';
+    body.innerHTML = '<p>A mixed inspection over all seven berths of Dock 1: <strong>' + (DOCK1.length * EXAM_Q) + ' questions to pick</strong> and <strong>' + EXAM_T + ' to type from memory</strong>, in random order.</p><p>You have <strong>' + EXAM_MIN + ' minutes</strong>. The clock starts when you press Start. Brindle stays quiet, and you see no right or wrong until the end. You answer in order and cannot go back.</p><p>The lab passes you at <strong>700 of 1000</strong>, like the real exam. Missed questions go to the Repair bay.</p>';
     next.textContent = "Start the clock";
     next.onclick = () => { run.end = Date.now() + EXAM_MIN * 60000; run.idx++; renderAll(); stopClock(); clock = setInterval(examTick, 1000); };
     say("No help from me in there. Read every word of each question. The last words often decide it.");
@@ -2084,7 +2171,7 @@ function examStage(step, body, hintBtn, next){
   body.appendChild(el("p", "big", (pass ? "Passed: " : "Not yet: ") + run.score + " of 1000"));
   body.appendChild(el("p", "", (run.timeUp ? "Time ran out. " : "") + right + " of " + qs.length + " right. The lab passes you at 700. The real exam uses a scaled score, so 700 there may not equal 70% of the points."));
   const row = el("div", "xrow");
-  BERTHS.forEach(b => { const mine = qs.filter(q => q.berth === b.id), ok = mine.filter(q => q.right).length; row.appendChild(el("div", ok === mine.length ? "full" : ok * 2 < mine.length ? "low" : "", "<b>Berth " + b.id + "</b>" + ok + " / " + mine.length)); });
+  DOCK1.forEach(b => { const mine = qs.filter(q => q.berth === b.id), ok = mine.filter(q => q.right).length; row.appendChild(el("div", ok === mine.length ? "full" : ok * 2 < mine.length ? "low" : "", "<b>Berth " + b.id + "</b>" + ok + " / " + mine.length)); });
   body.appendChild(row);
   if (missQ) body.appendChild(el("p", "xmiss", missQ + " missed pick" + (missQ > 1 ? "s are" : " is") + " now in the Repair bay, with the reason why."));
   missT.forEach(q => body.appendChild(el("p", "xmiss", esc(q.p) + " <code>" + esc(q.a) + "</code>")));
