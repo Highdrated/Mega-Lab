@@ -199,6 +199,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--acc-soft);padding:
 .pmain table.t{width:100%;border-collapse:collapse;font-size:12.5px}
 .pmain table.t th{text-align:left;font-weight:600;color:#444;padding:8px 10px;border-bottom:1px solid #e1ddd6}
 .pmain table.t td{padding:9px 10px;border-bottom:1px solid #efece7;color:#2b2b2b}
+.pmain table.ctm th{padding:8px 6px;line-height:1.25;vertical-align:bottom}.pmain table.ctm td{padding:9px 6px}.pmain table.ctm td:first-child{white-space:nowrap}
 .pmain table.t tr.click{cursor:pointer}
 .pmain table.t tr.click:hover td{background:#f4f7fb}
 .pmain table.t tr.sel td{background:#e4ecf6}
@@ -1267,6 +1268,11 @@ const CASEX = {
     m_glob: { q: "Only the library needs a different meeting setting. Which policy do you change?", a: ["a new policy", "a custom policy", "a new custom policy", "new policy", "custom policy", "a policy of its own", "its own policy", "a new meeting policy", "a custom meeting policy"], show: "A custom policy for the library", why: "Global (Org-wide default) covers everyone without another policy. Make a custom policy and assign it to the library's group.", no: ["Global (Org-wide default)", "Each user's settings one by one", "The Teams policy"] },
     m_wide: { q: "You assign a meeting policy to the All household group. Who gets it?", a: ["everyone", "everybody", "the whole household", "all household", "every member", "all members", "every member of the group", "all of them"], show: "Every member of the group", why: "A group assignment reaches every direct member, unless they have a direct assignment or a group with a higher ranking.", no: ["Only the group owners", "Only new members", "Nobody until you add users"] },
     m_dir: { q: "Wren has a meeting policy assigned directly, and her group has another one. Which policy does she get?", a: ["the direct one", "direct", "the direct assignment", "direct assignment", "her direct policy", "the direct policy", "the one assigned directly", "the one assigned to her directly"], show: "The direct assignment", why: "A direct assignment always wins over a group assignment. Remove it first if the user should get the group's policy.", no: ["The group's policy", "The one with rank 1", "Global (Org-wide default)"] }
+  } },
+  hall: { no: "27", t: "A hall without a keeper", who: "pell", needs: ["workloads"], redo: {
+    c_least: { q: "A new courier only needs to work in a team. Which role do you give them?", a: ["member", "a member", "member role", "the member role", "team member", "a team member", "as a member", "member only", "just member"], show: "Member", why: "Members work in the team. Owners can also add and remove people, promote others and delete the team.", no: ["Owner", "Guest", "Teams Administrator"] },
+    c_gen: { q: "A new person must see a team's standard channels. Where do you add them?", a: ["to the team", "the team", "team", "add them to the team", "in the team", "as a team member", "to the team members", "team members", "members of the team", "the team's members", "to the team as a member", "add to the team"], show: "To the team", why: "Standard channels follow the team's members. You can't update the membership of a standard channel.", no: ["To the General channel", "To each standard channel", "To the team's site"] },
+    c_prom: { q: "Can a team member promote another member to owner?", a: ["no", "no, only owners", "no only owners", "only owners", "only owners can", "no, only owners can", "no, only an owner", "only an owner", "no, an owner must", "no they cannot", "no, they cannot", "no, they can't", "no they can't", "no, only the owners"], show: "No, only owners can", why: "Only team owners promote or demote people. A member can add people only to a public team.", no: ["Yes, any member can", "Yes, in a public team", "Only in the General channel"] }
   } }
 };
 
@@ -1824,7 +1830,8 @@ const BOOK = [
   { id: "seats", no: CASEX.seats.no, t: CASEX.seats.t, who: "quillon", needs: CASEX.seats.needs },
   { id: "mere", no: CASEX.mere.no, t: CASEX.mere.t, who: "varenne", needs: CASEX.mere.needs },
   { id: "bell", no: CASEX.bell.no, t: CASEX.bell.t, who: "corwen", needs: CASEX.bell.needs },
-  { id: "minutes", no: CASEX.minutes.no, t: CASEX.minutes.t, who: "ysolde", needs: CASEX.minutes.needs }
+  { id: "minutes", no: CASEX.minutes.no, t: CASEX.minutes.t, who: "ysolde", needs: CASEX.minutes.needs },
+  { id: "hall", no: CASEX.hall.no, t: CASEX.hall.t, who: "pell", needs: CASEX.hall.needs }
 ];
 const bookOf = id => BOOK.find(b => b.id === id) || BOOK[BOOK.length - 1];
 function stepsTxt(needs) { const n = needs.map(g => LADDER.indexOf(g) + 1); return "School step" + (n.length > 1 ? "s " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : " " + n[0]); }
@@ -5088,6 +5095,123 @@ NC.minutes = {
     return false;
   }
 };
+const CTM = [["cour", "Couriers", 1, 1, 0, "Private"], ["lib", "Library", 1, 0, 0, "Private", 7, 2], ["stab", "Stables", 2, 0, 0, "Public", 9, 2], ["treas", "Treasury", 1, 1, 0, "Private", 5, 2], ["all", "All household", 3, 0, 1, "Public", 142, 3]];
+const CPP = [["pell", "Pell Ambrevale", "Courier"], ["bryn", "Bryn Osterley", "Courier"], ["hollis", "Hollis Wainmoor", "Courier"], ["maud", "Maud Quickfern", "Courier"], ["tamsin", "Tamsin Rowe", "Courier, started today"], ["quillon", "Quillon Ashgrove", "Steward"], ["corwen", "Corwen Fallowmere", "Treasury clerk"], ["wren", "Wren Thistlewyn", "Page"]];
+const cpN = u => CPP.find(p => p[0] === u)[1];
+NC.hall = {
+  gid: "workloads",
+  letter: "Keeper, Master Dunholt ran the Couriers team, and he left at midsummer. Since then nobody can let anyone in, and Tamsin Rowe, who started today, still cannot see our channels. Mirethil says the team must never again hang on one person. I would gladly look after it, together with Bryn Osterley. Tamsin only needs to work with us, nothing more.",
+  first: "Look before you change: Teams > Manage teams in the Teams admin center is open.",
+  nothingT: "Not on this page", nothingP: "This page is real, but it does not decide who runs the Couriers team.",
+  kline: "The Couriers team has two owners again, and Tamsin works in it as a member.",
+  closedH: "A hall without a keeper", closedP: "Manage teams showed the Couriers team with no owner. You made Pell and Bryn owners, so the team never hangs on one person again. Tamsin joined the team as a member, which is all she needs: standard channels follow the team, so she sees them at once. Only owners can promote a member to owner.",
+  goals: [
+    { id: "keep", t: "Give the Couriers team people who can run it, and never only one.", w: "Teams > Manage teams > Couriers > Members: set Role to Owner for Pell and Bryn. Keep at least two owners.", s: ["s10"] },
+    { id: "join", t: "Let Tamsin into the Couriers team, with no more rights than she needs.", w: "Couriers > Members > Add member: search for Tamsin, Add. Her role stays Member.", s: ["s10"] },
+    { id: "why", t: "Answer Pell's question about Tamsin.", w: "Only owners can promote a member to owner. Tamsin is a member.", s: ["s10"] }
+  ],
+  hints: {
+    keep: ["Manage teams lists every team with its number of owners. Find the Couriers.", "Open the Couriers team. Its Members tab shows each person's role.", "Set Role to Owner for Pell Ambrevale and Bryn Osterley, and for nobody else."],
+    join: ["Tamsin is not in the team yet, so she cannot see its channels.", "Couriers > Members > Add member. Search for Tamsin.", "Pick Tamsin Rowe and select Add. Leave her role on Member."],
+    why: ["Pell said what owners can do now that he and Bryn are owners.", "Promoting someone is a job for owners.", "Tell Pell: no, only owners can promote a member to owner."]
+  },
+  init() { return { pid: "teams", item: "manage", tq: "", team: null, tt: "mem", mem: [{ u: "pell", r: "m" }, { u: "bryn", r: "m" }, { u: "hollis", r: "m" }, { u: "maud", r: "m" }], ap: false, mq: "", ms: null, a3: false, ans: "" }; },
+  form: {
+    why: () => K.a3 ? `<form class="tform" data-kf="cans"><label for="kcans">Reply to Pell · can Tamsin do it?</label><div><input id="kcans" data-kv="ans" autocomplete="off" spellcheck="false" placeholder="your answer" value="${esc(K.ans)}"><button class="btn solid">Send</button></div></form>` : ""
+  },
+  submit(f) {
+    if (f !== "cans") return;
+    const v = norm(K.ans); if (!v) return;
+    if (/^(no|nope|not|only|she can.?t|she cannot|cannot|can.?t)\b/.test(v) && !/\b(yes|any member)\b/.test(v)) { nLog("info", "Sent to Pell: " + K.ans.trim()); nComplete("why"); nSay("pell", "Then Hollis asks Bryn or me. Tamsin will be glad she does not have to decide.", 1200); return; }
+    nBad("That is not right: Tamsin is a member.", "Only owners can promote a member to owner. Tell Pell no.", "c_prom");
+  },
+  dlg() { return ""; },
+  owners() { return K.mem.filter(m => m.r === "o").map(m => m.u); },
+  page(k) {
+    if (K.lastPg !== k) { K.lastPg = k; K.team = null; K.ap = false; K.panel = null; }
+    if (k !== "teams.manage") return null;
+    if (K.team) return this.tpage();
+    const n = norm(K.tq), rows = CTM.filter(t => !n || norm(t[1]).includes(n));
+    return `<div class="crumb">Teams  ›  Manage teams</div><h4>Manage teams</h4><p class="sub">Every team in the organisation. Select a name to see its members, owners and channels.</p><div class="tool"><input id="kctq" class="psearch" style="width:220px" placeholder="Search for a team" value="${esc(K.tq)}" autocomplete="off" spellcheck="false" aria-label="Search for a team"><span style="font-size:12px;color:#666;margin-left:auto">${rows.length === 1 ? "1 team" : rows.length + " teams"}</span></div>${rows.length ? `<table class="t ctm"><tr><th>Team name</th><th>Standard channels</th><th>Private channels</th><th>Shared channels</th><th>Team members</th><th>Owners</th><th>Privacy</th></tr>${rows.map(t => { const c = t[0] === "cour", mem = c ? K.mem.length : t[6], own = c ? this.owners().length : t[7]; return `<tr class="click" data-k="cteam:${t[0]}"><td style="color:#0f5ea8;font-weight:500">${esc(t[1])}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td><td>${mem}</td><td${own ? "" : ' style="color:#a4262c;font-weight:600"'}>${own}</td><td>${t[5]}</td></tr>`; }).join("")}</table><p class="note" style="margin-top:8px">The other columns, such as Status, Guests and Sensitivity, are real, but not shown in this case.</p>` : `<p class="note">No team matches "${esc(K.tq)}".</p>`}`;
+  },
+  tpage() {
+    const t = CTM.find(x => x[0] === K.team);
+    if (t[0] !== "cour") return `<div class="crumb">Teams  ›  Manage teams  ›  ${esc(t[1])}</div><h4>${esc(t[1])}</h4><p class="sub">${t[5]} team</p><p class="note">This team is real, but its members are not simulated in this case. Pell wrote about the Couriers.</p><div class="tool"><button class="pbtn" data-k="cback">Back to Manage teams</button></div>`;
+    const T = [["mem", "Members"], ["ch", "Channels"]], own = this.owners().length;
+    let body;
+    if (K.tt === "mem") body = `<div class="tool"><button class="pbtn pri" data-k="cadd">Add member</button><span style="font-size:12px;color:#666;margin-left:auto">${K.mem.length} members · ${own === 1 ? "1 owner" : own + " owners"}</span></div>${kSavebar().replace('class="pbar', 'style="margin:0 0 10px" class="pbar')}<table class="t"><tr><th>Name</th><th>Title</th><th>Role</th><th></th></tr>${K.mem.map(m => { const p = CPP.find(x => x[0] === m.u); return `<tr><td>${esc(p[1])}</td><td>${esc(p[2])}</td><td><select data-k="crole:${m.u}" aria-label="Role of ${esc(p[1])}" ${K.saving === "busy" ? "disabled" : ""}><option value="m" ${m.r === "m" ? "selected" : ""}>Member</option><option value="o" ${m.r === "o" ? "selected" : ""}>Owner</option></select></td><td style="text-align:right"><button class="llnk" data-k="crm:${m.u}">Remove</button></td></tr>`; }).join("")}</table>${this.apane()}`;
+    else body = `<div class="tool"><button class="pbtn" data-k="cchadd">Add</button><span style="font-size:12px;color:#666;margin-left:auto">2 channels</span></div><table class="t"><tr><th>Channel name</th><th>Type</th><th>Description</th><th></th></tr><tr><td>General</td><td>Standard</td><td>Every member of the team</td><td style="text-align:right;white-space:nowrap"><button class="llnk" data-k="cchm:gen">Members</button><button class="llnk" style="margin-left:14px" data-k="cchr:gen">Remove</button></td></tr><tr><td>Night routes</td><td>Private</td><td>Routes after dark</td><td style="text-align:right;white-space:nowrap"><button class="llnk" data-k="cchm:night">Members</button><button class="llnk" style="margin-left:14px" data-k="cchr:night">Remove</button></td></tr></table>`;
+    return `<div class="crumb">Teams  ›  Manage teams  ›  Couriers</div><h4>Couriers</h4><p class="sub">Private team · Microsoft 365 group · ${own ? (own === 1 ? "1 owner" : own + " owners") : "no owner"}</p><div class="ptabs" style="margin-bottom:14px;border-bottom:1px solid #e6e3de">${T.map(x => `<button class="${K.tt === x[0] ? "on" : ""}" data-k="ctt:${x[0]}">${x[1]}</button>`).join("")}</div>${body}`;
+  },
+  apane() {
+    if (!K.ap) return "";
+    K.panel = "cadd";
+    const n = norm(K.mq), inT = u => K.mem.some(m => m.u === u), hits = n && !K.ms ? CPP.filter(p => norm(p[1]).includes(n)) : [], sel = K.ms && CPP.find(p => p[0] === K.ms);
+    return `<div class="panel${kPanelEnter()}"><div class="ph"><h5>Add members to Couriers</h5><div class="u">New members join with the Member role</div></div><div class="pb"><div class="setting"><b>Search for people</b><p>Type a name, then select it.</p><input id="kcmq" class="psearch" style="width:100%" placeholder="Search by name" value="${esc(sel ? sel[1] : K.mq)}" autocomplete="off" spellcheck="false">${hits.length ? `<div class="tpl" style="margin-top:6px">${hits.map(p => `<button data-k="cpick:${p[0]}" ${inT(p[0]) ? "disabled" : ""}><span>${esc(p[1])}</span><span style="color:#666;font-size:12px">${inT(p[0]) ? "Already in this team" : esc(p[2])}</span></button>`).join("")}</div>` : n && !sel ? `<p class="note" style="margin-top:6px">No one matches "${esc(K.mq)}".</p>` : ""}</div></div><div class="pf"><button class="pbtn pri" data-k="capply" ${K.ms && K.saving !== "busy" ? "" : "disabled"}>Add</button><button class="pbtn" data-k="ccx">Cancel</button></div></div>`;
+  },
+  chk() {
+    const o = this.owners(), tam = K.mem.find(m => m.u === "tamsin");
+    if (!K.done.includes("keep")) {
+      if (o.includes("pell") && o.includes("bryn") && o.length === 2) { nComplete("keep"); nSay("pell", "So Bryn and I can let people in now, and make others owners, like Dunholt did. Members never could.", 1200); }
+      else if (o.length === 1) nLog("info", "Vigil: the Couriers team has one owner now. Pell asked for two people, and a team must never hang on one person.");
+    }
+    if (!K.done.includes("join") && tam && tam.r === "m") { nComplete("join"); nSay("pell", "Tamsin can see General and every standard channel now. She says thank you.", 1200); }
+    if (K.done.includes("keep") && K.done.includes("join") && !K.a3 && !K.a3w) { K.a3w = true; kLater(K, () => { K.a3 = true; nLog("say", CAST.pell[0] + ": One more thing. Hollis wants to be an owner too, and he asked Tamsin. She is a member. Can she make him an owner herself?"); }, 2800); }
+  },
+  act(a, el) {
+    if (a.startsWith("cteam:")) { K.team = a.slice(6); K.tt = "mem"; K.ap = false; K.panel = null; K.saving = null; return true; }
+    if (a === "cback") { K.team = null; return true; }
+    if (a.startsWith("ctt:")) { K.tt = a.slice(4); K.ap = false; K.panel = null; K.saving = null; return true; }
+    if (a === "cadd") { K.ap = true; K.mq = ""; K.ms = null; K.saving = null; K.focus = "kcmq"; return true; }
+    if (a === "ccx") { K.ap = false; K.panel = null; return true; }
+    if (a.startsWith("cpick:")) { K.ms = a.slice(6); return true; }
+    if (a === "capply") {
+      if (!K.ms || K.saving === "busy") return false;
+      const u = K.ms;
+      kSave(() => {
+        K.mem.push({ u, r: "m" }); K.ap = false; K.panel = null;
+        nLog("info", cpN(u) + " is now a member of Couriers.");
+        if (u !== "tamsin") nLog("info", "Vigil: Pell asked for Tamsin, not " + cpN(u) + ". Remove " + cpN(u) + " again.");
+        this.chk();
+      });
+      return true;
+    }
+    if (a.startsWith("crole:")) {
+      const u = a.slice(6), m = K.mem.find(x => x.u === u), r = el.value;
+      if (!m || m.r === r || K.saving === "busy") return true;
+      kSave(() => {
+        m.r = r;
+        nLog("info", cpN(u) + " is now " + (r === "o" ? "an owner" : "a member") + " of Couriers.");
+        if (r === "o" && u === "tamsin") nBad("Tamsin is an owner now: she can remove people, promote others and delete the team.", "Pell said she only needs to work with them. Set her role back to Member.", "c_least");
+        else if (r === "o" && u !== "pell" && u !== "bryn") nBad(cpN(u) + " is an owner now, but Pell asked for himself and Bryn only.", "Set " + cpN(u) + " back to Member.", "c_least");
+        else if (r === "m" && !this.owners().length) nLog("info", "Vigil: the Couriers team has no owner again.");
+        this.chk();
+      });
+      return true;
+    }
+    if (a.startsWith("crm:")) {
+      if (K.saving === "busy") return false;
+      const u = a.slice(4);
+      kSave(() => {
+        K.mem = K.mem.filter(x => x.u !== u);
+        nLog("info", cpN(u) + " was removed from Couriers.");
+        if (u === "pell" || u === "bryn") nLog("info", "Vigil: Pell asked for " + (u === "pell" ? "himself" : "Bryn") + " to look after the team. Add " + cpN(u) + " back with Add member.");
+        this.chk();
+      });
+      return true;
+    }
+    if (a === "cchadd") { nLog("info", "Vigil: adding a channel here is real, but not simulated in this case. Pell did not ask for a new channel."); return false; }
+    if (a === "cchr:gen") { nLog("info", "You can't remove the General channel."); return false; }
+    if (a === "cchr:night") { nLog("info", "Vigil: removing a channel is real, but not simulated in this case. Pell did not ask for it."); return false; }
+    if (a === "cchm:night") { nLog("info", "Vigil: Night routes is a private channel with members of its own. Managing them is real, but not simulated in this case."); return false; }
+    if (a === "cchm:gen") {
+      if (!K.mem.some(m => m.u === "tamsin")) nBad("You can't update the membership of a standard channel. General follows the team.", "Add Tamsin to the team on the Members tab, and she sees every standard channel.", "c_gen");
+      else nLog("info", "You can't update the membership of a standard channel. General follows the team, and Tamsin is already in it.");
+      return true;
+    }
+    return false;
+  }
+};
 function nAct(a, el) { const r = nDef().act(a, el); if (r) nRender(); if (K && K.focus) { const i = $("#" + K.focus); K.focus = null; if (i) { i.focus(); if (i.tagName === "INPUT") i.setSelectionRange(i.value.length, i.value.length); } } }
 document.addEventListener("click", e => {
   if (cur !== "case") return;
@@ -5117,6 +5241,8 @@ document.addEventListener("input", e => {
   if (t.id === "kpuq") { K.q = t.value; K.u = null; K.panel = null; const pos = t.selectionStart; nGlass(); const n = $("#kpuq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "klaq") { K.q = t.value; K.ag = null; const pos = t.selectionStart; nGlass(); const n = $("#klaq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kxgq") { K.gq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kxgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "kctq") { K.tq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kctq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (t.id === "kcmq") { K.mq = t.value; K.ms = null; const pos = t.selectionStart; nGlass(); const n = $("#kcmq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kmgq") { K.gq = t.value; K.gs = null; const pos = t.selectionStart; nGlass(); const n = $("#kmgq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kslq") { K.sq = t.value; K.sg = null; const pos = t.selectionStart; nGlass(); const n = $("#kslq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (t.id === "kpkq") { K.pkq = t.value; const pos = t.selectionStart; nGlass(); const n = $("#kpkq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
