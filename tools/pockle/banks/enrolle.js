@@ -18,10 +18,12 @@ POCKET.register({
     {"id":"f1","title":"Berth F · Compliance rules"},
     {"id":"f2","title":"Berth F · Actions and access"},
     {"id":"g1","title":"Berth G · Windows Hello for Business"},
-    {"id":"g2","title":"Berth G · LAPS and local groups"}
+    {"id":"g2","title":"Berth G · LAPS and local groups"},
+    {"id":"h1","title":"Berth H · Autopilot kinds and modes"},
+    {"id":"h2","title":"Berth H · Profile, names and status page"}
   ],
   done: function (get) {
-try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5", g1:"g2", g2:"g5"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
+try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5", g1:"g2", g2:"g5", h1:"h1", h2:"h4"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
 },
   live: function (get) {
 try { var s = get("enrolle.v1"), R = this.repair; if (!s || !Array.isArray(s.mistakes) || !R) return []; var out = [], seen = {}; s.mistakes.forEach(function (k) { var c = R[k]; if (!c || seen[k]) return; seen[k] = 1; out.push({ key: "enrolle:" + k, q: c[0], o: c[1].slice(), a: c[2], why: c[3] + " It is waiting in the Repair bay of Enrolle.", u: "oops", ut: "Repair bay", at: 1 }); }); return out; } catch (e) { return []; }
@@ -121,6 +123,26 @@ try { var s = get("enrolle.v1"), R = this.repair; if (!s || !Array.isArray(s.mis
     {"u":"g2","q":"Add the deck officers to local Administrators and leave everyone else. Which action?","o":["Add (Update)","Add (Replace)","Remove (Update)"],"a":0,"why":"Update keeps the other members. Add (Update) only adds yours."},
     {"u":"g2","q":"Only your list may stay in local Administrators. Which action?","o":["Add (Update)","Add (Replace)","Remove (Update)"],"a":1,"why":"Add (Replace) leaves only your list. Everyone else is removed."},
     {"u":"g2","q":"One group gets an Add (Replace) and an Add (Update) action. What happens?","o":["Add (Replace) wins","Add (Update) wins","It is a conflict and neither applies"],"a":0,"why":"Replace wins, and Intune does not count it as a conflict."},
+    {"u":"h1","q":"Windows Autopilot sets up a new laptop. What do you build first?","o":["A disk image","Nothing: it sets up straight from the box","A domain controller"],"a":1,"why":"Autopilot needs no image. The device sets itself up from the box."},
+    {"u":"h1","q":"What is Windows Autopilot set up with?","o":["A device preparation policy","A deployment profile","A compliance policy"],"a":1,"why":"Windows Autopilot uses a deployment profile."},
+    {"u":"h1","q":"What is Autopilot device preparation set up with?","o":["A deployment profile","A device preparation policy","A configuration profile"],"a":1,"why":"Device preparation uses a device preparation policy."},
+    {"u":"h1","q":"Which kind of Autopilot can do a hybrid join?","o":["Autopilot device preparation","Windows Autopilot","Both kinds"],"a":1,"why":"Only Windows Autopilot does hybrid join. Device preparation does Microsoft Entra join only."},
+    {"u":"h1","q":"Ships arrive straight from the dealer, never registered. Which kind can set them up as they are?","o":["Windows Autopilot","Autopilot device preparation","Neither kind"],"a":1,"why":"Device preparation needs no registration first. Windows Autopilot does."},
+    {"u":"h1","q":"A captain's own laptop is set up while she signs in during setup. Which mode is that?","o":["User-driven","Self-deploying","Pre-provisioned"],"a":0,"why":"User-driven: one person's device, and that person signs in during setup."},
+    {"u":"h1","q":"Who signs in first on a pre-provisioned device?","o":["The user","A technician","Nobody"],"a":1,"why":"A technician prepares it first. The user signs in after."},
+    {"u":"h1","q":"A shared device on the dock is set up with no user assigned. Which mode?","o":["Pre-provisioned","User-driven","Self-deploying"],"a":2,"why":"Self-deploying is for kiosks and shared devices. No user is assigned."},
+    {"u":"h1","q":"You test self-deploying on a virtual machine and it fails. Why?","o":["It needs a hybrid join","It checks the TPM, so it needs a physical device","It needs a user to sign in"],"a":1,"why":"Self-deploying and pre-provisioned check the TPM chip. A virtual machine is not enough."},
+    {"u":"h1","q":"A kiosk must be hybrid joined. Can self-deploying do that?","o":["Yes","No","Only with a TPM"],"a":1,"why":"Self-deploying can't do hybrid join."},
+    {"u":"h2","q":"Where do you create a Windows Autopilot deployment profile?","o":["Devices > Enrollment > Windows tab > Windows Autopilot > Deployment profiles","Devices > Compliance > Policies","Apps > Windows > Add"],"a":0,"why":"It lives under Devices > Enrollment, on the Windows tab."},
+    {"u":"h2","q":"How many choices does Deployment mode show in the profile?","o":["Two: User-driven and Self-deploying","Three: all the modes","One: User-driven"],"a":0,"why":"Pre-provisioning is not a mode in the list. It has its own setting."},
+    {"u":"h2","q":"Allow pre-provisioned deployment is set to No. What happens when a technician pre-provisions?","o":["It works anyway","It fails with error 0x80180005","The device becomes self-deploying"],"a":1,"why":"With No, pre-provisioning fails with error 0x80180005."},
+    {"u":"h2","q":"What does Convert all targeted devices to Autopilot set to Yes do?","o":["Wipes every device","Registers every device in the assigned groups","Turns on hybrid join"],"a":1,"why":"It registers every device in the groups the profile is assigned to."},
+    {"u":"h2","q":"Which setting gives each new ship its own device name?","o":["Apply device name template","Deployment mode","Convert all targeted devices to Autopilot"],"a":0,"why":"Set Apply device name template to Yes, then write the template."},
+    {"u":"h2","q":"A hybrid joined device needs a name. Where is that set?","o":["In the device name template","As a prefix in a domain join profile","In the Enrollment Status Page"],"a":1,"why":"The template works for Microsoft Entra join. Hybrid joined devices only get a prefix, set in a domain join profile."},
+    {"u":"h2","q":"Which device name is allowed?","o":["12345678","HY-%SERIAL%","HY_DECK.01"],"a":1,"why":"Letters, numbers and hyphens only, never all numbers, 15 characters or less."},
+    {"u":"h2","q":"What does %SERIAL% add to a device name?","o":["Random digits","The hardware serial number","The user's name"],"a":1,"why":"%SERIAL% adds the serial number. %RAND:x% adds x random digits."},
+    {"u":"h2","q":"What does the Enrollment Status Page show?","o":["How far setup has come","The device's compliance","The user's password"],"a":0,"why":"The ESP shows the user how far setup has come while Autopilot runs."},
+    {"u":"h2","q":"Which setting turns the Enrollment Status Page on?","o":["Show app and profile configuration progress","Allow pre-provisioned deployment","Apply device name template"],"a":0,"why":"Set Show app and profile configuration progress to Yes."},
     {"u":"a1","q":"Which device suits Entra registered best?","o":["A new company laptop","A personal phone or laptop","A server in the yard"],"a":1,"why":"Registered is the lightest tie. The person keeps their own sign-in and adds a work account on top."},
     {"u":"a1","q":"When do you pick hybrid join for a new device?","o":["For every new company laptop","For personal phones","Only when something still needs on-premises AD, like Group Policy"],"a":2,"why":"Hybrid is for yards that still depend on on-premises AD. For new devices, Microsoft recommends a plain Entra join."},
     {"u":"a1","q":"A hybrid joined device is joined to on-premises AD. What is it in Entra ID?","o":["Registered","Unknown","A guest"],"a":0,"why":"It has two homes at once: joined to AD, and registered in Entra ID."},
