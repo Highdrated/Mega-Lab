@@ -231,7 +231,8 @@ const ONCE = {typed: "typedSaid", miss: "missSaid", fixed: "fixSaid", ordered: "
 function coach(card){
   const c = COACH[card.x], pool = c && c[1][card.t];
   if (!pool) return;
-  G.call = [c[0], pick(pool)];
+  const fresh = pool.filter(t => !G.call || t !== G.call[1]);
+  G.call = [c[0], pick(fresh.length ? fresh : pool)];
   const n = document.querySelector("#col .call"); if (!n) return;
   callHtml(n, G.call[0], G.call[1]); void n.offsetWidth; n.classList.add("fresh");
 }
