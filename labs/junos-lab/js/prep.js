@@ -945,6 +945,7 @@ function prepRenderQuestion(){
     }
     if(typeof SFX !== "undefined" && !r.opt.silent) (correct ? SFX.ding : SFX.womp)();
     var next = function(){
+      if(PREP_RUN !== r) return;
       r.i++;
       if(r.i >= r.qs.length) prepFinishRun();
       else prepRenderQuestion();

@@ -6704,8 +6704,10 @@
 
   let traceEnergy = 0;
 
+  let traceFlat = false;
   function reactTick() {
     requestAnimationFrame(reactTick);
+    if (traceEnergy < 0.002 && traceFlat) return;
     traceEnergy *= 0.93;
     traceBuf.shift();
     traceBuf.push((Math.random() - 0.5) * 2 * traceEnergy);
@@ -6726,6 +6728,7 @@
       cap.textContent = any ? wpm + " cpm" : "idle";
       cap.classList.toggle("sl-ok", any);
     }
+    traceFlat = traceEnergy < 0.002 && traceBuf.every(function (v) { return Math.abs(v) < 0.002; });
   }
   reactTick();
 
@@ -6886,9 +6889,14 @@
     });
   });
 
-  setInterval(paintSideStatus, 5000);
-  setInterval(paintBar, 10000);
-  setInterval(paintRadar, 4000);
+  function whenShown(fn) { return function () { if (!document.hidden) fn(); }; }
+  setInterval(whenShown(paintSideStatus), 5000);
+  setInterval(whenShown(paintBar), 10000);
+  setInterval(whenShown(paintRadar), 4000);
+  document.addEventListener("visibilitychange", function () {
+    document.body.classList.toggle("hidden-tab", document.hidden);
+    if (!document.hidden) { paintSideStatus(); paintBar(); paintRadar(); }
+  });
 
   function sfxKey() {
     beep(1250 + Math.random() * 420, 0.014, "square", 0.016);
