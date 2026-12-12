@@ -182,6 +182,19 @@ main{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:0}
 .wick p.say{animation:sayin .4s ease-out}
 @keyframes sayin{from{opacity:.2}to{opacity:1}}
 html.hid *{animation-play-state:paused!important}
+.wick .lamp{position:relative;flex:none;display:block;margin-top:2px}
+.wick .lamp svg{display:block;margin:0}
+.wick .embers{position:absolute;left:12px;top:-2px;width:6px;height:20px;pointer-events:none}
+.wick .embers i{position:absolute;bottom:0;left:0;width:3px;height:3px;border-radius:50%;background:#e08a3a;opacity:0;animation:ember 4.6s ease-out infinite}
+.wick .embers i:nth-child(2){left:3px;animation-delay:1.2s;animation-duration:5.2s}
+.wick .embers i:nth-child(3){left:-2px;animation-delay:2.5s}
+.wick .embers i:nth-child(4){left:2px;animation-delay:3.6s;animation-duration:5.8s}
+@keyframes ember{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:.85}100%{opacity:0;transform:translate(4px,-22px) scale(.4)}}
+.mainc.night .wick .embers i{background:#f0b53a}
+.wick .wtx{flex:1;min-width:0}
+.wick .wworld{display:block;margin-top:4px;font-size:12px;letter-spacing:.02em;color:var(--mute);opacity:.85;transition:opacity .5s}
+.wick .wworld.out{opacity:0}
+.pane .scout{margin-top:14px;padding-left:10px;border-left:2px solid var(--ember);font-size:14px;color:var(--mute);font-style:italic}
 .mainc{position:relative;isolation:isolate;overflow-x:clip}
 .mainc.night::after{content:"";position:absolute;left:0;right:0;top:0;height:170px;z-index:-1;pointer-events:none;background:radial-gradient(1.2px 1.2px at 7% 28%,rgba(205,215,255,.6),transparent),radial-gradient(1px 1px at 19% 62%,rgba(205,215,255,.5),transparent),radial-gradient(1.4px 1.4px at 33% 18%,rgba(205,215,255,.55),transparent),radial-gradient(1px 1px at 52% 44%,rgba(205,215,255,.45),transparent),radial-gradient(1.2px 1.2px at 68% 22%,rgba(205,215,255,.6),transparent),radial-gradient(1px 1px at 81% 58%,rgba(205,215,255,.5),transparent),radial-gradient(1.3px 1.3px at 93% 30%,rgba(205,215,255,.55),transparent);animation:nstar 7s ease-in-out infinite alternate}
 .mainc.night::before{content:"";position:absolute;top:-30px;left:-140px;width:140px;height:90px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(240,160,70,.16),transparent);animation:sentry 64s linear infinite 4s}
@@ -211,8 +224,8 @@ html.hid *{animation-play-state:paused!important}
     <div class="roads" id="roads"></div>
     <div class="pane" id="pane" aria-live="polite"></div>
     <div class="wick">
-      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M10 4h10l3 5H7z" fill="#b9851f"/><rect x="7" y="9" width="16" height="18" rx="3" fill="#fffdf8" stroke="#b9851f" stroke-width="1.5"/><circle class="flame" cx="15" cy="18" r="4.5" fill="#c25a24"/><path d="M11 27h8v4h-8z" fill="#b9851f"/></svg>
-      <p id="wick"></p><button class="ghost askw" id="askw" type="button">Ask Wick</button>
+      <span class="lamp"><span class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M10 4h10l3 5H7z" fill="#b9851f"/><rect x="7" y="9" width="16" height="18" rx="3" fill="#fffdf8" stroke="#b9851f" stroke-width="1.5"/><circle class="flame" cx="15" cy="18" r="4.5" fill="#c25a24"/><path d="M11 27h8v4h-8z" fill="#b9851f"/></svg></span>
+      <div class="wtx"><p id="wick"></p><small class="wworld" id="wworld"></small></div><button class="ghost askw" id="askw" type="button">Ask Wick</button>
     </div>
   </section>
 </main>
@@ -718,21 +731,34 @@ function hintsNow(){
     return [i>=0?`The answer is in the ${ORD[i]} fact above.`:'Read the three facts above again, slowly.',`It starts with "${l.s.show.slice(0,3)}".`,`It's "${l.s.show}". Type it to forge it.`]}
   return ['Two of the options go against the facts above. Which one doesn\'t?',`Think about this: ${l.c.why}`];
 }
-const WL={right:['Good. That one holds.','Clean strike. The anvil rings true.','That\'s it. A real admin would nod at that.','Yes. The raiders hate that answer.','Forged right. That lantern will burn steady.'],
+const WL={right:['Good. That one holds.','Right. Now you could find it in the portal, not just name it.','Struck true. Marenthe would sign off on that.','Clean strike. The anvil rings true.','That\'s it. A real admin would nod at that.','Yes. The raiders hate that answer.','Forged right. That lantern will burn steady.'],
  typo:['Close isn\'t forged. A real portal won\'t guess what you meant either.','Read the three facts once more. The word is up there.','Not that word. Check it against the facts above.'],
- wrong:['In a real tenant, that choice leaves a door open.','Raiders would walk straight through that one.','That one sounds fine by day and fails at night.','Easy slip. Real breaches start with exactly that kind of guess.'],
- streak:['Three clean strikes in a row. The forge is warm.','You\'re on a run. Even the lanterns burn brighter.','Another clean one. The citadel is in good hands.'],
- idle:['No rush. The raiders don\'t come until dusk.','The forge stays warm. Come back when you\'re ready.','Stuck? Ask Wick. That\'s what the button is for.'],
- back:['Back again. The lanterns kept burning while you were away.','Welcome back, warden. The walls are where you left them.'],
+ wrong:['In a real tenant, that choice leaves a door open.','Two of the options break a fact above. Find the fact, then the answer.','That one would pass a quick glance and fail an audit.','Raiders would walk straight through that one.','That one sounds fine by day and fails at night.','Easy slip. Real breaches start with exactly that kind of guess.'],
+ streak:['Three clean strikes in a row. The forge is warm.','Three in a row. You\'re learning the words the portal uses, not just the ideas.','You\'re on a run. Even the lanterns burn brighter.','Another clean one. The citadel is in good hands.'],
+ idle:['No rush. The raiders don\'t come until dusk.','The forge stays warm. Come back when you\'re ready.','Stuck? Ask Wick. That\'s what the button is for.','Say the three facts back to yourself. If you can, the strike is easy.','Tobrin is sweeping the forge. The anvil waits for you.','Each lesson is one control. Small, steady, like real change work.'],
+ typo2:['Exact words matter. The portal searches for the real term, not a near one.','Type it the way Microsoft writes it. That\'s the word you\'ll meet on the exam.','Two misses on one word. Read it, look away, then type it. That\'s how it sticks.','Spelling is half of finding a setting fast. Get the name right once and it stays.'],
+ done:['That\'s the day done. The scouts are back.','Day done. Dusk is coming, and you know what to set now.','Every lesson forged. Tonight we find out if it holds.'],
+ siege:['Scout on the east road: torches, a dozen at least.','Tobrin, from the gate: the bar is down, the lantern is lit.','Marenthe on the wall: hold steady, warden. Don\'t touch the console mid-fight.','A horn from the north tower. They\'re testing the doors.','The sentries count the raiders. Your controls count the sign-ins.','Quiet on the west wall. The fight is at the gate.'],
+ evening:['Evening, warden. The lanterns are coming on.','Dusk over Duskhold. A good hour for one lesson.'],
+ back:['Back again. The lanterns kept burning while you were away.','You\'re back. Check your oopsies first, they\'re the quickest wins.','Welcome back, warden. The walls are where you left them.'],
  late:['Late watch tonight. One lesson is plenty.','The citadel sleeps. A short lesson, then rest.'],
  morning:['Morning, warden. The forge is lit.','Early light over Duskhold. Good time to learn something.']};
 const wl=k=>{const a=WL[k];let x;do x=a[Math.floor(Math.random()*a.length)];while(a.length>1&&x===wl.last);wl.last=x;return '<b>Wick:</b> '+x};
 const NPC={at:Date.now(),idle:0,run:0};
-function npcGreet(){let last=0;try{last=+localStorage.getItem(KEY+'.npc')||0;localStorage.setItem(KEY+'.npc',String(Date.now()))}catch(e){}if(!last||Date.now()-last<6*3600000)return '';const h=new Date().getHours();return wl(h<5?'late':h<11?'morning':'back')}
+function npcGreet(){let last=0;try{last=+localStorage.getItem(KEY+'.npc')||0;localStorage.setItem(KEY+'.npc',String(Date.now()))}catch(e){}if(!last||Date.now()-last<6*3600000)return '';const h=new Date().getHours();return wl(h<5?'late':h<11?'morning':h>=18&&Math.random()<.5?'evening':'back')}
 const GREET=npcGreet();
 setInterval(()=>{if(document.hidden||S.stage!=='lesson'||Date.now()-NPC.at<90000||Date.now()-NPC.idle<600000)return;NPC.idle=NPC.at=Date.now();wick(wl('idle'))},15000);
 ['keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{NPC.at=Date.now()},true));
-document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
+document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('hid',document.hidden);if(!document.hidden)world()});
+const WORLD={
+ day:['The forge hisses. Tobrin sharpens a key on the wheel.','Marenthe checks the gate log. No standing admins today.','Market day in the lower town. The gate stays busy and watched.','A raven brings the morning sign-in report. Nothing strange.'],
+ dusk:['First lanterns along the wall. The scouts ride out.','The bell rings twice. The change window opens at dusk.','Shadows on the east road. Probably farmers. Probably.'],
+ night:['Torches on the hills. The sentries are counting.','The gate is barred. Only the emergency key opens it now.','Owls in the tower. Every sign-in after dark gets a second look.'],
+ late:['Deep night. Only Wick and the lanterns are awake.','The citadel sleeps. A good admin would too, soon.']};
+let worldT=0;
+function world(){const el=$('wworld');if(!el||document.hidden)return;const h=new Date().getHours(),k=S.stage==='console'||S.stage==='siege'?'night':h<5?'late':h<17?'day':h<20?'dusk':'night',a=WORLD[k];let x;do x=a[Math.floor(Math.random()*a.length)];while(a.length>1&&x===el.textContent);
+  clearTimeout(worldT);if(!el.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=x;return}el.classList.add('out');worldT=setTimeout(()=>{el.textContent=x;el.classList.remove('out')},500)}
+setInterval(world,50000);
 let wickBase='';
 function wick(t){const ch=t!==wickBase;wickBase=t;showWick();if(ch){const p=$('wick');p.classList.remove('say');void p.offsetWidth;p.classList.add('say')}}
 function showWick(){const k=hintKey(),n=(S.hints||{})[k]||0,h=hintsNow();
@@ -785,9 +811,9 @@ function renderInner(){
       S.tries++;addOops(`Day ${S.ch}, lesson ${S.li+1}: ${l.t}`,v,l.s.show);save();
       const fb=$('sfb');fb.className='fb bad';
       fb.textContent=S.tries===1?`Not quite. It starts with "${l.s.show.slice(0,3)}".`:`It's "${l.s.show}". Type it once to forge it.`;
-      NPC.run=0;wick(wl('typo'));si.select();};
+      NPC.run=0;wick(wl(S.tries>=2?'typo2':'typo'));si.select();};
     p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.temper||!S.strike)return;const i=+b.dataset.i;
-      if(i===l.c.r){S.temper=true;S.maxLi=Math.max(S.maxLi||0,S.li);save();render();wick(S.li===LL.length-1?'<b>Wick:</b> That\'s the day done. The scouts are back.':wl('right'))}
+      if(i===l.c.r){S.temper=true;S.maxLi=Math.max(S.maxLi||0,S.li);save();render();wick(S.li===LL.length-1?wl('done'):wl('right'))}
       else{b.classList.add('wrong');addOops(`Day ${S.ch}, lesson ${S.li+1}: ${l.t}`,l.c.o[i],l.c.o[l.c.r]);save();$('tfb').className='fb bad';$('tfb').textContent='Not that one. Read the facts above again and try another.';NPC.run=0;wick(wl('wrong'))}});
     $('nx').onclick=()=>{if(S.li<LL.length-1){S.li++;const seen=S.li<=(S.maxLi??-1);S.strike=S.temper=seen;S.note=false;S.tries=0}else{S.stage='brief';S.daysDone=[...new Set([...(S.daysDone||[]),S.ch])];C.studied.forEach(x=>{if(!S.studied.includes(x))S.studied.push(x)})}save();render();$('pane').scrollTop=0};
     if($('back'))$('back').onclick=()=>{S.li--;S.strike=S.temper=true;S.note=false;save();render()};
@@ -915,6 +941,7 @@ function siege(){
   $('phase').textContent=phaseOf('siege');
   $('pane').innerHTML=`<div class="kicker">Night ${S.ch}</div><h2>The raiders are at the walls</h2><p style="color:var(--mute)">Watch the roads on the left. Your ${C.what} decide what happens now.</p>`;
   wick(`<b>Wick:</b> Steady. Your ${C.what} are doing the work now, not you.`);
+  const scout=document.createElement('p');scout.className='scout';scout.textContent=wl('siege').replace('<b>Wick:</b> ','');$('pane').appendChild(scout);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finish=()=>{if(S!==run)return;S.stage='report';
     if(R.win){C.lit.forEach(x=>{if(!S.lit.includes(x))S.lit.push(x)});S.won=[...new Set([...(S.won||[]),S.ch])];S.reached=Math.max(S.reached||1,Math.min(S.ch+1,Object.keys(CH).length))}
@@ -966,7 +993,7 @@ const WHY=[
  [/leaked secret still works/,'A leaked secret works until you delete it. A new secret beside the old one changes nothing.'],
  [/payroll container/,'Least privilege isn\'t tidiness. Here it would have kept every pay slip private.'],
  [/purged it straight away/,'Without purge protection, deleted can mean gone for good. Turn it on. It can\'t be turned off again, and that is the point.'],
- [/Contributor can edit access policies/,'Under access policies, whoever can edit the vault can hand himself the secrets. Azure RBAC closes that door.'],
+ [/Contributor can edit access policies/,'Under access policies, whoever can edit the vault can hand themselves the secrets. Azure RBAC closes that door.'],
  [/read every secret|read billing-db-password/,'One stolen app credential, a vault open to the internet, and the secrets walk out the gate.']
 ];
 function wickWhy(R){const m=R.waves.filter(v=>!v.held).map(v=>v.msg).concat(R.checks.filter(c=>c.k!=='held').map(c=>c.m));for(const x of m){const w=WHY.find(y=>y[0].test(x));if(w)return '<b>Wick:</b> '+w[1]}return ''}
@@ -1032,6 +1059,7 @@ if(!S.daysDone)S.daysDone=Object.keys(CH).map(Number).filter(n=>CH[n].studied.ev
 if(!S.reached)S.reached=Math.max(S.ch||1,...S.won.map(n=>Math.min(n+1,Object.keys(CH).length)),1);
 render();
 if(GREET&&S.stage!=='intro')wick(GREET);
+world();
 }
 </script>
 </body>
