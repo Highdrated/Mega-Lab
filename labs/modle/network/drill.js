@@ -7,6 +7,23 @@ for (let i = 0; i < 8; i++) {
 
 let pending = null;
 let connected = null;
+let wasUp = false, pinged = false;
+
+const bench = document.createElement("div");
+bench.className = "bench";
+bench.setAttribute("aria-live", "polite");
+document.getElementById("hint").after(bench);
+function catSay(t) { bench.innerHTML = "<b>the cat, on the bench:</b> " + t; }
+const BENCH = {
+  hello: ["the bench lamp is on. cable first, then ping. layer 1 before layer 3.", "one tablet, one switch, one cable. every outage starts this small."],
+  up: ["link light green. that is layer 1 done. now prove it with a ping.", "cable seated. a green port only means signal, not that anything answers."],
+  down: ["unplugged. ping now and watch what a dead link looks like.", "link gone. this is the first thing to check when a desk says the network is down."],
+  ok: ["four replies, 0% loss. that is what healthy looks like. remember the shape.", "replies back. ttl and time are there; at work you would note both."],
+  fail: ["no replies. before you blame the switch, look at the cable.", "timeouts. check the link light first. it is free and it is fast."],
+  wrong: ["nothing answers at that address. the target on the tag is 10.0.0.2.", "wrong address. read the tag twice, type once."]
+};
+const pickB = (k) => BENCH[k][Math.floor(Math.random() * BENCH[k].length)];
+catSay(pickB("hello"));
 
 function tag(x, y, w, lines) {
   const h = 14 + lines.length * 13;
@@ -74,6 +91,7 @@ function render() {
     el.addEventListener("click", function () { handlePortClick(el.dataset.id); });
   });
 
+  if (!!connected !== wasUp) { catSay(pickB(connected ? "up" : "down")); wasUp = !!connected; }
   document.getElementById("hint").textContent = connected
     ? "link up \u2014 click either lit port to unplug"
     : (pending ? "now click a port on the switch" : "click the uplink port to start a cable");
@@ -122,15 +140,36 @@ function runCommand() {
     return;
   }
 
-  const m = cmd.match(/^ping\s+([\d.]+)/i);
+  const m = cmd.match(/^ping\s+(?:-c\s*(\d+)\s+)?([\d.]+)$/);
   if (!m) {
     const word = cmd.split(/\s+/)[0].replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
-    output.innerHTML = '<span class="fail">command not found: ' + word + '</span>';
+    output.innerHTML = '<span class="fail">zsh: command not found: ' + word + '</span>';
     return;
   }
+  const n = Math.max(1, Math.min(6, +m[1] || 4)), counted = !!m[1], ip = m[2];
+  const stop = counted ? "" : "^C\n";
+  const note = counted ? "" : '\n<span class="dim">(stopped with Ctrl+C. ping -c 4 stops by itself.)</span>';
+  let lines = "";
 
-  if (m[1] !== "10.0.0.2") {
-    output.innerHTML = '<span class="fail">Destination host unreachable.</span>';
+  if (ip !== "10.0.0.2" || !connected) {
+    for (let i = 0; i < n; i++) lines += (connected ? "" : "ping: sendto: No route to host\n") + "Request timeout for icmp_seq " + i + "\n";
+    output.innerHTML = '<span class="fail">PING ' + ip + " (" + ip + "): 56 data bytes\n" + lines + stop + "\n--- " + ip + " ping statistics ---\n" +
+      n + " packets transmitted, 0 packets received, 100.0% packet loss</span>" + note;
+    if (!connected) {
+      explain.classList.add("show");
+      explain.innerHTML = '<b>Why:</b> ping is Layer 3, but it still needs a working Layer 1 link underneath it. ' +
+        'No cable in the uplink means the interface is down, so the tablet has no route to 10.0.0.0/24 at all: <code>No route to host</code>. The request never leaves your tablet.';
+      catSay(pickB("fail"));
+    } else catSay(pickB("wrong"));
+    return;
+  }
+  {
+    const t = [0.412, 0.318, 0.377, 0.401, 0.356, 0.389];
+    for (let i = 0; i < n; i++) lines += "64 bytes from 10.0.0.2: icmp_seq=" + i + " ttl=64 time=" + t[i].toFixed(3) + " ms\n";
+    output.innerHTML = '<span class="ok">PING 10.0.0.2 (10.0.0.2): 56 data bytes\n' + lines + stop + "\n--- 10.0.0.2 ping statistics ---\n" +
+      n + " packets transmitted, " + n + " packets received, 0.0% packet loss</span>" + note;
+    try { localStorage.setItem("modle.net.hw", JSON.stringify({ done: true, when: Date.now() })); } catch (e) {}
+    catSay(pickB("ok"));
     return;
   }
 
@@ -161,3 +200,4 @@ document.getElementById("run").addEventListener("click", runCommand);
 input.addEventListener("keydown", function (e) {
   if (e.key === "Enter") runCommand();
 });
+document.addEventListener("visibilitychange", function () { document.documentElement.classList.toggle("hid", document.hidden); });

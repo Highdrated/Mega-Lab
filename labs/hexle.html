@@ -3482,7 +3482,7 @@ function tnStart(){
 function tnClock(keep){
   clearInterval(tnTick);if(!keep)tnLeft=60;
   if(!S.tny.timed||!TN||TN.over)return;
-  tnTick=setInterval(()=>{tnLeft--;const c=$('yclock');if(c)c.textContent=tnLeft+'s';if(tnLeft<=0){clearInterval(tnTick);if(TN&&!TN.sealedRound){TN.missed=true;TN.streak=0}comms('Time! On to the next round.');sfx.bad();tnNext()}},1000);
+  tnTick=setInterval(()=>{if(document.hidden)return;tnLeft--;const c=$('yclock');if(c)c.textContent=tnLeft+'s';if(tnLeft<=0){clearInterval(tnTick);if(TN&&!TN.sealedRound){TN.missed=true;TN.streak=0}comms('Time! On to the next round.');sfx.bad();tnNext()}},1000);
 }
 function tnCheck(){
   if(!TN||TN.over)return;

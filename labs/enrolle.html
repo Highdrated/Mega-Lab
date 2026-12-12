@@ -155,8 +155,14 @@ table.sheet td{padding:7px 12px 7px 0; border-bottom:1px solid var(--line); vert
 @keyframes scan{0%{transform:translateX(4px); opacity:0}3%{opacity:.55}34%{transform:translateX(256px); opacity:.55}37%,100%{transform:translateX(256px); opacity:0}}
 .quay p{margin:4px 0 0; font-size:13px; color:var(--muted); font-style:italic; min-height:2.9em; transition:opacity .6s}
 .quay p.fade{opacity:0}
-html.hid .plan .scan{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.plan .scan{animation:none; opacity:0}}
+.plan .hook{fill:none; stroke:var(--muted); stroke-width:.7; transform-box:fill-box; transform-origin:50% 0; animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.plan .gull{fill:none; stroke:var(--muted); stroke-width:.7; opacity:0; animation:gull 52s linear infinite 12s}
+@keyframes gull{0%{transform:translate(-14px,6px); opacity:0}2%{opacity:.8}24%{transform:translate(272px,0); opacity:.8}25%,100%{transform:translate(272px,0); opacity:0}}
+.quay .label::after{content:""; display:inline-block; width:5px; height:5px; margin-left:8px; border-radius:50%; background:var(--accent); vertical-align:1px; opacity:.2; animation:beacon 6s linear infinite}
+@keyframes beacon{0%,8%,16%,100%{opacity:.2}4%,12%{opacity:.95}}
+html.hid .plan .scan,html.hid .plan .hook,html.hid .plan .gull,html.hid .quay .label::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.plan .scan{animation:none; opacity:0} .plan .hook,.plan .gull,.quay .label::after{animation:none}}
 .plan .part.fit{animation:fit 1.1s ease-out}
 @keyframes fit{0%{fill:var(--accent); stroke-width:2.2}100%{fill:var(--accent-soft); stroke-width:1}}
 .plan .cap span.fit{animation:capfit 1.1s ease-out}
@@ -240,6 +246,9 @@ html.hid .plan .scan{animation-play-state:paused}
           <path class="dim" d="M20 116h225M20 113v6M245 113v6M132.5 114v4"/>
           <text x="118" y="111" id="planTag">HY-01</text>
           <line class="scan" x1="0" y1="8" x2="0" y2="108"/>
+          <path class="dim" d="M226 0v3M226 0.5h22"/>
+          <path class="hook" d="M246 1v13m-2.5 0a2.5 2.5 0 0 0 5 0"/>
+          <path class="gull" d="M0 8q2.5-2.5 5 0q2.5-2.5 5 0"/>
         </svg>
         <div class="cap"><span id="planName">Cutter HY-01</span><span id="planCount">0 / 8</span></div>
       </div>
@@ -1941,21 +1950,57 @@ const STORY = [
   [/scope tag|South Dock|North Dock/i, "Without scope tags, the South Dock desk could reset North Dock ships. And one night it did."],
   [/role/i, "A standing admin account was phished here last spring. Every ship got a strange script that night. Smallest role, only when needed."],
   [/no compliance policy|no compliance policy assigned/i, "A ship with no policy counts as compliant by default. One sailed into the mail with no PIN at all."],
-  [/TPM|PIN|Hello/i, "A PIN tied to the TPM never leaves the ship. A password can be phished from anywhere."]
+  [/TPM|PIN|Hello/i, "A PIN tied to the TPM never leaves the ship. A password can be phished from anywhere."],
+  [/push certificate/i, "Renew the push certificate with the same Apple ID. A new ID means every Apple device enrols again."],
+  [/Intune Administrator|Global/i, "A temp once got Global Administrator for one afternoon. Nobody took it back for a year."],
+  [/device limit|devices per user/i, "A rigger enrolled six old phones and forgot them. Limits keep the yard's list honest."],
+  [/factory reset|company-owned Android|Fully managed|Dedicated/i, "Company Android phones start from a factory reset. It takes everything, so nothing personal goes on first."],
+  [/ADE|Setup Assistant|supervised/i, "Supervised ships obey the yard. Personal ones only lend us a corner."],
+  [/feature update|older Windows|downgrade/i, "A feature update policy never rolls a ship back. Pick the version with care."],
+  [/kiosk|self-deploying|nobody signs in/i, "The gate kiosk has no captain. Self-deploying mode proves who it is with the TPM."],
+  [/%SERIAL%|%RAND|device name/i, "Fifteen characters for a ship name. Longer names were cut off and nobody could find anything."],
+  [/dynamic|rule/i, "A typo in a dynamic rule once emptied a group. Every ship lost its settings by lunch."]
 ];
 const PRAISE = [
   [/touch nobody on day one|Report-only/i, "Report-only first. You read the sign-in log before anyone is locked out. That is the habit."],
   [/three days to fix/i, "A grace period. The crew gets time to fix a ship before the gate closes."],
   [/Multi Admin Approval/i, "Two keys for the big levers. Good."],
   [/LAPS/i, "One password per ship, rotated. That is how a yard should run."],
-  [/only needs to look|only manage|only see/i, "Least privilege. The job gets what it needs and nothing more."]
+  [/only needs to look|only manage|only see/i, "Least privilege. The job gets what it needs and nothing more."],
+  [/scope tag/i, "Scope tags keep each desk to its own dock. Nobody resets a ship by accident."],
+  [/retire/i, "Retire takes the yard's data and leaves personal photos alone. Right tool for a personal phone."],
+  [/Duplicate|almost right/i, "Copy the built-in role and trim it. Smaller power, less to go wrong."],
+  [/push certificate/i, "Push certificate first. No Apple ship moves without it."],
+  [/Managed Google Play/i, "Connection first, enrolment second. Good order."],
+  [/ESP|status page/i, "The status page keeps the crew off a half-built ship. Good."],
+  [/readiness|ready for Windows 11/i, "Look before you upgrade. The report tells you which ships will refuse."],
+  [/personal|own phone|own iPad|own laptop/i, "Their device, their rules. We only manage the work part."]
 ];
+const BR = {
+  first:"Welcome to Halcyon Yards. I am Brindle, the quartermaster. Read the brief, then we build.",
+  am:["Morning. Fog on the slipway and the kettle is on. Your berth is waiting.","Early shift. The cranes are cold, so your head is the warmest thing here."],
+  pm:["Afternoon. The crane crew is on break, so it is quiet. Good time to learn.","Afternoon. Hull plates are going up on Berth B. Yours next."],
+  eve:["Evening shift. Lamps are on along the quay. One lesson, then rest.","Evening. The yard is winding down. A good hour for a short lesson."],
+  late:["Late one. One short lesson, then sleep. Sleep is when it sticks.","The night watch waves from the gatehouse. Keep it short tonight."],
+  keep:n => "Finish one section today and the streak reaches " + n + " days.",
+  row3:["Three clean in a row. You are reading the questions to the end.","Three on the first try. Your hands are steadier than last week."],
+  row5:["Five clean. The inspector will like this hull.","Five first-try answers. The welders are taking notes."],
+  again:["Two down. Read the question's last words once more, slowly.","Two struck off. The words that decide it are usually at the end."],
+  rush:"That click came before the reading could. On the exam, read every word before you choose.",
+  red:"A red letter. Backspace to it. Portal names must match exactly, down to the space.",
+  idle:{check:["Still thinking? Rule out the two that are clearly wrong first.","Read the question once more. Ask yourself: whose device, and what job?"],
+    drill:["Stuck on the line? Ask me once for a nudge, twice for the full line.","Type what you remember. The letters tell you where it went wrong."],
+    brief:["No rush on the brief. When it makes sense, press I have read it.","Read the table twice. The questions lean on it."]},
+  fitted:["Another section on the build sheet. Look right.","Section fitted. The riggers can start on the next part.","Bolted down. That part of the hull will hold."],
+  ship:["A whole ship. Come back tomorrow and keep the streak alive.","The hull floats. The yard rings the bell for every finished ship.","Launched. Tomorrow the next keel goes down."]
+};
+const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const told = new Set();
 function yardLine(list, q){ const s = list.find(x => x[0].test(q)); if (!s || told.has(s[1])) return ""; told.add(s[1]); return s[1]; }
 const QUAY = {
-  any:["Gulls over Dock 2. Someone dropped a sandwich.","The crane on Berth B swings a hull plate into place.","A tug sounds twice in the outer harbour.","The tide is turning. The berths creak a little.","A rigger whistles while she coils rope on the quay.","Two welders argue about tea. The tea wins.","A courier drops a crate of new laptops at the gatehouse."],
-  am:["Morning fog on the slipway. The yard lamps are still on.","The first shift clocks in. Kettles everywhere."],
-  pm:["The evening tide comes in grey and slow.","Lamps come on along the breakwater, one by one."]
+  any:["Gulls over Dock 2. Someone dropped a sandwich.","The gatehouse logs a new ship. It gets a registry number before anything else.","A foreman reads a compliance report on a clipboard, frowning at one red line.","Rain taps on the drafting office roof. The plans stay dry.","The harbour light blinks twice, then rests.","A crate marked Return to vendor waits by the gate. Somebody retired it properly.","Two apprentices race to tie the same bowline. Neither wins.","The paint shop smells of tar and tea.","The crane on Berth B swings a hull plate into place.","A tug sounds twice in the outer harbour.","The tide is turning. The berths creak a little.","A rigger whistles while she coils rope on the quay.","Two welders argue about tea. The tea wins.","A courier drops a crate of new laptops at the gatehouse."],
+  am:["Morning fog on the slipway. The yard lamps are still on.","The first shift clocks in. Kettles everywhere.","The fish market across the water is already shouting prices."],
+  pm:["The evening tide comes in grey and slow.","Lamps come on along the breakwater, one by one.","The night watch unlocks the gatehouse and checks every badge."]
 };
 (function quay(){
   const p = $("quayText"); if (!p) return;
@@ -2080,6 +2125,7 @@ function renderStage(){
   if (step.t === "check"){
     const c = lesson.checks[step.i];
     body.appendChild(el("p", "q", c.q));
+    run.shownAt = Date.now();
     const opts = el("div", "opts"), note = el("div", "note");
     c.o.forEach((text,i) => {
       const b = el("button", "opt", '<span class="k">' + (i+1) + '</span><span>' + esc(text) + '</span>');
@@ -2090,6 +2136,7 @@ function renderStage(){
           opts.querySelectorAll("button").forEach(x => x.disabled = true);
           note.className = "note ok"; note.textContent = c.why;
           let bonus = false;
+          run.row = run.tried ? 0 : (run.row || 0) + 1;
           if (!run.tried){
             run.first++; S.plates += 10;
             if (run.repair){
@@ -2100,18 +2147,21 @@ function renderStage(){
           } else S.plates += 5;
           save(); renderChrome();
           next.disabled = false; next.focus();
-          say(bonus ? "First repair of the day. " + FIRST_FIX + " extra plates from the yard chest." : run.tried ? "Right in the end. It waits in the Repair bay for one more pass." : yardLine(PRAISE, c.q) || "Clean. On to the next one.");
+          say(bonus ? "First repair of the day. " + FIRST_FIX + " extra plates from the yard chest." : run.tried ? "Right in the end. It waits in the Repair bay for one more pass." : yardLine(PRAISE, c.q) || (run.row === 3 ? pickOne(BR.row3) : run.row === 5 ? pickOne(BR.row5) : "Clean. On to the next one."));
         } else {
           b.classList.add("bad"); b.disabled = true; snd("bad");
           note.className = "note bad"; note.textContent = "Not this one. " + c.hint;
+          run.row = 0;
+          if (run.tried){ say(c.hint + " " + pickOne(BR.again)); return; }
+          const rushed = Date.now() - run.shownAt < 1200;
           if (!run.tried){
             run.tried = true;
             const key = run.repair ? c.key : lesson.id + ":" + step.i;
             if (!S.mistakes.includes(key)) S.mistakes.push(key);
             save(); renderChrome();
           }
-          const tale = yardLine(STORY, c.q);
-          say(c.hint + (tale ? " " + tale : ""));
+          const tale = rushed ? "" : yardLine(STORY, c.q);
+          say(c.hint + (rushed ? " " + BR.rush : tale ? " " + tale : ""));
         }
       };
       opts.appendChild(b);
@@ -2143,6 +2193,7 @@ function renderStage(){
     };
     input.oninput = () => {
       paint();
+      if (!run.redSaid && (d.show || reveals > 1) && input.value.trim() && !norm(d.a).startsWith(norm(input.value))){ run.redSaid = true; say(BR.red); }
       if (norm(input.value) === norm(d.a)){
         input.disabled = true; input.value = d.a;
         note.className = "note ok"; note.textContent = d.show ? "Exactly right." : "From memory. That one is yours now.";
@@ -2187,7 +2238,7 @@ function renderStage(){
       if (last) body.appendChild(el("p", "", "Berth " + b.id + " is done. " + b.outro + (end ? " The next berth arrives with the daily build." : "")));
       next.textContent = end ? "Back to Berth A" : last ? "Next berth" : "Next lesson";
       next.onclick = () => startLesson(end ? LESSONS[0].id : LESSONS[i+1].id);
-      say(last ? "A whole ship. Come back tomorrow and keep the streak alive." : "Another section on the build sheet. Look right.");
+      say(pickOne(last ? BR.ship : BR.fitted));
       prizeLine(body, prize);
     }
     renderChrome();
@@ -2259,7 +2310,18 @@ function examStage(step, body, hintBtn, next){
   renderChrome();
 }
 
-function renderAll(){ renderChrome(); renderStage(); }
+let idleT = 0;
+function armIdle(){
+  clearTimeout(idleT);
+  if (!run || run.exam) return;
+  idleT = setTimeout(() => {
+    if (!run || run.exam || document.hidden || run.idleAt === run.idx) return;
+    const pool = BR.idle[run.steps[run.idx].t];
+    if (pool){ run.idleAt = run.idx; say(pickOne(pool)); }
+  }, 75000);
+}
+["keydown", "pointerdown"].forEach(t => document.addEventListener(t, armIdle, {passive:true}));
+function renderAll(){ renderChrome(); renderStage(); armIdle(); }
 
 document.addEventListener("keydown", e => {
   if (!run || e.target.tagName === "INPUT") return;
@@ -2268,6 +2330,8 @@ document.addEventListener("keydown", e => {
     const b = document.querySelector('.opt[data-i="' + (+e.key - 1) + '"]');
     if (b && !b.disabled) b.click();
   }
+  if (step.t === "check" && (e.key === "h" || e.key === "?")){ const h = document.querySelector(".foot .btn.ghost"); if (h) h.click(); }
+  if (e.key === "Enter" && (step.t === "brief" || step.t === "xbrief") && (!document.activeElement || document.activeElement === document.body)){ const n = $("bNext"); if (n && !n.disabled){ e.preventDefault(); n.click(); } }
 });
 
 $("themes").onclick = e => { const t = e.target.dataset.t; if (t){ S.theme = t; save(); renderChrome(); } };
@@ -2294,6 +2358,11 @@ window.ENROLLE = {LESSONS, EXAM_TY, state: () => S, run: () => run};
 const startAt = LESSONS.find((l,i) => l.id === S.current && unlocked(i)) ? S.current : "l0";
 startLesson(startAt);
 if (S.mistakes.length && S.firstFix !== dayKey(new Date())) say("Welcome back. " + S.mistakes.length + " repair" + (S.mistakes.length > 1 ? "s wait" : " waits") + " in the bay. The first one today earns " + FIRST_FIX + " extra plates.");
+else if (!Object.keys(S.done).length && !S.lastDay) say(BR.first);
+else {
+  const h = new Date().getHours(), y = new Date(); y.setDate(y.getDate() - 1);
+  say(S.lastDay === dayKey(y) && S.streak ? BR.keep(S.streak + 1) : pickOne(h < 5 || h >= 23 ? BR.late : h < 12 ? BR.am : h < 18 ? BR.pm : BR.eve));
+}
 </script>
 </body>
 </html>
