@@ -260,7 +260,7 @@ html.hid .plan .scan{animation-play-state:paused}
 <script>
 const DOCKS = [
   {n:"Dock 1", t:"Prepare infrastructure for devices", w:"20-25%", g:22.5, open:true, sub:["Add devices to Microsoft Entra ID", "Enroll devices to Microsoft Intune", "Implement identity and compliance"]},
-  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5, open:true, sub:["Deploy and upgrade Windows clients by using cloud-based tools", "Plan and implement device configuration profiles", "Implement Intune Suite add-on capabilities", "Perform remote actions on devices"]},
+  {n:"Dock 2", t:"Manage and maintain devices", w:"25-30%", g:27.5, open:true, sub:["Deploy and upgrade Windows clients by using cloud-based tools", "Plan and implement device configuration profiles", "Implement Microsoft Intune Suite add-on capabilities", "Perform remote actions on devices"]},
   {n:"Dock 3", t:"Protect devices", w:"15-20%", g:17.5, sub:["Configure endpoint security", "Manage device updates"]},
   {n:"Dock 4", t:"Manage and secure applications", w:"15-20%", g:17.5, sub:["Deploy and update apps", "Plan and implement app protection and app configuration policies"]},
   {n:"Dock 5", t:"Automation, monitoring, reporting", s:"Automate, monitor", w:"10-15%", g:12.5, sub:["Automate management tasks", "Monitor and optimize health"]}
@@ -1722,6 +1722,82 @@ const LESSONS_H = [
  }
 ];
 
+const LESSONS_I = [
+ {
+  id: "i0", title: "Ready for Windows 11?",
+  brief: "<p>Builds on Berth H: Autopilot sets up new ships. Older ships in the fleet still run Windows 10 and must be upgraded. Look before you upgrade:</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Endpoint analytics</td><td>Its <strong>Work from anywhere</strong> report shows Windows 11 readiness.</td></tr><tr><td>Windows tab</td><td>The report's Windows tab lists each device.</td></tr><tr><td>Not ready</td><td>A device that doesn't meet the Windows 11 requirements won't install it. It stays on its Windows 10 version.</td></tr></table>",
+  checks: [
+   {q: "Which Endpoint analytics report shows Windows 11 readiness?", o: ["Startup performance", "Work from anywhere", "Application reliability", "Device compliance"], a: 1, hint: "Look at the first row.", why: "The Work from anywhere report shows Windows 11 readiness, in total and per device."},
+   {q: "An old ship can't meet the Windows 11 requirements, and gets the upgrade anyway. What happens?", o: ["Windows 11 installs with a warning", "Intune retires the ship", "Nothing: it stays on its Windows 10 version", "It is wiped and reset"], a: 2, hint: "Look at the last row.", why: "Devices that don't meet the requirements won't install Windows 11. They stay on their current Windows 10 version."}
+  ],
+  drills: [
+   {p: "Type the report that shows Windows 11 readiness.", a: "Work from anywhere", show: true, hint: "Three words."},
+   {p: "From memory: the tool that holds that report.", a: "Endpoint analytics", show: false, hint: "Two words, starts with Endpoint."}
+  ]
+ },
+ {
+  id: "i1", title: "The feature update policy",
+  brief: "<p>Builds on the last lesson: once the ships are ready, a <strong>feature update policy</strong> upgrades them.</p><p><code>Devices &gt; Windows &gt; Windows updates &gt; Feature updates &gt; Create profile</code></p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Feature update to deploy</td><td>Pick the Windows 11 version. The list shows only versions still in support.</td></tr><tr><td>The licence terms</td><td>Submitting the policy accepts the Windows 11 License Agreement for the devices and their users.</td></tr></table>",
+  checks: [
+   {q: "Where do you pick the Windows 11 version in the policy?", o: ["Feature update to deploy", "Deployment mode", "Apply device name template", "Rollout options"], a: 0, hint: "It deploys a feature update.", why: "Feature update to deploy is the list of Windows versions still in support."},
+   {q: "Who accepts the Windows 11 License Agreement for the crews?", o: ["Each user, on the first sign-in", "Nobody, it has no terms", "A Global Administrator, once a year", "Your organisation, when it submits the policy"], a: 3, hint: "It happens when you submit.", why: "Submitting a policy that deploys Windows 11 accepts the license terms for the devices and their users."}
+  ],
+  drills: [
+   {p: "Type the setting where you pick the Windows version.", a: "Feature update to deploy", show: true, hint: "Starts with Feature."},
+   {p: "From memory: the kind of policy that upgrades a ship to Windows 11.", a: "feature update policy", show: false, hint: "Three words, the last one is policy."}
+  ]
+ },
+ {
+  id: "i2", title: "No way back",
+  brief: "<p>Builds on the last lesson: three rules for the feature update policy.</p><table class=\"sheet\"><tr><th>Rule</th><th>Meaning</th></tr><tr><td>No downgrade</td><td>A device on a newer version keeps it. The policy never takes it back.</td></tr><tr><td>Not capable</td><td>Tick <strong>When a device isn't capable of running Windows 11, install the latest Windows 10 feature update</strong>, or those devices get no new Windows 10 updates from this policy.</td></tr><tr><td>Update rings</td><td>Set <strong>Feature update deferral period (days)</strong> to 0 there, so the two don't fight.</td></tr></table>",
+  checks: [
+   {q: "A policy deploys an older Windows 11 version than a ship already runs. What happens?", o: ["The ship goes back to that version", "Nothing: the ship keeps its newer version", "The ship is wiped", "The policy fails with an error"], a: 1, hint: "Look at the first row.", why: "Feature update policies don't downgrade devices. A newer version stays."},
+   {q: "You use feature update policies. What do you set the update ring's feature update deferral to?", o: ["365 days", "30 days", "0 days", "It doesn't matter"], a: 2, hint: "No deferral at all.", why: "Microsoft recommends no feature update deferral in update rings when you use feature update policies: set it to 0."}
+  ],
+  drills: [
+   {p: "Type the start of the box for ships that can't run Windows 11, up to the comma.", a: "When a device isn't capable of running Windows 11", show: true, hint: "Starts with When a device."},
+   {p: "From memory: the update ring setting you set to 0.", a: "Feature update deferral period (days)", show: false, hint: "Starts with Feature update, ends with (days)."}
+  ]
+ },
+ {
+  id: "i3", title: "Windows Backup",
+  brief: "<p>Builds on the last lessons: a ship gets new hardware one day. <strong>Windows Backup for Organizations</strong> saves its Windows settings, so they can come back on the new device.</p><p><code>Devices &gt; Managed devices &gt; Configuration</code>, then a new policy: Windows 10 and later, Settings catalog.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>The setting</td><td><strong>Enable Windows backup</strong>, in the Sync your settings category.</td></tr><tr><td>Join types</td><td>Microsoft Entra joined or hybrid joined devices.</td></tr></table>",
+  checks: [
+   {q: "Which profile type holds the backup setting?", o: ["Templates", "Settings catalog", "Compliance policy", "Feature updates"], a: 1, hint: "Look at the path.", why: "Enable Windows backup is a setting in the settings catalog."},
+   {q: "Which ships can back up their settings?", o: ["Only registered devices", "Only hybrid joined devices", "Microsoft Entra joined or hybrid joined devices", "Only Android devices"], a: 2, hint: "Look at the join types row.", why: "Backup needs a Microsoft Entra joined or hybrid joined device."}
+  ],
+  drills: [
+   {p: "Type the setting that turns on backup.", a: "Enable Windows backup", show: true, hint: "Three words."},
+   {p: "From memory: the settings catalog category it sits in.", a: "Sync your settings", show: false, hint: "Starts with Sync."}
+  ]
+ },
+ {
+  id: "i4", title: "Restore on the new ship",
+  brief: "<p>Builds on the last lesson: a backup helps only if the new device can restore it.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Where</td><td>Restore is one tenant-wide setting under <code>Devices &gt; Enrollment</code>. Its default, Not configured, turns restore off.</td></tr><tr><td>When</td><td>Users see a restore page during enrolment, the first time they turn on the new device.</td></tr><tr><td>Limits</td><td>Microsoft Entra joined only, Windows 11. Not with hybrid join or self-deploying mode.</td></tr></table>",
+  checks: [
+   {q: "Nobody ever saw a restore page. Restore was never touched. Why?", o: ["Its default, Not configured, turns it off", "Restore needs a licence per user", "Restore only works on Windows 10", "Backups take 30 days"], a: 0, hint: "Look at the first row.", why: "The default configuration is Not configured, which turns off restore for all devices."},
+   {q: "A kiosk is set up with Autopilot self-deploying. Does it show the restore page?", o: ["Yes, always", "Only with hybrid join", "Yes, after a restart", "No: restore doesn't work with self-deploying mode"], a: 3, hint: "Look at the limits row.", why: "Restore needs user-driven Autopilot on a Microsoft Entra joined device. Self-deploying is not supported."}
+  ],
+  drills: [
+   {p: "Type the path of the restore setting.", a: "Devices > Enrollment", show: true, hint: "Two parts with > between them."},
+   {p: "From memory: the only join type restore works with.", a: "Microsoft Entra joined", show: false, hint: "Three words."}
+  ]
+ },
+ {
+  id: "i5", title: "Berth inspection",
+  brief: "<p>Six questions on Windows 11 upgrades and Windows Backup: readiness, the feature update policy, its rules, backup and restore.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Before an upgrade, where do you see which ships are ready for Windows 11?", o: ["The Enrollment Status Page", "Endpoint analytics: Work from anywhere", "The update ring", "Devices > Enrollment"], a: 1, hint: "A report.", why: "The Work from anywhere report in Endpoint analytics shows Windows 11 readiness."},
+   {q: "Which policy upgrades a Windows 10 ship to Windows 11?", o: ["A compliance policy", "An update ring", "A feature update policy", "A deployment profile"], a: 2, hint: "Windows 11 is a feature update.", why: "A feature update policy deploys the Windows 11 version you pick."},
+   {q: "Some ships can't run Windows 11. Which box keeps them getting Windows 10 feature updates?", o: ["When a device isn't capable of running Windows 11, install the latest Windows 10 feature update", "Allow pre-provisioned deployment", "Convert all targeted devices to Autopilot", "Enable Windows backup"], a: 0, hint: "It talks about not capable.", why: "With that box ticked, devices that can't run Windows 11 get the latest Windows 10 feature update instead."},
+   {q: "Can a feature update policy take a ship back to an older Windows version?", o: ["Yes, with a newer policy", "Yes, if you tick a box", "Only on Windows 10", "No, it never downgrades"], a: 3, hint: "There is no way back.", why: "Feature update policies don't downgrade devices."},
+   {q: "Where do you turn on backup of Windows settings?", o: ["Devices > Enrollment", "The settings catalog: Enable Windows backup", "The Work from anywhere report", "The update ring"], a: 1, hint: "A configuration profile.", why: "Backup is the Enable Windows backup setting in the settings catalog. Restore is the one under Devices > Enrollment."},
+   {q: "A hybrid joined ship is replaced. Will its user see the restore page?", o: ["Yes, during enrolment", "Yes, after sign-in", "No: restore needs a Microsoft Entra joined device", "Only on Windows 10"], a: 2, hint: "Restore has fewer join types than backup.", why: "Backup works with hybrid join, but restore needs Microsoft Entra join."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -1730,7 +1806,8 @@ const BERTHS = [
   {id:"E", name:"Roles and approvals", ship:"Pinnace HY-05", lessons:LESSONS_E, outro:"You can pick the smallest role and assign it to the right groups. You can tag what admins see, and ask a second admin to approve."},
   {id:"F", name:"Compliance and access", ship:"Corvette HY-06", lessons:LESSONS_F, outro:"You can set the tenant-wide rules, build a policy per platform, choose actions and block what is not compliant."},
   {id:"G", name:"Hello, LAPS and local admins", ship:"Frigate HY-07", lessons:LESSONS_G, outro:"You can set up Hello at enrolment and after it. You can back up and rotate a local admin password. And you can edit local groups without surprises."},
-  {id:"H", dock:1, name:"Windows Autopilot", ship:"Schooner HY-08", lessons:LESSONS_H, outro:"You can pick the kind of Autopilot and its mode, set up the profile, name the fleet and show the status page."}
+  {id:"H", dock:1, name:"Windows Autopilot", ship:"Schooner HY-08", lessons:LESSONS_H, outro:"You can pick the kind of Autopilot and its mode, set up the profile, name the fleet and show the status page."},
+  {id:"I", dock:1, name:"Windows 11 and Backup", ship:"Brigantine HY-09", lessons:LESSONS_I, outro:"You can check Windows 11 readiness, upgrade with a feature update policy and keep settings safe with Windows Backup."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
