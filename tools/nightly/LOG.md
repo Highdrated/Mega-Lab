@@ -408,6 +408,7 @@ Listed, not done
 
 ### Older (folded)
 
+- 2026-12-12, evening (routine "Effeciency and accuracy lab"): every lab checked, habits refused as in real life, immersion pass across 25 labs (ambient motion that pauses when hidden and respects reduced motion, new NPC teaching lines, world chatter). Fixes: Syncle console tables 2px too wide and RemoteSigned-on-Mac fact, Junos Lab prep stop crash and phone menus, Subnle 'Public' range wording, Spelle Math.random range, Proxle and Junle phone overflow, Controle Wick bar off-screen, Sleeple Nox lines hidden at 1440 and below, Shelle/Pyle/Modle outputs matched to real tools, Gotham/Metropolis/DC Comics and Star Citizen names made fantasy. CACHE workshop-v199, junoslab-v64.
 - 2026-12-09, daytime cycle 3: the Lounge car's interpreter compared with Python 3 on 115 snippets; semicolons get the honest limit line and `3 = x` the real message. CACHE workshop-v179.
 - 2026-12-09, daytime cycle 2: Opsle, Vigil and Codex clean; 17 Controle Pockle cards (also in Sprint). CACHE workshop-v178.
 - 2026-12-09, daytime cycle 1: a missed Sprint card now comes back first; Sprint's key label counts the answers; the Enrolle sound test waits for the button. CACHE workshop-v177.
