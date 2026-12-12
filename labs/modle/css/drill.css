@@ -127,9 +127,14 @@
 body::before { content: ""; position: fixed; left: 50%; top: -140px; width: 760px; height: 420px; margin-left: -380px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); animation: candle 6s ease-in-out infinite; }
 @keyframes candle { 0%, 100% { opacity: 1; transform: scale(1); } 23% { opacity: 0.82; } 27% { opacity: 0.96; transform: scale(1.02, 0.99); } 52% { opacity: 0.88; } 71% { opacity: 1; transform: scale(0.99, 1.01); } }
 html[data-theme="minimal"] body::before { display: none; }
-html.hid .cat-art svg, html.hid .cat-tail, html.hid body::before { animation-play-state: paused; }
+body::after { content: ""; position: fixed; left: 50%; top: 0; width: 520px; height: 300px; margin-left: -260px; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(1.5px 1.5px at 60px 280px, var(--wheat), transparent), radial-gradient(1.2px 1.2px at 210px 250px, var(--wheat2), transparent), radial-gradient(1.5px 1.5px at 330px 290px, var(--wheat), transparent), radial-gradient(1px 1px at 450px 260px, var(--wheat2), transparent);
+  animation: motes 26s linear infinite; }
+@keyframes motes { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .5; } 80% { opacity: .35; } 100% { transform: translateY(-160px) translateX(14px); opacity: 0; } }
+html[data-theme="minimal"] body::after, body.no-motion::after { display: none; }
+html.hid .cat-art svg, html.hid .cat-tail, html.hid body::before, html.hid body::after { animation-play-state: paused; }
 body.no-motion::before { animation: none; }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } body::after { display: none; } }
 @keyframes catwag { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
 .cat-hide { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s ease; padding: 0; }
 .cat:hover .cat-hide { opacity: 1; }

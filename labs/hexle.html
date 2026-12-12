@@ -587,7 +587,7 @@ body[data-theme=grove] .tab{font-family:var(--mono);font-weight:400;letter-spaci
       </div>
     </div>
     <div class="panel"><div class="ph"><b>Target</b><span class="sp">match this</span></div><div class="fr"><iframe id="tframe" title="Target"></iframe></div></div>
-    <div class="panel"><div class="ph"><b>Your build</b><span class="sp meter" id="meter"><img id="cauld" src="img/hexle/brew/cauldron-0.webp" alt=""><span class="steam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bar"><i></i></span><b>0%</b></span></div>
+    <div class="panel"><div class="ph"><b>Your build</b><span class="sp meter" id="meter"><img id="cauld" src="img/hexle/brew/cauldron-0.webp" alt=""><span class="bar"><i></i></span><b>0%</b><span class="steam" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
       <div class="fr"><iframe id="bframe" title="Your build"></iframe><iframe id="ovl" title="Target overlay" tabindex="-1"></iframe></div>
       <div class="slide">Mine<input id="slider" type="range" min="0" max="100" step="1" value="0" aria-label="Fade the target over your build">Target</div></div>
     <div class="panel edp"><div class="ph"><b id="fname">index.html</b><span id="tabs" class="tabs"></span><span class="sp" style="display:flex;gap:8px"><button id="assist" type="button">Assist on</button><button id="treeb">Folder</button><button id="reset">Reset</button><button id="check" class="pri">Check · Ctrl+Enter</button></span></div>
@@ -2942,7 +2942,7 @@ async function evaluate(code,css,js){
   if(now!==curStep){curStep=now;lv=0;renderHelp()}
   if(now===-1)renderReview(code,css,js,justMatched);
   const gate=now===-1&&!S.done[S.t]?reviewCode(code,css,js).filter(x=>x.sev==='fix'):[];
-  if(gate.length){if(gate.length!==hxGate||justMatched){hxGate=gate.length;comms('Every step matches. '+gate.length+' fix note'+(gate.length>1?'s':'')+' in the code review hold the seal.');say('<b>'+esc(hxnPick('gate'))+'</b> First: '+esc(gate[0].msg),7000);witchPose('puzzled',3400)}}
+  if(gate.length){if(gate.length!==hxGate||justMatched){hxGate=gate.length;comms('Every step matches. '+gate.length+(gate.length>1?' fix notes in the code review hold':' fix note in the code review holds')+' the seal.');say('<b>'+esc(hxnPick('gate'))+'</b> First: '+esc(gate[0].msg),7000);witchPose('puzzled',3400)}}
   else if(now===-1&&!S.done[S.t]){const wasGated=hxGate;hxGate=0;S.done[S.t]=true;S.built[S.t]=code;if(css!=null)S.builtCss[S.t]=css;if(js!=null)S.builtJs[S.t]=js;save();sfx.target();comms('Target matched. Build approved for the village.');render();hxFinale(tg);if(wasGated){renderHelp();renderReview(code,css,js,false)}setTimeout(()=>{if(!document.hidden)say(esc(hxDone(tg)),6500)},4400)}
   else if(now===-1&&S.done[S.t]){S.built[S.t]=code;if(css!=null)S.builtCss[S.t]=css;if(js!=null)S.builtJs[S.t]=js;save()}
 }
@@ -3006,7 +3006,7 @@ function checkNow(){
   const code=S.code[S.t]||'',css=S.css[S.t],s=$('scan');const issues=scan(code);
   if(T().js!=null){const js=S.js[S.t]||'';try{new Function(js)}catch(e){issues.unshift('script.js: '+e.message)}}
   if(T().css!=null&&css!=null){if(count(css,/\{/g)!==count(css,/\}/g))issues.push('styles.css: braces { } do not match');if(T().css!=null&&!linked(code))issues.push('index.html does not link styles.css yet')}
-  if(lastPass&&lastPass.every(Boolean)){const fx=S.done[S.t]?[]:reviewCode(code,css,T().js!=null?S.js[S.t]:null).filter(x=>x.sev==='fix');if(fx.length){s.className='bad';s.textContent='Scanner: the picture matches, but '+fx.length+' fix note'+(fx.length>1?'s':'')+' block the seal. First: '+fx[0].file+':'+fx[0].line+' '+fx[0].msg;sfx.bad();witchDo('shake');say('<b>'+esc(hxnPick('gate'))+'</b>',6000);return}s.className='ok';s.textContent='Scanner: everything matches.';sfx.ok();return}
+  if(lastPass&&lastPass.every(Boolean)){const fx=S.done[S.t]?[]:reviewCode(code,css,T().js!=null?S.js[S.t]:null).filter(x=>x.sev==='fix');if(fx.length){s.className='bad';s.textContent='Scanner: the picture matches, but '+fx.length+(fx.length>1?' fix notes block':' fix note blocks')+' the seal. First: '+fx[0].file+':'+fx[0].line+' '+fx[0].msg;sfx.bad();witchDo('shake');say('<b>'+esc(hxnPick('gate'))+'</b>',6000);return}s.className='ok';s.textContent='Scanner: everything matches.';sfx.ok();return}
   if(issues.length){sfx.sputter();witchDo('shake');say('<b>Something breaks the spell:</b> '+esc(issues[0])+'.',6000)}else{sfx.bad();witchDo('shake');const k=lastPass?lastPass.indexOf(false):-1;if(k>=0)say('<b>Not yet.</b> Step '+(k+1)+': '+fmt(T().steps[k].t),6000)}
   s.className='bad spell';s.textContent=issues.length?'The spell sputters: '+issues.join(' · '):'The spell holds, but the picture is not right yet. Look at the glowing step.';
   const li=$('steps').querySelector('.now');if(li){li.classList.remove('pulse');void li.offsetWidth;li.classList.add('pulse')}

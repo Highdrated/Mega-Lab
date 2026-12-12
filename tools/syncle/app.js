@@ -228,7 +228,7 @@ function hl(s) {
 }
 function scrollCon() { const s = $("tscroll"); if (s) s.scrollTop = s.scrollHeight; }
 function tline(t, cls) { const o = $("tout"); const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = t; o.appendChild(d); scrollCon(); }
-function tcols() { const o = $("tout"), w = o.clientWidth - 32; if (!tcols.cw) { const s = document.createElement("div"); s.style.cssText = "position:absolute;visibility:hidden;white-space:pre;width:auto"; s.textContent = "x".repeat(100); o.appendChild(s); tcols.cw = s.scrollWidth / 100 || 8.1; s.remove(); } return Math.max(40, Math.floor(w / tcols.cw)); }
+function tcols() { const o = $("tout"), cs = getComputedStyle(o), w = o.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2; if (!tcols.cw) { const s = document.createElement("div"); s.style.cssText = "position:absolute;visibility:hidden;white-space:pre;width:auto"; s.textContent = "x".repeat(100); o.appendChild(s); tcols.cw = s.getBoundingClientRect().width / 100 || 8.1; s.remove(); } return Math.max(40, Math.floor(w / tcols.cw)); }
 
 function exec(src, opts) {
   opts = opts || {};
@@ -711,7 +711,7 @@ const CREW_HABITS = [
   [/^(?!.*-WhatIf)(?=.*(\||foreach|ForEach-Object|%\s*\{)).*\b(Update|Remove|Set|Revoke|New)-Mg\w+/i, "Lorcan", "A bulk change without -WhatIf. Last spring a script like that touched 400 accounts before anyone looked.", true],
   [/-Confirm:\$false/i, "Lorcan", "-Confirm:$false removes the last question. Keep it for scripts you already tested with -WhatIf.", true],
   [/Connect-MgGraph\b.*Directory\.ReadWrite\.All/i, "Lorcan", "Directory.ReadWrite.All is the master key. Ask for the narrowest scope that does the job.", true],
-  [/Set-ExecutionPolicy\b.*\b(Unrestricted|Bypass)\b/i, "Lorcan", "Unrestricted runs any script, signed or not. RemoteSigned is enough on a Mac.", true],
+  [/Set-ExecutionPolicy\b.*\b(Unrestricted|Bypass)\b/i, "Lorcan", "Unrestricted runs any script, signed or not. On a Windows box, RemoteSigned is the sane choice. On a Mac pwsh refuses to change it.", true],
   [/ConvertTo-SecureString\b.*-AsPlainText/i, "Lorcan", "That password now sits in your history file in plain text. Use Read-Host -AsSecureString.", true],
   [/^Remove-MgUser\b(?!.*-WhatIf)/i, "Elowen", "Deleted users wait 30 days in the recycle bin. Still, check the name twice. The angry call comes to me.", true],
   [/-WhatIf\b/i, "Lorcan", "-WhatIf first. That dry run is why my phone stays quiet at night.", false],
