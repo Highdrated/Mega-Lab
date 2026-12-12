@@ -73,7 +73,26 @@ p{margin:0 0 12px}
 .call.crowd b{color:var(--hot)}
 .call.fresh{animation:rise .25s ease-out}
 .home-call{margin:0 0 14px}
-@media (prefers-reduced-motion:reduce){.card,.call.fresh{animation:none} *{transition:none !important}}
+.call.coach b{color:var(--ok)}
+.call b::before{content:""; display:inline-block; width:5px; height:5px; border-radius:50%; background:currentColor; margin-right:6px; vertical-align:2px; animation:lamp 2.8s ease-in-out infinite}
+@keyframes lamp{50%{opacity:.25}}
+.note-line{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--muted); margin:18px 0 0; min-height:17px; transition:opacity .5s}
+.note-line.fade{opacity:0}
+.stand{position:fixed; left:0; right:0; bottom:0; height:30px; pointer-events:none; z-index:0; opacity:.55; overflow:hidden}
+.stand svg{display:block; width:100%; height:100%}
+.stand .rail{stroke:var(--line); stroke-width:1}
+.stand .pole{stroke:var(--muted); stroke-width:1}
+.stand .flag{fill:var(--accent-soft); stroke:var(--accent); stroke-width:.8; transform-box:fill-box; transform-origin:0 0; animation:flap 3.4s ease-in-out infinite}
+.stand .flag:nth-of-type(3n){animation-duration:4.1s; animation-delay:-1.3s}
+.stand .flag:nth-of-type(3n+1){animation-duration:2.9s; animation-delay:-.7s}
+@keyframes flap{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-9deg) scaleX(.86)}}
+.stand .glow{fill:var(--hot); opacity:.0; animation:flood 9s ease-in-out infinite}
+@keyframes flood{0%,100%{opacity:.05}50%{opacity:.16}}
+.stand .bird{fill:none; stroke:var(--muted); stroke-width:1; animation:bird 46s linear infinite 8s; opacity:0}
+@keyframes bird{0%{transform:translateX(-40px); opacity:0}2%{opacity:.8}30%{transform:translateX(1500px); opacity:.8}31%,100%{transform:translateX(1500px); opacity:0}}
+main{position:relative; z-index:1; padding-bottom:34px}
+html.hid .stand *, html.hid .call b::before{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.card,.call.fresh,.call b::before,.stand *{animation:none} *{transition:none !important}}
 .q{font-size:21px; font-weight:600; margin:8px 0 16px; line-height:1.35}
 .opts{display:grid; gap:8px}
 .opt{display:grid; grid-template-columns:28px 1fr; align-items:baseline; text-align:left; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:2px; transition:border-color .12s, background .12s}
@@ -135,6 +154,14 @@ p{margin:0 0 12px}
 </header>
 <div class="clock" id="clock"><i id="clockBar"></i></div>
 <main><div class="col" id="col"></div></main>
+<div class="stand" aria-hidden="true"><svg viewBox="0 0 1440 30" preserveAspectRatio="xMidYMax slice">
+  <ellipse class="glow" cx="220" cy="30" rx="180" ry="26"/><ellipse class="glow" cx="1220" cy="30" rx="180" ry="26"/>
+  <path class="rail" d="M0 27.5H1440M0 21.5H1440"/>
+  <g><path class="pole" d="M120 28V8M380 28V8M640 28V8M900 28V8M1160 28V8M1400 28V8"/>
+  <path class="flag" d="M120 8l16 3.5-16 3.5z"/><path class="flag" d="M380 8l16 3.5-16 3.5z"/><path class="flag" d="M640 8l16 3.5-16 3.5z"/>
+  <path class="flag" d="M900 8l16 3.5-16 3.5z"/><path class="flag" d="M1160 8l16 3.5-16 3.5z"/><path class="flag" d="M1400 8l16 3.5-16 3.5z"/></g>
+  <path class="bird" d="M0 6q3-3 6 0q3-3 6 0"/>
+</svg></div>
 <script>
 const CARDS = /*CARDS*/[];
 const EXAMS = {
@@ -143,6 +170,7 @@ const EXAMS = {
   md: {code:"MD-102", name:"Endpoint Administrator"}
 };
 const RUN = 90, POINTS = {mc:10, order:20, type:20};
+const IDS = new Set(CARDS.map(c => c.id));
 const KEY = "sprint.v1";
 const fresh = () => ({best:{all:0, ab:0, sc:0, md:0}, miss:[], streak:0, lastDay:"", runs:0, theme:"drafting", pick:"all"});
 let S = fresh();
@@ -182,7 +210,7 @@ function callLine(){ const n = el("div", "call"); if (G && G.call) callHtml(n, G
 function tick(){
   $("clockBar").style.transform = "scaleX(" + Math.min(1, Math.max(0, G.t) / RUN) + ")";
   $("clock").classList.toggle("low", G.t <= 15);
-  const t = document.querySelector("#col .hud .time"); if (t) t.textContent = Math.ceil(Math.max(0, G.t)) + " s";
+  const t = G.timeEl; if (t) t.textContent = Math.ceil(Math.max(0, G.t)) + " s";
   if (!G.at30 && G.t <= 30){ G.at30 = true; call("t30"); }
   if (!G.at10 && G.t <= 10){ G.at10 = true; call("t10"); }
 }
@@ -211,7 +239,7 @@ function chrome(card){
   document.querySelectorAll("#themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === S.theme));
   $("sBest").textContent = S.best[S.pick] || 0;
   $("sStreak").textContent = S.streak;
-  $("sMiss").textContent = S.miss.filter(id => CARDS.some(c => c.id === id)).length;
+  $("sMiss").textContent = S.miss.filter(id => IDS.has(id)).length;
   const ex = $("exams"); ex.innerHTML = "";
   Object.keys(EXAMS).forEach(x => {
     const on = card ? card.x === x : (S.pick === "all" || S.pick === x);
@@ -279,7 +307,7 @@ function hud(col){
   h.appendChild(el("span", "score", String(G.score)));
   const c = el("span", "combo" + (G.combo >= 3 ? " hot" : ""), G.combo > 1 ? "combo x" + Math.min(G.combo, 5) : "combo x1");
   h.appendChild(c);
-  h.appendChild(el("span", "time", Math.ceil(Math.max(0, G.t)) + " s"));
+  G.timeEl = h.appendChild(el("span", "time", Math.ceil(Math.max(0, G.t)) + " s"));
   col.appendChild(h);
 }
 

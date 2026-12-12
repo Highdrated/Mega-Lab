@@ -1702,7 +1702,10 @@ function renderObjectives(){
   if(sfxObjState.id !== currentScenario.id){
     sfxObjState = { id: currentScenario.id, done: doneCount };
   } else {
-    if(doneCount > sfxObjState.done && !all && typeof SFX !== "undefined") SFX.ding();
+    if(doneCount > sfxObjState.done && !all){
+      if(typeof SFX !== "undefined") SFX.ding();
+      if(typeof nocEvent === "function" && nocEvent) nocEvent("objective");
+    }
     sfxObjState.done = doneCount;
   }
   return all;
@@ -1742,6 +1745,7 @@ function evalChecks(){
       try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(PROGRESS)); }catch(e){}
       renderScenSelect();
       if(typeof SFX !== "undefined") SFX.fanfare();
+      if(typeof nocEvent === "function" && nocEvent) nocEvent("done", currentScenario.title);
       if(typeof courseOnComplete === "function") setTimeout(function(){ courseOnComplete(currentScenario.id); }, 400);
       if(typeof incidentDebrief === "function" && typeof currentIncident !== "undefined" && currentIncident)
         setTimeout(function(){ incidentDebrief(); }, 900);

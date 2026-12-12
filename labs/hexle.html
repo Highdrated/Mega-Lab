@@ -295,7 +295,14 @@ body[data-theme=grove] .lt{font-weight:700;font-size:30px}
 .trainrow{display:flex;gap:8px;margin:8px 0 4px}.trainrow button{flex:1}
 .win{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--acc2);border-radius:var(--r);padding:12px;font-size:13.5px;line-height:1.5}
 .win b{font-family:var(--hud);letter-spacing:.06em}
-.meter{display:flex;align-items:center;gap:8px}
+.meter{display:flex;align-items:center;gap:8px;position:relative}
+.meter .steam{position:absolute;left:7px;top:-4px;width:22px;height:12px;pointer-events:none;opacity:0;transition:opacity .6s}
+.meter[data-p]:not([data-p="0"]) .steam{opacity:1}
+.meter .steam i{position:absolute;bottom:0;left:45%;width:5px;height:5px;border-radius:50%;background:var(--ink2);opacity:0}
+.meter.full .steam i{background:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.meter .steam i{animation:hxSteam 3.3s ease-out infinite}.meter .steam i:nth-child(2){animation-delay:1.1s;left:20%}.meter .steam i:nth-child(3){animation-delay:2.2s;left:70%}.meter.full .steam i{animation-duration:2.1s}}
+@keyframes hxSteam{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.35}100%{opacity:0;transform:translate(3px,-15px) scale(1.7)}}
+body.tab-hidden .meter .steam i{animation-play-state:paused}
 .meter .bar{width:110px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .meter .bar i{display:block;height:100%;width:0;background:var(--amb);transition:width .3s}
 .meter.full .bar i{background:var(--acc)}
@@ -554,7 +561,7 @@ body[data-theme=grove] .tab{font-family:var(--mono);font-weight:400;letter-spaci
     <button class="stg" data-v="tourney">Tourney</button>
   </nav>
   <select id="tsel" aria-label="Choose target"></select>
-  <div id="comms"><img id="junie" alt="" width="22" height="22"><span id="cmsg">Systems online. Welcome back, operator.</span></div>
+  <div id="comms"><img id="junie" alt="" width="22" height="22"><span id="cmsg">The village is waking up.</span></div>
   <div class="snd">
     <button id="notes" title="Notes for Claude: jot a bug or idea now, hand it over next session (Ctrl+Shift+Y for a quick one)">Notes</button>
     <button id="theme" title="Switch theme">Grove</button>
@@ -580,7 +587,7 @@ body[data-theme=grove] .tab{font-family:var(--mono);font-weight:400;letter-spaci
       </div>
     </div>
     <div class="panel"><div class="ph"><b>Target</b><span class="sp">match this</span></div><div class="fr"><iframe id="tframe" title="Target"></iframe></div></div>
-    <div class="panel"><div class="ph"><b>Your build</b><span class="sp meter" id="meter"><img id="cauld" src="img/hexle/brew/cauldron-0.webp" alt=""><span class="bar"><i></i></span><b>0%</b></span></div>
+    <div class="panel"><div class="ph"><b>Your build</b><span class="sp meter" id="meter"><img id="cauld" src="img/hexle/brew/cauldron-0.webp" alt=""><span class="steam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bar"><i></i></span><b>0%</b></span></div>
       <div class="fr"><iframe id="bframe" title="Your build"></iframe><iframe id="ovl" title="Target overlay" tabindex="-1"></iframe></div>
       <div class="slide">Mine<input id="slider" type="range" min="0" max="100" step="1" value="0" aria-label="Fade the target over your build">Target</div></div>
     <div class="panel edp"><div class="ph"><b id="fname">index.html</b><span id="tabs" class="tabs"></span><span class="sp" style="display:flex;gap:8px"><button id="assist" type="button">Assist on</button><button id="treeb">Folder</button><button id="reset">Reset</button><button id="check" class="pri">Check · Ctrl+Enter</button></span></div>
@@ -2739,15 +2746,22 @@ function checkDrill(d){
   ok?passDrill():failDrill(d);
 }
 const HXN={
- pass:['Mother Brindle waves from the bakery door. Neat work.','The lamplighter nods. One more lantern lit on the path.','Junie hums a little tune over the rooftops.','The well-keeper taps the stone twice. Approved.','A cat on the fence blinks slowly at you. High praise, for a cat.','The smith stops hammering for a moment to listen. Then nods.'],
- streak:['The village bell rings once for you.','The children are copying your tags in chalk on the square.','The old scribe has started taking notes from you.','Junie is doing loops around the chimney.'],
- html:['Browsers never warn you about HTML. A wrong tag just shows the wrong thing, so check the result with your own eyes.','A missing closing tag can swallow the rest of the page, and the browser will not warn you.','Screen readers read the tags, not the looks. The right tag matters even when it looks the same.'],
- css:['CSS skips a line it cannot read and carries on. No error, just a style that never shows.','One missing brace and the rules after it can vanish too.','A typo in a property name is ignored without a word. Check the spelling first.'],
- js:['One typo stops the whole script. A real browser only tells you in the console.','JavaScript is case-sensitive. getElementById is not getElementByID.','Read the error message slowly. It names the line and the thing it could not find.'],
- gen:['Read the hint under your answer. It names the rule.','Close. Say the rule out loud once, then try again.']
+ pass:['Mother Brindle waves from the bakery door. Neat work.','The lamplighter says: say the rule out loud once more. Then it is yours.','The well-keeper nods. Right first time means the rule is starting to stick.','Junie lands on the sill. Clean answer. Same rule comes back in the target.','The lamplighter nods. One more lantern lit on the path.','Junie hums a little tune over the rooftops.','The well-keeper taps the stone twice. Approved.','A cat on the fence blinks slowly at you. High praise, for a cat.','The smith stops hammering for a moment to listen. Then nods.'],
+ streak:['The village bell rings once for you.','The scribe whispers: a streak means you are reading the rule, not guessing.','Mother Brindle sets aside a warm roll for you. Keep the run going.','The children are copying your tags in chalk on the square.','The old scribe has started taking notes from you.','Junie is doing loops around the chimney.'],
+ html:['Every opening tag needs its closing twin, except the void ones like img, br and meta.','Attributes live inside the opening tag, in double quotes: name="value".','Browsers never warn you about HTML. A wrong tag just shows the wrong thing, so check the result with your own eyes.','A missing closing tag can swallow the rest of the page, and the browser will not warn you.','Screen readers read the tags, not the looks. The right tag matters even when it looks the same.'],
+ css:['A rule is selector, then braces, then property: value; pairs. Every pair ends with a semicolon.','Check the selector. A class needs a dot, an id needs a hash.','CSS skips a line it cannot read and carries on. No error, just a style that never shows.','One missing brace and the rules after it can vanish too.','A typo in a property name is ignored without a word. Check the spelling first.'],
+ js:['const by default. let only when the value really changes. Never var.','Strings need quotes. Without them JavaScript looks for a variable with that name.','Compare with === and !==. The double version converts types and hides bugs.','One typo stops the whole script. A real browser only tells you in the console.','JavaScript is case-sensitive. getElementById is not getElementByID.','Read the error message slowly. It names the line and the thing it could not find.'],
+ gen:['Read the hint under your answer. It names the rule.','Close. Say the rule out loud once, then try again.','The old scribe says: a mistake now costs nothing. In a live page it costs a visitor.'],
+ gate:['It looks right, but it is not done yet.','A real reviewer would send this back.','Pretty is not finished. Clean is finished.','The picture matches. The habits do not, yet.','The village inspector frowns at one thing.']
 };
 const HX_CSS=['Colour and font','Box','CSS placement','States','Layout','Advanced CSS','Motion','Positioning'];
-let hxnAt=0,hxnRun=0;const hxnSeen={};
+let hxnAt=0,hxnRun=0,hxGate=0;const hxnSeen={};
+const HX_DONE={
+ html:['The tags say what each part is. Screen readers and search engines read that structure.','Structure first, looks later. That order saves you rewrites.'],
+ css:['The look lives in the stylesheet now. Change one rule and every page follows.','Selector, property, value. You will write that shape thousands of times.'],
+ js:['The page answers back now. Behaviour lives in script.js, never in onclick attributes.','Read what the script does in plain words. If you can, you understand it.'],
+ a11y:['Labels, alt text and real buttons. Someone who cannot see the screen can use this too.','Accessible by default. That is the habit that separates pros from hobbyists.']};
+function hxDone(tg){const cats=(tg.rules||[]).map(r=>(RULES[r]||{}).cat),k=cats.includes('JavaScript')?'js':cats.some(c=>c==='Accessibility'||c==='Forms')?'a11y':cats.some(c=>HX_CSS.includes(c))?'css':'html';const L=HX_DONE[k];return L[Math.floor(Math.random()*L.length)]}
 function hxnPick(k){const L=HXN[k],seen=hxnSeen[k]=hxnSeen[k]||[];let o=L.map((_,i)=>i).filter(i=>!seen.includes(i));if(!o.length)o=L.map((_,i)=>i);const i=o[Math.floor(Math.random()*o.length)];seen.push(i);while(seen.length>Math.floor(L.length/2))seen.shift();return L[i]}
 function hxNpc(ok,d){
   if(ok){if(dState.tries>0){hxnRun=0;return}hxnRun++;
@@ -2927,7 +2941,9 @@ async function evaluate(code,css,js){
   const justMatched=now===-1&&curStep!==-1;
   if(now!==curStep){curStep=now;lv=0;renderHelp()}
   if(now===-1)renderReview(code,css,js,justMatched);
-  if(now===-1&&!S.done[S.t]){S.done[S.t]=true;S.built[S.t]=code;if(css!=null)S.builtCss[S.t]=css;if(js!=null)S.builtJs[S.t]=js;save();sfx.target();comms('Target matched. Build approved for the village.');render();hxFinale(tg)}
+  const gate=now===-1&&!S.done[S.t]?reviewCode(code,css,js).filter(x=>x.sev==='fix'):[];
+  if(gate.length){if(gate.length!==hxGate||justMatched){hxGate=gate.length;comms('Every step matches. '+gate.length+' fix note'+(gate.length>1?'s':'')+' in the code review hold the seal.');say('<b>'+esc(hxnPick('gate'))+'</b> First: '+esc(gate[0].msg),7000);witchPose('puzzled',3400)}}
+  else if(now===-1&&!S.done[S.t]){const wasGated=hxGate;hxGate=0;S.done[S.t]=true;S.built[S.t]=code;if(css!=null)S.builtCss[S.t]=css;if(js!=null)S.builtJs[S.t]=js;save();sfx.target();comms('Target matched. Build approved for the village.');render();hxFinale(tg);if(wasGated){renderHelp();renderReview(code,css,js,false)}setTimeout(()=>{if(!document.hidden)say(esc(hxDone(tg)),6500)},4400)}
   else if(now===-1&&S.done[S.t]){S.built[S.t]=code;if(css!=null)S.builtCss[S.t]=css;if(js!=null)S.builtJs[S.t]=js;save()}
 }
 let bubT;function say(h,ms){const b=$('bubble');if(!b)return;clearTimeout(bubT);b.innerHTML=h;b.classList.add('on');if(ms)bubT=setTimeout(()=>b.classList.remove('on'),ms)}
@@ -2954,6 +2970,10 @@ function renderHelp(){
     lad.innerHTML='<div class="hunt"><b>Rebuild from memory</b><br>Empty files, only the picture. Build it the way you would at work: skeleton first, then content, then style.</div><div class="hint0">Files in this folder: '+memoFiles(tg).map(f=>'<code>'+esc(f)+'</code>').join(' ')+'</div><div class="hint0">The checklist stays hidden. Green ticks still appear as checks pass'+(S.memo.peek?'. You peeked: the steps are visible now.':'. Peeking shows the steps but is noted.')+'</div>';
     if(!S.memo.peek){const p=document.createElement('button');p.textContent='Peek at steps';p.onclick=()=>{S.memo.peek=true;save();sfx.hint();lastPass=null;curStep=-2;run()};foot.appendChild(p)}
     const g=document.createElement('button');g.textContent='Give up';g.onclick=()=>endMemo(false);foot.appendChild(g);return}
+  if(curStep===-1&&!S.done[S.t]&&reviewCode(S.code[S.t],S.css[S.t],S.js[S.t]).some(x=>x.sev==='fix')){
+    $('hstep').textContent='review first';
+    lad.innerHTML='<div class="win"><b>EVERY STEP IS GREEN</b><br>The picture matches, but the code review below has Fix notes. A real team would not merge this yet. Fix them and the seal follows.</div><div id="review"></div>';return;
+  }
   if(curStep===-1){
     $('hstep').textContent='all steps done';
     lad.innerHTML='<div class="win"><b>TARGET MATCHED</b><br>'+esc(tg.name)+' is ready to be added to your village.</div><div id="review"></div><div class="journal"><small>Explain it back</small><textarea id="jtext" rows="3" placeholder="In your own words: what did this target teach you? One or two sentences." aria-label="What did this target teach you"></textarea></div><div class="hint0">Train further: <b>Bug hunt</b> plants three bugs to find like a real debugger. <b>From memory</b> empties the files and hides the checklist, so you rebuild it from the picture alone.</div>';
@@ -2986,7 +3006,7 @@ function checkNow(){
   const code=S.code[S.t]||'',css=S.css[S.t],s=$('scan');const issues=scan(code);
   if(T().js!=null){const js=S.js[S.t]||'';try{new Function(js)}catch(e){issues.unshift('script.js: '+e.message)}}
   if(T().css!=null&&css!=null){if(count(css,/\{/g)!==count(css,/\}/g))issues.push('styles.css: braces { } do not match');if(T().css!=null&&!linked(code))issues.push('index.html does not link styles.css yet')}
-  if(lastPass&&lastPass.every(Boolean)){s.className='ok';s.textContent='Scanner: everything matches.';sfx.ok();return}
+  if(lastPass&&lastPass.every(Boolean)){const fx=S.done[S.t]?[]:reviewCode(code,css,T().js!=null?S.js[S.t]:null).filter(x=>x.sev==='fix');if(fx.length){s.className='bad';s.textContent='Scanner: the picture matches, but '+fx.length+' fix note'+(fx.length>1?'s':'')+' block the seal. First: '+fx[0].file+':'+fx[0].line+' '+fx[0].msg;sfx.bad();witchDo('shake');say('<b>'+esc(hxnPick('gate'))+'</b>',6000);return}s.className='ok';s.textContent='Scanner: everything matches.';sfx.ok();return}
   if(issues.length){sfx.sputter();witchDo('shake');say('<b>Something breaks the spell:</b> '+esc(issues[0])+'.',6000)}else{sfx.bad();witchDo('shake');const k=lastPass?lastPass.indexOf(false):-1;if(k>=0)say('<b>Not yet.</b> Step '+(k+1)+': '+fmt(T().steps[k].t),6000)}
   s.className='bad spell';s.textContent=issues.length?'The spell sputters: '+issues.join(' · '):'The spell holds, but the picture is not right yet. Look at the glowing step.';
   const li=$('steps').querySelector('.now');if(li){li.classList.remove('pulse');void li.offsetWidth;li.classList.add('pulse')}
@@ -3194,8 +3214,8 @@ const HX_PRAISE=[
  [c=>/<button\b[^>]*type=/i.test(c),'A button with a type. Nobody will submit the form by accident.'],
  [(c,js)=>/\.textContent\s*=/.test(js||'')&&!/\.innerHTML\s*=/.test(js||''),'textContent, not innerHTML. Text from a visitor stays text. No XSS.']
 ];
-const HX_CHAT_HB=['A gull just landed on the harbour rail and stared at your code.','The ferry bell rings twice. Someone is late again.','The tide is turning. The fishmonger is shouting prices.','Fog rolls in off the water. The lighthouse keeper lights the lamp early.'];
-const HX_CHAT=['The baker next door just opened her shutters.','A cat walks along the fence and ignores your page completely.','Wind in the herb garden. Everything smells like rosemary.'];
+const HX_CHAT_HB=['A gull just landed on the harbour rail and stared at your code.','The harbour master reads every notice twice before pinning it up. Read your code twice too.','A fishing boat comes in with its lamps lit. The quay smells of salt and tar.','The ferry bell rings twice. Someone is late again.','The tide is turning. The fishmonger is shouting prices.','Fog rolls in off the water. The lighthouse keeper lights the lamp early.'];
+const HX_CHAT=['The baker next door just opened her shutters.','The lamplighter walks past with a long pole. One lantern per step, never two.','The well-keeper is counting buckets. They always count from zero, like JavaScript.','Steam curls from the cauldron. It smells of mint and old paper.','The scribe pins up a sign: "Indent two spaces. Every level. No exceptions."','An owl calls from the tower. The hall is quiet tonight.','A cat walks along the fence and ignores your page completely.','Wind in the herb garden. Everything smells like rosemary.'];
 let hxSaid={},hxSayAt=0,hxChatAt=Date.now();
 function hxNpcReview(list,code,js){
   if(S.stage!=='target'||document.hidden)return;
@@ -3570,6 +3590,15 @@ $('check').onclick=checkNow;
 $('assist').onclick=()=>{if(S.memo)return;S.assist=S.assist===false;save();sfx.click();hxBtn();comms(S.assist?'Assist on. Tab finishes a tag, and closing tags, quotes and brackets are added for you, like in VS Code.':'Assist off. You type every character yourself.')};
 let resetArm=false;$('reset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Sure?';setTimeout(()=>{resetArm=false;e.target.textContent='Reset'},2200);return}resetArm=false;e.target.textContent='Reset';if(file==='css')ed.value=T().css;else if(file==='js')ed.value=T().js;else ed.value=T().starter;paint();run();comms('This file was reset to the starter code.')};
 render();
+(function hxGreet(){
+  let m={};try{m=JSON.parse(localStorage.getItem('hexle-npc'))||{}}catch(e){}
+  const h=new Date().getHours(),gap=m.last?(Date.now()-m.last)/864e5:0,done=Object.keys(S.done||{}).length;
+  const tod=h<5?'Late. The lanterns are low. One small step tonight is enough.':h<12?'Morning. Mother Brindle has the oven lit.':h<18?'Afternoon. The square is busy and the well-keeper is gossiping.':h<22?'Evening. The lamplighter is on the path.':'Late. The hall is quiet tonight. Junie is asleep on the chimney.';
+  const line=!m.visits?'Welcome to the village. Learn a rule in School, then build the target with it.':gap>6?'You are back. It has been a while. Try one Review drill to wake the old rules.':done?tod+' '+done+' built so far.':tod;
+  m.visits=(m.visits||0)+1;m.last=Date.now();try{localStorage.setItem('hexle-npc',JSON.stringify(m))}catch(e){}
+  if(S.theme!=='ink')comms(line);
+  if(S.stage==='target')setTimeout(()=>say(esc(line),6000),1500);
+})();
 const NOTES_KEY='megalab-claude-notes',NOTES_LAB='Hexle';
 const NOTE_KINDS=[['bug','Bug','Something behaves wrongly or breaks'],['real','Not real HTML/CSS','Hexle accepts or shows something a real browser would not'],['learn','Learning gap','Something explained badly, or not at all'],['idea','Idea','A feature, target or drill you want'],['question','Question','Something to ask Claude next session']];
 const nRead=()=>{try{const a=JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};

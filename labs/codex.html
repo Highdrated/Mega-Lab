@@ -738,7 +738,7 @@ groups:[
 ]},
 {t:"Databases with PDO", e:[
  {c:"$pdo = new PDO($dsn, $user, $pass, $options);", d:"Connect to a database", n:"One connection object for the request. Set ERRMODE_EXCEPTION so failures throw instead of returning false silently.", x:"$pdo = new PDO('mysql:host=localhost;dbname=app;charset=utf8mb4', $user, $pass, [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n    PDO::ATTR_EMULATE_PREPARES => false,\n]);"},
- {c:"$stmt = $pdo->prepare('SELECT * FROM tickets WHERE state = ?');", d:"Prepare a statement with placeholders", n:"Never build SQL by concatenating user input. Placeholders keep data as data, which is what stops SQL injection."},
+ {c:"$stmt = $pdo->prepare('SELECT id, title, state FROM tickets WHERE state = ?');", d:"Prepare a statement with placeholders", n:"Never build SQL by concatenating user input. Placeholders keep data as data, which is what stops SQL injection. Name the columns, so a new column never changes the result."},
  {c:"$stmt->execute([$state]);", d:"Run the prepared statement with values", n:"Positional ? with an ordered array, or named :state with an associative one. Same statement can be executed repeatedly with different values."},
  {c:"$stmt->fetch() / $stmt->fetchAll()", d:"Read one row or all of them", n:"fetch in a while loop for large results, fetchAll when the set is small. fetchColumn() grabs a single value."},
  {c:"$pdo->lastInsertId()", d:"Get the id of the row you just inserted", n:"Call it immediately after the insert. For multi-step writes, wrap them in beginTransaction and commit, with rollBack in the catch."}

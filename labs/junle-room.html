@@ -3762,6 +3762,10 @@ function rhKey(e) {
 function setMain(m) {
   mainMode = m;
   renderTerm();
+  if (m === "console" && !setMain.greeted) {
+    setMain.greeted = true;
+    setTimeout(() => { if (mainMode === "console" && !document.hidden) junieQuip(jWasHere ? "back" : "hello"); }, 3500);
+  }
 }
 function openApp(a) {
   if (a === "contracts") { openBoard(); return; }
@@ -3970,7 +3974,7 @@ $("#cmd").addEventListener("keydown", (e) => {
     const sessBefore = st.sess;
     const stepB = curStep();
     run(v);
-    if (stepB && v.trim() && !HIDE.includes(sessBefore) && /syntax error|unknown command|missing argument|^error:/m.test(st.log.slice(before).join("\n"))) noteMistake(stepB, v.trim());
+    if (stepB && v.trim() && !HIDE.includes(sessBefore) && (/syntax error|unknown command|missing argument|^error:/m.test(st.log.slice(before).join("\n")) || (sessBefore === "conf" && /^set (system services (telnet|ftp)\b|system services ssh root-login allow\b|snmp community (public|private)\b)/.test(v.trim())))) noteMistake(stepB, v.trim());
     if (v.trim() && !HIDE.includes(sessBefore)) { st.typed = (st.typed || []).concat([[v.trim(), Date.now()]]).slice(-200); }
     afterChange();
     junieReact(before);
@@ -4539,14 +4543,22 @@ function junie(m, ms) {
 function junieTick() {
   const now = Date.now();
   if (jUntil && now > jUntil) junie("idle");
-  if (!jUntil && jMood !== "sleep" && now - jIdleSince > 120000) junie("sleep");
+  if (!jUntil && jMood !== "sleep" && now - jIdleSince > 120000) { junie("sleep"); if (!document.hidden && mainMode === "console") junieQuip("idle"); }
   if (!jUntil && jMood === "think" && now - lastKey > 2500) junie("idle");
 }
 setInterval(junieTick, 1000);
 function junieReact(before) {
   jIdleSince = Date.now();
   const fresh = st.log.slice(before).join("\n");
-  if (/commit complete/.test(fresh)) { junie("cheer", 3500); jStreak++; junieQuip(jStreak === 3 ? "streak" : "ok"); }
+  if (/^\S*# show \| compare\b/m.test(fresh)) jCompared = true;
+  const habit = /^\S*# set system services (telnet|ftp)\b|^\S*# set system services ssh root-login allow\b|^\S*# set snmp community (public|private)\b/m.test(fresh);
+  if (habit) { junie("worry", 3500); jStreak = 0; junieQuip("habit", true); return; }
+  if (/commit complete/.test(fresh)) {
+    const checked = /^\S*# commit (check|confirmed)\b/m.test(fresh);
+    junie("cheer", 3500); jStreak++;
+    junieQuip(jStreak === 3 ? "streak" : !jCompared && !checked ? "blind" : "ok");
+    jCompared = false;
+  }
   else if (/syntax error|unknown command|error:|is ambiguous|missing argument|Command not found|Login incorrect/.test(fresh)) {
     junie(/is ambiguous|missing argument/.test(fresh) ? "confused" : "worry", 3000);
     jStreak = 0;
@@ -4554,17 +4566,28 @@ function junieReact(before) {
   }
   else if (jMood === "sleep" || jMood === "think") junie("idle");
 }
-let jStreak = 0, jQuipAt = 0;
+let jStreak = 0, jQuipAt = 0, jCompared = false, jWasHere = false;
 const JQUIPS = {
+  blind: ["Committed without show | compare. It worked this time. Read the diff first next time.", "That went live unseen. show | compare costs one line and saves a night.",
+    "Blind commit. On a core switch, that is how a whole floor goes dark. Compare first."],
+  habit: ["Junos took it, but no auditor would. Clear-text logins and default communities get flagged. Delete it before you commit.",
+    "That line opens a door we keep shut. Take it back out with delete, then compare.",
+    "Not in this keep. Passwords on the wire in clear text are readable by anyone on the segment."],
+  idle: ["I will just rest my wings. Press F1 if you want a nudge.", "Quiet console. The rack keeps counting packets without you.",
+    "Nothing typed for a while. Try show interfaces terse to warm up."],
+  hello: ["The rack is warm and the console cable is where you left it.", "Mind the stairs, Kaatje. The candles are low tonight.",
+    "I dusted the switch. It did not thank me."],
+  back: ["You came back. The switch remembered everything you committed.", "Welcome back. Your last commit is still rollback 0.",
+    "Back again. Habits are built on return visits, not long ones."],
   ok: ["Committed. The switch took it without a murmur.", "Clean commit. Veylin will like that ledger line.", "Live now. Real traffic would feel that change already.",
     "A commit is all or nothing. All of it went in.", "That is rollback 0 now. The old config waits as rollback 1.", "Committed. On a remote box, commit confirmed is your safety net.",
     "Good. Next time try commit check first. It costs nothing."],
   fail: ["Refused. The old config is still the live one.", "Nothing changed on the wire. A failed commit touches nothing.", "Read the line above the error. It names the exact statement."],
   streak: ["Three clean commits in a row. The rack hums along.", "Three in a row. You commit like a tower engineer now."]
 };
-function junieQuip(kind) {
+function junieQuip(kind, force) {
   const now = Date.now();
-  if (now - jQuipAt < 12000 || $("#bubble").classList.contains("on") || $("#vdlg").classList.contains("on") || $("#cu").classList.contains("on")) return;
+  if ((!force && now - jQuipAt < 12000) || $("#bubble").classList.contains(force ? "live" : "on") || $("#vdlg").classList.contains("on") || $("#cu").classList.contains("on")) return;
   const pool = JQUIPS[kind];
   let t = pool[Math.floor(Math.random() * pool.length)];
   if (t === junieQuip.last && pool.length > 1) t = pool[(pool.indexOf(t) + 1) % pool.length];
@@ -4744,13 +4767,22 @@ function rainLoop() {
     if (d.v === 0 && Math.random() < .0025) d.v = .25 + Math.random() * .6;
     if (d.v) { d.y += d.v * (H / 900); d.v *= .995; if (d.v < .05) d.v = 0; x.strokeStyle = "rgba(200, 215, 235, .10)"; x.lineWidth = d.r * .9; x.beginPath(); x.moveTo(d.x, d.y - 10 * d.r); x.lineTo(d.x, d.y); x.stroke(); }
     if (d.y > y1) { d.y = H * .22 + Math.random() * 40; d.v = 0; }
-    const g = x.createRadialGradient(d.x - d.r * .3, d.y - d.r * .3, 0, d.x, d.y, d.r * 1.6);
-    g.addColorStop(0, "rgba(235, 242, 255, .5)"); g.addColorStop(.5, "rgba(170, 190, 220, .18)"); g.addColorStop(1, "rgba(170, 190, 220, 0)");
-    x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, d.r * 1.6, 0, 7); x.fill();
+    const rr = d.r * 1.6;
+    x.drawImage(dropSprite(), d.x - rr, d.y - rr, rr * 2, rr * 2);
   }
   rainRAF = requestAnimationFrame(rainLoop);
 }
-let gdrops = [];
+let gdrops = [], dropImg = null;
+function dropSprite() {
+  if (dropImg) return dropImg;
+  dropImg = document.createElement("canvas");
+  dropImg.width = dropImg.height = 32;
+  const x = dropImg.getContext("2d");
+  const g = x.createRadialGradient(16 - 3, 16 - 3, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(235, 242, 255, .5)"); g.addColorStop(.5, "rgba(170, 190, 220, .18)"); g.addColorStop(1, "rgba(170, 190, 220, 0)");
+  x.fillStyle = g; x.beginPath(); x.arc(16, 16, 16, 0, 7); x.fill();
+  return dropImg;
+}
 function bolt() {
   if (Math.random() < .5) evt("chassisd: power supply 0 input voltage dip detected, recovered");
   const b = $("#wx-bolt"), f = $("#flash");
@@ -4963,7 +4995,7 @@ function renderNoc() {
   $("#count").innerHTML = `<div class="noc tk ${B.open ? "" : "ok"}"><div class="v">${B.open}</div><div class="l">OPEN TICKET${B.open === 1 ? "" : "S"}</div><div class="s">${sub}</div></div>`;
   document.body.classList.toggle("alarm", !st.rescue);
 }
-setInterval(() => { nocI++; renderNoc(); }, 5000);
+setInterval(() => { nocI++; if (!document.hidden) renderNoc(); }, 5000);
 const traffic = {}, hist2 = {};
 setInterval(() => {
   const info = ifInfo(st.active);
@@ -4988,6 +5020,7 @@ $("#fopts").addEventListener("click", (e) => {
 });
 addEventListener("pointerdown", (e) => { if (!e.target.closest("#fontpick") && !e.target.closest("#t-font")) $("#fontpick").classList.remove("on"); });
 applyFont();
+try { jWasHere = !!localStorage.getItem(SAVE); } catch (e) {}
 st = load();
 if (st.boot) BOOT_T = st.boot;
 st.term = st.term || "con";
@@ -5043,7 +5076,7 @@ $("#snd-w").style.opacity = snd ? 1 : .15;
 buildPanel("front");
 buildPanel("rear");
 if (st.plugged && isConsole(st.plugged) && !st.log.length) banner();
-if (st.plugged && isConsole(st.plugged) && st.log.length > 3) mainMode = "console";
+if (st.plugged && isConsole(st.plugged) && st.log.length > 3) { mainMode = "console"; setMain.greeted = true; setTimeout(() => { if (mainMode === "console" && !document.hidden) junieQuip(jWasHere ? "back" : "hello"); }, 5000); }
 setView(mainMode === "console" ? "sit" : "stand");
 afterChange();
 if (st.met && st.met.intro && !st.met.intro001) { st.met.intro001 = true; if (st.met.outro) st.met.outro001 = true; }

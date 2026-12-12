@@ -466,7 +466,7 @@ svg, svg *{touch-action:none;}
 .tb-menu-wrap{position:relative;display:inline-flex;}
 #connect-wrap #link-mode{border-radius:3px 0 0 3px;}
 #cable-kind-btn{border-radius:0 3px 3px 0;border-left:none;padding:6px 7px;}
-#cable-menu, .tb-menu{position:absolute;top:calc(100% + 4px);left:0;display:none;z-index:18;min-width:250px;
+#cable-menu, .tb-menu{position:absolute;top:calc(100% + 4px);left:0;display:none;z-index:18;min-width:min(250px, calc(100vw - 16px));max-width:calc(100vw - 16px);
   background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;
   box-shadow:0 6px 24px rgba(0,0,0,.4);}
 .cm-row{padding:7px 9px;border-radius:4px;cursor:pointer;border:1px solid transparent;}
@@ -1017,11 +1017,18 @@ rect.port.up{animation:jl-led 2.3s linear infinite;}
 rect.port.up:nth-of-type(3n){animation-duration:1.7s;animation-delay:-.4s;}
 rect.port.up:nth-of-type(3n+1){animation-duration:3.1s;animation-delay:-1.1s;}
 rect.port.up:nth-of-type(5n){animation-duration:1.3s;}
-body.noc-hidden rect.port.up, body.noc-hidden #noc-npc .noc-dot{animation-play-state:paused;}
+body.noc-hidden rect.port.up, body.noc-hidden #noc-npc .noc-dot, body.noc-hidden .noc-fan{animation-play-state:paused;}
+#noc-hall{display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-size:10.5px;letter-spacing:.06em;white-space:nowrap;
+  max-width:220px;overflow:hidden;transition:opacity .4s ease;pointer-events:none;}
+#noc-hall.swap{opacity:0;}
+#noc-hall .noc-hall-t{overflow:hidden;text-overflow:ellipsis;}
+.noc-fan{flex:none;width:11px;height:11px;border-radius:50%;border:1.5px dashed var(--green);opacity:.55;animation:noc-spin 3.2s linear infinite;}
+@keyframes noc-spin{to{transform:rotate(360deg);}}
+@media (max-width: 900px){ #noc-hall{display:none;} }
 @media (max-width: 560px){
   #noc-npc{left:8px;right:8px;max-width:none;}
 }
 @media (prefers-reduced-motion: reduce){
-  rect.port.up, #noc-npc .noc-dot{animation:none;}
-  #noc-npc{transition:none;transform:none;}
+  rect.port.up, #noc-npc .noc-dot, .noc-fan{animation:none;}
+  #noc-npc, #noc-hall{transition:none;transform:none;}
 }

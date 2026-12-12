@@ -499,6 +499,11 @@
   .sys { color: var(--dim); font-size: 13px; letter-spacing: 1px; }
   .out { color: var(--dim); font-size: 13px; line-height: 1.6; }
   .hint { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+  .npc { color: #8fb8c9; font-size: 13px; letter-spacing: .5px; font-style: italic; border-left: 2px solid #3b5966; padding-left: 8px; margin: 2px 0; }
+  .npc:last-child::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 8px; border-radius: 50%; background: #8fb8c9; vertical-align: middle; animation: radioled 1.6s ease-in-out infinite; }
+  @keyframes radioled { 0%, 100% { opacity: .2; } 50% { opacity: .9; } }
+  body.hidden-tab *, body.hidden-tab *::before, body.hidden-tab *::after { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) { .npc:last-child::after { animation: none; opacity: .6; } }
   .correct { color: var(--green); font-size: 13px; letter-spacing: 1px; }
   .wrong { color: var(--red); font-size: 13px; letter-spacing: 1px; }
   .ok { color: var(--green); font-size: 13px; line-height: 1.6; }
@@ -4908,6 +4913,82 @@
     scrollDown();
   }
 
+  const ODRIN = {
+    first: ["Odrin here, on the NOC radio. I listen in while you drill. Short answers, no lectures.",
+      "Odrin on the line. Every command you get right here is one you will not fumble on a live box."],
+    back: ["Back on the console. The NOC kept your seat warm.",
+      "Welcome back. Yesterday's misses are in 'review'. Start there, it is the cheapest win.",
+      "Back again. Fluency is boring repetition. That is the good news."],
+    ok: ["Clean. Say what it changed, in one sentence, before the next one.",
+      "Right first time. That is the line your fingers should remember.",
+      "Good. On a real switch, you would check it with a show command next.",
+      "Accepted. Notice which mode you were in. That is half the battle."],
+    streak5: ["Five in a row. Your hands know the hierarchy now.",
+      "Five clean. Slow down a touch. Accuracy beats speed on a core switch."],
+    streak10: ["Ten without a miss. That is night-shift fluency.",
+      "Ten in a row. Try the next ones without Tab, just to see."],
+    done: ["Module closed. Tomorrow the review queue will test whether it stuck.",
+      "That is a whole module. Take a breath, then pick the next one.",
+      "Done. In the NOC we would call that a quiet shift. Quiet is good."],
+    idle: ["Still there? The radar has been quiet for a while.",
+      "The NOC kettle just clicked off. Your drill is still waiting.",
+      "Quiet on the radio. Try 'review' if you want something short.",
+      "Nothing on the pager. A good night to drill commit confirmed."],
+    habit: ["That habit gets people paged at three in the morning. Not in my NOC.",
+      "Refused. Habits you practise here are the ones you bring to work."]
+  };
+  const MISS_HINT = {
+    basics: "Junos has two modes. show and request live in operational; set and delete live in configuration.",
+    vlans: "Junos VLAN lines read top down: vlans, the name, then vlan-id. Ports join with family ethernet-switching.",
+    irb: "The gateway for a VLAN is an irb unit. The VLAN points at it with l3-interface irb.<unit>.",
+    lacp: "A LAG needs three things: chassis aggregated-devices, the member's ether-options 802.3ad, and the ae interface.",
+    rstp: "Spanning tree lives under protocols rstp. Edge ports are for hosts, never for switch links.",
+    vc: "Virtual Chassis commands mostly start with show virtual-chassis or request virtual-chassis.",
+    ospf: "OSPF lines sit under protocols ospf area, then the interface. Loopback first, then links.",
+    bgp: "BGP needs a group, a type, a neighbor and a peer-as. Policies decide what leaves and enters.",
+    vrrp: "VRRP sits on the unit's address: vrrp-group, virtual-address, then priority.",
+    storm: "Storm control is a profile under forwarding-options, applied on the port.",
+    commit: "Nothing is live until commit. commit check validates, commit confirmed rolls back if you vanish.",
+    "dc-l2sec": "Layer 2 security lives under the VLAN's switch-options or port security. Think what you trust."
+  };
+  let odrinLast = "", odrinAt = 0, odrinIdleAt = Date.now();
+  function odrin(kind, force) {
+    const pool = ODRIN[kind];
+    if (!pool) return;
+    if (!force && Date.now() - odrinAt < 20000) return;
+    let t = pool[Math.floor(Math.random() * pool.length)];
+    if (t === odrinLast && pool.length > 1) t = pool[(pool.indexOf(t) + 1) % pool.length];
+    odrinLast = t;
+    odrinAt = Date.now();
+    addLine("npc").textContent = "odrin: " + t;
+    scrollDown();
+  }
+  function odrinSay(text) {
+    odrinAt = Date.now();
+    addLine("npc").textContent = "odrin: " + text;
+    scrollDown();
+  }
+  function habitCheck(t) {
+    if (/^set system services telnet\b/.test(t)) return "telnet sends the password in clear text. anyone on the segment can read it. use ssh.";
+    if (/plain-text-password \S/.test(t)) return "a password typed on the command line lands in your history and session logs. type plain-text-password alone and Junos prompts for it.";
+    if (/ssh root-login allow\b/.test(t)) return "root over ssh means one leaked password and no name in the log. keep root-login deny and log in as yourself.";
+    if (/^set snmp community (public|private)\b/.test(t)) return "public and private are the first community names any scanner tries. pick something nobody can guess, and restrict it with clients.";
+    if (/^request system zeroize\b/.test(t)) return "zeroize wipes the box to factory. only with a backup taken and a console cable in your hand.";
+    if (/^request system reboot$/.test(t)) return "a reboot right now drops every user. announce it, or schedule it with 'request system reboot at'.";
+    if (t === "delete" && cliMode === "config") return "a bare delete at the top wipes the whole candidate. if you mean one statement, name it.";
+    return null;
+  }
+  function refuseHabit(msg) {
+    print("refused: " + msg, "hint");
+    logEvent("policy: refused unsafe command", "warn");
+    odrin("habit", true);
+  }
+  function odrinIdle() {
+    if (document.hidden || !booted || dialogueEl.classList.contains("hidden")) return;
+    const quiet = Date.now() - Math.max(odrinIdleAt, odrinAt);
+    if (quiet > 240000) { odrin("idle", true); odrinIdleAt = Date.now(); }
+  }
+
   function greeting() {
     const h = new Date().getHours();
     if (h < 6) return "Working late again, Kaatje?";
@@ -4918,9 +4999,16 @@
 
   function boot() {
     logEvent("session: console attached", "ok");
+    let seenBefore = false;
+    try { seenBefore = !!localStorage.getItem("junle_stats"); } catch (e) {}
     typeOut("Link established.", function() {
-      typeOut("Type 'modules' for drills, 'scenarios' for incidents, 'help' for everything. '?' and Tab work here, like on the real thing.");
+      typeOut("Type 'modules' for drills, 'scenarios' for incidents, 'help' for everything. '?' and Tab work here, like on the real thing.", function() {
+        const h = new Date().getHours();
+        const tod = h < 6 ? "It is the small hours. Keep it short tonight." : h < 12 ? "Morning shift. The switches are already awake." : h < 18 ? "Afternoon. The change window opens tonight, so practise now." : "Evening. Quiet NOC, good hour to drill.";
+        odrinSay((seenBefore && stats.solved > 0 ? ODRIN.back : ODRIN.first)[Math.floor(Math.random() * 2)] + " " + tod);
+      });
     });
+    setInterval(odrinIdle, 60000);
   }
 
   function normalize(s) {
@@ -5317,7 +5405,7 @@
       if (rehearseRun && moduleName === "REHEARSAL") { finishRehearsal(); return; }
       rehearseRun = null;
       typeOut(moduleName + " complete. Well done, Kaatje.", function() {
-        typeOut("Type 'modules' or 'scenarios' to pick your next one.");
+        typeOut("Type 'modules' or 'scenarios' to pick your next one.", function() { odrin("done", true); });
       });
       return;
     }
@@ -5423,6 +5511,10 @@
     speak("accepted. proceeding.", "correct");
     const dw = d.why || whyFor(d.answers[0]);
     if (dw) print("why: " + dw, "sys");
+    odrinIdleAt = Date.now();
+    if (streak === 10) odrin("streak10", true);
+    else if (streak === 5) odrin("streak5", true);
+    else if (fails === 0 && Math.random() < 0.18) odrin("ok");
     if (fails > 0 && !reviewRun && !(mixState && mixState.awaitingDrill)) requeue(d, true);
     setTimeout(nextDrill, 600);
   }
@@ -5455,10 +5547,13 @@
     logEvent("rejected: " + lastTyped, "warn");
     if (drill) logMistake(drill.answers[0], lastTyped, drill.task, TOPIC_OF[drill._m] || "basics");
     if (mixState && mixState.awaitingDrill) mixDrillSolved = false;
+    odrinIdleAt = Date.now();
     if (fails === 1) {
       speak("rejected.", "wrong");
       speak(firstMissHint(lastTyped, drill.answers), "hint");
     } else if (fails === 2) {
+      const mt = TOPIC_OF[drill._m] || "basics";
+      if (MISS_HINT[mt] && Date.now() - odrinAt > 15000) odrinSay(MISS_HINT[mt]);
       const words = drill.answers[0].split(" ");
       const part = words.slice(0, Math.max(2, Math.ceil(words.length / 2))).join(" ");
       speak("rejected.", "wrong");
@@ -5850,6 +5945,14 @@
       return;
     }
 
+    {
+      const hb = habitCheck(typed);
+      if (hb && !(drill && drill.answers.some(function(a) { return normalize(a) === typed; }))) {
+        refuseHabit(hb);
+        if (drill) { handleWrong(); paintStats(); }
+        return;
+      }
+    }
     if (!drill) {
       if (blueprintCommand(typed)) return;
       if (queue.length > 0) {

@@ -408,11 +408,24 @@
     animation: motes 34s linear infinite;
   }
   @keyframes motes { to { background-position: 24px -190px, -18px -131px; } }
-  body.tab-hidden #ember, body.tab-hidden #dungeon-wrap::after { animation-play-state: paused; }
+  #bat-lane { position: absolute; left: 12px; right: 24px; top: 0; height: 40%; overflow: hidden; pointer-events: none; z-index: 5; }
+  #bat { position: absolute; left: 0; top: 52%; width: 100%; height: 14px; opacity: 0; animation: batfly 53s linear infinite 9s; }
+  #bat svg { position: absolute; left: -26px; width: 22px; height: 12px; fill: rgba(214, 180, 128, 0.55); animation: flap 0.22s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+  @keyframes batfly {
+    0% { opacity: 0; transform: translate(0, 0); }
+    1% { opacity: 0.75; }
+    4% { transform: translate(35%, 14px); }
+    7% { transform: translate(70%, -6px); }
+    10% { opacity: 0.75; transform: translate(calc(100% + 30px), 8px); }
+    10.1%, 100% { opacity: 0; transform: translate(calc(100% + 30px), 8px); }
+  }
+  @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.35); } }
+  body.tab-hidden #ember, body.tab-hidden #dungeon-wrap::after, body.tab-hidden #bat, body.tab-hidden #bat svg { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) {
     #ember { animation: none; opacity: 0.8; }
     #dungeon-wrap::after { animation: none; }
     #junie-say { transition: none; transform: none; }
+    #bat-lane { display: none; }
   }
   @media (min-width: 1280px) {
     main { grid-template-columns: minmax(340px, 520px) 1fr 1fr; }
@@ -431,7 +444,7 @@
     .pane { border-right: none; border-bottom: 1px solid var(--hair); }
     #editor { margin: 0 24px 16px; }
     #dungeon-wrap { padding: 0 24px 16px; }
-    #ember, #dungeon-wrap::after { left: 24px; }
+    #ember, #dungeon-wrap::after, #bat-lane { left: 24px; }
     #junie-say { left: 24px; right: 24px; top: -38px; max-width: none; font-size: 11px; padding: 6px 10px; }
   }
 </style>
@@ -472,7 +485,7 @@
 
   <section class="pane">
     <div class="pane-head spell-head">
-      <span>spellbook <span class="key">· ctrl+enter casts — again for next</span></span>
+      <span>spellbook <span class="key">· ctrl+enter casts — again for next · ctrl+shift+enter steps</span></span>
       <span class="tools">
         <button id="nextbtn" onclick="nextDrill()" style="display:none;" class="gold">next →</button>
         <button id="speedbtn" onclick="cycleSpeed()" title="animation speed">1×</button>
@@ -492,6 +505,7 @@
       <div id="satchel"></div>
       <div class="stamp" id="stamp">SEALED</div>
       <div id="ember" aria-hidden="true"></div>
+      <div id="bat-lane" aria-hidden="true"><div id="bat"><svg viewBox="0 0 22 12"><path d="M11 4c1-2 2-2 2 0 3-3 6-3 9-1-3 0-4 2-5 4-1-1-3-1-4 1-1-1-1-1-2 0-1-2-3-2-4-1-1-2-2-4-5-4 3-2 6-2 9 1 0-2 1-2 2 0z"/></svg></div></div>
       <div id="junie-say" role="status" aria-live="polite"></div>
     </div>
   </section>
@@ -596,6 +610,10 @@ function simulate(levelRows, code) {
     }
   };
 
+  const bare = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  if (/\beval\s*\(|\bFunction\s*\(|\bset(Timeout|Interval)\s*\(\s*["'`]/.test(bare)) {
+    return { actions, held, reachedExit, error: "RefusedSpell: the grimoire will not run text as code (eval, new Function, or a timer given a string). Write the spell itself.", refused: true, endX: hx, endY: hy, ops };
+  }
   try {
     const fn = new Function("move", "look", "grab", "say", "here", '"use strict";\n' + code);
     fn(api.move, api.look, api.grab, api.say, api.here);
@@ -1140,7 +1158,7 @@ const dash = (dir) => move(dir, 3);    ← the arrow way
   drills: [
     {
       brief: `<h2>MATH.RANDOM — ROLLING DICE</h2>
-<div class="teach">JS ships a toolbox object called <code>Math</code>. <code>Math.random()</code> returns a random decimal between 0 and 1. Turning it into a die roll is a sacred incantation worth memorizing:</div>
+<div class="teach">JS ships a toolbox object called <code>Math</code>. <code>Math.random()</code> returns a random decimal from 0 up to, but never reaching, 1. Turning it into a die roll is a sacred incantation worth memorizing:</div>
 <div class="ex">Math.floor(Math.random() * 20) + 1
            └ 0 ... 19.999 ┘
 └ chop decimals: 0..19 ┘
@@ -1314,9 +1332,18 @@ const HERO = { pose: "idle", face: 1 };
 const ICO = { hero: "hero-idle", door: "door-closed", key: "key", chest: "chest", portal: "portal", coins: "coins" };
 const ico = (k, alt) => `<img class="ico" src="${IMG}${ICO[k]}.webp" alt="${alt || k}">`;
 function tileVar(x, y, n) { const h = ((x * 73856093) ^ (y * 19349663)) >>> 0; const r = h % 100; return r < 76 ? 1 : 2 + (h >> 7) % (n - 1); }
+const csCache = { key: null, cs: 58 };
 function cellSize(cols, rows) {
+  const k = cols + "x" + rows;
+  if (csCache.key === k) return csCache.cs;
+  const cs = measureCell(cols, rows);
+  if (cs === null) return 58;
+  csCache.key = k; csCache.cs = cs;
+  return cs;
+}
+function measureCell(cols, rows) {
   const box = $("dungeon-sheet");
-  if (!box || box.clientWidth < 120 || box.clientHeight < 120) return 58;
+  if (!box || box.clientWidth < 120 || box.clientHeight < 120) return null;
   const w = box.clientWidth - 48, h = box.clientHeight - 90;
   return Math.max(34, Math.min(64, Math.floor(Math.min(w / cols, h / rows))));
 }
@@ -1509,6 +1536,7 @@ function stepCast() {
     $("satchel").textContent = "";
     renderDungeon(drill.level, stepCtx.pos, stepCtx.removed, stepCtx.opened, stepCtx.visited);
     log(`<em>STEP MODE</em> — the spell is cast but frozen. Each press = one action, in order.`);
+    if (!stepCast.told) { stepCast.told = 1; JUNIE.note("step"); }
     return;
   }
   if (stepCtx.i >= stepCtx.res.actions.length) {
@@ -1520,16 +1548,30 @@ function stepCast() {
   log(`<em>STEP ${stepCtx.i - 1}/${stepCtx.res.actions.length - 1}</em> — ${a.type}${a.dir ? " " + a.dir : ""}${a.text ? ' "' + escapeHtml(a.text) + '"' : ""}`);
 }
 
-function finishCast(code, res) {
-  finishCastInner(code, res);
-  const ok = [...document.querySelectorAll("#reqs li")].every(li => li.className === "pass");
-  JUNIE.cast(res, ok && !res.error, code);
+function looseEq(code) {
+  const bare = String(code || "").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "").replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '""');
+  return /[^=!<>]==(?!=)|!=(?!=)/.test(bare);
 }
-function finishCastInner(code, res) {
+function gateLi(on) {
+  const ul = $("reqs");
+  let li = $("req-eq");
+  if (!on) { if (li) li.remove(); return; }
+  if (!li && ul) { li = document.createElement("li"); li.id = "req-eq"; li.textContent = "compares with === and !== (house rule)"; ul.appendChild(li); }
+  if (li) li.className = "fail";
+}
+function finishCast(code, res) {
+  const gate = !res.error && looseEq(code);
+  finishCastInner(code, res, gate);
+  const ok = [...document.querySelectorAll("#reqs li")].every(li => li.className === "pass");
+  JUNIE.cast(res, ok && !res.error, code, gate);
+}
+function finishCastInner(code, res, gate) {
   const cur = currentDrill();
+  gateLi(gate);
+  if (gate) log(`<i>NOT SEALED</i> — loose == or != found. It converts types first, so "0" == 0 is true. Use === or !==.`);
   if (cur.custom) {
     const items = document.querySelectorAll("#reqs li");
-    let allPass = true;
+    let allPass = !gate;
     cur.drill.reqs.forEach((r, i) => {
       const ok = !res.error && r.test(code, res);
       if (items[i]) items[i].className = ok ? "pass" : "fail";
@@ -1545,20 +1587,22 @@ function finishCastInner(code, res) {
   }
   const { m, d, drill } = cur;
   const items = document.querySelectorAll("#reqs li");
-  let allPass = true;
+  let allPass = !gate;
   drill.reqs.forEach((r, i) => {
     const ok = !res.error && r.test(code, res);
     items[i].className = ok ? "pass" : "fail";
     if (!ok) allPass = false;
   });
   const k = key(m, d);
+  const fresh = !state.passed[k];
   if (allPass) {
     state.passed[k] = true;
     save();
     $("stamp").classList.add("show");
     $("nextbtn").style.display = "";
     log(`<b>SEALED</b> — ${MODULES[m].name}, quest ${d + 1}. The hero bows.`);
-  } else if (!res.error) {
+    if (fresh && MODULES[m].drills.every((_, j) => state.passed[key(m, j)])) JUNIE.chapterDone(MODULES[m]);
+  } else if (!res.error && !gate) {
     log(`<i>NOT YET</i> — the checklist shows what remains. Recast at will.`);
   }
   updateStats();
@@ -1585,6 +1629,7 @@ function showHint() {
   hb.textContent = drill.hint;
   hb.classList.add("show");
   log(`<em>HINT</em> pinned to the brief.`);
+  JUNIE.note("hint");
 }
 
 function resetDrill() {
@@ -1621,6 +1666,7 @@ function loadMap() {
   closeMapForge();
   log(`<em>THE FORGE COOLS</em> — a new dungeon stands. ${$("mapfog").checked ? "In darkness." : "Fully lit."}`);
   renderDrill();
+  JUNIE.note("forge");
 }
 try { const m = localStorage.getItem("spelle-custom-map"); if (m) $("mapinput").value = m; } catch (e) {}
 
@@ -1651,12 +1697,15 @@ const JUNIE = (() => {
   const P = {
     first: [
       "First time down here? Write a spell, press cast, and I will scout ahead.",
-      "A new apprentice. Read the brief, write one line, then cast it."
+      "A new apprentice. Read the brief, write one line, then cast it.",
+      "Hello. I am Junie, the familiar. The hero only does what your spell says, nothing more."
     ],
     back: [
       "Welcome back. The torches are still lit from last time.",
       "You came back. The hero has been polishing the same sword all week.",
-      "Back again. The stairs have not moved, I checked."
+      "Back again. The stairs have not moved, I checked.",
+      "You are back. Warm up: read your last sealed spell before writing a new one.",
+      "Welcome back. The ink pot is full and the torches are trimmed."
     ],
     morning: ["Morning. The dungeon is cold, but the ink is fresh."],
     day: ["Afternoon. Even down here you can hear the market above."],
@@ -1684,7 +1733,9 @@ const JUNIE = (() => {
       "The spell ran without errors. It just did the wrong thing. Code that runs is not code that is right.",
       "No error, no seal. Look at the checklist under the brief: the red line is what is missing.",
       "The hero obeyed you perfectly. Compare what you wrote with the quest.",
-      "Try step mode. One action at a time shows where the route goes wrong."
+      "Try step mode. One action at a time shows where the route goes wrong.",
+      "Read your spell top to bottom, as the hero would. Where does it go somewhere else?",
+      "No seal yet. Fix one line, cast again. Changing five things hides which one worked."
     ],
     bump: [
       "The hero walked into a wall. Count the floor tiles before you pick a number.",
@@ -1716,6 +1767,32 @@ const JUNIE = (() => {
     steps: [
       "The step count must be a number, without quotes. \"5\" in quotes is text."
     ],
+    refused: [
+      "The grimoire refused that. eval runs any text as code. On a real site, a stranger's text becomes your program.",
+      "No eval, no new Function, no string timers. Real security reviews reject them. Write the spell itself."
+    ],
+    loose: [
+      "It ran, but no seal. == converts types first, so \"1\" == 1 is true. Use === and the surprise is gone.",
+      "Loose comparison spotted. Real teams set their linter to reject it. Swap in === or !== and cast again.",
+      "Close. The house rule is strict equality: === and !==. It is the same rule most JavaScript teams use."
+    ],
+    hint: [
+      "Hint pinned. Read it, then close your eyes and type it from memory. That is how it sticks.",
+      "A hint is fine. Next time, try one cast before you peek.",
+      "There is the hint. Do not paste it blind. Say each line out loud as you type it."
+    ],
+    step: [
+      "Step mode. Press step again for each action, like a debugger in a real browser.",
+      "Frozen spell. Real developers do this with breakpoints: one line at a time."
+    ],
+    forge: [
+      "A new dungeon from your own map. Building a test case yourself is a real developer habit.",
+      "Your map, your rules. Try a general spell, not a route. Does it still work if you move the stairs?"
+    ],
+    chapter: [
+      "Chapter sealed. Tomorrow, try one quest from it again without the hint. Memory likes a gap.",
+      "Whole chapter done. Each idea here comes back later, inside bigger spells."
+    ],
     idle: [
       "A rat just ran past the stairs. It did not look impressed.",
       "Water drips somewhere to the left. Drip, drip: a loop with no exit.",
@@ -1724,9 +1801,35 @@ const JUNIE = (() => {
       "Stuck? The hint button pins an answer to the brief. Reading it is allowed.",
       "Quiet down here. Write one line and cast it. Small steps are fine.",
       "Tip: cast after every two lines. Then you know which line broke.",
-      "I scouted ahead. The stairs are still there, waiting."
+      "I scouted ahead. The stairs are still there, waiting.",
+      "A bat just flew over the map. Bats loop too, but they always know when to stop.",
+      "The torch on the left is burning low. Short spells, fewer bugs.",
+      "Tip: give your jars names that say what they hold. steps beats x."
     ]
   };
+  const DONE = {
+    lesson0: "Lesson zero done. A program is a list of statements, run top to bottom. Everything else builds on that.",
+    motion: "Motion sealed. Arguments in brackets, a semicolon at the end, and a plan before you cast.",
+    variables: "Variables sealed. A good name and one place to change it. That is half of clean code.",
+    loops: "Loops sealed. for when you know the count, while when you do not. Always give while a way out.",
+    conditions: "Conditions sealed. if asks, else answers the other case. Your spell now handles rooms it has not seen.",
+    functions: "Functions sealed. Name it once, call it many times, fix it in one place.",
+    arrays: "Arrays sealed. Remember the first item is index 0, and length is one more than the last index.",
+    objects: "Objects sealed. Named pockets in one jar. That is exactly what JSON looks like at work.",
+    modern: "Modern runes sealed. const by default, arrows for small spells, forEach for lists.",
+    nested: "Nested loops sealed. The inner loop runs fully for every pass of the outer one.",
+    runes: "Runes sealed. Math.floor(Math.random() * n) + 1 is a die with n sides. Template strings glue text cleanly.",
+    algorithms: "Algorithms sealed. The hero decides with no route given. That is the jump from scripts to programs.",
+    delve: "The Delve is beaten. You wrote spells for dungeons you could not see. Well done, mage."
+  };
+  const CHRON = [
+    "<i>far off</i> — a portcullis rattles two floors down.",
+    "<i>above</i> — the market bell rings. Nobody down here looks up.",
+    "<i>the walls</i> — water runs through a crack, slow as an endless loop.",
+    "<i>a draught</i> — every torch leans the same way for a moment.",
+    "<i>the stairs</i> — a cold breath rises from the level below.",
+    "<i>somewhere</i> — a skeleton practises its rattle, badly."
+  ];
   function pick(name) {
     const pool = P[name], seen = recent[name] = recent[name] || [];
     let opts = pool.map((_, i) => i).filter(i => !seen.includes(i));
@@ -1747,9 +1850,19 @@ const JUNIE = (() => {
     clearTimeout(hideT);
     hideT = setTimeout(() => el.classList.remove("on"), 5500);
   }
+  let chronN = 0;
   function idle() {
     clearTimeout(idleT);
-    idleT = setTimeout(() => { say(pick("idle")); idle(); }, 150000);
+    idleT = setTimeout(() => {
+      if (!document.hidden && $("cover").style.display === "none") {
+        if (chronN++ % 2) log(CHRON[Math.floor(Math.random() * CHRON.length)]); else say(pick("idle"));
+      }
+      idle();
+    }, 150000);
+  }
+  function chapterDone(mod) {
+    const line = DONE[mod.id] || pick("chapter");
+    setTimeout(() => say(line, true), 400);
   }
   function greet() {
     const h = new Date().getHours();
@@ -1805,9 +1918,11 @@ const JUNIE = (() => {
     const line = CHAP[MODULES[state.mod].id];
     if (!first && line) setTimeout(() => say(line), 1200);
   }
-  function cast(res, allPass, code) {
+  function cast(res, allPass, code, gate) {
     idle();
     const err = res.error || "";
+    if (res.refused) { fails++; streak = 0; say(pick("refused"), true); return; }
+    if (gate) { fails++; streak = 0; habSeen.eq = 1; say(pick("loose"), true); return; }
     const hl = allPass || !err || /second argument/.test(err) ? habit(code, allPass) : null;
     if (hl) { if (allPass) { if (fails === 0) streak++; else streak = 0; } else { fails++; streak = 0; } say(hl, true); return; }
     if (allPass) {
@@ -1828,9 +1943,12 @@ const JUNIE = (() => {
     else if (!err && res.actions.some(a => a.type === "bump" && !a.locked)) kind = "bump";
     say(pick(kind), true);
   }
-  return { greet, cast, drillStart, say, poke: idle };
+  return { greet, cast, drillStart, say, poke: idle, chapterDone, note: k => say(pick(k), true) };
 })();
 document.addEventListener("visibilitychange", () => document.body.classList.toggle("tab-hidden", document.hidden));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("mapforge").classList.contains("open")) closeMapForge(); });
+$("mapforge").addEventListener("click", e => { if (e.target.id === "mapforge") closeMapForge(); });
+window.addEventListener("resize", () => { csCache.key = null; });
 
 $("chapsel").addEventListener("change", e => {
   state.custom = null;
@@ -1842,7 +1960,8 @@ editor.addEventListener("input", () => JUNIE.poke());
 editor.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
-    if ($("nextbtn").style.display !== "none") nextDrill();
+    if (e.shiftKey) stepCast();
+    else if ($("nextbtn").style.display !== "none") nextDrill();
     else castSpell();
   }
   if (e.key === "Tab") {

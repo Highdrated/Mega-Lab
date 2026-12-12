@@ -133,6 +133,18 @@
   @keyframes wxflash { 0% { opacity: 0; } 6% { opacity: .55; } 14% { opacity: .05; } 22% { opacity: .4; } 100% { opacity: 0; } }
   .wx-fg { position: absolute; inset: 0; background: url("img/pyle/office-car-fg.webp") center/100% 100% no-repeat; pointer-events: none; }
   .npc-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .wx-pass { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .wx-pass i, .wx-pass b { position: absolute; left: -8%; opacity: 0; will-change: transform; }
+  .wx-pass i { top: 18%; height: 46%; width: 7%; background: radial-gradient(closest-side, rgba(255,214,150,.75), rgba(255,180,90,.25) 55%, transparent); }
+  .wx-pass b { top: 6%; bottom: 0; width: .55%; background: linear-gradient(rgba(25,15,10,.85), rgba(25,15,10,.55)); }
+  .wx-pass.lamp i { animation: wxpass 2.8s linear; }
+  .wx-pass.poles b { animation: wxpole 1.5s linear; }
+  .wx-pass.poles b:nth-child(3) { animation-delay: 1.3s; }
+  .wx-pass.poles b:nth-child(4) { animation-delay: 2.6s; }
+  @keyframes wxpass { 0% { opacity: 0; transform: translateX(0); } 12%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(1700%); } }
+  @keyframes wxpole { 0% { opacity: 0; transform: translateX(0); } 8%, 92% { opacity: 1; } 100% { opacity: 0; transform: translateX(21000%); } }
+  html.hid *, html.hid *::before, html.hid *::after { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) { .wx-pass { display: none; } }
   .npc { position: absolute; bottom: 19.5%; height: 63%; }
   .npc img { height: 100%; width: auto; display: block; animation: npcbob .62s ease-in-out infinite alternate; transform-origin: 50% 100%; filter: brightness(.86) saturate(.9) drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.45)); }
   .npc.flip img { scale: -1 1; }
@@ -886,8 +898,10 @@ function logEvent(msg, cls) {
   if (syslogArr.length > 60) syslogArr.shift();
   const el = $("syslog");
   if (!el) return;
-  el.innerHTML = syslogArr.map(e =>
-    '<div><span class="t">' + e.ts + '</span> <span class="' + (e.cls || "") + '">' + esc(e.msg) + "</span></div>").join("");
+  const d = document.createElement("div");
+  d.innerHTML = '<span class="t">' + ts + '</span> <span class="' + (cls || "") + '">' + esc(msg) + "</span>";
+  el.appendChild(d);
+  while (el.childElementCount > 60) el.firstElementChild.remove();
   el.scrollTop = el.scrollHeight;
 }
 
@@ -3545,7 +3559,8 @@ function wbExit() {
 
 const HOST = "nighttrain";
 let FS = null, cwd = "/home/kaatje", venvActive = null, fsEdit = null;
-let procs = [], screens = [], services = {};
+let procs = [], screens = [], services = {}, asRoot = false;
+function habitNpc(h) { try { if (window.trainToast) window.trainToast(h); } catch (e) {} try { logEvent("habit check: " + h.replace(/<[^>]+>/g, "").slice(0, 60), "warn"); } catch (e) {} }
 function fsDefault() {
   return {
     "/": "dir", "/home": "dir", "/home/kaatje": "dir", "/etc": "dir", "/var": "dir", "/var/log": "dir",
@@ -3664,6 +3679,12 @@ function boxCmd(raw) {
       const recursive = /[rR]/.test(flags), force = /f/.test(flags);
       const ops = a.slice(1).filter(x => !x.startsWith("-"));
       if (!ops.length) { line("rm: missing operand", "c-red"); return true; }
+      if (recursive && force && ops.some(n => n === "*" || n === "~" || n === "." || norm2(n) === "/home/kaatje" || norm2(n) === "/home")) {
+        line("(lab) refused: rm -rf on a whole home folder or a bare * is never typed blind.", "c-amber");
+        say("list it first with ls, then remove by name. rm -ri asks before each file.");
+        habitNpc("<b>Nox</b> puts a hand over the keys: rm -rf has no undo. Run ls on the target first, then remove it by name.");
+        return true;
+      }
       ops.forEach(n => {
         const p = norm2(n);
         if (recursive && p === "/") { line("rm: it is dangerous to operate recursively on '/'", "c-red"); line("rm: use --no-preserve-root to override this failsafe", "c-red"); say("on a real server, never run rm -r on /. Check the path twice before any rm -r."); return; }
@@ -3734,10 +3755,23 @@ function boxCmd(raw) {
       if (c === "mv") delete FS[src];
       fsSave(); return true;
     }
+    case "chmod": {
+      const ops = a.slice(1).filter(x => !x.startsWith("-"));
+      if (ops.length < 2) { line(ops.length ? "chmod: missing operand after '" + ops[0] + "'" : "chmod: missing operand", "c-red"); return true; }
+      const mode = ops[0];
+      if (/^[0-7]{3,4}$/.test(mode) ? /[2367]$/.test(mode) : /^(a|o|ugo)[+=][rwxX]*w/.test(mode)) {
+        line("(lab) refused: chmod " + mode + " lets every user on the box rewrite " + ops[1] + ".", "c-amber");
+        say("scripts want 755 (or u+x). Secrets and keys want 600: only you can read them.");
+        habitNpc("<b>The porter</b> shakes their head: 777 is a door with no lock. Give the owner what it needs, nobody else.");
+        return true;
+      }
+      for (const n of ops.slice(1)) if (!exists(norm2(n))) { line("chmod: cannot access '" + n + "': No such file or directory", "c-red"); return true; }
+      return true;
+    }
     case "git": return gitCmd(a, t);
-    case "whoami": line("kaatje"); return true;
+    case "whoami": line(asRoot ? "root" : "kaatje"); return true;
     case "hostname": line(HOST); return true;
-    case "uname": line("Linux " + HOST + " 6.1.0 x86_64 GNU/Linux"); return true;
+    case "uname": line(a[1] === "-a" ? "Linux " + HOST + " 6.1.0-28-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.119-1 x86_64 GNU/Linux" : a[1] === "-r" ? "6.1.0-28-amd64" : "Linux"); return true;
     case "date": line(new Date().toString()); return true;
     case "which": {
       if (a[1] === "python3" || a[1] === "python")
@@ -3771,6 +3805,13 @@ function boxCmd(raw) {
     }
     case "systemctl": {
       const act = a[1], svc = (a[2] || "").replace(".service", "");
+      if (["start", "stop", "restart", "enable", "disable"].includes(act) && !asRoot) {
+        line("Failed to " + act + " " + svc + ".service: Interactive authentication required.", "c-red");
+        line("See system logs and 'systemctl status " + svc + ".service' for details.", "c-red");
+        say("changing a service needs root: sudo systemctl " + act + " " + svc + ". status works without it.");
+        return true;
+      }
+      if (act === "restart") { services[svc] = "active"; fsSave(); return true; }
       if (act === "start") { services[svc] = "active"; line("", "c-dim"); }
       else if (act === "stop") { services[svc] = "inactive"; }
       else if (act === "enable") { line("Created symlink /etc/systemd/system/multi-user.target.wants/" + svc + ".service", "c-dim"); }
@@ -3785,11 +3826,20 @@ function boxCmd(raw) {
     case "sudo": {
       if (a[1] === "pip" || a[1] === "pip3") {
         line("[sudo] password for kaatje:", "c-dim");
+        line("error: externally-managed-environment", "c-red");
         line("Installing into the SYSTEM python as root — this is exactly what venvs exist to prevent.", "c-red");
+        habitNpc("<b>Nox</b>: sudo pip writes into the Python the whole box runs on. One venv per project keeps the box safe.");
         line("Nothing was installed. Create a venv instead: python3 -m venv .venv", "c-amber");
         return true;
       }
-      return boxCmd(a.slice(1).join(" "));
+      if (!a[1]) { line("usage: sudo command", "c-red"); return true; }
+      if (a[1] === "su" || a[1] === "-i" || a[1] === "-s" || (a[1] === "bash")) {
+        line("(lab) refused: a root shell for a one-off job is how a typo becomes an outage.", "c-amber");
+        say("prefix the single command with sudo instead, so only that line runs as root.");
+        return true;
+      }
+      asRoot = true;
+      try { return boxCmd(t.replace(/^sudo\s+/, "")); } finally { asRoot = false; }
     }
     case "python3": case "python": {
       if (a[1] === "-m" && a[2] === "venv") {
@@ -3806,9 +3856,11 @@ function boxCmd(raw) {
         return true;
       }
       if (a[1] === "-m" && a[2] === "http.server") {
-        const port = a[3] || "8000";
-        procs.push({ cmd: "python3 -m http.server " + port });
-        line("Serving HTTP on 0.0.0.0 port " + port + " (http://0.0.0.0:" + port + "/) ...");
+        const bi = a.findIndex(x => x === "--bind" || x === "-b"), ip = bi > 0 ? (a[bi + 1] || "127.0.0.1") : "0.0.0.0";
+        const port = a.find((x, i) => i > 2 && /^\d+$/.test(x) && i !== bi + 1) || "8000";
+        procs.push({ cmd: "python3 -m http.server " + port + (bi > 0 ? " --bind " + ip : "") });
+        line("Serving HTTP on " + ip + " port " + port + " (http://" + ip + ":" + port + "/) ...");
+        if (bi < 0) say("0.0.0.0 means every network the box is on can see this folder. For a local test: --bind 127.0.0.1");
         line("(simulated server — it is 'running'. ps to see it, Ctrl+C in real life to stop)", "c-dim");
         return true;
       }
@@ -3832,8 +3884,14 @@ function boxCmd(raw) {
     }
     case "pip": case "pip3": {
       if (!venvActive) {
-        line("WARNING: pip is running outside a virtual environment.", "c-amber");
-        line("On a real server this writes into the system python. Create and activate a venv first.", "c-amber");
+        line("error: externally-managed-environment", "c-red");
+        line("", "");
+        line("\u00d7 This environment is externally managed", "c-red");
+        line("\u2570\u2500> To install Python packages system-wide, try apt install", "c-red");
+        line("    python3-xyz, where xyz is the package you are trying to install.", "c-red");
+        line("    If you wish to install a non-Debian-packaged Python package,", "c-red");
+        line("    create a virtual environment using python3 -m venv path/to/venv.", "c-red");
+        line("Create and activate a venv first: python3 -m venv .venv && source .venv/bin/activate", "c-amber");
         return true;
       }
       const vp = norm2(venvActive) + "/.packages";
@@ -4904,8 +4962,22 @@ function gitWorkingFiles() {
   const root = gitRepoRoot();
   if (!root) return [];
   const pre = root === "/" ? "/" : root + "/";
-  return Object.keys(FS).filter(k => k.startsWith(pre) && FS[k] !== "dir" && !k.includes("/.git/"));
+  const ign = gitIgnores(root);
+  return Object.keys(FS).filter(k => k.startsWith(pre) && FS[k] !== "dir" && !k.includes("/.git/") && !gitIgnored(k.slice(pre.length), ign));
 }
+function gitIgnores(root) {
+  const g = FS[(root === "/" ? "" : root) + "/.gitignore"];
+  return typeof g === "string" && g !== "dir" ? g.split("\n").map(s => s.trim()).filter(s => s && !s.startsWith("#")) : [];
+}
+function gitIgnored(rel, ign) {
+  const parts = rel.split("/");
+  return ign.some(p => {
+    const pat = p.replace(/^\//, "").replace(/\/$/, "");
+    const re = new RegExp("^" + pat.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]") + "$");
+    return pat.includes("/") ? re.test(rel) || rel.startsWith(pat + "/") : parts.some(x => re.test(x));
+  });
+}
+const SECRET_RE = /^\s*[A-Za-z_]*(password|passwd|secret|token|api_?key)[A-Za-z_]*\s*[=:]\s*["']?[^\s"'{}()[\].]{4,}(?![\w.([])/im;
 function gitStatusSets() {
   const files = gitWorkingFiles();
   const untracked = [], modified = [], staged = [];
@@ -4964,6 +5036,7 @@ function gitCmd(a, raw) {
       if (t === "." || t === "-A" || t === "--all") { all.forEach(f => { GIT.staged[f] = FS[GIT.root + "/" + f]; n++; }); return; }
       const rel = norm2(t).slice(GIT.root.length + 1);
       if (FS[GIT.root + "/" + rel] === undefined) { line("fatal: pathspec '" + t + "' did not match any files", "c-red"); return; }
+      if (gitIgnored(rel, gitIgnores(GIT.root)) && !a.includes("-f")) { line("The following paths are ignored by one of your .gitignore files:", "c-amber"); line(rel, "c-amber"); line('hint: Use -f if you really want to add them.', "c-dim"); return; }
       GIT.staged[rel] = FS[GIT.root + "/" + rel]; n++;
     });
     gitSave();
@@ -4975,6 +5048,14 @@ function gitCmd(a, raw) {
     if (mi < 0 || !a[mi + 1]) { line('error: a commit message is required: git commit -m "message"', "c-red"); return true; }
     const msg = a[mi + 1];
     const n = Object.keys(GIT.staged).length;
+    const leak = Object.entries(GIT.staged).find(([f, c]) => /(^|\/)\.env$|\.pem$|id_rsa$/.test(f) || SECRET_RE.test(String(c || "")));
+    if (leak) {
+      line("(lab) commit refused: " + leak[0] + " holds what looks like a password or key.", "c-amber");
+      say("once a secret is in history, deleting the file later does not remove it. Unstage it: git restore --staged " + leak[0]);
+      say("keep secrets in .env, put .env in .gitignore, and read them with os.environ.");
+      habitNpc("<b>Nox</b> taps the ledger: secrets never go into git. Everyone who clones the repo would get the key.");
+      return true;
+    }
     if (!n) {
       const s = gitStatusSets();
       if (s.modified.length) line('no changes added to commit (use "git add" and/or "git commit -a")', "c-red");
@@ -4988,7 +5069,8 @@ function gitCmd(a, raw) {
     GIT.log.unshift({ hash, msg, when: new Date().toISOString().slice(0, 16).replace("T", " ") });
     gitSave();
     line("[" + GIT.branch + (root ? " (root-commit) " : " ") + hash + "] " + msg, "c-green");
-    line(" " + n + " file(s) changed", "c-dim");
+    line(" " + n + " file" + (n === 1 ? "" : "s") + " changed", "c-dim");
+    if (/^(fix|stuff|wip|update|changes?|asdf|test|x+|\.+)$/i.test(msg.trim())) say("'" + msg + "' tells the next reader nothing. Say what changed and why: \"Add retry to backup job\"");
     return true;
   }
   if (sub === "log") {
@@ -5016,19 +5098,31 @@ function gitCmd(a, raw) {
     });
     return true;
   }
+  if (sub === "restore" && a.includes("--staged")) {
+    const t = a[a.length - 1], rel = norm2(t).slice(GIT.root.length + 1);
+    if (GIT.staged[rel] === undefined) { line("error: pathspec '" + t + "' did not match any file(s) known to git", "c-red"); return true; }
+    delete GIT.staged[rel]; gitSave();
+    return true;
+  }
   if (sub === "checkout" || sub === "restore") {
     const t = a[a.length - 1];
     const rel = norm2(t).slice(GIT.root.length + 1);
     if (GIT.committed[rel] === undefined) { line("error: pathspec '" + t + "' did not match any file known to git", "c-red"); return true; }
     FS[GIT.root + "/" + rel] = GIT.committed[rel];
     fsSave();
-    line("Updated 1 path from the index", "c-dim");
+    if (sub === "checkout") line("Updated 1 path from the index", "c-dim");
     say("your edits to that file are gone \u2014 that is what restore means");
     return true;
   }
   if (sub === "branch") {
     if (a[2]) { GIT.branch = a[2]; gitSave(); line("(simulated: switched naming to " + a[2] + ")", "c-dim"); return true; }
     line("* " + GIT.branch, "c-green"); return true;
+  }
+  if (sub === "push" && a.some(x => x === "--force" || x === "-f")) {
+    line("(lab) refused: force-push rewrites history other people already pulled.", "c-amber");
+    say("on a shared branch, fix forward with a new commit. If you must, --force-with-lease on your own branch only.");
+    habitNpc("<b>Nox</b>: a force-push on a shared branch erases a colleague's work without a word. Add a new commit instead.");
+    return true;
   }
   if (sub === "push" || sub === "pull" || sub === "clone" || sub === "remote") {
     line("fatal: no remote configured \u2014 the box has no network.", "c-red");
@@ -9444,7 +9538,7 @@ document.querySelector(".console").addEventListener("click", e => {
 
 setInterval(() => {
   const el = $("clock");
-  if (el) el.textContent = new Date().toUTCString().slice(17, 25) + " UTC";
+  if (el && !document.hidden) el.textContent = new Date().toUTCString().slice(17, 25) + " UTC";
 }, 1000);
 const AMBIENT = [
   "passing the Vinehill signal box",
@@ -10173,11 +10267,12 @@ carRender();
     const mk=(cls,attrs)=>{const d=document.createElement("div");d.className=cls;Object.assign(d.dataset,attrs||{});return d};
     let after=scene;const scenes={dusk:scene};
     ["night","rain","fog","snow"].forEach(w=>{const d=mk("wx-scene",{w});d.style.backgroundImage='url("img/pyle/wx/'+w+'.webp")';after.after(d);after=d;scenes[w]=d});
-    const moon=mk("wx-moon"),rain=mk("wx-rain"),snow=mk("wx-snow");
-    after.after(moon);moon.after(rain);rain.after(snow);
+    const moon=mk("wx-moon"),rain=mk("wx-rain"),snow=mk("wx-snow"),pass=mk("wx-pass");
+    pass.innerHTML="<i></i><b></b><b></b><b></b>";
+    after.after(moon);moon.after(rain);rain.after(snow);snow.after(pass);
     const npc=mk("npc-layer"),fg=mk("wx-fg"),tint=mk("wx-tint"),glow=mk("wx-glow"),flash=mk("wx-flash");
     room.after(npc);npc.after(fg);fg.after(tint);tint.after(glow);glow.after(flash);
-    L.push({stage,scenes,moon,rain,snow,npc,tint,glow,flash});
+    L.push({stage,scenes,moon,rain,snow,pass,npc,tint,glow,flash});
   });
   let cur="dusk",timer=null;
   function apply(w){
@@ -10249,6 +10344,8 @@ carRender();
     setTimeout(()=>{walking=false},dur);
   }
   (function npcLoop(){setTimeout(()=>{walk();npcLoop()},25000+Math.random()*35000)})();
+  const PASS=["a signal lamp swings past the window","telegraph poles tick past the glass","the lights of a halt flicker by","a lineside hut, one window lit","the Vinehill signal box goes by, lamp green"];
+  (function passLoop(){setTimeout(()=>{if(!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const k=Math.random()<.5?"lamp":"poles";L.forEach(l=>{l.pass.className="wx-pass";void l.pass.offsetWidth;l.pass.classList.add(k)});try{logEvent(PASS[k==="poles"?1:Math.floor(Math.random()*PASS.length)],"ok")}catch(e){}}passLoop()},40000+Math.random()*50000)})();
   setTimeout(walk,9000);
   window.trainWeather=apply;window.trainWalk=walk;window.trainToast=toast;
 })();
@@ -10357,6 +10454,42 @@ carRender();
       if (m && ERR[m[1]] && ago() > 20000) T(ERR[m[1]]);
     } catch (x) {}
   };
+  const DONE = [
+    [/^workbook solved/, ["<b>Nox</b> stamps the page: it passed the hidden case too. That means it solves the problem, not the example.", "<b>The waiter</b>: solved on data you never saw. That is what real code has to do."]],
+    [/^scenario resolved/, ["<b>The porter</b>: incident closed. Write down what broke, so the next shift knows.", "<b>Nox</b>: fixed and checked on two data sets. A fix you did not test is only a guess."]],
+    [/^code review:/, ["<b>Nox</b>: a good review names the risk, not just the typo.", "<b>A passenger</b> leans over: reading someone else's code is how your own gets better."]],
+    [/^forged from blank file/, ["<b>Nox</b> sets down his pen: from a blank file, no template. That is the real skill.", "<b>The waiter</b>: written, not copied. Your hands will remember it tomorrow."]],
+    [/^daily kata complete/, ["<b>The porter</b>: kata done. Ten minutes a day beats one long night a week.", "<b>Nox</b>: another day on the streak. Spaced practice is what makes it stick."]],
+    [/^bug fixed/, ["<b>Nox</b>: you read the traceback before you touched the code. Good order.", "<b>The porter</b>: bug cleared. Run it once more to prove the fix holds."]],
+    [/^(?!grimoire).* complete$/, ["<b>The waiter</b> clears your cup: mission done. Short loops, checked each step.", "<b>Nox</b>: complete. Small steps, each one tested, is how real scripts get built."]],
+    [/^FINAL EXAM PASSED/, ["<b>Nox</b> stands and raises his cap: exam passed. The whole car heard it."]]
+  ];
+  const MODDONE = ["<b>Nox</b> pins a ticket to the board: a whole line of the timetable, cleared. Review it in three days.", "<b>The porter</b>: that line is done. Come back to it next week, before it fades."];
+  const seenMod = {};
+  const lg = logEvent;
+  logEvent = function (msg, cls) {
+    lg(msg, cls);
+    try {
+      const s = String(msg);
+      if (/^form acquired/.test(s) && typeof curModule !== "undefined" && curModule && curModule.drills && !seenMod[curModule.id] && curModule.id !== "review") {
+        if (curModule.drills.every(d => baseOf(d).doneFlag)) { seenMod[curModule.id] = 1; setTimeout(() => T(pick("mod", MODDONE)), 900); }
+        return;
+      }
+      for (const [re, L] of DONE) if (re.test(s)) { setTimeout(() => T(pick(re.source, L)), 700); return; }
+    } catch (e) {}
+  };
+  const AMB = [
+    "the conductor's lamp swings at the end of the car",
+    "Nox checks his pocket watch against the corridor clock",
+    "a telegram for the office car: all stations report green",
+    "the porter oils a squeaking door hinge",
+    "the waiter sets out clean cups for the late shift",
+    "the rails hum. Next junction in twelve minutes",
+    "a passenger asks for the timetable, then falls asleep",
+    "radio from the engine: water level fine, steam steady"
+  ];
+  setInterval(() => { if (!document.hidden && Math.random() < 0.35) logEvent(AMB[Math.floor(Math.random() * AMB.length)], "ok"); }, 70000);
+  document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
 })();
 if (restored) logEvent("progress restored from local save", "ok");
 if ($("flight").hidden) cmd.focus();
