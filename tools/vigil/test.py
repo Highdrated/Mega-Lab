@@ -139,7 +139,7 @@ async def tonight(b):
     await pg.evaluate("localStorage.clear()")
     await pg.reload()
     await pg.wait_for_timeout(400)
-    check(await pg.locator("#v-tonight.on").count() == 1 and "Good evening" in await pg.inner_text("#whead"), "lab opens on Tonight")
+    check(await pg.locator("#v-tonight.on").count() == 1 and await pg.evaluate("greetV()") in await pg.inner_text("#whead"), "lab opens on Tonight")
     check(await pg.evaluate("S.watch.items.map(i => i.k).join()") == "lesson,trial", "fresh lab watch: next lesson, then a trial round (case and errands still sealed)")
     check(await pg.evaluate("S.watch.items[0].g === 'tenant' && S.watch.items[0].l === 0"), "the watch lesson is step 1, lesson 1")
     check(await pg.inner_text("#tbadge") == "2", "Tonight tab shows 2 stations left")

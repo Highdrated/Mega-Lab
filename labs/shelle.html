@@ -347,14 +347,14 @@ const SCEN = [
 ]},
 {id:"gym", name:"Shortcut gym", sub:"Editing without the mouse", gym:true, steps:[
  {task:"The d is missing. <kbd>Ctrl</kbd><kbd>A</kbd> jumps to the start of the line. Type d and press <kbd>Enter</kbd>.", pre:"ocker ps", cmd:"docker ps", use:["C-a"], out:DOCKER_PS},
- {task:"Wrong container. <kbd>Ctrl</kbd><kbd>E</kbd> to the end, <kbd>Ctrl</kbd><kbd>W</kbd> cuts the word before the cursor, then type web.", pre:"docker logs --tail 5 db", at:0, cmd:"docker logs --tail 5 web", use:["C-e","C-w"], out:"2026/10/19 16:45:10 [notice] 1#1: start worker processes\n"},
- {task:"<kbd>↑</kbd> brings back the last command. <kbd>Ctrl</kbd><kbd>W</kbd> the name away and type app.", cmd:"docker logs --tail 5 app", use:["hist","C-w"], out:"[19-Oct-2026 16:47:02] NOTICE: ready to handle connections\n"},
+ {task:"Wrong container. <kbd>Ctrl</kbd><kbd>E</kbd> jumps to the end. <kbd>Ctrl</kbd><kbd>W</kbd> cuts the word before the cursor. Then type web.", pre:"docker logs --tail 5 db", at:0, cmd:"docker logs --tail 5 web", use:["C-e","C-w"], out:"2026/10/19 16:45:10 [notice] 1#1: start worker processes\n"},
+ {task:"<kbd>↑</kbd> brings back the last command. <kbd>Ctrl</kbd><kbd>W</kbd> cuts the name. Then type app.", cmd:"docker logs --tail 5 app", use:["hist","C-w"], out:"[19-Oct-2026 16:47:02] NOTICE: ready to handle connections\n"},
  {task:"Type <b>docker restart </b> and press <kbd>⌥</kbd><kbd>.</kbd> to drop in the last word of the previous command.", cmd:"docker restart app", use:["M-."], out:"app\n"},
  {task:"In zsh <kbd>Ctrl</kbd><kbd>U</kbd> wipes the whole line. Do that, then type pwd.", pre:"rm -rf ~/Projects/station-site", at:10, cmd:"pwd", use:["C-u"], out:"/Users/user\n"},
- {task:"Change 8080 into 9090: <kbd>⌥</kbd><kbd>B</kbd> jumps back one word, <kbd>⌥</kbd><kbd>D</kbd> cuts the word after the cursor, then type 9090.", pre:"lsof -i :8080", cmd:"lsof -i :9090", use:["M-b","M-d"]},
+ {task:"Change 8080 into 9090. <kbd>⌥</kbd><kbd>B</kbd> jumps back one word. <kbd>⌥</kbd><kbd>D</kbd> cuts the word after the cursor. Then type 9090.", pre:"lsof -i :8080", cmd:"lsof -i :9090", use:["M-b","M-d"]},
  {task:"Two letters are swapped and the cursor sits on the r. <kbd>Ctrl</kbd><kbd>T</kbd> swaps the letter before the cursor with the one under it.", pre:"gerp -rn TODO src", at:2, cmd:"grep -rn TODO src", use:["C-t"], out:"src/api/menu.php:14:// TODO cache this\n"},
  {task:"<kbd>⌥</kbd><kbd>F</kbd> jumps forward word by word. zsh counts the dash as part of a word, so ssh-keygen is one word. Press it once to land after it. Cut the rest with <kbd>Ctrl</kbd><kbd>K</kbd>, then type a space and <b>-t ed25519</b>.", pre:"ssh-keygen -t rsa", at:0, cmd:"ssh-keygen -t ed25519", use:["M-f","C-k"]},
- {task:"Wipe the line with <kbd>Ctrl</kbd><kbd>U</kbd>, then undo with <kbd>Ctrl</kbd><kbd>_</kbd> (Ctrl+Shift+-) and run it.", pre:"docker compose ps", cmd:"docker compose ps", use:["C-u","undo"], out:"NAME                 IMAGE          COMMAND                  SERVICE   CREATED          STATUS          PORTS\nstation-site-app-1   station-app    \"docker-php-entrypoi…\"   app       3 minutes ago    Up 2 minutes    0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4   \"docker-entrypoint.s…\"   db        3 minutes ago    Up 3 minutes    3306/tcp\n"},
+ {task:"Wipe the line with <kbd>Ctrl</kbd><kbd>U</kbd>. Then undo that with <kbd>Ctrl</kbd><kbd>_</kbd> (Ctrl+Shift+-) and run it.", pre:"docker compose ps", cmd:"docker compose ps", use:["C-u","undo"], out:"NAME                 IMAGE          COMMAND                  SERVICE   CREATED          STATUS          PORTS\nstation-site-app-1   station-app    \"docker-php-entrypoi…\"   app       3 minutes ago    Up 2 minutes    0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4   \"docker-entrypoint.s…\"   db        3 minutes ago    Up 3 minutes    3306/tcp\n"},
  {task:"Run this once so it lands in your history.", cmd:"ssh admin@203.0.113.20 \"uptime\"", out:" 18:52:40 up 23 days,  4:19,  0 users,  load average: 0.04, 0.06, 0.01\n"},
  {task:"Run something else in between.", cmd:"date", out:()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.toDateString().slice(0,8)+String(d.getDate()).padStart(2," ")+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+(d.getTimezoneOffset()===-120?" CEST ":" CET ")+d.getFullYear()+"\n"}},
  {task:"Find it again: <kbd>Ctrl</kbd><kbd>R</kbd>, type <b>upt</b>, press <kbd>Enter</kbd>.", cmd:"ssh admin@203.0.113.20 \"uptime\"", use:["C-r"], out:" 18:53:02 up 23 days,  4:20,  0 users,  load average: 0.03, 0.05, 0.01\n"},
@@ -535,7 +535,7 @@ const CASES = [
   {cmd:["grep -n DB_HOST docker-compose.yml", "grep DB_HOST docker-compose.yml"], out:"7:      DB_HOST: db\n", needs:"edited"},
   {cmd:["docker compose exec db mariadb -uroot -p -e \"select 1\"", "docker compose exec db mariadb -u root -p -e \"select 1\""], out:"Enter password: \n+---+\n| 1 |\n+---+\n| 1 |\n+---+\n", note:"the database itself answers fine. -p on its own asks for the password, so it never lands in your history."},
   {cmd:["sed -i '' 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"", sets:"edited", note:"changed. Now apply it with docker compose up -d."},
-  {cmd:["sed -i 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"sed: 1: \"docker-compose.yml\": extra characters at the end of d command\n", err:true, note:"a Mac has BSD sed. Its -i wants a backup suffix first, so it took your s/.../ as the suffix and the file name as the script. Give it an empty suffix: sed -i '' 's/.../.../' docker-compose.yml"},
+  {cmd:["sed -i 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"sed: 1: \"docker-compose.yml\": extra characters at the end of d command\n", err:true, note:"a Mac has BSD sed. Its -i wants a backup suffix first. So it took your s/.../ as the suffix, and the file name as the script. Give it an empty suffix: sed -i '' 's/.../.../' docker-compose.yml"},
   {cmd:["docker compose up -d"], out:"[+] Running 2/2\n ✔ Container station-site-db-1   Running\n ✔ Container station-site-app-1  Started\n", sets:"fixed", needs:"edited"},
   {cmd:["docker compose up -d"], out:"[+] Running 2/2\n ✔ Container station-site-db-1   Running\n ✔ Container station-site-app-1  Started\n", note:"nothing changed in the config, so the app will crash again."}
  ],
@@ -546,7 +546,7 @@ const CASES = [
  ],
  options:[
   {t:"The database isn't ready yet. Add a longer sleep.", why:"The db logs say 'ready for connections' long before the app's latest restart."},
-  {t:"Inside a container, localhost means that container itself. Point DB_HOST at the service name db.", ok:true, why:"The app connects to 127.0.0.1:3306, but the database runs in another container reachable as db on the compose network."},
+  {t:"Inside a container, localhost means that container itself. Point DB_HOST at the service name db.", ok:true, why:"The app connects to 127.0.0.1:3306, which is its own container. The database runs in another container, and the compose network calls it db."},
   {t:"Port 3306 isn't published, so containers can't reach it.", why:"Publishing (ports:) is for your Mac. Containers on the same compose network reach each other on every port."},
   {t:"MariaDB 11.4 is incompatible with the app.", why:"The connection is refused before any version check happens."}
  ],

@@ -1716,11 +1716,12 @@ function showHw() {
 function ifInfo(cfg) {
   const list = [...cfg.values()];
   const res = {};
+  const ids = new Map(vlansOf(cfg).filter((v) => v.id !== null).map((v) => [String(v.id), v.name]));
   for (let i = 0; i < 48; i++) {
     const n = `ge-0/0/${i}`;
     const es = list.filter((s) => s.lv[0] === "interfaces" && s.lv[1] === n && s.lv[2] === "unit 0" && s.lv[3] === "family" && s.lv[4] === "ethernet-switching");
     const mode = (es.find((s) => s.k === "interface-mode") || {}).v || "access";
-    const members = es.filter((s) => s.k === "members").map((s) => s.v);
+    const members = es.filter((s) => s.k === "members").map((s) => ids.get(s.v) || s.v);
     const disabled = list.some((s) => s.lv[0] === "interfaces" && s.lv[1] === n && s.lv.length === 2 && s.k === "disable");
     const desc = (list.find((s) => s.lv[0] === "interfaces" && s.lv[1] === n && s.lv.length === 2 && s.k === "description") || {}).v || "";
     res[n] = { eth: es.length > 0, mode, members: es.length && !members.length && mode === "access" ? ["default"] : members, disabled, desc, link: !!(PATCHED[n] || (st && st.links && st.links[n])) && !disabled };
@@ -2100,7 +2101,7 @@ const ran = (cmd) => !!(st.ran && st.ran[cmd] && st.ran[cmd] >= (st.tkStart || 0
 const port = (n) => withDev("home", () => ifInfo(st.active)["ge-0/0/" + n]);
 const TICKETS = [
   { id: "001", title: "COMMISSION", giver: "veylin",
-    intro: "A new EX4300 was racked in R1 tonight, still factory fresh. Commission it: secure root, name it acc-sw-01, create VLAN staff with tag 10, and put the server on ge-0/0/4 into it. I record every change you commit, so make them clean.",
+    intro: "A new EX4300 was racked in R1 tonight, still factory fresh. Commission it. Secure root, name it acc-sw-01 and create VLAN staff with tag 10. Then put the server on ge-0/0/4 into it. I record every change you commit, so make them clean.",
     outro: "Committed and recorded. acc-sw-01 is in the ledger: root secured, named, staff on ten, the server where it belongs. Clean work. Others will come to you now.",
     done: "Root is secured, the switch is named, VLAN staff exists and the server port is in it.",
     steps: [
@@ -2113,7 +2114,7 @@ const TICKETS = [
       { id: "port", t: "Put the server port in staff", why: "The server is patched into ge-0/0/4. ELS syntax: interface-mode, not the legacy port-mode. Watch port 4 on the left screen change colour after commit.", c: ["set interfaces ge-0/0/4 unit 0 family ethernet-switching interface-mode access", "set interfaces ge-0/0/4 unit 0 family ethernet-switching vlan members staff", "commit"], ok: () => { const x = port(4); return x.mode === "access" && x.members.length === 1 && x.members[0] === "staff"; } }
     ] },
   { id: "002", title: "UPLINK", giver: "maren",
-    intro: "Your switch is lonely. ge-0/0/47 runs to core-sw, but right now it only carries the default VLAN. Make it a proper uplink. First add a guest VLAN on tag 20. Then build a trunk that carries staff and guest, with a label so the next person knows what it is. And prove who is on the other end before you call it done.",
+    intro: "Your switch is lonely. ge-0/0/47 runs to core-sw, but right now it only carries the default VLAN. Make it a proper uplink. First add a guest VLAN on tag 20. Then build a trunk that carries staff and guest. Give it a label, so the next person knows what it is. And prove who is on the other end before you call it done.",
     outro: "Trunk up, both VLANs tagged, and you checked LLDP instead of guessing. That last part is what separates engineers from button pushers.",
     done: "ge-0/0/47 is a labelled trunk carrying staff and guest to core-sw.",
     steps: [
@@ -2145,7 +2146,7 @@ const TICKETS = [
       { id: "list", t: "Show the VLAN list", why: "show vlans lists every VLAN with its member ports. A star means the link is up.", c: ["run show vlans"], ok: () => ran("show vlans") }
     ] },
   { id: "005", title: "GATE CAMERA", giver: "garrick",
-    intro: "The artificers fixed a scrying eye above the main gate and Thrain ran its cable to your switch: ge-0/0/20. It should live on its own VLAN, cameras, tag 30. Nobody from guest or staff should ever reach it. Label it, and prove the switch has learned the camera's address.",
+    intro: "The artificers fixed a scrying eye above the main gate. Thrain ran its cable to your switch, on ge-0/0/20. It should live on its own VLAN, cameras, tag 30. Nobody from guest or staff should ever reach it. Label it, and prove the switch has learned the camera's address.",
     outro: "The eye is on its own VLAN and the switch knows its address. Now I can watch the gate and the gate cannot watch us back. Well done.",
     done: "ge-0/0/20 carries the gate camera on VLAN cameras (30), labelled, and its MAC address is learned.",
     setup: () => { st.links = st.links || {}; st.links["ge-0/0/20"] = "gate-camera"; },
@@ -2243,7 +2244,7 @@ const ACT2 = [
       { id: "k2", t: "Is port 20 even up?", why: "Start with facts. If the screen were on ge-0/0/20, its link would be up.", c: ["show interfaces terse"], ok: () => ranOn("show interfaces terse", "ggr") },
       { id: "k3", t: "Find the screen", why: "Cables lie, names do not. LLDP shows which device sits on which port, by name. The MAC table shows the port and the VLAN each device was learned in.", c: ["show lldp neighbors", "show ethernet-switching table"], ok: () => ranOn("show lldp neighbors", "ggr") || ranOn("show ethernet-switching table", "ggr") },
       { id: "k4", t: "Make the new port a kitchen port", why: "The screen is on ge-0/0/22 now, sitting in the default VLAN where no orders ever arrive.", c: ["configure"].concat(ACC(22, "kitchen"), ["commit"]), ok: () => accOn("ggr", 22, "kitchen") },
-      { id: "k5", t: "Label it, close the old door", why: "Label 22 for the next engineer. Port 20 is empty now, and an empty port that still opens into the kitchen VLAN is an open door. Disable it.", c: ['set interfaces ge-0/0/22 description "kitchen screen"', "set interfaces ge-0/0/20 disable", "commit"], ok: () => { const a = devPort("ggr", 22), b = devPort("ggr", 20); return !!a.desc && b.disabled; } },
+      { id: "k5", t: "Label it, close the old door", why: "Label 22 for the next engineer. Port 20 is empty now, but it still opens into the kitchen VLAN. That makes it an open door. Disable it.", c: ['set interfaces ge-0/0/22 description "kitchen screen"', "set interfaces ge-0/0/20 disable", "commit"], ok: () => { const a = devPort("ggr", 22), b = devPort("ggr", 20); return !!a.desc && b.disabled; } },
       { id: "k6", t: "See the screen learned", why: "The MAC table should now show the screen in kitchen, on ge-0/0/22.", c: ["run show ethernet-switching table"], ok: () => accOn("ggr", 22, "kitchen") && ranAfter("show ethernet-switching table", "ggr", lastCommit("ggr") - 1) }
     ] },
   { id: "012", title: "SPLIT BRIDGE", giver: "maren", dev: "hlm2",
@@ -2257,7 +2258,7 @@ const ACT2 = [
     },
     steps: [
       { id: "h1", t: "Start at the recorder", why: "The footage should land on the recorder, behind hlm-sw1. Start there.", c: ["ssh hlm-sw1"], ok: () => ranOn("ssh-ok", "hlm1") },
-      { id: "h2", t: "What does sw1 see?", why: "If camera traffic crossed the bridge, sw1 would learn the cameras' MAC addresses on the trunk, ge-0/0/47.0, in VLAN cameras. Are they there?", c: ["show ethernet-switching table"], ok: () => ranOn("show ethernet-switching table", "hlm1") },
+      { id: "h2", t: "What does sw1 see?", why: "If camera traffic crossed the bridge, sw1 would learn the cameras' MAC addresses. They would show up on the trunk, ge-0/0/47.0, in VLAN cameras. Are they there?", c: ["show ethernet-switching table"], ok: () => ranOn("show ethernet-switching table", "hlm1") },
       { id: "h3", t: "Hop across the bridge", why: "You can SSH from one switch straight to the next. Each exit takes you back one hop.", c: ["ssh 10.20.1.12"], ok: () => ranOn("ssh-ok", "hlm2") },
       { id: "h4", t: "Compare the VLANs", why: "A trunk only carries a VLAN between two switches if both ends use the same tag. Compare name and number with what you saw on sw1.", c: ["show vlans"], ok: () => ranOn("show vlans", "hlm2") },
       { id: "h5", t: "See who changed it", why: "Before fixing, know what happened. The commit list shows who changed the switch, and when.", c: ["show system commit"], ok: () => ranOn("show system commit", "hlm2") },
