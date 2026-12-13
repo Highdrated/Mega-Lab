@@ -137,7 +137,14 @@ const NUDGE = {
   synno: ["that one runs fine. the broken card stops the file before line 1 even runs.", "close. read the broken card's last line slowly."],
   library: ["the candles are low tonight. good light for reading code.", "i dusted the stats shelf. well, i sat on it.", "quiet in the stacks. just you, me and the puzzles."],
   wing: ["that wing is still dark. no shelves stocked there yet.", "locked for now. the python wing is open all night."],
-  ahead: ["nothing due. you're ahead.", "all caught up."]
+  ahead: ["nothing due. you're ahead.", "all caught up."],
+  away: ["a few days away. reviews first: they fade fastest after a gap.", "you're back after a while. start with the due pile, it's the quickest win."],
+  buildok: ["every test green. you wrote that, you didn't just read it.", "passed. hidden tests don't care how it looks, only that it's right.", "solved. now read it once more and see if a name could be clearer."],
+  buildsome: ["some green, some red. read one failing test: what did it get, what did it want?", "close. look at the edge cases: zero, empty, negative. that's where tests bite."],
+  buildnone: ["nothing passing yet. run the first test in your head with real numbers.", "all red is normal on a first try. start with the simplest test."],
+  buildcrash: ["it didn't run at all. read the last line of the error first.", "python stopped before the tests. the traceback names the line."],
+  habit: ["i stopped that one. code review would bounce it at work too.", "not that way. real teams reject it in review, so i do too.", "habits first. fix that line, then the tests run."],
+  ambient: ["the candle gutters. somewhere a page turns.", "rain on the library windows tonight.", "a book slides an inch on the shelf. just the draught.", "the stacks creak as the building cools.", "i chased a moth off the stats ledger."]
 };
 
 const TIP = {
@@ -189,14 +196,22 @@ function greetVisit() {
   try { last = Number(localStorage.getItem("modle.cat.seen")) || 0; localStorage.setItem("modle.cat.seen", String(Date.now())); } catch (e) {}
   if (last && Date.now() - last < 6 * 3600000) return;
   const h = new Date().getHours();
-  setTimeout(() => feel("happy", one(!last ? "first" : h < 5 || h >= 23 ? "night" : h < 11 ? "morn" : "back"), 4600), 1200);
+  const away = last && Date.now() - last > 3 * 864e5;
+  setTimeout(() => feel("happy", one(!last ? "first" : away ? "away" : h < 5 || h >= 23 ? "night" : h < 11 ? "morn" : "back"), 4600), 1200);
 }
 
 function idleCheck() {
   if (document.hidden || P.prefs.catOff || Date.now() - lastInput < 120000 || Date.now() - lastIdle < 600000) return;
   lastIdle = lastInput = Date.now();
   const scr = document.body.dataset.screen;
-  feel("sleep", one(scr === "home" || scr === "learn" || scr === "stats" ? "library" : "idle"), 4200);
+  feel("sleep", one(scr === "home" || scr === "learn" || scr === "stats" ? (Math.random() < 0.5 ? "library" : "ambient") : "idle"), 4200);
+}
+
+export function onBuild(kind) {
+  lastInput = Date.now();
+  const k = { pass: "buildok", some: "buildsome", none: "buildnone", crash: "buildcrash", habit: "habit" }[kind];
+  if (!k) return;
+  feel(kind === "pass" ? "proud" : kind === "habit" ? "idle" : "sad", one(k), kind === "pass" ? 3600 : 5200);
 }
 
 export function onDrill(area, correct, kind) {

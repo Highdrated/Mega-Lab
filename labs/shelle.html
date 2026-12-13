@@ -166,8 +166,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .tbar{overflow:hidden}
 .tbar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(233,180,76,.07) 50%,transparent);transform:translateX(-110%);animation:lamp 27s linear 4s infinite}
 @keyframes lamp{0%{transform:translateX(-110%)}22%{transform:translateX(360%)}100%{transform:translateX(360%)}}
-html.hid .watch i,html.hid .tbar::after{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.watch i{animation:none;opacity:.8}.npc,.watch span{transition:none}.tbar::after{display:none}}
+.ferry{position:absolute;left:0;right:0;bottom:3px;height:4px;pointer-events:none;transform:translateX(-100%);animation:ferry 96s linear 12s infinite}
+.ferry::after{content:"";position:absolute;right:0;top:0;width:22px;height:4px;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,transparent 0 2px,#e9b44c 2px 4px,transparent 4px 9px,rgba(233,180,76,.55) 9px 11px,transparent 11px 15px,rgba(233,180,76,.55) 15px 17px,transparent 17px);opacity:.55}
+@keyframes ferry{0%{transform:translateX(-100%)}55%{transform:translateX(105%)}100%{transform:translateX(105%)}}
+html.hid .watch i,html.hid .tbar::after,html.hid .ferry{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.watch i{animation:none;opacity:.8}.npc,.watch span{transition:none}.tbar::after,.ferry{display:none}}
 @media (max-width:520px){.watch span{display:none}.tbar .ttl{font-size:11px}}
 
 @media (max-width:1180px){
@@ -216,7 +219,7 @@ html.hid .watch i,html.hid .tbar::after{animation-play-state:paused}
   <main class="stage">
     <section class="brief" id="brief"></section>
     <section class="term" id="term">
-      <div class="tbar"><div class="lights"><span></span><span></span><span></span></div><div class="ttl">zsh — user@mbp — 120×32</div><div class="watch" aria-hidden="true"><i></i><span id="watchTxt">harbor watch</span></div></div>
+      <div class="tbar"><div class="lights"><span></span><span></span><span></span></div><div class="ttl">zsh — user@mbp — 120×32</div><div class="ferry" aria-hidden="true"></div><div class="watch" aria-hidden="true"><i></i><span id="watchTxt">harbor watch</span></div></div>
       <div class="npc" id="npc" role="status" aria-live="polite"><b>Wenna · harbor watch</b><span id="npcTxt">All quiet on the quay.</span></div>
       <div class="screen" id="screen"><div id="scroll"></div><div class="ln" id="live"></div></div>
       <textarea id="ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -285,8 +288,8 @@ const SCEN = [
  {task:"Find log files older than 7 days. Always look before you delete.", cmd:"find logs -name \"*.log\" -mtime +7", alt:["find logs -name '*.log' -mtime +7"], out:"logs/app-2026-10-01.log\nlogs/app-2026-10-04.log\nlogs/app-2026-10-08.log\n"},
  {task:"Same search, now delete them. <b>-delete</b> removes what the search found, without a prompt.", cmd:"find logs -name \"*.log\" -mtime +7 -delete", alt:["find logs -name '*.log' -mtime +7 -delete"]},
  {task:"Which URLs are requested most? Take field 6, split on spaces. (The two spaces after INFO make field 4 empty.) Count the duplicates, sort biggest first and show the top 3.", cmd:"cut -d \" \" -f 6 logs/app.log | sort | uniq -c | sort -rn | head -n 3", alt:["cut -d ' ' -f6 logs/app.log | sort | uniq -c | sort -rn | head -n 3","cut -d \" \" -f6 logs/app.log | sort | uniq -c | sort -rn | head -n 3","cut -d ' ' -f6 logs/app.log | sort | uniq -c | sort -rn | head -3","cut -d ' ' -f 6 logs/app.log | sort | uniq -c | sort -rn | head -n 3","cut -d \" \" -f 6 logs/app.log | sort | uniq -c | sort -rn | head -3","cut -d ' ' -f 6 logs/app.log | sort | uniq -c | sort -rn | head -3"], out:" 412 /api/menu\n  96 /api/order\n  31 /health\n"},
- {task:"Find which files are taking the most space here, human-readable, biggest last.", cmd:"du -sh * | sort -h", out:"4.0K\tREADME.md\n4.0K\tdeploy.sh\n4.0K\tdocker-compose.yml\n1.8M\tsrc\n 46M\tlogs\n"},
- {task:"How full is the disk?", cmd:"df -h /", alt:["df -h"], out:"Filesystem     Size   Used  Avail Capacity  Mounted on\n/dev/disk3s1  460Gi  312Gi  130Gi    71%    /\n"}
+ {task:"Find which files are taking the most space here, human-readable, biggest last.", cmd:"du -sh * | sort -h", out:"4.0K\tREADME.md\n4.0K\tdeploy.sh\n4.0K\tdocker-compose.yml\n1.8M\tsrc\n46M\tlogs\n"},
+ {task:"How full is the disk?", cmd:"df -h /", alt:["df -h"], out:"Filesystem       Size   Used  Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s1s1  460Gi  312Gi  130Gi    71%  404k  1.4G    0%   /\n"}
 ]},
 {id:"procs", name:"Processes & ports", sub:"ps, lsof, kill", steps:[
  {task:"Start a quick PHP dev server in the background. The <b>&amp;</b> at the end hands the terminal back to you.", cmd:"php -S localhost:8000 -t public &", out:"[1] 4312\n"},
@@ -323,7 +326,7 @@ const SCEN = [
 ]},
 {id:"compose", name:"Docker Compose", sub:"up, ps, logs, down, prune", steps:[
  {task:"Start every service in docker-compose.yml in the background.", cmd:"docker compose up -d", out:"[+] Running 3/3\n ✔ Network station-site_default  Created\n ✔ Container station-site-db-1   Started\n ✔ Container station-site-app-1  Started\n"},
- {task:"Show the services and their state.", cmd:"docker compose ps", out:"NAME                 IMAGE           SERVICE   STATUS          PORTS\nstation-site-app-1   station-app     app       Up 12 seconds   0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4    db        Up 13 seconds   3306/tcp\n"},
+ {task:"Show the services and their state.", cmd:"docker compose ps", out:"NAME                 IMAGE          COMMAND                  SERVICE   CREATED          STATUS          PORTS\nstation-site-app-1   station-app    \"docker-php-entrypoi…\"   app       14 seconds ago   Up 12 seconds   0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4   \"docker-entrypoint.s…\"   db        14 seconds ago   Up 13 seconds   3306/tcp\n"},
  {task:"Last 20 log lines of the app service only.", cmd:"docker compose logs --tail 20 app", alt:["docker compose logs -n 20 app","docker compose logs --tail=20 app","docker compose logs app --tail 20"], out:"app-1  | [19-Oct-2026 16:47:02] NOTICE: fpm is running, pid 1\napp-1  | [19-Oct-2026 16:47:02] NOTICE: ready to handle connections\napp-1  | 172.18.0.1 -  19/Oct/2026:16:47:15 +0000 \"GET /index.php\" 200\n"},
  {task:"Restart only the app. The db keeps running. Note: restart keeps the old Compose settings. After you edit docker-compose.yml, use up -d instead.", cmd:"docker compose restart app", out:"[+] Restarting 1/1\n ✔ Container station-site-app-1  Started\n"},
  {task:"How much space do images, containers and volumes use?", cmd:"docker system df", out:"TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          14        3         6.12GB    4.87GB (79%)\nContainers      3         2         2.4MB     0B (0%)\nLocal Volumes   4         2         1.03GB    412MB (39%)\nBuild Cache     61        0         2.31GB    2.31GB\n"},
@@ -332,7 +335,7 @@ const SCEN = [
 ]},
 {id:"ship", name:"Ship a PHP app", sub:"php -S, curl, Dockerfile, chown", steps:[
  {task:"Your PHP project folder is ready. Test it first with PHP's own built-in server on port 8000. It keeps running, so this tab is now your server log.", cmd:"php -S localhost:8000", out:"[Thu Oct 29 09:12:01 2026] PHP 8.3.6 Development Server (http://localhost:8000) started\n"},
- {task:"In a second tab, ask the API directly. <b>curl</b> is a browser without a screen; <b>-s</b> hides the progress bar.", cmd:"curl -s localhost:8000/api/data.php", alt:["curl -s http://localhost:8000/api/data.php"], out:"{\"generated_at\":\"2026-10-29T09:12:08+00:00\",\"sites\":[{\"id\":\"GOT1\",\"name\":\"Gotham DC\"},{\"id\":\"MET1\",\"name\":\"Metropolis DC\"}],\"ports\":{\"used\":1148,\"total\":1632}}\n"},
+ {task:"In a second tab, ask the API directly. <b>curl</b> is a browser without a screen; <b>-s</b> hides the progress bar.", cmd:"curl -s localhost:8000/api/data.php", alt:["curl -s http://localhost:8000/api/data.php"], out:"{\"generated_at\":\"2026-10-29T09:12:08+00:00\",\"sites\":[{\"id\":\"ASH1\",\"name\":\"Ashvale DC\"},{\"id\":\"BRN1\",\"name\":\"Brindlemoor DC\"}],\"ports\":{\"used\":1148,\"total\":1632}}\n"},
  {task:"Same request, but only the status line and headers. <b>-I</b> asks for headers only: a quick health check.", cmd:"curl -I localhost:8000/api/data.php", alt:["curl -I http://localhost:8000/api/data.php","curl --head localhost:8000/api/data.php","curl --head http://localhost:8000/api/data.php"], out:"HTTP/1.1 200 OK\nHost: localhost:8000\nContent-Type: application/json\nCache-Control: no-store\n"},
  {task:"Read the Dockerfile. Three lines turn the folder into an image. <b>FROM</b>: start from the official PHP + Apache image. <b>COPY</b>: put your files where Apache serves them. <b>RUN chown</b>: let Apache's user <b>www-data</b> write to data/.", cmd:"cat Dockerfile", out:"FROM php:8.2-apache\nCOPY . /var/www/html/\nRUN chown -R www-data:www-data /var/www/html/data\n"},
  {task:"Build an image from the Dockerfile in this folder (the dot at the end) and tag it it-dashboard.", cmd:"docker build -t it-dashboard .", out:"[+] Building 6.4s (8/8) FINISHED\n => [1/3] FROM docker.io/library/php:8.2-apache\n => [2/3] COPY . /var/www/html/\n => [3/3] RUN chown -R www-data:www-data /var/www/html/data\n => naming to docker.io/library/it-dashboard\n"},
@@ -344,14 +347,14 @@ const SCEN = [
 ]},
 {id:"gym", name:"Shortcut gym", sub:"Editing without the mouse", gym:true, steps:[
  {task:"The d is missing. <kbd>Ctrl</kbd><kbd>A</kbd> jumps to the start of the line. Type d and press <kbd>Enter</kbd>.", pre:"ocker ps", cmd:"docker ps", use:["C-a"], out:DOCKER_PS},
- {task:"Wrong container. <kbd>Ctrl</kbd><kbd>E</kbd> to the end, <kbd>Ctrl</kbd><kbd>W</kbd> cuts the word before the cursor, then type web.", pre:"docker logs --tail 5 db", at:0, cmd:"docker logs --tail 5 web", use:["C-e","C-w"], out:"2026/10/19 16:45:10 [notice] 1#1: start worker processes\n"},
- {task:"<kbd>↑</kbd> brings back the last command. <kbd>Ctrl</kbd><kbd>W</kbd> the name away and type app.", cmd:"docker logs --tail 5 app", use:["hist","C-w"], out:"[19-Oct-2026 16:47:02] NOTICE: ready to handle connections\n"},
+ {task:"Wrong container. <kbd>Ctrl</kbd><kbd>E</kbd> jumps to the end. <kbd>Ctrl</kbd><kbd>W</kbd> cuts the word before the cursor. Then type web.", pre:"docker logs --tail 5 db", at:0, cmd:"docker logs --tail 5 web", use:["C-e","C-w"], out:"2026/10/19 16:45:10 [notice] 1#1: start worker processes\n"},
+ {task:"<kbd>↑</kbd> brings back the last command. <kbd>Ctrl</kbd><kbd>W</kbd> cuts the name. Then type app.", cmd:"docker logs --tail 5 app", use:["hist","C-w"], out:"[19-Oct-2026 16:47:02] NOTICE: ready to handle connections\n"},
  {task:"Type <b>docker restart </b> and press <kbd>⌥</kbd><kbd>.</kbd> to drop in the last word of the previous command.", cmd:"docker restart app", use:["M-."], out:"app\n"},
  {task:"In zsh <kbd>Ctrl</kbd><kbd>U</kbd> wipes the whole line. Do that, then type pwd.", pre:"rm -rf ~/Projects/station-site", at:10, cmd:"pwd", use:["C-u"], out:"/Users/user\n"},
- {task:"Change 8080 into 9090: <kbd>⌥</kbd><kbd>B</kbd> jumps back one word, <kbd>⌥</kbd><kbd>D</kbd> cuts the word after the cursor, then type 9090.", pre:"lsof -i :8080", cmd:"lsof -i :9090", use:["M-b","M-d"]},
+ {task:"Change 8080 into 9090. <kbd>⌥</kbd><kbd>B</kbd> jumps back one word. <kbd>⌥</kbd><kbd>D</kbd> cuts the word after the cursor. Then type 9090.", pre:"lsof -i :8080", cmd:"lsof -i :9090", use:["M-b","M-d"]},
  {task:"Two letters are swapped and the cursor sits on the r. <kbd>Ctrl</kbd><kbd>T</kbd> swaps the letter before the cursor with the one under it.", pre:"gerp -rn TODO src", at:2, cmd:"grep -rn TODO src", use:["C-t"], out:"src/api/menu.php:14:// TODO cache this\n"},
  {task:"<kbd>⌥</kbd><kbd>F</kbd> jumps forward word by word. zsh counts the dash as part of a word, so ssh-keygen is one word. Press it once to land after it. Cut the rest with <kbd>Ctrl</kbd><kbd>K</kbd>, then type a space and <b>-t ed25519</b>.", pre:"ssh-keygen -t rsa", at:0, cmd:"ssh-keygen -t ed25519", use:["M-f","C-k"]},
- {task:"Wipe the line with <kbd>Ctrl</kbd><kbd>U</kbd>, then undo with <kbd>Ctrl</kbd><kbd>_</kbd> (Ctrl+Shift+-) and run it.", pre:"docker compose ps", cmd:"docker compose ps", use:["C-u","undo"], out:"NAME                 IMAGE           SERVICE   STATUS\nstation-site-app-1   station-app     app       Up 2 minutes\n"},
+ {task:"Wipe the line with <kbd>Ctrl</kbd><kbd>U</kbd>. Then undo that with <kbd>Ctrl</kbd><kbd>_</kbd> (Ctrl+Shift+-) and run it.", pre:"docker compose ps", cmd:"docker compose ps", use:["C-u","undo"], out:"NAME                 IMAGE          COMMAND                  SERVICE   CREATED          STATUS          PORTS\nstation-site-app-1   station-app    \"docker-php-entrypoi…\"   app       3 minutes ago    Up 2 minutes    0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4   \"docker-entrypoint.s…\"   db        3 minutes ago    Up 3 minutes    3306/tcp\n"},
  {task:"Run this once so it lands in your history.", cmd:"ssh admin@203.0.113.20 \"uptime\"", out:" 18:52:40 up 23 days,  4:19,  0 users,  load average: 0.04, 0.06, 0.01\n"},
  {task:"Run something else in between.", cmd:"date", out:()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.toDateString().slice(0,8)+String(d.getDate()).padStart(2," ")+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+(d.getTimezoneOffset()===-120?" CEST ":" CET ")+d.getFullYear()+"\n"}},
  {task:"Find it again: <kbd>Ctrl</kbd><kbd>R</kbd>, type <b>upt</b>, press <kbd>Enter</kbd>.", cmd:"ssh admin@203.0.113.20 \"uptime\"", use:["C-r"], out:" 18:53:02 up 23 days,  4:20,  0 users,  load average: 0.03, 0.05, 0.01\n"},
@@ -518,17 +521,21 @@ const CASES = [
   {id:"service", t:"The database service is called db. Inside the app container, localhost is the app container itself."}
  ],
  map:[
-  {cmd:["docker compose ps", "docker ps", "docker ps -a"], out:"NAME                 IMAGE          SERVICE   STATUS                         PORTS\nstation-site-app-1   station-app    app       Restarting (1) 5 seconds ago\nstation-site-db-1    mariadb:11.4   db        Up 2 minutes                   3306/tcp\n", clue:"restarting", needs:"!fixed"},
-  {cmd:["docker compose ps", "docker ps"], out:"NAME                 IMAGE          SERVICE   STATUS         PORTS\nstation-site-app-1   station-app    app       Up 8 seconds   0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4   db        Up 3 minutes   3306/tcp\n", needs:"fixed"},
+  {cmd:["docker compose ps", "docker compose ps -a"], out:"NAME                 IMAGE          COMMAND                  SERVICE   CREATED         STATUS                         PORTS\nstation-site-app-1   station-app    \"docker-entrypoint.s…\"   app       2 minutes ago   Restarting (1) 5 seconds ago   \nstation-site-db-1    mariadb:11.4   \"docker-entrypoint.s…\"   db        2 minutes ago   Up 2 minutes                   3306/tcp\n", clue:"restarting", needs:"!fixed"},
+  {cmd:["docker ps", "docker ps -a"], out:"CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS                         PORTS      NAMES\na3c9e1f70b2d   station-app    \"docker-entrypoint.s…\"   2 minutes ago   Restarting (1) 5 seconds ago              station-site-app-1\n7b2e4d6f8a1c   mariadb:11.4   \"docker-entrypoint.s…\"   2 minutes ago   Up 2 minutes                   3306/tcp   station-site-db-1\n", clue:"restarting", needs:"!fixed"},
+  {cmd:["docker compose ps", "docker compose ps -a"], out:"NAME                 IMAGE          COMMAND                  SERVICE   CREATED          STATUS         PORTS\nstation-site-app-1   station-app    \"docker-entrypoint.s…\"   app       10 seconds ago   Up 8 seconds   0.0.0.0:8080->80/tcp\nstation-site-db-1    mariadb:11.4   \"docker-entrypoint.s…\"   db        3 minutes ago    Up 3 minutes   3306/tcp\n", needs:"fixed"},
+  {cmd:["docker ps", "docker ps -a"], out:"CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS         PORTS                  NAMES\na3c9e1f70b2d   station-app    \"docker-entrypoint.s…\"   10 seconds ago   Up 8 seconds   0.0.0.0:8080->80/tcp   station-site-app-1\n7b2e4d6f8a1c   mariadb:11.4   \"docker-entrypoint.s…\"   3 minutes ago    Up 3 minutes   3306/tcp               station-site-db-1\n", needs:"fixed"},
   {cmd:["docker compose logs app", "docker compose logs --tail 20 app", "docker logs station-site-app-1", "docker logs --tail 20 station-site-app-1", "docker compose logs --tail 50 app"], out:"app-1  | Starting station API on :80\napp-1  | Error: connect ECONNREFUSED 127.0.0.1:3306\napp-1  |     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1607:16)\napp-1  | exited with code 1\napp-1  | Starting station API on :80\napp-1  | Error: connect ECONNREFUSED 127.0.0.1:3306\n", clue:"refused"},
   {cmd:["docker compose logs db", "docker compose logs --tail 20 db"], out:"db-1  | 2026-10-19 16:58:02 0 [Note] mariadbd: ready for connections.\ndb-1  | Version: '11.4.3-MariaDB'  socket: '/run/mysqld/mysqld.sock'  port: 3306  mariadb.org binary distribution\n"},
-  {cmd:["cat docker-compose.yml", "docker compose config"], out:"services:\n  app:\n    build: .\n    ports:\n      - \"8080:80\"\n    environment:\n      DB_HOST: localhost\n      DB_PORT: 3306\n    depends_on:\n      - db\n    restart: unless-stopped\n  db:\n    image: mariadb:11.4\n    environment:\n      MARIADB_ROOT_PASSWORD: example\n    volumes:\n      - dbdata:/var/lib/mysql\nvolumes:\n  dbdata:\n", clue:["localhost", "service"], needs:"!edited"},
-  {cmd:["cat docker-compose.yml", "docker compose config"], out:"services:\n  app:\n    build: .\n    ports:\n      - \"8080:80\"\n    environment:\n      DB_HOST: db\n      DB_PORT: 3306\n    depends_on:\n      - db\n    restart: unless-stopped\n  db:\n    image: mariadb:11.4\n    environment:\n      MARIADB_ROOT_PASSWORD: example\n    volumes:\n      - dbdata:/var/lib/mysql\nvolumes:\n  dbdata:\n", needs:"edited"},
+  {cmd:["cat docker-compose.yml"], out:"services:\n  app:\n    build: .\n    ports:\n      - \"8080:80\"\n    environment:\n      DB_HOST: localhost\n      DB_PORT: 3306\n    depends_on:\n      - db\n    restart: unless-stopped\n  db:\n    image: mariadb:11.4\n    environment:\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n    volumes:\n      - dbdata:/var/lib/mysql\nvolumes:\n  dbdata:\n", clue:["localhost", "service"], needs:"!edited"},
+  {cmd:["cat docker-compose.yml"], out:"services:\n  app:\n    build: .\n    ports:\n      - \"8080:80\"\n    environment:\n      DB_HOST: db\n      DB_PORT: 3306\n    depends_on:\n      - db\n    restart: unless-stopped\n  db:\n    image: mariadb:11.4\n    environment:\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n    volumes:\n      - dbdata:/var/lib/mysql\nvolumes:\n  dbdata:\n", needs:"edited"},
+  {cmd:["docker compose config"], out:"name: station-site\nservices:\n  app:\n    environment:\n      DB_HOST: localhost\n      DB_PORT: \"3306\"\n  db:\n    environment:\n      MARIADB_ROOT_PASSWORD: Kv8-tidewater-2qL\n    image: mariadb:11.4\n...\n", clue:["localhost", "service"], needs:"!edited", note:"config prints the real password from .env. Fine on your own screen, but never paste it into a ticket or chat."},
+  {cmd:["docker compose config"], out:"name: station-site\nservices:\n  app:\n    environment:\n      DB_HOST: db\n      DB_PORT: \"3306\"\n  db:\n    environment:\n      MARIADB_ROOT_PASSWORD: Kv8-tidewater-2qL\n    image: mariadb:11.4\n...\n", needs:"edited"},
   {cmd:["grep -n DB_HOST docker-compose.yml", "grep DB_HOST docker-compose.yml"], out:"7:      DB_HOST: localhost\n", clue:"localhost", needs:"!edited"},
   {cmd:["grep -n DB_HOST docker-compose.yml", "grep DB_HOST docker-compose.yml"], out:"7:      DB_HOST: db\n", needs:"edited"},
-  {cmd:["docker compose exec db mariadb -uroot -pexample -e \"select 1\""], out:"1\n1\n", note:"the database itself answers fine."},
+  {cmd:["docker compose exec db mariadb -uroot -p -e \"select 1\"", "docker compose exec db mariadb -u root -p -e \"select 1\""], out:"Enter password: \n+---+\n| 1 |\n+---+\n| 1 |\n+---+\n", note:"the database itself answers fine. -p on its own asks for the password, so it never lands in your history."},
   {cmd:["sed -i '' 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"", sets:"edited", note:"changed. Now apply it with docker compose up -d."},
-  {cmd:["sed -i 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"sed: 1: \"docker-compose.yml\": extra characters at the end of d command\n", err:true, note:"a Mac has BSD sed. Its -i wants a backup suffix first, so it took your s/.../ as the suffix and the file name as the script. Give it an empty suffix: sed -i '' 's/.../.../' docker-compose.yml"},
+  {cmd:["sed -i 's/DB_HOST: localhost/DB_HOST: db/' docker-compose.yml"], out:"sed: 1: \"docker-compose.yml\": extra characters at the end of d command\n", err:true, note:"a Mac has BSD sed. Its -i wants a backup suffix first. So it took your s/.../ as the suffix, and the file name as the script. Give it an empty suffix: sed -i '' 's/.../.../' docker-compose.yml"},
   {cmd:["docker compose up -d"], out:"[+] Running 2/2\n ✔ Container station-site-db-1   Running\n ✔ Container station-site-app-1  Started\n", sets:"fixed", needs:"edited"},
   {cmd:["docker compose up -d"], out:"[+] Running 2/2\n ✔ Container station-site-db-1   Running\n ✔ Container station-site-app-1  Started\n", note:"nothing changed in the config, so the app will crash again."}
  ],
@@ -539,7 +546,7 @@ const CASES = [
  ],
  options:[
   {t:"The database isn't ready yet. Add a longer sleep.", why:"The db logs say 'ready for connections' long before the app's latest restart."},
-  {t:"Inside a container, localhost means that container itself. Point DB_HOST at the service name db.", ok:true, why:"The app connects to 127.0.0.1:3306, but the database runs in another container reachable as db on the compose network."},
+  {t:"Inside a container, localhost means that container itself. Point DB_HOST at the service name db.", ok:true, why:"The app connects to 127.0.0.1:3306, which is its own container. The database runs in another container, and the compose network calls it db."},
   {t:"Port 3306 isn't published, so containers can't reach it.", why:"Publishing (ports:) is for your Mac. Containers on the same compose network reach each other on every port."},
   {t:"MariaDB 11.4 is incompatible with the app.", why:"The connection is refused before any version check happens."}
  ],
@@ -1010,6 +1017,7 @@ function caseHint(){
   if (!h){ coach("you have every clue you need. Press <b>Solve</b>."); return; }
   k.hints++;
   coach("try: <b>" + esc(h.cmd) + "</b>");
+  if (k.hints === 1) npcSay(npcPick("hint"));
 }
 
 function casePick(i){
@@ -1227,7 +1235,12 @@ function run(line){
   addHist(line);
   S.hIdx = hist.length;
   if (!t) return;
-  npcHabit(t);
+  if (npcHabit(t)){
+    coach('<span class="err">refused.</span> Nothing ran. On a live machine that line needs a second look.');
+    if (S.case) S.case.cmds++;
+    else if (curStep()){ S.misses++; rec(stepKey()).miss++; save(KEY_STORE, store); renderRail(); }
+    return;
+  }
   if (S.case){ caseRun(t); return; }
   if (builtin(t)) return;
   const st = curStep();
@@ -1630,12 +1643,14 @@ function openScenario(id){
   try { window.history.replaceState(null, "", "#" + S.scen.id); } catch(e){}
   save(KEY_STORE, store);
   print('<span class="dim">── ' + esc(S.scen.name) + " ──</span>");
+  if (NPC.ready){ const pool = S.case ? "caseOpen" : S.scen.id === "free" ? "free" : S.scen.id === "weak" ? "weak" : null; if (pool) npcSay(npcPick(pool), {force: true}); }
   newStep();
   renderRail();
   ta.focus({preventScroll: true});
 }
 
 function setMode(m){
+  if (store.mode !== m) npcSay(npcPick(m), {force: true});
   store.mode = m; save(KEY_STORE, store);
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
   renderBrief(); render();
@@ -1643,7 +1658,7 @@ function setMode(m){
 document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => { setMode(b.dataset.mode); ta.focus({preventScroll: true}); }));
 
 function setTheme(t){ document.documentElement.dataset.theme = t; save(KEY_THEME, t); }
-$("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "day" ? "night" : "day"));
+$("themeBtn").addEventListener("click", () => { const t = document.documentElement.dataset.theme === "day" ? "night" : "day"; setTheme(t); npcSay(npcPick("theme" + t), {force: true}); });
 $("keysBtn").addEventListener("click", () => $("keys").classList.toggle("open"));
 $("railBtn").addEventListener("click", () => $("rail").classList.toggle("open"));
 
@@ -1684,7 +1699,7 @@ const NPC_LINES = {
   solved: ["Case closed. Evidence first, then the fix. That's how real incidents end.", "Solved. On a real night shift you'd write that cause in the ticket."],
   wrong: ["Not that one. Which clue does it contradict?", "Check the clues again. One of them rules that answer out."],
   idle: ["Still there? The cursor is waiting on the quay.", "Take your time. The boats don't leave without you.", "A short break is fine. Click the terminal when you're back."],
-  chatter: ["The night ferry sounded twice. Twice means late again.", "Ostrel from the fish market asked if the server sells herring. Only logs, I said.", "Fog rolling in. The beacon earns its keep tonight.", "A cargo crane went quiet. Probably lunch, not an outage.", "The station server's fan just spun up. Someone is running a big grep.", "Gulls on the antenna again. The ping times are fine, though.", "Tide's turning. A good moment to run one more scenario."],
+  chatter: ["Brannoc on the night ferry asked what a container is. A box with its own localhost, I said.", "The station's backup ran at two. The log says 0 errors. I still read the log.", "Someone left a php -S running on the dock laptop again. lsof found it in a second.", "Quiet on the radio. Even the gulls are asleep on the cranes.", "The night ferry sounded twice. Twice means late again.", "Ostrel from the fish market asked if the server sells herring. Only logs, I said.", "Fog rolling in. The beacon earns its keep tonight.", "A cargo crane went quiet. Probably lunch, not an outage.", "The station server's fan just spun up. Someone is running a big grep.", "Gulls on the antenna again. The ping times are fine, though.", "Tide's turning. A good moment to run one more scenario."],
   miss_files: ["On a real disk a typo in rm or mv hits the file next to it. Read the path again.", "Permissions are digits for a reason. One wrong digit opens the file to everyone."],
   miss_search: ["A pattern that is slightly off matches nothing, or everything. Check it before you pipe it anywhere.", "Quotes matter around patterns. Without them, zsh expands the * before grep ever sees it."],
   miss_procs: ["Wrong PID, wrong process. Last winter someone killed the ticket database instead of a dev server.", "Read the PID from the output, don't retype it from memory."],
@@ -1692,6 +1707,15 @@ const NPC_LINES = {
   miss_net: ["One wrong digit in an address and you are testing somebody else's server.", "Flags are case-sensitive. curl -i and curl -I print different things."],
   miss_docker: ["A typo in the container name hits a different container. docker ps first.", "Port order is host:container. Swap them and nothing answers."],
   miss_compose: ["compose commands run against the file in this folder. Wrong folder, wrong stack.", "Service names come from the compose file. Check them with docker compose ps."],
+  habit3: ["Third refusal tonight. Slow down: the fast way and the safe way are rarely the same line.", "That's three stops. Real admins pause before anything that can't be undone. So should we."],
+  caseOpen: ["A case. Collect evidence before you pick a cause. Guessing is how outages last all night.", "Read the error word for word. It usually names the thing that's wrong.", "Start with the cheapest command that can rule something out."],
+  hint: ["A hint costs nothing here. On a real shift, asking early saves the night.", "That command is a good first look. Read every line it prints.", "Hints point at evidence, not answers. You still decide."],
+  ghost: ["Ghost mode. Follow the grey text, but read what each flag does.", "Ghost is for learning the shape. Recall is where it sticks."],
+  recall: ["Recall mode. Only the job, no answer. That's what a real ticket looks like.", "No ghost text now. If you blank, the job text has every clue you need."],
+  themenight: ["Lights down. The harbor lamps look better from here anyway.", "Night mode. Easy on the eyes for a late shift."],
+  themeday: ["Daylight again. Good for reading long output.", "Back to day. The fog has lifted off the quay."],
+  free: ["Free terminal. No steps, no score. Try anything you'd like to see again.", "Practise without a net. Bad habits still get stopped, though."],
+  weak: ["Weak spots first. Repeating what slipped is how memory gets fixed.", "These are the steps you missed before. Slow and clean beats fast here."],
   miss_ship: ["On a real deploy, a wrong path in -v mounts an empty folder over your data.", "Small typo, big outage. That's why we curl after every change."]
 };
 const NPC_STEP = [
@@ -1715,7 +1739,14 @@ const NPC_HABITS = [
   [/\bkill\s+-9\b/, "kill -9 gives the program no chance to save. Try a plain kill first."],
   [/\bdocker compose down\b.*\s-v\b/, "down -v deletes the volumes too. On a real stack, that's the database gone."],
   [/\b(ssh|scp|rsync)\b.*\broot@/, "Logging in as root over SSH: one stolen key owns the whole server. Use admin, then sudo."],
-  [/\bdocker\s+(run|pull)\b.*:latest\b/, "latest moves under you. Pin a version tag so tomorrow runs what today ran."]
+  [/\bdocker\s+(run|pull)\b.*:latest\b/, "latest moves under you. Pin a version tag so tomorrow runs what today ran."],
+  [/\bchmod\s+(-R\s+)?(666|a\+w|o\+w)\b/, "That makes the file writable by everyone on the machine. Give write to the owner only."],
+  [/\b(mysql|mariadb)\b.*\s-p\S+/, "A password after -p lands in your history and the process list. Use -p on its own and type it at the prompt."],
+  [/\bexport\s+\w*(PASS|PASSWORD|TOKEN|SECRET)\w*=\S/i, "That secret is now in your history file. Keep it in a 600 .env file or the macOS Keychain."],
+  [/\bdocker\s+run\b.*--privileged\b/, "--privileged hands the container the whole host. Add only the capability you need."],
+  [/\bdd\b.*\bof=\/dev\//, "dd to a raw disk overwrites it without asking. Check diskutil list three times before that one."],
+  [/\bgit\s+push\b.*(\s-f\b|--force(?!-with-lease))/, "Force-pushing rewrites history everyone else has. Use --force-with-lease, and never on main."],
+  [/\brm\s+(-\w+\s+)*(\/|~\/?|\*)(\s|$)/, "That rm aims at a whole tree or every file here. Name the exact file instead."]
 ];
 function npcPick(pool){
   const list = NPC_LINES[pool] || [];
@@ -1740,7 +1771,11 @@ function npcSay(line, opt){
   NPC.t = setTimeout(() => el.classList.remove("show"), Math.min(6500, 3800 + line.length * 22));
 }
 function npcHabit(t){
-  for (const [re, line] of NPC_HABITS) if (re.test(t)){ npcSay(line, {force: true, prio: true, warn: true}); return true; }
+  for (const [re, line] of NPC_HABITS) if (re.test(t)){
+    NPC.habits = (NPC.habits || 0) + 1;
+    npcSay(NPC.habits === 3 ? npcPick("habit3") : line, {force: true, prio: true, warn: true});
+    return true;
+  }
   return false;
 }
 function npcMiss(unknown){
@@ -1787,6 +1822,7 @@ function hashScen(){ try { return decodeURIComponent(location.hash.slice(1)); } 
 window.addEventListener("hashchange", () => { const h = hashScen(); if (validScen(h) && (!S.scen || S.scen.id !== h)) openScenario(h); });
 openScenario(validScen(hashScen()) ? hashScen() : validScen(store.scen) ? store.scen : "start");
 npcGreet();
+NPC.ready = true;
 </script>
 <script src="data/links.js" data-lab="shelle"></script>
 </body>

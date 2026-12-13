@@ -333,6 +333,13 @@ button.deeper{height:30px;border:1px solid var(--line);background:transparent;pa
 @keyframes steam{0%{opacity:0;transform:translateY(0) scaleX(1)}25%{opacity:.8}100%{opacity:0;transform:translateY(-70px) scaleX(1.8)}}
 @keyframes pass{0%{opacity:0;transform:translate(0,0)}2%{opacity:.9}14%{opacity:.9;transform:translate(min(46vw,660px),-30px)}15%,100%{opacity:0;transform:translate(min(46vw,660px),-30px)}}
 body.hid .amb *{animation-play-state:paused}
+.lamp{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px 2px var(--acc2);animation:lampb 4.2s ease-in-out infinite}
+@keyframes lampb{0%,100%{opacity:.45}50%{opacity:1}}
+.tchat{flex:none;margin:-4px 12px 10px;font-family:var(--mono);font-size:12.5px;line-height:1.4;color:var(--mute);min-height:2.8em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;transition:opacity .5s}
+.tchat.fade{opacity:0}
+.ladder .idle img,#dotmini img{animation:hov 5.5s ease-in-out infinite}
+@keyframes hov{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+body.hid .lamp,body.hid .ladder .idle img,body.hid #dotmini img{animation-play-state:paused}
 @media (max-width:560px){.hcap{max-width:70%;font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.amb{display:none}}
 </style>
@@ -371,7 +378,7 @@ body.hid .amb *{animation-play-state:paused}
         <div class="hfoot"><button id="stuck">I'm stuck</button></div>
       </div>
     </div>
-    <div class="panel"><div class="ph"><b>Ticket</b><span class="sp">match this</span></div><div class="ticket" id="ticket"></div></div>
+    <div class="panel"><div class="ph"><b>Ticket</b><span class="sp"><i class="lamp" aria-hidden="true" title="Heat lamp over the pass"></i>match this</span></div><div class="ticket" id="ticket"></div><div class="tchat" id="tchat" aria-hidden="true"></div></div>
     <div class="panel"><div class="ph"><b>Your result</b><span class="sp meter" id="meter"><span class="bar"><i></i></span><b>0%</b></span></div><div class="outl" id="outl"></div><div class="dockmsg" id="dockmsg"><b>SERVED</b><span id="dockline"></span><span class="dbtns"><button id="tohangar">Dining room</button><button class="pri" id="nextc">Next order</button></span></div></div>
     <div class="panel edp"><div class="ph"><b id="fname">query.sql</b><span class="sp"><span class="seg" id="modeseg" title="Learning gives you a head start. Mastery starts from an empty file."><button data-mode="learn">Learning</button><button data-mode="master">Mastery</button></span><button id="tables" title="Show the tables and their columns">Tables</button><button id="home" title="Download your query with the bistro tables as a .sql file">Take it home</button><button id="reset">Reset</button><button class="pri" id="run">Run · Ctrl+Enter</button></span></div>
       <div class="ed"><pre class="gut" id="gut">1</pre><div class="codewrap"><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="SQL editor"></textarea></div></div>
@@ -874,6 +881,8 @@ const ART={screen:'menu',card:'mains',trolley:'trolley',tag:'tags',till:'till',f
 function rewardSvg(t,ghost){return'<img'+(ghost?' class="sil"':'')+' src="'+IMG+'st-'+ART[t.reward.kind]+'.webp" alt="'+esc(ghost?'Not yet restored':t.reward.name)+'">'}
 
 let commsT;function comms(m,mood){$('cmsg').textContent=m;$('dotmini').innerHTML=bixSvg(mood);const c=$('comms');c.classList.add('flash');clearTimeout(commsT);commsT=setTimeout(()=>c.classList.remove('flash'),1600)}
+const KITCHEN=/\bdrop\s+table\s+(?:if\s+exists\s+)?(menu|guests|orders|bills|stock)\b/i;
+function dropsKitchen(sql){const m=stripSql(sql).replace(/'(?:[^']|'')*'/g,"''").match(KITCHEN);return m?m[1].toLowerCase():''}
 function noWhere(sql,done){const s=stripSql(sql).replace(/'(?:[^']|'')*'/g,"''"),parts=s.split(';');if(done)parts.pop();for(const st of parts){const m=st.trim().match(/^(update|delete)\b/i);if(m&&!/\bwhere\b/i.test(st))return m[1].toUpperCase()}return''}
 const NPC=(()=>{
  const K='seqle.npc';let N={};try{N=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
@@ -882,18 +891,26 @@ const NPC=(()=>{
   right:['Order up.','Clean. The kitchen likes that.','That is how a regular orders.','Ticket matches. Next one.','Pipwen nods from the pass.','Exactly what the table asked for.','Bix taps the counter twice. Good sign.'],
   again:['There it is. Mistakes are cheaper here than on a live database.','Got it on the second pass. That one comes back in Review.','Fixed. Reading the error first is what pros do too.'],
   wrong:['Not yet. Compare what came back with the question.','Close. Check the column names and their order.','Read the result row by row. Where does it differ?'],
-  Reading:['A real report with the wrong columns goes out wrong to everyone who reads it.','The error names the word SQL choked on. Start there.'],
-  Filtering:['A loose WHERE on a real report counts guests who were never here.','On a real system the wrong filter sends the wrong list to the kitchen.'],
-  Sorting:['Without ORDER BY a real database may return rows in a different order tomorrow.','Sort first, then LIMIT. Otherwise the top three are just three.'],
-  Calculating:['A real bill rounded wrong is a guest at the till asking why.','Calculations only change the result. The table keeps its numbers.'],
-  'Summing up':['An aggregate over the wrong rows still looks believable. That is the danger.','COUNT, SUM and AVG fold rows. Check which rows went in.'],
-  Grouping:['Group on the wrong column and the totals answer a different question.','Every plain column in SELECT belongs in GROUP BY.'],
-  Joining:['A plain JOIN quietly drops rows without a match. Real reports lose guests that way.','Match the right ids in ON, or every order meets every dish.'],
+  Reading:['A real report with the wrong columns goes out wrong to everyone who reads it.','The error names the word SQL choked on. Start there.','SELECT * is for looking around. A real report names its columns, so a new column cannot break it.'],
+  Filtering:['A loose WHERE on a real report counts guests who were never here.','On a real system the wrong filter sends the wrong list to the kitchen.','NULL is not equal to anything, not even NULL. Test it with IS NULL.','Mixing AND and OR? Brackets. AND binds tighter, and the result surprises everyone once.'],
+  Sorting:['Without ORDER BY a real database may return rows in a different order tomorrow.','Sort first, then LIMIT. Otherwise the top three are just three.','DESC belongs to one column only. ORDER BY a DESC, b sorts b upwards.'],
+  Calculating:['A real bill rounded wrong is a guest at the till asking why.','Calculations only change the result. The table keeps its numbers.','Give a calculated column a name with AS. Otherwise the header is the whole formula.'],
+  'Summing up':['An aggregate over the wrong rows still looks believable. That is the danger.','COUNT, SUM and AVG fold rows. Check which rows went in.','COUNT(*) counts rows. COUNT(column) skips the NULLs in that column.'],
+  Grouping:['Group on the wrong column and the totals answer a different question.','Every plain column in SELECT belongs in GROUP BY.','WHERE filters rows before grouping. HAVING filters the groups after.'],
+  Joining:['A plain JOIN quietly drops rows without a match. Real reports lose guests that way.','Match the right ids in ON, or every order meets every dish.','Short aliases like o and m keep a join readable. Use them everywhere once you start.'],
   Subqueries:['A subquery that returns several rows where one is expected: SQLite takes the first, other databases refuse.','Run the inner query alone first. See what list it makes.'],
-  'Changing data':['On a real database a wrong UPDATE is live at once. Run it as a SELECT first.','Write the WHERE before the SET. Professionals do.'],
-  streak:{3:'Three clean in a row. The stoves are warm now.',5:'Five in a row. The night shift is watching you.',8:'Eight in a row. Bix polishes a glass just for you.',12:'Twelve. The regulars have started to whisper your name.'},
+  'Changing data':['On a real database a wrong UPDATE is live at once. Run it as a SELECT first.','Write the WHERE before the SET. Professionals do.','Name the columns in every INSERT. A table that gains a column later will not break it.'],
+  streak:{3:'Three clean in a row. The stoves are warm now.',5:'Five in a row. The night shift is watching you.',8:'Eight in a row. Bix polishes a glass just for you.',12:'Twelve. The regulars have started to whisper your name.',20:'Twenty clean. Ottaline has stopped checking your tickets.'},
   idle:['The soup is still warm. Take your time.','Bix wipes the same glass for the third time.','The air recyclers hum. Somewhere a fork drops.','Stuck? The Lesson button sits right above the question.','A ship docks outside. Its lights sweep across the tables.','Pipwen hums while she chops. Same three notes, every night.','A regular orders the usual without looking up. Bix already knows.'],
-  served:['Plate up. Another station glows again.','The dining room is a little brighter now.','Bell rings. Service!']
+  served:['Plate up. Another station glows again.','The dining room is a little brighter now.','Bell rings. Service!'],
+  school:['School done. Every rule you just drilled is on this order. Use them.','Lessons finished. The order is the real test, and the ladder is there if you need it.','Pipwen wipes the board clean. Time to cook for a real guest.'],
+  review:['Review done. What you got right waits longer next time. That is how it sticks.','Missed ones come back tomorrow. Short gaps first, long gaps later.','Bix files the cards back in the box. See you tomorrow.'],
+  rush:['Rush over. Fast and right beats fast and wrong. The tips agree.','The last table pays and leaves. Pipwen sits down for the first time tonight.','Service done. The regulars remember who served them quickly.'],
+  reveal:['Answer shown. Read it once, then type it from memory next time.','Now you have seen it. Review brings it back in a day, without the answer.'],
+  ladder:['That is the full answer. Type it out yourself, not copy. Your fingers learn too.','A similar example first. Change the table and the column, and you are there.'],
+  held:['The result matches, but the query broke a house rule. Ottaline will not serve that.','Right rows, wrong way. Fix the habit and the ticket goes out.'],
+  drop:['DROP TABLE on the kitchen? The data is gone for good, and so is every order in it. Nobody here does that.','Never drop a live table to fix a query. On a real system there is no undo and the backup is hours old.'],
+  chat:['Pipwen: Table 4 wants it sorted. ORDER BY, or it goes back.','Ottaline: Text in single quotes. Double quotes are for names in SQL.','Pipwen: Two orders for the same guest. That is what the guest_id is for.','Ottaline: Check the column headers. The ticket reads them out loud.','Samwyn: Larder count is due. Nobody touch stock without a WHERE.','Pipwen: Who ran a JOIN without ON? Every dish just met every order.','Ottaline: Run it as a SELECT first. Then change it.','Daxian: The bar wants totals per day. GROUP BY day, please.','Pipwen: Empty result? Check the case. main is not Main.','Ottaline: A NULL is not zero. COALESCE if the guest wants a number.','Samwyn: LIMIT without ORDER BY is a lucky dip. Sort first.','Junora: The winter card goes in its own table. CREATE it first.']
  };
  const DAY=[[5,'Morning, chef. The prep crew is still yawning.'],[12,'Afternoon, chef. The lunch plates are drying.'],[18,'Evening, chef. The candles are lit for service.'],[23,'Night shift, chef. Only the regulars and the stars are out.']];
  const tod=()=>{const h=new Date().getHours();return DAY[h<5||h>=23?3:h<12?0:h<18?1:2][1]};
@@ -914,7 +931,7 @@ const NPC=(()=>{
   greet(){
    const now=Date.now(),gap=N.last?Math.floor((now-N.last)/864e5):0,due=dueList().length;
    let m;
-   if(!S.learned.length&&!N.visits)m='Evening, chef. I am Bix. Orders come in, you write the SQL, the bistro comes back to life.';
+   if(!S.learned.length&&!N.visits)m=tod().split('. ')[0]+'. I am Bix. Orders come in, you write the SQL, the bistro comes back to life.';
    else if(gap>=2)m='You were away '+gap+' days. '+(due?due+' drills are waiting in Review.':'The kitchen kept your station clean.');
    else m=tod()+(due?' '+due+' drills wait in Review.':'');
    N.visits=(N.visits||0)+1;N.last=now;keep();last=now;show(m,gap>=2?'happy':'idle');
@@ -924,6 +941,9 @@ const NPC=(()=>{
    streak=0;const cat=RULES[d.r]&&RULES[d.r].cat;say(pick(L[cat]&&Math.random()<.7?L[cat]:L.wrong),'think',true);
   },
   served(m){say(m||pick(L.served),'happy',true)},
+  line(k,mood){if(L[k])say(pick(L[k]),mood||'happy',true)},
+  chat(){return pick(L.chat)},
+  ladder(lv){say(L.ladder[lv>=4?0:1],'think',true)},
   noWhere(v,live){const tale=v==='DELETE'?['The bistro on Deck 2 ran DELETE with no WHERE. They took orders on paper for a week.','A DELETE with no WHERE empties the whole table. The backup was six hours old that night.']:['An UPDATE with no WHERE once set every price on Deck 2 to 4.50. Busy evening, short-lived joy.','UPDATE with no WHERE rewrites every row. Nobody can tell which values were right before.'];say((live?v+' with no WHERE: every row in the table changed. Here the larder resets each run. ':v+' with no WHERE hits every row. ')+pick(tale),'stern',true)},
   habit(code){const q=stripSql(code).replace(/'(?:[^']|'')*'/g,"''"),parts=q.split(';').map(x=>x.trim()).filter(Boolean);
    if(!H.b&&/^\s*(begin|begin transaction)\b/i.test(parts[0]||'')&&parts.some(x=>/^(update|delete)\b/i.test(x))){H.b=1;say('BEGIN first. If the change looks wrong, ROLLBACK and nobody ever knows.','happy',true);return}
@@ -933,6 +953,8 @@ const NPC=(()=>{
    const el=$('hcap');if(!el)return;const lines=['Deck 3 dims its lights for the night cycle.','A ship drifts past the window, slow and silver.','The espresso machine hisses behind the bar.','Table 6 laughs at something the chef said.','Steam rolls off a fresh bowl of Nebula Soup.','The candle on table 2 leans toward the vent.','Rain of micrometeors ticks softly on the dome.','A cargo drone hums past with tomorrow\'s vegetables.','Someone at the bar argues about JOINs. Bix pretends not to listen.'];
    let i=Math.floor(Math.random()*lines.length);const set=()=>{el.textContent=lines[i++%lines.length]};set();
    setInterval(()=>{if(document.hidden||S.stage!=='dining')return;el.classList.add('fade');setTimeout(()=>{set();el.classList.remove('fade')},650)},24000);
+   const tc=$('tchat');if(!tc)return;const chat=()=>{tc.textContent=L.chat[Math.floor(Math.random()*L.chat.length)]};chat();
+   setInterval(()=>{if(document.hidden||S.stage!=='target')return;tc.classList.add('fade');setTimeout(()=>{chat();tc.classList.remove('fade')},550)},32000);
   }
  };
 })();
@@ -1028,6 +1050,7 @@ function renderRush(){
  if(!RJ){$('jtitle').textContent='Dinner rush';$('jpips').innerHTML='';cl.innerHTML='';cl.hidden=true;box.innerHTML='<div class="donecard"><div class="dk">Dinner rush</div><h2>No rush running</h2><p class="why">Start a rush from the Till. Each table orders one quick job and waits only so long.</p><div class="drow"><button id="jport">Till</button><button class="pri" id="jgo">Start a dinner rush</button></div></div>';$('jport').onclick=()=>go('till');$('jgo').onclick=startShift;return}
  $('jpips').innerHTML=RJ.list.map((x,k)=>'<span class="'+(k<RJ.i?(RJ.lost[k]?'les':'ok'):k===RJ.i?'now':'')+'"></span>').join('');
  if(RJ.i>=RJ.list.length){
+  if(!RJ.done)setTimeout(()=>NPC.line('rush'),400);
   cl.hidden=true;
   if(!RJ.done){RJ.done=true;S.rush.shifts++;S.rush.jobs+=RJ.ontime;const best=RJ.earned>S.rush.best;if(best)S.rush.best=RJ.earned;save();tick('shift');if(best&&S.rush.shifts>1)toast('New best rush: '+fmt(RJ.earned)+' CR')}
   $('jtitle').textContent='Rush over';
@@ -1129,13 +1152,13 @@ function renderSchool(){
   $('dtitle').textContent='Lesson · '+RULES[it.les].title;
   box.innerHTML=lessonHtml(it.les)+'<div class="drow"><button class="pri" id="lnext">Got it · drills next</button></div>';
   bindRunEx(box,con,stat);
-  $('lnext').onclick=()=>{learn(it.les);S.les[id]=i+1;save();sfx.step();render()};
+  $('lnext').onclick=()=>{learn(it.les);S.les[id]=i+1;save();sfx.step();if(i+1>=seq.length)NPC.line('school');render()};
   if(!con.textContent&&DB.ready)runTo(con,stat,RULES[it.les].ex);
   return;
  }
  const d=it.drill,same=seq.filter(x=>x.drill&&x.drill.r===d.r),n=same.findIndex(x=>x.drill===d)+1;
  $('dtitle').textContent='Drill '+n+' of '+same.length+' · rule '+RULES[d.r].n;
- drillUI(box,con,stat,d,ok=>{srsMark(d,ok);credit(d,ok,'school');S.les[id]=i+1;save();render()});
+ drillUI(box,con,stat,d,ok=>{srsMark(d,ok);credit(d,ok,'school');S.les[id]=i+1;save();if(i+1>=seq.length)setTimeout(()=>NPC.line('school'),300);render()});
 }
 
 const KIND={pick:'Pick one',type:'Write the query',predict:'Predict the result',fix:'Fix the query'};
@@ -1158,7 +1181,7 @@ function drillUI(box,con,stat,d,done,onRight){
  const finish=()=>{nxt.hidden=false;const c=$('chk');if(c)c.hidden=true;$('reveal').hidden=true;nxt.focus();nxt.onclick=()=>done(firstOk)};
  const wrong=(msg,quiet)=>{tries++;firstOk=false;sfx.bad();fb.className='fb err';fb.innerHTML=md(msg||'Not yet.')+(d.h?' '+md(d.h):'');if(tries>=2)$('reveal').hidden=false;if(!quiet)NPC.answer(d,false)};
  const right=()=>{sfx.ok();fb.className='fb ok';fb.textContent=firstOk?'Correct.':'Correct now. This one comes back in Review soon.';NPC.answer(d,true,firstOk);if(onRight)onRight(firstOk);finish()};
- $('reveal').onclick=()=>{firstOk=false;const a=$('ans');if(a)a.value=d.k==='predict'?d.a:d.ans;fb.className='fb';fb.innerHTML='The answer is filled in. Read it, then check it.';$('reveal').hidden=true};
+ $('reveal').onclick=()=>{firstOk=false;NPC.line('reveal','think');const a=$('ans');if(a)a.value=d.k==='predict'?d.a:d.ans;fb.className='fb';fb.innerHTML='The answer is filled in. Read it, then check it.';$('reveal').hidden=true};
  if(d.k==='pick'){
   box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(!nxt.hidden)return;const k=+b.dataset.k;if(k===d.a){b.classList.add('good');right()}else{b.classList.add('bad');b.disabled=true;wrong('Not that one.')}});
   return;
@@ -1171,6 +1194,7 @@ function drillUI(box,con,stat,d,done,onRight){
   if(r.offline){if(normCode(v)===normCode(d.ans))right();else wrong();return}
   if(r.err){wrong('The database stopped with an error.');return}
   const nw=noWhere(v);if(nw&&!noWhere(d.ans)){wrong(nw+' without WHERE changes every row in the table. Add a WHERE that picks only the rows you mean.',true);NPC.noWhere(nw);return}
+  const dt=dropsKitchen(v);if(dt&&!dropsKitchen(d.ans)){wrong('DROP TABLE '+dt+' deletes the table and every row in it. Answer the question without it.',true);NPC.line('drop','stern');return}
   if(d.test&&!d.test.test(stripSql(v))){wrong('Close, but write it the way the question asks.');return}
   const want=DB.run(d.ans);
   if(sameRes(r.res,want.res,isOrdered(d.ans)))right();else wrong(r.res?'The result does not match yet.':'Nothing came back. End with a SELECT.');
@@ -1197,7 +1221,7 @@ function renderTarget(){
  const ex=expFor(t);
  $('ticket').innerHTML='<span class="hd">TICKET · '+esc(t.name.toUpperCase())+' · '+esc(t.time)+'</span>'+(ex?tableHtml(ex)+'<div class="tfoot">'+ex.rows.length+' rows · '+(isOrdered(t.solution)?'order matters':'any order')+'</div>':'<div class="tfoot">Waiting for the kitchen database…</div>');
  $('fname').textContent=id+'.sql';
- if(shownT!==S.t){shownT=S.t;if(S.code[id]==null)S.mstart[id]=S.mode==='master';$('ed').value=S.code[id]!=null?S.code[id]:starterFor(S.t);paint();$('dockmsg').classList.remove('on');lastRun={};drawOut();drawSteps();if(DB.ready)runNow()}
+ if(shownT!==S.t){shownT=S.t;if(S.code[id]==null)S.mstart[id]=S.mode==='master';$('ed').value=S.code[id]!=null?S.code[id]:starterFor(S.t);paint();$('dockmsg').classList.remove('on');lastRun={};dockSaid='';heldSaid=false;drawOut();drawSteps();if(DB.ready)runNow()}
  else{drawOut();drawSteps()}
 }
 function stepState(){const t=T(),x=S.x[t.id]||{},q=stripSql(edCode()),r=lastRun.err?null:lastRun.res||null;return t.steps.map(s=>{try{return!!s.c(q,r,x)}catch(e){return false}})}
@@ -1236,7 +1260,7 @@ function drawOut(){
  setMeter(want.length?Math.round(100*match/Math.max(want.length,res.rows.length)):0);
 }
 function setMeter(p){$('meter').querySelector('i').style.width=p+'%';$('meter').querySelector('b').textContent=p+'%'}
-let lastNoWhere='';
+let lastNoWhere='',lastDrop='',heldSaid=false,dockSaid='';
 function runNow(){
  if(S.stage!=='target')return;
  const code=edCode(),t=T(),sc=$('scan');
@@ -1247,8 +1271,9 @@ function runNow(){
  drawOut();const st=drawSteps();
  const e=parseErr(r.err,code);
  if(e){sc.className='er';sc.textContent=(e.line?'Line '+e.line+': ':'')+e.msg;comms(e.why||e.msg,'worry');return}
- const nw=noWhere(code,true);if(nw&&nw!==lastNoWhere)NPC.noWhere(nw,true);else if(!nw)NPC.habit(code);lastNoWhere=nw;
+ const nw=noWhere(code,true),dt=dropsKitchen(code);if(nw&&nw!==lastNoWhere)NPC.noWhere(nw,true);else if(dt&&dt!==lastDrop)NPC.line('drop','stern');else if(!nw&&!dt)NPC.habit(code);lastNoWhere=nw;lastDrop=dt;
  const all=st.every(Boolean)&&sameRes(r.res,expFor(t),isOrdered(t.solution));
+ if(all&&(nw||dt)){sc.className='er';sc.textContent='Ticket held: '+(dt?'DROP TABLE '+dt+' would destroy the kitchen data.':nw+' with no WHERE would change every row.')+' Take it out to serve.';if(!heldSaid){heldSaid=true;setTimeout(()=>NPC.line('held','stern'),5200)}return}
  sc.className=all?'ok':'';sc.textContent=all?'Ticket matches. Served.':(r.res?r.res.rows.length+' rows · ':'')+st.filter(Boolean).length+' of '+st.length+' steps done';
  if(all)docked();
 }
@@ -1261,7 +1286,7 @@ function docked(){
  if(paid){earn(paid);renderTarget()}
  $('dockline').textContent=t.reward.line+(paid?' Paid '+paid+' CR.':'');
  $('dockmsg').classList.add('on');$('nextc').hidden=S.t>=TARGETS.length-1;
- if(first){sfx.dock();NPC.served(t.client+' is happy. '+t.reward.name+' restored.');render()}else NPC.served()
+ if(first){sfx.dock();NPC.served(t.client+' is happy. '+t.reward.name+' restored.');render()}else if(dockSaid!==t.id)NPC.served();dockSaid=t.id
 }
 function scheduleRun(){clearTimeout(runT);runT=setTimeout(runNow,550)}
 
@@ -1308,7 +1333,7 @@ function renderReview(){
  }
  $('rpips').innerHTML=RQ.list.map((x,k)=>'<span class="'+(k<RQ.i?'ok':k===RQ.i?'now':'')+'"></span>').join('');
  if(RQ.i>=RQ.list.length){
-  RQ.done=true;$('rtitle').textContent='Review done';
+  RQ.done=true;$('rtitle').textContent='Review done';setTimeout(()=>NPC.line('review'),300);
   box.innerHTML='<div class="donecard"><div class="dk">Review</div><h2>'+RQ.ok+' of '+RQ.list.length+' right first time</h2><p class="why">The ones you missed come back tomorrow. The rest wait longer each time you get them right.</p><div class="drow"><button class="pri" id="rback">Back to the dining room</button></div></div>';
   $('rback').onclick=()=>go('dining');updDue();return}
  const d=RQ.list[RQ.i];$('rtitle').textContent='Review · '+(RQ.i+1)+' of '+RQ.list.length;
@@ -1322,7 +1347,7 @@ $('run').onclick=()=>{sfx.click();clearTimeout(runT);runNow();$('ed').focus()};
 $('tables').onclick=()=>{const p=$('tpanel');p.classList.toggle('on');$('tables').classList.toggle('on',p.classList.contains('on'))};
 $('tpanel').innerHTML=TABLES.map(x=>'<div class="tcard"><b>'+x.t+'</b><small>'+esc(x.d)+'</small>'+x.c.map(c=>'<code>'+c+'</code>').join('')+'</div>').join('');
 let resetArm=false;$('reset').onclick=e=>{if(!resetArm){resetArm=true;e.target.textContent='Sure?';setTimeout(()=>{resetArm=false;e.target.textContent='Reset'},2200);return}resetArm=false;e.target.textContent='Reset';S.mstart[T().id]=S.mode==='master';$('ed').value=starterFor(S.t);S.code[T().id]=$('ed').value;save();paint();runNow()};
-$('stuck').onclick=()=>{const st=stepState(),now=st.indexOf(false);if(now<0)return;const key=T().id+':'+now;S.help[key]=Math.min(4,(S.help[key]||0)+1);save();sfx.click();drawHelp(now)};
+$('stuck').onclick=()=>{const st=stepState(),now=st.indexOf(false);if(now<0)return;const key=T().id+':'+now;S.help[key]=Math.min(4,(S.help[key]||0)+1);save();sfx.click();drawHelp(now);if(S.help[key]>=3)NPC.ladder(S.help[key])};
 $('nextc').onclick=()=>{if(S.t<TARGETS.length-1){S.t++;save();go(schoolDone(S.t)?'target':'school')}};
 $('tohangar').onclick=()=>go('dining');
 $('tsel').onchange=e=>{S.t=+e.target.value;save();go(schoolDone(S.t)?S.stage:'school')};

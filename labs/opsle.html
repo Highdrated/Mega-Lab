@@ -116,6 +116,16 @@ pre.ex { margin: 0; background: var(--term-bg); color: var(--term-text); border-
 .jsay b { font-style: normal; color: var(--text); }
 .welcome img { animation: bob 5s ease-in-out infinite; transform-origin: 50% 80%; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+.leds { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: 2px; }
+.leds i { width: 5px; height: 5px; border-radius: 50%; background: var(--good); opacity: .35; animation: led 3.4s ease-in-out infinite; }
+.leds i:nth-child(2) { animation-delay: 1.1s; }
+.leds i:nth-child(3) { background: var(--accent); animation-delay: 2.3s; animation-duration: 5.2s; }
+@keyframes led { 0%, 100% { opacity: .3; } 18% { opacity: 1; } 40% { opacity: .45; } }
+.amb { display: flex; align-items: center; gap: 8px; margin: -8px 0 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 0; overflow: hidden; }
+.amb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .6s; min-width: 0; }
+.amb .scan { flex: none; width: 34px; height: 3px; border-radius: 2px; background: var(--line); position: relative; overflow: hidden; }
+.amb .scan::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--accent); opacity: .7; border-radius: 2px; animation: scan 4.8s ease-in-out infinite; }
+@keyframes scan { 0%, 100% { transform: translateX(-100%); } 50% { transform: translateX(250%); } }
 html.hid * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -123,11 +133,12 @@ html.hid * { animation-play-state: paused !important; }
 <body>
 <div class="app">
   <div class="top">
-    <span class="logo">Opsle<i>ops missions</i></span>
+    <span class="logo">Opsle<i>ops missions</i><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span></span>
     <span class="spacer"></span>
     <button class="chipbtn" id="themeBtn">orbital</button>
   </div>
   <div class="rail"><span id="rank">Trainee</span><div class="bar"><i id="xpbar"></i></div><span><b id="xp">0</b> xp · <b id="done">0</b>/<b id="total">0</b></span></div>
+  <div class="amb" aria-hidden="true"><i class="scan"></i><span id="amb">ops floor · quiet</span></div>
 
   <section class="screen on" id="home">
     <div class="welcome"><img src="img/junie/junie-wrench.webp" alt=""><div>Small real jobs that chain your labs together. Each stage opens when you have finished the lessons it needs. You do the work on your <b>Mac</b>; Opsle keeps the plan and the checklist.</div><p class="jsay" id="jsay"></p></div>
@@ -2070,7 +2081,7 @@ POCKET.register({
     {"u":"s7","q":"Spot the bug: DATA is a promise, not data.","code":"const res = await fetch(API_URL);\nDATA = res.json();","o":["fetch needs no await","Missing await before res.json()","API_URL needs quotes","Nothing is wrong"],"a":1,"why":"res.json() also returns a promise."},
     {"u":"s8","q":"14 rows, 10 per page. How many pages?","code":"Math.ceil(14 / 10)","o":["1","2","1.4","14"],"a":1,"why":"ceil rounds up, so 1.4 pages becomes 2."},
     {"u":"s8","q":"Page index 1, 10 per page. Which slice?","o":["rows.slice(1, 10)","rows.slice(10, 20)","rows.slice(0, 10)","rows.slice(11, 20)"],"a":1,"why":"start = page * pageSize."},
-    {"u":"s8","q":"'Gotham customers'.toLowerCase().includes('goth') is…","o":["false","true","\"goth\"","an error"],"a":1,"why":"Both sides are lowercase now."},
+    {"u":"s8","q":"'Gothryn customers'.toLowerCase().includes('goth') is…","o":["false","true","\"goth\"","an error"],"a":1,"why":"Both sides are lowercase now."},
     {"u":"s8","q":"Why jump back to page 0 when the filter changes?","o":["The old page may not exist in the smaller list","To clear the search input box","To fetch the rows again from PHP","To sort the rows by name again"],"a":0,"why":"A filter can shrink the list."},
     {"u":"s8","q":"Which line disables a button called btn?","o":["btn.disabled = true","btn.enabled = false","btn.disable()","btn.classList.add('disabled')"],"a":0,"why":"disabled is a boolean property."},
     {"u":"s8","q":"What does this clamp do?","code":"pagerState[key] = Math.min(\n  pagerState[key], pages - 1);","o":["Goes to the next page","Resets to page 0","Counts the pages","Keeps the page within the last page"],"a":3,"why":"Never past pages - 1."},
@@ -2116,7 +2127,7 @@ POCKET.register({
     {"u":"s14","q":"Find the nearest .alert-row above the clicked element (or itself):","o":["e.target.parent('.alert-row')","e.closest('.alert-row')","document.querySelector('.alert-row')","e.target.closest('.alert-row')"],"a":3,"why":"closest climbs up the tree."},
     {"u":"s14","q":"One listener on the panel instead of one per row is called…","o":["Event delegation","Event bubbling prevention","Lazy loading","Debouncing"],"a":0,"why":"It keeps working for rows drawn later."},
     {"u":"s14","q":"Why build alerts on the server?","o":["Browsers cannot loop","Every browser sees the same alerts","It is required by fetch","To hide them from users"],"a":1,"why":"The rules live in one place."},
-    {"u":"s15","q":"A cell holds: Gotham, lab. How is it written in CSV?","o":["Gotham, lab","Gotham\\, lab","'Gotham, lab'","\"Gotham, lab\""],"a":3,"why":"A comma inside a cell needs quotes."},
+    {"u":"s15","q":"A cell holds: Gothryn, lab. How is it written in CSV?","o":["Gothryn, lab","Gothryn\\, lab","'Gothryn, lab'","\"Gothryn, lab\""],"a":3,"why":"A comma inside a cell needs quotes."},
     {"u":"s15","q":"A cell holds: 5\" rack. How is it written?","o":["\"5\\\" rack\"","5\" rack","\"5\"\" rack\"","'5\" rack'"],"a":2,"why":"Quote the cell and double the quote inside."},
     {"u":"s15","q":"What does a.download = 'x.csv' do?","o":["It uploads x.csv","It renames the page","The click saves the file as x.csv instead of opening it","It downloads from the server"],"a":2,"why":"download makes the browser save the link as x.csv. No server needed."},
     {"u":"s15","q":"What is a Blob?","o":["A CSV parser","A file that lives in memory","A server folder","A type of cookie"],"a":1,"why":"new Blob([csv]) wraps the text."},
@@ -2620,16 +2631,42 @@ const JL = {
   "ticket-triage": ["Bryndel will read that over coffee and finally know which site to visit first.", "Bryndel says thanks. He stopped counting tickets by hand."],
   "site-status": ["Nyxa put the board on the big screen in the NOC. Green looks good up there.", "Nyxa noticed. A board that tells the truth saves her a dozen calls."],
   "onboarding-intake": ["HR stopped emailing spreadsheets. That alone is worth the branch and the tests.", "Clean data in, clean accounts out. The new starters will never know."],
-  "ops-portal": ["The portal answers /health. Check it after every deploy, every time.", "A container, a health route, a remote. That is how small apps ship for real."]
+  "ops-portal": ["The portal answers /health. Check it after every deploy, every time.", "A container, a health route, a remote. That is how small apps ship for real."],
+  evening: ["Evening shift. The ticket queue is quiet, good time for one stage.", "Evening. Nyxa's board is all green, so the floor is yours."],
+  long: ["Been a while. Open the first unfinished stage and read it twice.", "Welcome back. Start small: one stage, checked properly."],
+  order: ["Steps run top to bottom for a reason. A folder has to exist before a file goes in it.", "Out of order. In real ops, step two usually depends on step one."],
+  untick: ["Unticked. Honest checklists are the useful kind.", "Good. If it didn't really run, it shouldn't be ticked."],
+  hint: ["A hint is a nudge, not the answer. Type it yourself and read the output.", "Hints are what a colleague would say over your shoulder. Use them.", "Good call. Asking early beats guessing for an hour."],
+  streak: ["Two stages in one sitting. Bryndel would buy you a coffee.", "That's a run. Stop while it still feels easy, it sticks better."],
+  idle: ["Still there? The checklist waits. So does your terminal.", "Take a break if you need one. Your ticks are saved."],
+  theme: ["New colours, same tickets.", "The NOC screens change colour at night too."],
+  shelle: ["Terminal stage. Check where you are with pwd before you create anything.", "Read what each command prints. The output is the proof, not the tick."],
+  pyle: ["Python stage. Open files in a with-block so they close even if the script crashes.", "Run the script after every small change. Small steps, small bugs."],
+  seqle: ["SQL stage. Name the columns you need instead of SELECT * in saved reports.", "Count the rows before and after. Numbers you can check beat numbers you trust."],
+  hexle: ["Web stage. Keep the browser console open. Errors show up there first.", "Colours as custom properties. Change one line, the whole board follows."],
+  webble: ["Motion stage. Animate transform and opacity only. Everything else makes the page stutter.", "Keep motion calm. A pulsing card should mean something is really wrong."],
+  passle: ["PHP stage. Prepared statements, always. Never glue user input into SQL.", "Trim and validate on the server. The browser's checks are only a courtesy."],
+  "git-lab": ["Git stage. git status before every commit. It's free and it catches surprises.", "Commit on the branch, merge into main. Never work straight on main for a feature."]
 };
+const AMB = ["ops floor · quiet", "ticket queue · 3 open", "NOC board · 4 sites green", "BRUG-SW1 · disk 85%", "backup job · finished 02:14", "change window · Thursday 19:00", "Bryndel · on the phones", "Nyxa · watching the board", "coffee machine · refilled", "release-1 · waiting for review"];
 let jLast = "";
 const jl = k => { const a = JL[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === jLast); jLast = x; return x; };
 function junie(m) { const t = $("toast"); t.textContent = "Junie: " + m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 4800); }
 function greet() {
   let last = 0; try { last = +localStorage.getItem(KEY + ".npc") || 0; localStorage.setItem(KEY + ".npc", String(Date.now())); } catch (e) {}
   const h = new Date().getHours();
-  $("jsay").innerHTML = "<b>Junie:</b> " + esc(jl(!last ? "first" : h < 5 || h >= 23 ? "late" : h < 10 ? "morning" : "back"));
+  const gap = last ? Date.now() - last : 0;
+  $("jsay").innerHTML = "<b>Junie:</b> " + esc(jl(!last ? "first" : gap > 5 * 864e5 ? "long" : h < 5 || h >= 23 ? "late" : h < 10 ? "morning" : h >= 18 && gap > 4 * 3600e3 ? "evening" : "back"));
 }
+const AMBI = { key: Date.now(), idleAt: 0, stages: 0 };
+["click", "keydown", "touchstart"].forEach(e => document.addEventListener(e, () => { AMBI.key = Date.now(); }, { passive: true }));
+setInterval(() => {
+  if (document.hidden) return;
+  const a = $("amb");
+  if (a) { a.style.opacity = "0"; setTimeout(() => { a.textContent = AMB[Math.floor(Math.random() * AMB.length)]; a.style.opacity = ""; }, 600); }
+  const now = Date.now();
+  if (now - AMBI.key > 180000 && now - AMBI.idleAt > 600000) { AMBI.idleAt = now; junie(jl("idle")); }
+}, 40000);
 document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
 function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
 
@@ -2657,7 +2694,7 @@ function missionState(m) {
 }
 
 function setTheme(t) { S.theme = t; document.documentElement.dataset.theme = t; $("themeBtn").textContent = t; document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(); save(); }
-$("themeBtn").onclick = () => setTheme(THEMES[(THEMES.indexOf(S.theme) + 1) % THEMES.length]);
+$("themeBtn").onclick = () => { setTheme(THEMES[(THEMES.indexOf(S.theme) + 1) % THEMES.length]); if (Math.random() < 0.5) junie(jl("theme")); };
 function rail() {
   let r = RANKS[0], nx = null; RANKS.forEach((x, i) => { if (S.xp >= x[0]) { r = x; nx = RANKS[i + 1] || null; } });
   $("rank").textContent = r[1]; $("xp").textContent = S.xp;
@@ -2729,15 +2766,24 @@ function paintMission() {
   }).join("");
   $("stages").querySelectorAll(".stage").forEach(el => {
     const i = +el.dataset.i, k = skey(m, i), s = m.stages[i];
-    el.querySelector(".shead").onclick = () => { OPEN = OPEN === i ? -1 : i; paintMission(); };
-    el.querySelectorAll(".mstep").forEach(b => b.onclick = () => { if (stageState(m, i) !== "ready") return; const t = S.ticks[k] = S.ticks[k] || []; t[+b.dataset.j] = !t[+b.dataset.j]; save(); tickPace(t[+b.dataset.j]); paintMission(); });
-    el.querySelectorAll(".mhint").forEach(h => h.querySelector("button").onclick = () => { h.innerHTML = inl(s.hints[+h.dataset.h]); });
+    el.querySelector(".shead").onclick = () => { OPEN = OPEN === i ? -1 : i; paintMission(); if (OPEN === i && stageState(m, i) === "ready" && JL[s.lab]) junie(jl(s.lab)); };
+    el.querySelectorAll(".mstep").forEach(b => b.onclick = () => {
+      if (stageState(m, i) !== "ready") return;
+      const t = S.ticks[k] = S.ticks[k] || [], j = +b.dataset.j, on = !t[j];
+      t[j] = on; save();
+      if (on && j > 0 && !t.slice(0, j).every(Boolean) && Date.now() - (TICK.orderAt || 0) > 60000) { TICK.orderAt = Date.now(); junie(jl("order")); }
+      else if (!on) junie(jl("untick"));
+      else tickPace(on);
+      paintMission();
+    });
+    el.querySelectorAll(".mhint").forEach(h => h.querySelector("button").onclick = () => { h.innerHTML = inl(s.hints[+h.dataset.h]); if (!TICK.hinted) { TICK.hinted = true; junie(jl("hint")); } });
     const d = el.querySelector(".sdone");
     if (d) d.onclick = () => {
       S.stages[k] = true; S.xp += 60;
       let msg = "Stage done. +60 xp";
       if (missionState(m) === "done" && !S.done[m.id]) { S.done[m.id] = true; S.xp += 100; msg = "Mission complete. +160 xp"; }
-      save(); toast(msg); setTimeout(() => junie(jl(/^Mission/.test(msg) ? "mission" : JL[m.id] && Math.random() < 0.6 ? m.id : "done")), 2300); OPEN = i + 1 < m.stages.length ? i + 1 : -1; paintMission();
+      AMBI.stages++;
+      save(); toast(msg); setTimeout(() => junie(jl(/^Mission/.test(msg) ? "mission" : AMBI.stages === 2 ? "streak" : JL[m.id] && Math.random() < 0.6 ? m.id : "done")), 2300); OPEN = i + 1 < m.stages.length ? i + 1 : -1; paintMission();
     };
   });
 }

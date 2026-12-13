@@ -55,6 +55,14 @@ html.hid .welcome .junie { animation-play-state: paused; }
 .fb .junie-say { margin-top: 6px; font-size: 13px; color: var(--muted); font-style: italic; }
 @media (prefers-reduced-motion: reduce) { .welcome .junie { animation: none; } }
 .junie { width: 64px; height: 64px; object-fit: contain; }
+.result .junie-say { margin: 4px 0 2px; font-size: 13px; color: var(--muted); font-style: italic; text-align: center; }
+.result .junie-say:empty { display: none; }
+body::before { content: ""; position: fixed; left: 0; right: 0; top: -240px; bottom: 0; z-index: -1; pointer-events: none; opacity: .28;
+  background-image: radial-gradient(1.2px 1.2px at 20px 30px, var(--accent), transparent), radial-gradient(1px 1px at 140px 90px, var(--muted), transparent), radial-gradient(1.4px 1.4px at 90px 190px, var(--accent), transparent), radial-gradient(1px 1px at 200px 150px, var(--muted), transparent);
+  background-size: 240px 240px; animation: drift 90s linear infinite; will-change: transform; }
+@keyframes drift { to { transform: translateY(240px); } }
+html.hid body::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 .nextup { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; text-align: left; width: 100%; background: var(--term-bg); color: var(--term-text); border: 0; border-radius: 14px; padding: 14px 16px; min-height: 78px; }
 .nextup small { display: block; font-family: var(--mono); font-size: 11px; color: var(--term-muted); letter-spacing: .1em; text-transform: uppercase; }
 .nextup strong { display: block; font-family: var(--serif); font-size: 20px; font-weight: 500; margin-top: 3px; }
@@ -288,6 +296,7 @@ html.hid .welcome .junie { animation-play-state: paused; }
         <div><b id="resStreak">0</b><span>day streak</span></div>
       </div>
       <div class="msg" id="resMsg"></div>
+      <div class="junie-say" id="resJunie"></div>
       <div class="actions">
         <button class="btn main" id="againBtn">Again</button>
         <button class="btn" id="homeBtn">Back to path</button>
@@ -753,12 +762,27 @@ const JUNIE_SAY = {
     lists: "Junie: the last item is len minus 1. One past it is an IndexError.",
     dicts: "Junie: a missing key is a KeyError. .get() returns None instead of stopping the script.",
     errors: "Junie: name the error you expect. A bare except also hides typos and Ctrl+C.",
-    bools: "Junie: one = stores, two == compare. Mix them up and the if never starts."
+    bools: "Junie: one = stores, two == compare. Mix them up and the if never starts.",
+    vars: ["Junie: = means now holds. The name on the left gets the value on the right.", "Junie: a name must exist before a line uses it. Python reads top down."],
+    numbers: ["Junie: / always gives a float. // drops what is after the point.", "Junie: % is the remainder. 17 % 5 is 2."],
+    strings: ["Junie: indexes start at 0. A slice stops just before its end number.", "Junie: s[-1] is the last character. Counting from the back starts at -1."],
+    strtools: ["Junie: string methods return a new string. The old one never changes.", "Junie: an f-string needs the f before the quote, or the braces print as they are."],
+    ifs: ["Junie: Python takes the first branch that is true and skips the rest. Put the strictest test first.", "Junie: elif only runs when everything above it was false."],
+    functions: ["Junie: print shows a value. return hands it back. A function without return gives None.", "Junie: the names inside a function stay inside it."],
+    tuples: ["Junie: a tuple cannot change after it is made. A set keeps each value once.", "Junie: sets have no order. Never count on the position of an item."],
+    comps: ["Junie: read a comprehension from the for, then back to the front.", "Junie: the if at the end filters. Items that fail it never get in."],
+    classes: ["Junie: self is the object itself. Every method gets it first.", "Junie: __init__ runs once, when the object is made."]
   },
   run: {
     3: ["Junie does a little spin: three in a row.", "Junie: three right. You are reading like Python now."],
-    5: ["Junie: five in a row. That is the habit forming.", "Junie claps: five clean answers."]
-  }
+    5: ["Junie: five in a row. That is the habit forming.", "Junie claps: five clean answers."],
+    8: ["Junie: eight. You are not guessing any more, you are reading."],
+    12: ["Junie hums: twelve straight. Take a short break soon, it helps it stick."]
+  },
+  pass: ["Junie: passed. Come back tomorrow for Daily 10; that is when it really sticks.", "Junie: lesson cleared. Try the field mission on your Mac while it is fresh.", "Junie: a clean pass. Reading code is a skill, and you are building it."],
+  fail: ["Junie: not yet. Read the cards to look at again, then try once more.", "Junie: a miss now is cheap. In a real script it would stop the run.", "Junie: go again. The second round is where it starts to make sense."],
+  daily: ["Junie: Daily done. Spaced review is how short-term turns into long-term.", "Junie: that is today's review. Same time tomorrow?"],
+  idle: ["Junie dozes by the window. Tap Continue when you are ready.", "Junie: one small lesson is plenty. Five minutes counts.", "Junie watches the stars drift past. No rush tonight."]
 };
 let junieAt = 0;
 function junieLine(L) { return L[Math.floor(Math.random() * L.length)]; }
@@ -767,7 +791,7 @@ function junieReact(good, t, k) {
   if (good) { const L = JUNIE_SAY.run[R.run]; if (L) { junieAt = Date.now(); return junieLine(L); } return ""; }
   if (Date.now() - junieAt < 20000) return "";
   const tl = JUNIE_SAY.topic[String(k || "").split(":")[0]];
-  if (tl && Math.random() < 0.5) { junieAt = Date.now(); return tl; }
+  if (tl && Math.random() < 0.5) { junieAt = Date.now(); return Array.isArray(tl) ? junieLine(tl) : tl; }
   const L = JUNIE_SAY.miss[t]; if (!L) return "";
   junieAt = Date.now(); return junieLine(L);
 }
@@ -777,6 +801,14 @@ function junieHello() {
   return tod + " " + (due ? `<b>${due}</b> ${due === 1 ? "card is" : "cards are"} due in Daily 10.` : "Nothing is due. A new lesson, then?");
 }
 document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
+(() => {
+  let last = Date.now(), said = 0;
+  ["pointerdown", "keydown"].forEach((e) => addEventListener(e, () => { last = Date.now(); }, true));
+  setInterval(() => {
+    if (document.hidden || Date.now() - last < 120000 || Date.now() - said < 600000 || !$("home").classList.contains("on")) return;
+    said = Date.now(); $("welcomeTxt").innerHTML = esc(junieLine(JUNIE_SAY.idle));
+  }, 20000);
+})();
 
 function finish() {
   const n = R.at + (R.done ? 1 : 0), ok = R.ok;
@@ -798,6 +830,7 @@ function finish() {
   $("resXp").textContent = "+" + xp;
   $("resStreak").textContent = S.streak.n;
   $("resMsg").className = "msg " + cls; $("resMsg").textContent = msg;
+  $("resJunie").textContent = junieLine(R.mode === "practice" ? (cls === "good" ? JUNIE_SAY.pass : JUNIE_SAY.fail) : JUNIE_SAY.daily);
   $("resImg").src = `img/junie/${cls === "good" ? "junie-cheer" : "junie-worry"}.webp`;
   $("misses").innerHTML = R.misses.length ? `<div class="sect"><span>To look at again</span></div>` + R.misses.map((it) => {
     const q = it.q;

@@ -6,6 +6,20 @@ import { levelOf } from "../progress/xp.js";
 import { boot, isReady, runTests } from "./runner.js";
 import { buildReadiness } from "../progress/coach.js";
 import { catList } from "../core/catalog.js";
+import { onBuild } from "../progress/cat.js";
+
+const HABITS = [
+  [/^\s*except\s*:/m, "a bare <code>except:</code> also hides typos and Ctrl+C. Name the error you expect, like <code>except ValueError:</code>"],
+  [/(^|[^\w.])(eval|exec)\s*\(/m, "<code>eval()</code> and <code>exec()</code> run any text as code. Real code never needs them for a sum or a number"],
+  [/^\s*from\s+[\w.]+\s+import\s+\*/m, "<code>import *</code> hides where each name came from. Import the names you use"],
+  [/^\s*\w*(password|secret|token|api_?key)\w*\s*=\s*["\x27][^"\x27]{3,}["\x27]/im, "a secret written into the code travels with every copy. Read it from <code>os.environ</code>"]
+];
+function habitCheck(code, c) {
+  const src = code.replace(/#.*$/gm, "");
+  for (const [re, why] of HABITS) if (re.test(src)) return why;
+  if (c.slug === "count-char" && /\.count\s*\(/.test(src)) return "the brief asks for a loop. <code>.count()</code> is fine at work, but here the point is to write the loop yourself";
+  return "";
+}
 
 const cache = {};
 let current = null;
@@ -126,6 +140,13 @@ async function run() {
   const btn = el("buildRun"), note = el("buildNote"), out = el("buildResults");
   btn.disabled = true;
   out.innerHTML = "";
+  const habit = habitCheck(el("buildCode").value, current);
+  if (habit) {
+    out.innerHTML = '<div class="run-error"><b>Code review stopped this before the tests.</b><span>Not run: ' + habit + ".</span></div>";
+    btn.disabled = false;
+    onBuild("habit");
+    return;
+  }
   note.textContent = isReady() ? "running…" : "downloading Python (a few MB, first time only)…";
 
   try {
@@ -145,6 +166,7 @@ async function run() {
 
   if (!res.ok) {
     out.innerHTML = '<div class="run-error"><b>Your code did not run.</b><pre>' + esc(res.error) + "</pre></div>";
+    onBuild("crash");
     return;
   }
 
@@ -160,6 +182,7 @@ async function run() {
       '<span class="texp">' + (r.ok ? "" : "got " + esc(r.got) + " · wanted " + esc(r.want)) + "</span></div>"
     ).join("");
 
+  onBuild(all ? "pass" : passed ? "some" : "none");
   if (all) {
     const first = markBuilt(current.slug);
     if (first) {

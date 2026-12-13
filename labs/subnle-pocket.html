@@ -545,8 +545,12 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
 #npcb { position: fixed; left: 50%; top: 10px; z-index: 50; width: max-content; max-width: min(380px, calc(100vw - 32px)); box-sizing: border-box; transform: translate(-50%, -6px); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; background: var(--term-bg); color: var(--term-text); border-radius: 12px; padding: 9px 13px; font-size: 13px; line-height: 1.4; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
 #npcb.on { opacity: 1; transform: translate(-50%, 0); }
 #npcb b { display: block; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--term-accent); margin-bottom: 2px; }
-.hid .noc i, .hid .orbit .moon { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .noc i, .orbit .moon { animation: none; } #npcb { transition: none; } }
+.top .spacer { position: relative; align-self: stretch; overflow: hidden; }
+.top .spacer::before { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; border-top: 1px dashed var(--line); }
+.top .spacer::after { content: ""; position: absolute; left: 0; top: calc(50% - 3px); width: 100%; height: 6px; opacity: 0; background: radial-gradient(circle 3px at 3px 3px, var(--accent) 0 2.5px, transparent 3px) no-repeat; animation: packet 13s linear infinite 2s; }
+@keyframes packet { 0% { transform: translateX(0); opacity: 0; } 2% { opacity: .9; } 26% { opacity: .9; } 28% { transform: translateX(calc(100% - 6px)); opacity: 0; } 100% { transform: translateX(calc(100% - 6px)); opacity: 0; } }
+.hid .noc i, .hid .orbit .moon, .hid .top .spacer::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .noc i, .orbit .moon, .top .spacer::after { animation: none; } #npcb { transition: none; } }
 </style>
 </head>
 <body>
@@ -1436,9 +1440,9 @@ W.summ = (el, o, emit) => {
 
 W.ranges = (el, o, emit) => {
   const ex = ["10.4.2.1", "172.20.1.5", "172.40.1.5", "192.168.1.10", "169.254.3.7", "127.0.0.1", "100.80.1.1", "8.8.8.8"];
-  const rows = [["10.0.0.0/8", "Private", "10."], ["172.16.0.0/12", "Private", "172.16–31"], ["192.168.0.0/16", "Private", "192.168"], ["127.0.0.0/8", "Loopback", "127."], ["169.254.0.0/16", "Link-local", "169.254"], ["100.64.0.0/10", "CGNAT", "100.64–127"], ["everything else", "Public", ""]];
+  const rows = [["10.0.0.0/8", "Private", "10."], ["172.16.0.0/12", "Private", "172.16–31"], ["192.168.0.0/16", "Private", "192.168"], ["127.0.0.0/8", "Loopback", "127."], ["169.254.0.0/16", "Link-local", "169.254"], ["100.64.0.0/10", "CGNAT", "100.64–127"], ["most of the rest", "Public", ""]];
   const st = { sel: "", seen: [] };
-  const rowOf = (ip) => { const k = classify(toInt(ip)); return k.startsWith("Private") ? rows.findIndex((r) => r[0] !== "everything else" && ipaddrIn(ip, r[0])) : { Loopback: 3, "Link-local (APIPA)": 4, "CGNAT (100.64/10)": 5, Public: 6 }[k]; };
+  const rowOf = (ip) => { const k = classify(toInt(ip)); return k.startsWith("Private") ? rows.findIndex((r) => r[0] !== "most of the rest" && ipaddrIn(ip, r[0])) : { Loopback: 3, "Link-local (APIPA)": 4, "CGNAT (100.64/10)": 5, Public: 6 }[k]; };
   const render = () => {
     const hit = st.sel ? rowOf(st.sel) : -1;
     el.innerHTML = `<div class="chips">${ex.map((x) => `<button class="${st.sel === x ? "on" : ""} ${st.seen.includes(x) ? "seen" : ""}" data-x="${x}">${x}</button>`).join("")}</div>
@@ -1923,9 +1927,9 @@ const NPC = (() => {
     clearTimeout(hideT);
     hideT = setTimeout(() => el.classList.remove("on"), 5200);
   }
-  const GOOD = ["Clean. That one goes straight into the IP register.", "Right. The router agrees with you.", "Correct. No outage tonight.", "Good. That is how a senior answers it.", "Yes. And no calculator needed.", "Spot on. Ticket closed."];
+  const GOOD = ["Clean. That one goes straight into the IP register.", "Right. The router agrees with you.", "Correct. No outage tonight.", "Good. That is how a senior answers it.", "Yes. And no calculator needed.", "Spot on. Ticket closed.", "Right. I am adding that to the register now.", "Correct. The firewall team will not even notice, which is perfect."];
   const ASK = ["Asking is fine. Guessing on a live network is not.", "Good call. Read it once, then the next one is yours.", "Smart. A wrong guess here would end up in production."];
-  const WRONG = ["Not quite. Read the how, it is two lines.", "Close. Find the block size first. It fixes most of these.", "No harm done. This is the lab, not the core."];
+  const WRONG = ["Not quite. Read the how, it is two lines.", "Close. Find the block size first. It fixes most of these.", "No harm done. This is the lab, not the core.", "Not that one. Write the mask octet, then 256 minus it. Start there.", "Wrong, but useful. Mistakes here cost nothing. On the core they cost a weekend."];
   const WHY = {
     bin: "One bit off and the mask covers a different range. Add the place values again.",
     dec2bin: "Wrong bits in a mask means the switch reads a different subnet.",
@@ -1954,8 +1958,8 @@ const NPC = (() => {
   const FAST = ["That was fast. On a live router a guess is an outage. Work it out first.", "Quick, and wrong. Slow down. Nobody pages you for taking ten seconds.", "Too fast. Write the numbers down before you answer."];
   const TWICE = ["Same kind twice now. Tap Not sure once and read the how. It is short.", "That type again. Do it on paper with me, one step at a time."];
   const FIXED = ["That one bit you earlier. Not this time.", "Fixed it. That is the one that tripped you before.", "Good. You learned that one the honest way."];
-  const CHAT = ["OOST1 paged again. Someone plugged a printer into the trunk port.", "The core switch fans just spun up. Somebody is backing up the file server.", "The pager is quiet. That is the best sound in a NOC.", "Ticket from the warehouse: they want a /30 for a camera. I said use the plan.", "Night crew left a note: the IP register is up to date. Keep it that way."];
-  const IDLE = ["Still there? The next ticket is waiting.", "Quiet moment. Write the cheat row on paper if it helps.", "Take your time. Slow and right beats fast and wrong.", "Stuck? Tap Not sure. That is what it is for."];
+  const CHAT = ["OOST1 paged again. Someone plugged a printer into the trunk port.", "The core switch fans just spun up. Somebody is backing up the file server.", "The pager is quiet. That is the best sound in a NOC.", "Ticket from the warehouse: they want a /30 for a camera. I said use the plan.", "Night crew left a note: the IP register is up to date. Keep it that way.", "Brask from facilities asked for a /24 for six sensors. I sent back a /29 and a smile.", "The DHCP scope on floor two is at ninety percent. Someone will need a bigger block soon.", "Rain on the roof again. The uplinks do not care, the bike shed does.", "Somebody wrote an address on a sticky note and stuck it to a rack. Use the register.", "A contractor asked for the admin password over the phone. I said no and wrote it up.", "The night bus just went past. That means it is quarter past. The pager agrees."];
+  const IDLE = ["Still there? The next ticket is waiting.", "Quiet moment. Write the cheat row on paper if it helps.", "Take your time. Slow and right beats fast and wrong.", "Stuck? Tap Not sure. That is what it is for.", "No rush. The queue is patient tonight.", "Try saying the block size out loud. It helps more than it should.", "If the mask feels foggy, the cheat row is one tap away on the home screen."];
   const tod = () => {
     const h = new Date().getHours();
     return h < 5 ? "Night shift. Only the pagers and us are awake." : h < 12 ? "Morning shift. Coffee first, then subnets." : h < 18 ? "Afternoon shift. The change window opens at four." : "Evening shift. Quiet hours are good for practice.";

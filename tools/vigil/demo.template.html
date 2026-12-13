@@ -444,6 +444,11 @@ nav.tabs button .tb{display:inline-grid;place-items:center;min-width:16px;height
 .sky i{display:inline-block;width:5px;height:5px;margin-right:6px;vertical-align:1px;border-radius:50%;background:var(--warn);animation:twinkle 3.6s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 html.hid *{animation-play-state:paused!important}
+.dome .comet{position:absolute;top:9%;left:62%;width:90px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--sa));opacity:0;transform:rotate(-24deg) translateX(0);animation:comet 31s linear 6s infinite}
+.dome .comet::after{content:"";position:absolute;right:-2px;top:-1.5px;width:4px;height:4px;border-radius:50%;background:var(--sa);box-shadow:0 0 6px var(--sa)}
+@keyframes comet{0%,88%{opacity:0;transform:rotate(-24deg) translateX(0)}90%{opacity:.85}96%{opacity:0;transform:rotate(-24deg) translateX(-260px)}100%{opacity:0;transform:rotate(-24deg) translateX(-260px)}}
+.keeper .wlog{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--mute);line-height:1.5;transition:opacity .5s}
+.keeper .wlog.out{opacity:0}
 .wdate b{display:block;font-family:var(--sans);font-size:13px;letter-spacing:0;color:var(--ink);font-weight:600}
 .wpath{margin:8px 24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background-color:#fbfcfd;background-image:linear-gradient(#eef1f4 1px,transparent 1px),linear-gradient(90deg,#eef1f4 1px,transparent 1px);background-size:20px 20px}
 .wpath svg{display:block;width:100%;height:118px}
@@ -703,12 +708,14 @@ main{height:auto}
     <div class="dome card" id="dome" data-skin="paper">
       <div class="skin" id="skins"></div>
       <svg class="orrery sch" id="orrery" viewBox="0 0 1040 760" preserveAspectRatio="xMidYMid meet"></svg>
+      <i class="comet" aria-hidden="true"></i>
       
     </div>
     <div class="side">
       <div class="card keeper">
         <div class="who"><img class="medal" src="img/vigil/mirethil.webp" alt="Keeper Mirethil"><div><b>Keeper Mirethil</b><span>tends the orrery · night watch</span></div></div>
         <p id="kmsg"></p>
+        <p class="wlog" id="wlog" aria-live="off"></p>
       </div>
       <div class="card ready">
         <div class="eyebrow">Readiness for the exam</div>
@@ -778,19 +785,44 @@ function snd(kind) {
 }
 function renderSnd() { const b = $("#sndb"); b.classList.toggle("on", !!S.sound); b.innerHTML = `<svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 4h2.5L7 1v10L3.5 8H1z"/>${S.sound ? '<path d="M9.5 3.5a3.5 3.5 0 0 1 0 5M11.5 1.8a6 6 0 0 1 0 8.4"/>' : '<path d="M9.5 4l3.5 4M13 4l-3.5 4"/>'}</svg><span class="sl">Sound ${S.sound ? "on" : "off"}</span>`; b.title = "Sound effects are " + (S.sound ? "on" : "off"); }
 const LINES = {
-  streak: ["Three right in a row. You are reading the map well.", "Another clean run. These paths are starting to feel like home.", "You are on a roll. Keep this pace and the stars will follow."],
+  streak: ["Three right in a row. You are reading the map well.", "Three clean. You know where these settings live now, not just what they do.", "Another three. On the exam, this is the part that goes quickly.", "Another clean run. These paths are starting to feel like home.", "You are on a roll. Keep this pace and the stars will follow."],
   wrong: ["That one goes to your oopsies. It will come back when you are ready for it.", "Not this time. Read the why once more, then try the next one.", "A wrong turn is still a step. It is saved, so nothing is lost."],
-  step: ["Step finished. Its stars glow orange on the orrery now.", "That step is done. Mirethil will want to see the new stars."],
+  step: ["Step finished. Its stars glow orange on the orrery now.", "That step is done. Mirethil will want to see the new stars.", "A whole step learned. A case that builds on it may open now.", "Done. Orange means learned. A case or the Trial turns it teal.", "Step complete. Its lessons come back to Tonight in a few days, to check they stuck."],
   right: ["Right. That is how a careful admin would do it.", "Yes. That one is yours now.", "Correct. My wings agree with you.", "Right first time. Keep reading the why anyway.", "Good. You went to the right place, not the nearest one."],
-  wrong2: ["In a real tenant, a guess like that costs an hour in the wrong admin center.", "On the exam this one costs points. Here it only costs a moment.", "Real admins check before they change. A miss here is the cheap way to learn it.", "Not quite. A setting in the wrong place can reach the wrong people."],
-  idle: ["Take your time. A lesson read slowly sticks better than three read fast.", "Stuck on a word? Tap one in my box. Each one is short.", "The lamp is still lit. The lesson waits for you.", "No hurry. The stars will still be here when you are ready."],
+  wrong2: ["In a real tenant, a guess like that costs an hour in the wrong admin center.", "Ask which admin center owns it first: Entra, Microsoft 365, Defender or Purview.", "Read the Watch out box again. The trap is usually named there.", "On the exam this one costs points. Here it only costs a moment.", "Real admins check before they change. A miss here is the cheap way to learn it.", "Not quite. A setting in the wrong place can reach the wrong people."],
+  idle: ["Take your time. A lesson read slowly sticks better than three read fast.", "Try saying the path out loud: admin center, menu, page. It sticks better.", "The Lens shows where it lives. Trace the path once with your eyes.", "Quiet in the School tonight. Even the moths are reading.", "Stuck on a word? Tap one in my box. Each one is short.", "The lamp is still lit. The lesson waits for you.", "No hurry. The stars will still be here when you are ready."],
   mright: ["Good. The household can sleep on that one.", "Well answered. I will mark it in the watch log.", "That is right. The orrery turns a little brighter.", "Correct. You answered like someone who has done it for real.", "Yes. Quillon would trust you with that."],
   mwrong: ["A slip. Better here than on a live tenant at midnight.", "Not this time. In a real tenant that change would have reached the wrong people.", "Wrong this time. We will see it again, and you will know it then.", "No matter. Every keeper keeps a log of misses. Yours is the oopsies."],
   first: ["Welcome to the Vigil. I keep the orrery. You keep the tenant."],
-  back: ["Welcome back. Your notes are where you left them.", "Welcome back. The orrery kept turning while you were away.", "There you are. The dome is open and the watch is ready."],
+  back: ["Welcome back. Your notes are where you left them.", "Back at the dome. Oopsies first, while the answers are still within reach.", "Welcome back. The orrery kept turning while you were away.", "There you are. The dome is open and the watch is ready."],
   late: ["It is late. One station is enough if you are tired.", "Past midnight. Short and steady tonight, keeper."],
   morning: ["A morning watch. The sky is pale, but the stars are still here.", "Early start. The orrery hums best before the household wakes."]
 };
+const WLOG = [
+  ["night", "Corwen's lamp still burns in the Treasury. He checks Service health before he sleeps."],
+  ["night", "The dome is open. Lumen circles the brass ring, counting stars."],
+  ["night", "Mirethil winds the orrery. Two turns, never three. Small changes, checked after."],
+  ["night", "A courier owl lands on the sill. No sign-ins from unknown places tonight."],
+  ["night", "Sister Ysolde reads by the east window. Her errand book is open."],
+  ["day", "Shutters up. Quillon walks the halls with his licence ledger."],
+  ["day", "Magister Thessaly counts seats in the Treasury. Group-based licensing saves her an hour."],
+  ["day", "Pell posts a notice: every team needs at least two owners."],
+  ["day", "The steward asks who may read the salary ledger. The answer starts in SharePoint."],
+  ["any", "The emergency key hangs by the door, excluded from every rule. As it should be."],
+  ["any", "Mirethil's rule: report-only first, then on. The council likes it that way."],
+  ["any", "The brass hums. Somewhere in Halcyon, a DLP policy runs in simulation mode."],
+  ["any", "Lumen's notebook: least privilege, check after change, write down why."]
+];
+const VLOG = { i: -1, t: 0 };
+function wlogTick(force) {
+  const el = $("#wlog"); if (!el || document.hidden || (cur !== "obs" && !force)) return;
+  const h = new Date().getHours(), part = h >= 7 && h < 18 ? "day" : "night";
+  const pool = WLOG.filter(x => x[0] === part || x[0] === "any");
+  VLOG.i = (VLOG.i + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+  const line = "Watch log · " + String(h).padStart(2, "0") + ":" + String(new Date().getMinutes()).padStart(2, "0") + " · " + pool[VLOG.i][1];
+  if (reduce || !el.textContent) { el.textContent = line; return; }
+  el.classList.add("out"); setTimeout(() => { el.textContent = line; el.classList.remove("out"); }, 500);
+}
 const pick = a => { if (a.length < 2) return a[0]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (x === pick.last); pick.last = x; return x; };
 const SK = Object.fromEntries(SKILLS.map(([id, g, t]) => [id, { id, g, t, d: GROUPS.find(x => x.id === g).d }]));
 const REV = [3, 10, 30, 60];
@@ -828,7 +860,7 @@ function renderObs() {
   $("#dbars").innerHTML = R.per.map(x => `<div class="dbar"><div class="lbl">${esc(x.d.short)}<em>${x.d.weight} of the exam</em></div><div class="pct">${x.lit} / ${x.n}</div><div class="track"><i data-w="${Math.round(x.v * 100)}" style="width:${reduce ? Math.round(x.v * 100) : bw[x.d.id] || 0}%"></i></div></div>`).join("");
   R.per.forEach(x => bw[x.d.id] = Math.round(x.v * 100)); orr.bshow = bw;
   if (!reduce) requestAnimationFrame(() => requestAnimationFrame(() => $$("#dbars .track i").forEach(i => i.style.width = i.dataset.w + "%")));
-  $("#kmsg").innerHTML = S.kline ? esc(S.kline) : S.caseDone ? "The Treasury is quiet again, and three more stars turn teal. Quillon sends his thanks. Next in the School: step " + (LADDER.indexOf(school.g) + 1) + ", " + esc(GROUPS.find(g => g.id === school.g).tag) + "." : "Good evening, Veyra. This orrery is your tenant. Each star is one skill that Exam " + EXAM.code + " can ask about, " + SKILLS.length + " in all. Learn a skill in the School and its star turns orange. Prove it in a case or the Trial and it turns teal.";
+  $("#kmsg").innerHTML = S.kline ? esc(S.kline) : S.caseDone ? "The Treasury is quiet again, and three more stars turn teal. Quillon sends his thanks. Next in the School: step " + (LADDER.indexOf(school.g) + 1) + ", " + esc(GROUPS.find(g => g.id === school.g).tag) + "." : greetV() + ". This orrery is your tenant. Each star is one skill that Exam " + EXAM.code + " can ask about, " + SKILLS.length + " in all. Learn a skill in the School and its star turns orange. Prove it in a case or the Trial and it turns teal.";
   const ob = obsCase(), co = bookOpen(ob), cd = bookDone(ob), cs = "Case " + ob.no + " · " + stepsTxt(ob.needs).replace("School steps", "steps").replace("School step", "step"); $("#cname").textContent = ob.t; $("#cst").textContent = cd ? "Solved · play it again for practice" : co ? cs + " · from the " + CAST[ob.who][1] : "Opens after " + stepsTxt(ob.needs); $("#cgo").textContent = cd ? "Replay" : co ? "Take it" : "Look"; $("#cgo").classList.toggle("solid", co && !cd);
   renderPurse(); if (S.watch) renderBadge();
 }
@@ -4748,7 +4780,7 @@ function renderExam() {
   tickTimer();
 }
 function tickTimer() { const el = $("#tmr"); if (!el || !examS || examS.done) return; const s = Math.max(0, Math.ceil((examS.end - Date.now()) / 1000)); el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); if (s <= 0) { finishExam(); renderExam(); } }
-setInterval(() => { if (cur === "trial") tickTimer(); const tm = $(".lockscr .tm"); if (tm) { const n = new Date(); tm.textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } }, 1000);
+setInterval(() => { if (document.hidden) return; if (cur === "trial") tickTimer(); const tm = $(".lockscr .tm"); if (tm) { const n = new Date(); tm.textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } }, 1000);
 
 function renderChart() {
   $("#v-chart").innerHTML = DOMAINS.map(D => `<div class="card dcol"><div class="eyebrow">Domain ${D.id}</div><h3 style="margin-top:6px">${esc(D.name)}</h3><div class="w">${D.weight} of Exam ${EXAM.code}</div>${GL.filter(g => g.d === D.id).map(g => `<div class="grp" data-gg="${g.id}">${esc(g.title)}${fadedG(g.id) ? `<span class="fdg">Fading</span>` : ""}</div>${SKILLS.filter(s => s[1] === g.id).map(s => `<div class="sk"><i class="${status(s[0])}"></i><span>${esc(s[2])}</span></div>`).join("")}`).join("")}</div>`).join("");
@@ -4929,13 +4961,14 @@ function keeperLine(w, curI) {
   if (w.items.some(it => it.k === "rev" && !stDone(it))) return "No oopsies tonight. The old stars first, then something new.";
   return "No oopsies are due tonight. Straight on to something new.";
 }
+function greetV(d) { const h = (d || new Date()).getHours(); return h < 5 ? "A late watch, Veyra" : h < 12 ? "Good morning, Veyra" : h < 17 ? "Good afternoon, Veyra" : "Good evening, Veyra"; }
 function skyLine(d) { const h = d.getHours(); return h < 5 ? "DEEP NIGHT · DOME OPEN" : h < 8 ? "FIRST LIGHT · STARS FADING" : h < 17 ? "DAY WATCH · SHUTTERS UP" : h < 21 ? "DUSK · LAMPS LIT" : "CLEAR SKY · DOME OPEN"; }
 function renderTonight() {
   if (W.last && W.last.day !== dayNo()) W.last = null;
   const w0 = ensureWatch(); if (!w0.awarded && w0.items.every(stDone)) watchCheck(true);
   const w = S.watch, curI = w.items.findIndex(it => !stDone(it)), t = dayNo(), d = new Date(nowMs()), k = streakOf();
   const left = w.items.filter(it => !stDone(it)).length;
-  $("#whead").innerHTML = `<div><div class="eyebrow">Tonight's watch · ${w.items.length - left} of ${w.items.length} done</div><h1>${w.awarded ? "Watch complete" : "Good evening, Veyra"}</h1><div class="kl"><img class="medal" src="img/vigil/mirethil.webp" alt="Keeper Mirethil" style="width:30px;height:30px"><div><b>Keeper Mirethil:</b> <span id="wkl">${esc(keeperLine(w, curI))}</span>${W.say ? `<span class="wsay">${esc(W.say)}</span>` : ""}</div></div></div><div class="wdate"><b>${esc(d.toLocaleDateString("en-GB", { weekday: "long" }))}</b>${esc(d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase())}<br>EXAM ${EXAM.code}<span class="sky"><i></i>${esc(skyLine(d))}</span></div>`;
+  $("#whead").innerHTML = `<div><div class="eyebrow">Tonight's watch · ${w.items.length - left} of ${w.items.length} done</div><h1>${w.awarded ? "Watch complete" : greetV(d)}</h1><div class="kl"><img class="medal" src="img/vigil/mirethil.webp" alt="Keeper Mirethil" style="width:30px;height:30px"><div><b>Keeper Mirethil:</b> <span id="wkl">${esc(keeperLine(w, curI))}</span>${W.say ? `<span class="wsay">${esc(W.say)}</span>` : ""}</div></div></div><div class="wdate"><b>${esc(d.toLocaleDateString("en-GB", { weekday: "long" }))}</b>${esc(d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase())}<br>EXAM ${EXAM.code}<span class="sky"><i></i>${esc(skyLine(d))}</span></div>`;
   $("#wpath").innerHTML = pathSVG(w, W.last ? -1 : curI);
   const nk = k.today ? k.n : k.n + 1, nr = REWARDS.find(r => !S.unlocks.includes(r.id) && nk >= r.n);
   const prize = `<div class="prize"><div class="eyebrow">Finish the watch</div><div class="pz"><div><b>+30</b><span>starlight</span></div><div><b>${nk}</b><span>${nk === 1 ? "night" : "nights"} in a row</span></div><div><b>${left}</b><span>${left === 1 ? "station" : "stations"} to go</span></div></div>${nr ? `<p>Tonight unlocks the <b>${esc(nr.t)}</b>.</p>` : ""}</div>`;
@@ -5095,7 +5128,7 @@ function init() {
   const h = location.hash.slice(1); go(["tonight", "obs", "school", "case", "trial", "chart"].includes(h) ? h : "tonight");
   booted = true; startLoop();
   if (!W.say) W.say = npcGreet(); if (W.say && cur === "tonight") renderTonight();
-  setInterval(npcIdle, 15000); ["keydown", "pointerdown"].forEach(t => document.addEventListener(t, () => { NPC.at = Date.now(); }, true));
+  setInterval(npcIdle, 15000); wlogTick(true); setInterval(wlogTick, 45000); ["keydown", "pointerdown"].forEach(t => document.addEventListener(t, () => { NPC.at = Date.now(); }, true));
   document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
 }
 init();

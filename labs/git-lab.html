@@ -407,8 +407,13 @@ body.day #canvas::before{display:none;}
 .shuttle::after{content:'';position:absolute;right:0;top:0;width:4px;height:4px;border-radius:50%;background:#e0a458;box-shadow:0 0 6px #e0a458;}
 @keyframes shuttle{0%{transform:translateX(-100%);opacity:0}1%{opacity:.85}17%{opacity:.85}19%{transform:translateX(100%);opacity:0}100%{transform:translateX(100%);opacity:0}}
 body.day .shuttle{display:none;}
-html.hid #canvas::before,html.hid .beacons i,html.hid .shuttle{animation-play-state:paused;}
-@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}.shuttle{display:none;}}
+.stars{position:absolute;top:0;bottom:0;left:0;width:200%;opacity:.5;background-image:radial-gradient(1px 1px at 12% 22%,#cfd8e3 50%,transparent 51%),radial-gradient(1px 1px at 31% 71%,#cfd8e3 50%,transparent 51%),radial-gradient(1px 1px at 47% 38%,#e0a458 50%,transparent 51%),radial-gradient(1px 1px at 63% 84%,#cfd8e3 50%,transparent 51%),radial-gradient(1px 1px at 78% 15%,#cfd8e3 50%,transparent 51%),radial-gradient(1px 1px at 91% 56%,#cfd8e3 50%,transparent 51%);background-size:50% 100%;animation:drift 160s linear infinite;}
+@keyframes drift{to{transform:translateX(-50%)}}
+body.day .stars{display:none;}
+.deckstat{margin-left:auto;margin-right:12px;min-width:0;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.8px;color:var(--dim,#7d8590);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .6s;}
+@media(max-width:600px){.deckstat{display:none;}}
+html.hid #canvas::before,html.hid .beacons i,html.hid .shuttle,html.hid .stars{animation-play-state:paused;}
+@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}.shuttle,.stars{display:none;}.deckstat{transition:none;}}
 
 @media(max-width:860px){
   #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}
@@ -504,11 +509,11 @@ html.hid #canvas::before,html.hid .beacons i,html.hid .shuttle{animation-play-st
           </span>
         </span>
       </div>
-      <div id="canvas"><svg id="svg" preserveAspectRatio="xMinYMid meet"></svg><div class="skyway" aria-hidden="true"><div class="shuttle"></div></div><div class="beacons" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div id="canvas"><svg id="svg" preserveAspectRatio="xMinYMid meet"></svg><div class="skyway" aria-hidden="true"><div class="stars"></div><div class="shuttle"></div></div><div class="beacons" aria-hidden="true"><i></i><i></i><i></i></div></div>
     </div>
 
     <div class="panel" id="term">
-      <div class="phead"><span>CONSOLE</span><span class="val" id="repo-val">no repo</span></div>
+      <div class="phead"><span>CONSOLE</span><span class="deckstat" id="deckstat" aria-hidden="true">bay 3 · doors sealed</span><span class="val" id="repo-val">no repo</span></div>
       <div id="log"></div>
       <div id="irow">
         <span class="sig" id="prompt">~</span>
@@ -995,6 +1000,7 @@ function checkQuests(){
     if(ok){
       S.questsDone[q.id]=true;
       w('&#9670; QUEST COMPLETE — '+q.t,'ok');
+      if(typeof NPCG!=='undefined') npcgSay(npcgPick('quest'),{force:true,prio:true});
     }
   });
 }
@@ -1035,7 +1041,7 @@ const MISSIONS=[
      c:'touch manifest.txt', m:'On a real machine you could also just make the file in a text editor.'},
     {t:'Check it landed.', c:'ls', m:''},
     {t:'Put something in it. <b>write</b> is a lab-only command. It stands in for opening the file and typing.',
-     c:'write manifest.txt route: Port Olisar', m:'write is a lab helper. The real shell way: echo "route: Port Olisar" > manifest.txt (works here too).'},
+     c:'write manifest.txt route: Port Veyla', m:'write is a lab helper. The real shell way: echo "route: Port Veyla" > manifest.txt (works here too).'},
     {t:'<b>cat</b> prints a file so you can see its contents without opening an editor.',
      c:'cat manifest.txt', m:''},
     {t:'<b>git status</b> is your instrument panel. Run it constantly — it is free and prevents mistakes.',
@@ -1050,7 +1056,7 @@ const MISSIONS=[
     {t:'Add a second file so you can see git tracking more than one thing.',
      c:'touch crew.txt', m:''},
     {t:'Give it content.', c:'write crew.txt pilot: you', m:''},
-    {t:'Also change the first file.', c:'write manifest.txt route: Port Olisar, Everus Harbor', m:'Two files changed at once.'},
+    {t:'Also change the first file.', c:'write manifest.txt route: Port Veyla, Kessen Reach', m:'Two files changed at once.'},
     {t:'Check what git noticed.', c:'git status', m:'One modified file, one brand new file.'},
     {t:'Stage both at once.', c:'git add .', m:'This is why the dot is handy.'},
     {t:'Commit them together.', c:'git commit -m "crew and second stop"', m:'One commit can contain many file changes.'},
@@ -1078,7 +1084,7 @@ const MISSIONS=[
     {t:'You want to try something risky without wrecking the working version. A <b>branch</b> is a parallel copy that starts where you are.',
      c:'git checkout -b scenic-route', m:'-b means "create it and switch to it in one move".'},
     {t:'Change a file on this branch.',
-     c:'write manifest.txt route: Port Olisar, Grim HEX, Everus Harbor', m:'You are editing on the gold lane now, not the blue one.'},
+     c:'write manifest.txt route: Port Veyla, Cinder Rock, Kessen Reach', m:'You are editing on the gold lane now, not the blue one.'},
     {t:'Stage it.', c:'git add .', m:''},
     {t:'Commit it. A second lane appears on the graph.',
      c:'git commit -m "scenic detour"', m:'Main is untouched and still safe.'},
@@ -1096,16 +1102,16 @@ const MISSIONS=[
   steps:[
     {t:'Conflicts happen when two branches change the same line. Let us cause one on purpose, so it stops being frightening.',
      c:'git checkout -b cargo-run', m:'Planned mistakes teach faster than clean runs.'},
-    {t:'Change the manifest here.', c:'write manifest.txt route: Lorville direct', m:''},
+    {t:'Change the manifest here.', c:'write manifest.txt route: Thornmere direct', m:''},
     {t:'Stage.', c:'git add .', m:''},
     {t:'Commit on cargo-run.', c:'git commit -m "direct cargo route"', m:''},
     {t:'Go back to main and change the SAME file differently.', c:'git checkout main', m:''},
-    {t:'Edit it.', c:'write manifest.txt route: Area18 via Yela', m:'Both branches now disagree about one file.'},
+    {t:'Edit it.', c:'write manifest.txt route: Dusk Gate via Ombrae', m:'Both branches now disagree about one file.'},
     {t:'Stage.', c:'git add .', m:''},
     {t:'Commit.', c:'git commit -m "alternate main route"', m:''},
     {t:'Now merge. This WILL fail — that is the point.', c:'git merge cargo-run', m:'Read the error slowly. Git names the exact file that needs a decision.'},
     {t:'Git will not guess for you. It stops and writes BOTH versions into the file, with <b>&lt;&lt;&lt;</b> markers around them. Open the FILES tab and look.<br><br>To resolve it, edit the file by hand. Delete the markers and keep the text you want. Do that now.',
-     c:'write manifest.txt route: Lorville direct',
+     c:'write manifest.txt route: Thornmere direct',
      m:'You just typed the version you wanted, which wipes the markers. That is genuinely all "resolving a conflict" means.'},
     {t:'Choosing is only the decision. You still stage the fixed file.', c:'git add .', m:''},
     {t:'And commit to complete the merge.', c:'git commit -m "resolved route conflict"',
@@ -1356,7 +1362,7 @@ function diffOut(a,b,keys){
   });
   return any;
 }
-function statusOut(){
+function statusOut(ignored){
   w('On branch <b>'+esc(S.head)+'</b>','dim');
   if(S.remote&&S.incoming){ w("Your branch is behind 'origin/"+esc(S.head)+"' by 1 commit, and can be fast-forwarded.",'warn'); w('  (use "git pull" to update your local branch)','dim pre'); }
   const tip=S.branches[S.head]&&S.branches[S.head].tip;
@@ -1386,12 +1392,17 @@ function statusOut(){
     w('  (use "git add &lt;file&gt;..." to include in what will be committed)','dim pre');
     g.ut.forEach(k=>w('        '+esc(k),'warn pre'));
   }
+  if(ignored&&g.ig.length){
+    w('Ignored files:','dim');
+    w('  (use "git add -f &lt;file&gt;..." to include in what will be committed)','dim pre');
+    g.ig.forEach(k=>w('        '+esc(k),'dim pre'));
+  }
   if(!g.st.length){
     if(g.un.length) w('no changes added to commit (use "git add" and/or "git commit -a")','dim');
     else if(g.ut.length) w('nothing added to commit but untracked files present (use "git add" to track)','dim');
     else w(tip?'nothing to commit, working tree clean':'nothing to commit (create/copy files and use "git add" to track)','dim');
   }
-  if(g.ig.length) w('('+g.ig.length+' file'+(g.ig.length>1?'s':'')+' ignored by .gitignore: '+g.ig.map(esc).join(', ')+')','dim');
+  if(g.ig.length&&!ignored) w('lab note › ignored, so real git says nothing about: '+g.ig.map(esc).join(', ')+'. See them with git status --ignored.','dim');
 }
 function statusShort(){
   if(S.conflict){ w('<span style="color:var(--red)">UU</span> '+esc(S.conflict.file),'pre'); return; }
@@ -1656,6 +1667,7 @@ function run(raw){
   }
 
   if(c==='git status'){ statusOut(); return after(c); }
+  if(c==='git status --ignored'){ statusOut(true); return after(c); }
   if(c==='git status -s'||c==='git status -sb'){ if(c==='git status -sb') w('## '+esc(S.head)+(S.pushedBranches[S.head]?'...origin/'+esc(S.head):''),'dim'); statusShort(); return after(c); }
 
   m=c.match(/^git add(\s.*)?$/);
@@ -1687,6 +1699,13 @@ function run(raw){
       w('The following paths are ignored by one of your .gitignore files:','err');
       ign.forEach(k=>w(esc(k),'err'));
       w('hint: Use -f if you really want to add them.','dim');
+      return;
+    }
+    const secretish=ign.filter(k=>/(^|\/)(\.env(\..*)?|secrets?[\w.-]*|.*\.(pem|key|p12)|id_(rsa|ed25519))$/i.test(k));
+    if(force&&secretish.length){
+      w('Varro blocks it: '+esc(secretish.join(', '))+' is ignored because it holds secrets. -f would put it in history for good.','err');
+      w('real git would allow this. On a real team it is the classic leak. Keep it ignored and share secrets another way.','dim');
+      NPCG.secretBlocked=true;
       return;
     }
     pinIndex();
@@ -2365,8 +2384,8 @@ document.getElementById('term').addEventListener('click',e=>{
 document.getElementById('m-fill').onclick=()=>{
   if(missionIdx<MISSIONS.length){ cmdEl.value=MISSIONS[missionIdx].steps[stepIdx].c; cmdEl.focus(); }
 };
-document.getElementById('t-guided').onclick=()=>setMode('guided');
-document.getElementById('t-free').onclick=()=>setMode('free');
+document.getElementById('t-guided').onclick=()=>{ if(!guided||detective) npcgSay(npcgPick('guided'),{force:true}); setMode('guided'); };
+document.getElementById('t-free').onclick=()=>{ if(guided||detective) npcgSay(npcgPick('free'),{force:true}); setMode('free'); };
 document.getElementById('t-det').onclick=()=>setMode('det');
 document.querySelectorAll('#tabs button').forEach(b=>{
   b.onclick=()=>{
@@ -3031,7 +3050,7 @@ function openCase(id,saved,quiet){
      solving:saved?!!saved.solving:false,tried:new Set(saved?saved.tried:[]),closed:saved?!!saved.closed:false};
   promptEl.textContent=(CASE_DIRS[curCase.id]||'~')+' \u25B8';
   repoVal.textContent='case: '+(CASE_DIRS[curCase.id]||'~');
-  if(!saved&&!quiet) w('── case: '+esc(curCase.name)+' ──','dim');
+  if(!saved&&!quiet){ w('── case: '+esc(curCase.name)+' ──','dim'); if(typeof NPCG!=='undefined') npcgSay(npcgPick('caseOpen'),{force:true}); }
   renderCase(); renderCaseList(); setHash('case:'+curCase.id); persist();
   cmdEl.focus();
 }
@@ -3073,6 +3092,7 @@ function caseHint(){
   if(!h){ w('hint &rsaquo; you have every clue you need. Press SOLVE.','note'); return; }
   K.hints++;
   w('hint &rsaquo; try: <b>'+esc(h.cmd)+'</b>','warn');
+  if(K.hints===1) npcgSay(npcgPick('hint'));
 }
 function casePick(i){
   const o=curCase.options[i];
@@ -3157,16 +3177,25 @@ const NPCG_LINES={
   solved:["Case closed. Evidence first, then the fix. That's how real outages end.","Solved. On a real team you'd write that cause in the ticket."],
   wrong:["Not that one. Which clue rules it out?","Check the clues again. One of them contradicts that answer."],
   idle:["Quiet on deck. The console is waiting when you are.","Take a breather. The ship doesn't launch without you."],
-  chatter:["Radio: cargo lift two is stuck again. Somebody bring a wrench.","Radio: refuel crew to bay four. Bay four, refuel crew.","The launch crew tags every release. Saves arguments about what shipped.","Tamsel in navigation swears by git log --oneline. Her console is always tidy.","A cadet once committed the hangar door code. We changed the code. And the cadet's desk.","Radio: inbound shuttle on approach, landing lights green.","Someone left coffee on the console again. Not naming names.","Clear skies over the pad tonight. Good flying weather."]
+  quest:["Side quest logged. Little habits like that are what the crew notices.","Quest done. The hangar board has your name on it now.","Another quest off the board. Repetition is how commands become reflexes."],
+  hint:["Asking for a hint is fine. On a real team, asking early saves the night.","Follow the hint, but read every line it prints. The clue is in there.","Hints point at evidence. You still have to decide what it means."],
+  caseOpen:["New case on the board. Evidence first, then a cause, then the fix.","Read the error word for word. Git usually names the problem.","Start with git status and git log. Cheap looks rule things out."],
+  free:["Free flight. No briefing, no grade. Bad habits still get flagged, though.","Free flight. Try the commands you're least sure of. Nothing here can break."],
+  guided:["Back on the briefing. One step at a time, check after each one.","Guided mode. Read the task, then the output, then move on."],
+  secret:["Varro here: no secrets in the hold. Rotate it, ignore it, keep it out of history.","That file is ignored for a reason. Forcing it in is how keys leak."],
+  chatter:["Radio: hangar three reports a clean merge. Nobody shouting, for once.","Pellin from cargo asked why we tag releases. So we know what flew, I said.","The station mirror synced overnight. Every push is a second copy of your work.","Radio: night crew, reminder. Pull before you start, push before you leave.","Radio: cargo lift two is stuck again. Somebody bring a wrench.","Radio: refuel crew to bay four. Bay four, refuel crew.","The launch crew tags every release. Saves arguments about what shipped.","Tamsel in navigation swears by git log --oneline. Her console is always tidy.","A cadet once committed the hangar door code. We changed the code. And the cadet's desk.","Radio: inbound shuttle on approach, landing lights green.","Someone left coffee on the console again. Not naming names.","Clear skies over the pad tonight. Good flying weather."]
 };
 const NPCG_HABITS=[
-  [/^git push\b.*(\s-f\b|\s--force\b)/i,"Force-push rewrites the shared branch and can wipe a teammate's commits. Pull and merge instead."],
+  [/^git push\b.*(\s-f\b|\s--force(?!-with-lease)\b)/i,"Force-push rewrites the shared branch and can wipe a teammate's commits. Pull and merge instead."],
   [/^git reset\b.*--hard\b/i,"--hard throws away uncommitted work for good. Check git status before you reach for it."],
   [/^git commit\b.*-m\s*["']\s*(wip|fix|fixes|stuff|asdf|test|update|changes|misc|\.|x|-)?\s*["']\s*$/i,"A message like that helps nobody next month. Say what changed, in a few words."],
   [/^git add\b.*\.env\b/i,"Careful. .env files usually hold secrets. Put them in .gitignore, never in a commit."],
   [/^git add\b.*\s(-f|--force)\b/i,"-f overrides .gitignore. That is exactly how secrets end up on GitHub."],
   [/^rm\s+-[a-z]*(r[a-z]*f|f[a-z]*r)/i,"rm -rf has no Trash and no undo. ls first, then delete exactly that."],
-  [/^git branch\b.*\s-D\b/,"-D deletes unmerged work too. Those commits only linger in the reflog for a while."]
+  [/^git branch\b.*\s-D\b/,"-D deletes unmerged work too. Those commits only linger in the reflog for a while."],
+  [/^git config\b.*\b(password|token)\b/i,"Never put a password or token in git config. Use a credential helper or an SSH key."],
+  [/^git clone\s+https:\/\/[^\s@]+:[^\s@]+@/i,"That URL has a password in it. It lands in .git/config and your shell history. Use SSH or a token helper."],
+  [/^chmod\s+(-R\s+)?777\b/,"777 lets anyone on the machine change your repo. Git only cares about the x bit, so chmod +x is enough."]
 ];
 const NPCG_MISSION=[null,
   "First cargo. A file exists before git knows it. Watch status say so.",
@@ -3191,7 +3220,12 @@ const NPCG_ERR=[
   [/ignored by one of your \.gitignore/,"Good. The ignore list did its job. That file stays off the station."],
   [/unmerged files|resolve your current index/,"Finish the conflict first: fix the file, git add, then commit."],
   [/Varro will not log/,"A message is a note to the person fixing this at midnight. Often that is you."],
-  [/command not found/,"Not a command on this deck. Tab shows what is."]
+  [/command not found/,"Not a command on this deck. Tab shows what is."],
+  [/src refspec/,"There's nothing to push on that branch yet. A branch needs at least one commit."],
+  [/No configured push destination|No remote repository/,"No station linked yet. git remote add origin, then push."],
+  [/is not a git command/,"Git didn't know that word. git help -a lists every real subcommand."],
+  [/Varro blocks/,"Ignore rules are there for a reason. If a secret must be shared, it goes in the vault, never in git."],
+  [/Aborting commit due to empty/,"An empty message means no commit. One short line about what changed is enough."]
 ];
 const NPCG_GOOD=[
   [/^git diff --staged$/,"Reading the staged diff first. Reviewers wish everyone did that."],
@@ -3202,7 +3236,13 @@ const NPCG_GOOD=[
   [/^git branch -d\b/,"Tidy. Old merged branches only confuse the next pilot."],
   [/^git log\b.*--oneline/,"That view is what most crews keep open all day."],
   [/^git status -s/,"Short status. Two letters per file once you can read them."],
-  [/^git switch\b/,"switch is the newer, clearer name. checkout still works, but it does too many jobs."]
+  [/^git switch\b/,"switch is the newer, clearer name. checkout still works, but it does too many jobs."],
+  [/^git push\b.*--force-with-lease/,"--force-with-lease only overwrites if nobody else pushed since. The careful way, and only on your own branch."],
+  [/^git log\b.*--graph/,"The graph view shows where branches split and join. Same picture as the flight path."],
+  [/^git remote -v$/,"Checking where push will land before you push. Good pilots read the destination."],
+  [/^git check-ignore\b/,"check-ignore -v names the exact rule and line. Faster than guessing at .gitignore."],
+  [/^git reflog\b/,"The reflog is your black box. Almost nothing is truly lost while it remembers."],
+  [/^git show\b/,"git show reads one commit in full. Message, author and the exact lines it changed."]
 ];
 function npcgPick(pool){
   const list=NPCG_LINES[pool]||[]; const fresh=list.filter(x=>NPCG.recent.indexOf(x)<0);
@@ -3227,8 +3267,9 @@ function npcgBefore(){
 function npcgAfter(raw){
   const c=String(raw||'').trim(), b=NPCG.before||{}; if(!c) return;
   NPCG.key=Date.now();
+  if(NPCG.secretBlocked){ NPCG.secretBlocked=false; npcgSay(npcgPick('secret'),{force:true,prio:true,warn:true}); return; }
+  for(const [re,line] of NPCG_HABITS) if(re.test(c)){ npcgSay(line,{force:true,prio:true,warn:true}); return; }
   if(!detective){
-    for(const [re,line] of NPCG_HABITS) if(re.test(c)){ npcgSay(line,{force:true,prio:true,warn:true}); return; }
     if(!guided&&/^git push\b/i.test(c)&&!NPCG.err&&S.head==='main'&&b.main&&S.pushedBranches.main!==b.main){
       npcgSay("Straight to main. On a real team main is protected: push a branch and open a pull request.",{force:true,prio:true,warn:true}); return;
     }
@@ -3275,7 +3316,10 @@ setInterval(()=>{
   const now=Date.now();
   if(now-NPCG.key>150000&&now-NPCG.idleAt>300000&&now-NPCG.at>20000){ NPCG.idleAt=now; npcgSay(npcgPick('idle')); }
   else if(now-NPCG.key>45000&&now-NPCG.chatAt>360000&&now-NPCG.at>45000&&document.activeElement!==cmdEl){ NPCG.chatAt=now; npcgSay(npcgPick('chatter')); }
+  const ds=document.getElementById('deckstat');
+  if(ds&&Math.random()<0.5){ ds.style.opacity='0'; setTimeout(()=>{ ds.textContent=DECK_STATUS[Math.floor(Math.random()*DECK_STATUS.length)]; ds.style.opacity=''; },600); }
 },30000);
+const DECK_STATUS=['bay 3 · doors sealed','fuel line 2 · 82%','station link · nominal','tower · winds calm','cargo lift 2 · stuck again','nav beacon · lit','night crew · 4 on deck','launch window · 21:40','mirror sync · ok','hangar temp · 14 °C'];
 document.addEventListener('visibilitychange',()=>{ document.documentElement.classList.toggle('hid',document.hidden); if(!document.hidden) NPCG.key=Date.now(); });
 
 function boot(){

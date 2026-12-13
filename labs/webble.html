@@ -129,6 +129,13 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .cons{height:150px;flex:none;border-top:1px solid var(--line);background:#16161a;color:#d9d6cf;font:12px/1.6 var(--mono);display:flex;flex-direction:column}
 .cons .ch{display:flex;align-items:center;padding:6px 12px;font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8d887e;border-bottom:1px solid #26262c}
 .cons .ch .grow{flex:1}
+.cons .ch .studio{flex:0 1 auto;min-width:0;margin-left:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.04em;text-transform:none;font-size:10.5px;color:#6c675f}
+.sh .dot{position:relative;flex:none}
+.sh .dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid currentColor;color:var(--ink3);opacity:0;pointer-events:none}
+.stage.mine .sh .dot::after{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.stages .sh .dot::after{animation:ledPing 3.6s ease-out infinite}.stage.mine .sh .dot::after{animation-delay:1.8s}}
+@keyframes ledPing{0%{opacity:.7;transform:scale(.6)}70%,100%{opacity:0;transform:scale(1.9)}}
+.tab-hidden .sh .dot::after{animation-play-state:paused}
 .cons .ch button{border:0;background:none;color:#8d887e;cursor:pointer;font-size:11px;letter-spacing:.05em}
 .cons .cb{flex:1;overflow:auto;padding:8px 12px}.cons .cb:empty{background:url(img/webble/console-empty.webp) center/auto min(110px,80%) no-repeat}
 .cl{padding:2px 0;white-space:pre-wrap;animation:slideIn .25s var(--ease) both}
@@ -604,7 +611,7 @@ pre.gcode{font:12px/1.6 var(--mono);background:var(--card);border:1px solid var(
         <div class="gutter" id="gutter"></div>
         <div class="code"><pre id="hl"></pre><textarea id="ta" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><span class="ro-banner" id="roBanner" hidden>read-only</span></div>
       </div>
-      <div class="cons"><div class="ch"><span>Console</span><span class="grow"></span><button id="clearCons">clear</button></div><div class="cb" id="cons"></div></div>
+      <div class="cons"><div class="ch"><span>Console</span><span class="studio" id="studio" aria-hidden="true"></span><span class="grow"></span><button id="clearCons">clear</button></div><div class="cb" id="cons"></div></div>
     </section>
     <section class="col stages" id="stages">
       <div class="stage" id="stT"><div class="sh"><span class="dot"></span><span id="tLabel">Target</span><span class="act" id="actT"></span><span class="grow"></span><button class="btn ghost sm" id="replayT">↻ replay</button></div><iframe id="frT" title="Target"></iframe></div>
@@ -2497,11 +2504,11 @@ setTheme('light');`,
     id:'popup', title:'Popup', act:{label:'open, then click the backdrop', a:{type:'click',sel:'.open-btn',then:{type:'click',sel:'.overlay',at:500}}},
     brief:'A details popup. The button fades the overlay in. Clicking the dark backdrop, the Close button or pressing Esc fades it out. Clicking <i>inside</i> the box does nothing.',
     specs:[['overlay','fixed · inset 0 · centred grid · rgba(0, 0, 0, 0.4)'],['hidden','opacity 0 · pointer-events none'],['open','.overlay.open → opacity 1 · pointer-events auto'],['fade','opacity 0.3s ease'],['close','backdrop (e.target === e.currentTarget) · .close-btn · Escape']],
-    bp:[['button.btn.open-btn','text: Site details'],['div.overlay','contains ↓'],['  div.box','contains ↓'],['    h3','text: Gotham DC'],['    p','text: 288 of 384 ports in use'],['    button.btn.close-btn','text: Close']],
+    bp:[['button.btn.open-btn','text: Site details'],['div.overlay','contains ↓'],['  div.box','contains ↓'],['    h3','text: Gothryn DC'],['    p','text: 288 of 384 ports in use'],['    button.btn.close-btn','text: Close']],
     html:`<button class="btn open-btn">Site details</button>
 <div class="overlay">
   <div class="box">
-    <h3>Gotham DC</h3>
+    <h3>Gothryn DC</h3>
     <p>288 of 384 ports in use</p>
     <button class="btn close-btn">Close</button>
   </div>
@@ -2572,8 +2579,8 @@ document.addEventListener('keydown', (e) => {
   fill: #ff4b1f;
 }`,
     js:`const sites = [
-  { name: 'Gotham', lat: 15, lng: 37, ports: 1288 },
-  { name: 'Metropolis', lat: 18.2, lng: 38.5, ports: 960 },
+  { name: 'Gothryn', lat: 15, lng: 37, ports: 1288 },
+  { name: 'Merrowmere', lat: 18.2, lng: 38.5, ports: 960 },
   { name: 'Hill Valley <b>HQ</b>', lat: 16.5, lng: 33, ports: 12450 },
 ];
 
@@ -2598,7 +2605,7 @@ sites.forEach((s) => {
   list.appendChild(li);
 });`,
     tests:[
-      {k:'motion',label:'Gotham sits at its spot',a:{type:'load'},track:[{sel:'.dot:nth-child(1)',m:['dx','dy']}],dur:250,mode:'endAbs',abs:4},
+      {k:'motion',label:'Gothryn sits at its spot',a:{type:'load'},track:[{sel:'.dot:nth-child(1)',m:['dx','dy']}],dur:250,mode:'endAbs',abs:4},
       {k:'motion',label:'Hill Valley sits at its spot',a:{type:'load'},track:[{sel:'.dot:nth-child(3)',m:['dx','dy']}],dur:250,mode:'endAbs',abs:4},
       {k:'code',label:'Port counts are formatted',file:'js',re:/toLocaleString\(/,why:'Format with <code>s.ports.toLocaleString(\'en-US\')</code>.'},
       {k:'code',label:'Names go in as text, not HTML',file:'js',re:/\.textContent\s*=/,why:'Use <code>li.textContent = …</code> so "&lt;b&gt;HQ&lt;/b&gt;" stays visible as text.'}
@@ -4623,6 +4630,7 @@ async function check(){
   });
   expertChecks(rep).forEach((x) => res.push(x));
   caseIssues().forEach(([a, b]) => res.push({label:'JavaScript capitals', ok:false, why:`<code>${esc(a)}</code> should be <code>${esc(b)}</code>. JavaScript is case-sensitive, so it breaks.`}));
+  realRules().forEach((x) => res.push(x));
   $('#stT').classList.remove('busy'); $('#stU').classList.remove('busy');
   $('#actT').textContent = t.act.label; $('#actU').textContent = 'try it yourself here';
   const ok = res.every((r) => r.ok);
@@ -4816,13 +4824,14 @@ const MODE_NOTE = {
 };
 const JN = 'img/junie/';
 const JN_LINES = {
-  start:['Watch the target first, then rebuild the motion in your files.','Play the target twice. Once for the shape of the motion, once for the timing.','Start with the end state. Then add the transition that gets you there.','Look at the spec first. It names the duration and the easing.'],
+  start:['Watch the target first, then rebuild the motion in your files.','Play the target twice. Once for the shape of the motion, once for the timing.','Start with the end state. Then add the transition that gets you there.','Look at the spec first. It names the duration and the easing.','Name the trigger first: load, hover, click or scroll. The trigger decides where the code lives.','Find the end state in the target. Build that with no motion, then add the transition.'],
   sealN:['Sealed! Try it in Hard mode later to make it stick.','Sealed on the first check. Clean.','Sealed. Hard mode will ask for the HTML too, when you are ready.'],
-  sealH:['Sealed. That one is yours now.','Sealed without the HTML handed to you. That is how real projects start.','Sealed. You could ship that on a real site today.'],
+  sealH:['Sealed. That one is yours now.','Sealed without the HTML handed to you. That is how real projects start.','Sealed. You could ship that on a real site today.','Sealed. You wrote the markup and the motion. That is the whole front-end job in small.'],
   sealRetry:['Sealed. The failed checks before it were the lesson.','There it is. Check, read the red line, fix one thing: that is the whole job.','Sealed after a retry. Every studio dev checks twice.'],
   streak:['Three first-try seals in a row. The water is getting warm.','Another one on the first check. You are reading motion well now.','On a roll. Junie is doing loops in the tank.'],
-  miss:['Play both side by side. Where does yours move differently?','Read the first red line. It names the property that is off.','Change one thing, then check again. Changing five at once hides which one worked.','Same start and same end can still feel different. Look at the duration and the easing.'],
-  missJs:['The console below shows JavaScript errors. One typo stops the whole script, so nothing after it runs.','One uncaught error and every effect after it is dead. On a live site, the menu dies with it.','JavaScript is case-sensitive. querySelector is not queryselector.'],
+  miss:['Play both side by side. Where does yours move differently?','Read the first red line. It names the property that is off.','Change one thing, then check again. Changing five at once hides which one worked.','Same start and same end can still feel different. Look at the duration and the easing.','Open the graph under the checks. Where the lines split is where your timing differs.','Check the selector first. A style on the wrong element still runs, just nowhere you can see.'],
+  missReal:['It moves right, but a real-world rule failed. Real teams would block this in review, so the lab does too.','The motion is fine. Fix the red real-world line first. Accessibility and safety are part of done.','Almost. A page that looks right but locks out a keyboard user is not finished yet.'],
+  missJs:['The console below shows JavaScript errors. One typo stops the whole script, so nothing after it runs.','One uncaught error and every effect after it is dead. On a live site, the menu dies with it.','JavaScript is case-sensitive. querySelector is not queryselector.','Read the console line from left to right: the error type, then the message, then the line number.','null usually means querySelector found nothing. Check the selector against the HTML.'],
   missFile:['On a real server Style.css and style.css are two different files. Paths are case-sensitive.','Is the file linked? A real browser ignores a stylesheet or script that index.html never loads.','Check the link and script tags first. An unlinked file does nothing at all.'],
   bugHunt:['Something is off. Play both and spot the moment they stop matching.','One small thing is broken. Read the bug report, then the code, slowly.','Bugs hide in one character more often than you think. A dot, a dash, a capital.'],
   bugWin:['Squashed! That is exactly how bugs hide in real projects.','Fixed. You read code like a detective now.','Squashed. Real bug reports look just like that one.']
@@ -4862,13 +4871,14 @@ jnIdle();
 document.addEventListener('visibilitychange', () => document.body.classList.toggle('tab-hidden', document.hidden));
 function jnMiss(result){
   const bad = (result.res || []).filter((r) => !r.ok).map((r) => (r.label || '') + ' ' + (r.why || '')).join(' ');
+  if ((result.res || []).some((r) => !r.ok && /^Real-world rule/.test(r.label || '')) && (result.res || []).filter((r) => !r.ok).every((r) => /^Real-world rule/.test(r.label || ''))) return 'missReal';
   return /is linked|never loads/.test(bad) ? 'missFile' : /JavaScript|console|case-sensitive/.test(bad) ? 'missJs' : 'miss';
 }
 const JN_HABIT = [
-  {k:'xss', warn:true, t:(c) => /\.innerHTML\s*\+?=\s*[^;\n]*(\.value\b|location|URLSearchParams|prompt\()/.test(c.js), line:'You put typed text into innerHTML. On a real site that runs as HTML: that is XSS. Use textContent for text.'},
-  {k:'outline', warn:true, t:(c) => /outline\s*:\s*(none|0)\b/i.test(c.css) && !/:focus-visible/.test(c.css), line:'outline: none hides the focus ring. Someone on a keyboard then cannot see where they are. Style :focus-visible instead.'},
-  {k:'alt', warn:true, t:(c) => c.own && /<img\b(?![^>]*\balt=)[^>]*>/i.test(c.html), line:'An img without alt is silent to a screen reader. Add alt text, or alt="" if it is only decoration.'},
-  {k:'divclick', warn:true, t:(c) => c.own && /<(div|span)\b[^>]*\bonclick=/i.test(c.html), line:'A div with onclick cannot be reached with Tab or Enter. A real button can, for free.'},
+  {k:'xss', warn:true, block:'No visitor text in innerHTML', why:'Typed text goes into <code>innerHTML</code>, so it runs as HTML. That is XSS, and a real code review stops it. Use <code>textContent</code>.', t:(c) => /\.innerHTML\s*\+?=\s*[^;\n]*(\.value\b|location|URLSearchParams|prompt\()/.test(c.js), line:'You put typed text into innerHTML. On a real site that runs as HTML: that is XSS. Use textContent for text.'},
+  {k:'outline', warn:true, block:'Keep the focus ring', why:'<code>outline: none</code> without a <code>:focus-visible</code> style leaves keyboard users lost. Accessibility rules (WCAG 2.4.7) require a visible focus.', t:(c) => /outline\s*:\s*(none|0)\b/i.test(c.css) && !/:focus-visible/.test(c.css), line:'outline: none hides the focus ring. Someone on a keyboard then cannot see where they are. Style :focus-visible instead.'},
+  {k:'alt', warn:true, block:'Every img has alt', why:'An <code>&lt;img&gt;</code> without <code>alt</code> is silent to a screen reader. Add a description, or <code>alt=""</code> for decoration.', t:(c) => c.own && /<img\b(?![^>]*\balt=)[^>]*>/i.test(c.html), line:'An img without alt is silent to a screen reader. Add alt text, or alt="" if it is only decoration.'},
+  {k:'divclick', warn:true, block:'Clickable things are buttons', why:'A <code>div</code> or <code>span</code> with <code>onclick</code> cannot be reached with Tab or Enter. Use a <code>&lt;button&gt;</code>.', t:(c) => c.own && /<(div|span)\b[^>]*\bonclick=/i.test(c.html), line:'A div with onclick cannot be reached with Tab or Enter. A real button can, for free.'},
   {k:'motion', warn:true, t:(c) => S.mode === 'expert' && chap().nokit && /@keyframes|animation\s*:|transition\s*:/i.test(c.css) && !/prefers-reduced-motion/.test(c.css), line:'No prefers-reduced-motion yet. Some visitors get dizzy from motion. One media query lets them switch it off.'},
   {k:'rm', t:(c) => /prefers-reduced-motion/.test(c.css), line:'You respect prefers-reduced-motion. A visitor with motion sickness can use your page too.'},
   {k:'fv', t:(c) => /:focus-visible/.test(c.css), line:'Nice, a :focus-visible style. Keyboard users can see exactly where they are.'},
@@ -4878,6 +4888,10 @@ const JN_HABIT = [
   {k:'gpu', t:(c) => /@keyframes|transition\s*:/i.test(c.css) && !/transition(-property)?\s*:[^;{}]*\b(left|top|width|height|margin)\b/i.test(c.css) && /transform|opacity/.test(c.css), line:'Only transform and opacity move here. The browser skips layout, so it stays smooth on an old phone.'}
 ];
 const jnHabSeen = {};
+function realRules(){
+  const own = S.mode !== 'normal', c = {css: userCss() || '', js: userJs() || '', html: own ? userHtml() : '', own};
+  return JN_HABIT.filter((h) => { if (!h.block) return false; try { return h.t(c); } catch (x) { return false; } }).map((h) => ({label:'Real-world rule · ' + h.block, ok:false, why:h.why}));
+}
 function jnHabit(ok){
   const own = S.mode !== 'normal', c = {css: userCss() || '', js: userJs() || '', html: own ? userHtml() : '', own};
   for (const h of JN_HABIT) {
@@ -4891,6 +4905,17 @@ function jnHabit(ok){
   }
   return null;
 }
+const STUDIO = ['tank filter humming','a client demo in the next room','someone is timing a hover at 200ms','three new frames on the storyboard wall','coffee machine warming up','review queue: two motion specs','a test phone on the shelf runs at 60 fps','rain on the skylight','the lead is reading pull requests'];
+const STUDIO_NIGHT = ['the studio is quiet tonight','only the tank light is on','the night cleaner is waxing the floor','the test phones are charging in a row'];
+let studioN = Math.floor(Math.random() * 9);
+function studioTick(){
+  const el = document.getElementById('studio'); if (!el || document.hidden) return;
+  const d = new Date(), h = d.getHours(), pool = h < 6 || h >= 22 ? STUDIO_NIGHT : STUDIO;
+  el.textContent = 'Studio · ' + String(h).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + pool[studioN++ % pool.length];
+}
+setInterval(studioTick, 90000);
+studioTick();
+document.addEventListener('visibilitychange', studioTick);
 const JN_CHAT = [
   'A designer just walked past the tank with a storyboard. Every frame had an arrow on it.',
   'The studio lights dimmed for a client demo. Someone is scrolling very slowly to show off a parallax.',
@@ -4898,7 +4923,12 @@ const JN_CHAT = [
   'The tank filter hums at sixty beats a second. Just like a smooth frame rate.',
   'Two devs at the coffee machine are arguing about 300ms or 400ms. They are both right, sort of.',
   'Someone left a sticky note on the glass: "If it moves, it needs a reason."',
-  'The night cleaner always pauses at the hover demo. Everyone loves a button that answers back.'
+  'The night cleaner always pauses at the hover demo. Everyone loves a button that answers back.',
+  'The review board has a new rule pinned up: "Every animation needs a reduced-motion fallback."',
+  'Someone tested the menu with only a keyboard. Tab, Tab, Enter. It passed. The whole room clapped.',
+  'A phone on the shelf runs the studio site all day. If it stutters there, it is not done.',
+  'The lead just rejected a pull request. It animated width instead of transform.',
+  'Rain on the skylight. The drops fall with ease-in. Gravity is the original easing curve.'
 ];
 let jnChatAt = 0, jnChatN = 0;
 function jnChat(){
@@ -4976,7 +5006,9 @@ function setMode(m){
   openFile(fileOrder().find((p) => !RO[S.mode].includes(p)));
   showUser();
 }
-let di = 0, dMiss = 0, dTimer = null;
+let di = 0, dMiss = 0, dTimer = null, dRun = 0;
+const WARM_DONE = ['Warm-up done. The words are fresh, so build the target now while they stick.','All warm. You will type these again in the target. That repeat is what makes them stick.','Warm-up sealed. Start in Normal. Hard and Expert will ask for the same tools from memory.'];
+const DRILL_RUN = ['Five in a row. You are reading the syntax, not guessing it.','Another clean streak. Say the property names out loud. It helps them stick.','On a roll. Real developers look these up too, but fast fingers save time.'];
 function goSchool(){
   S.view = 'school'; save(); renderChap();
   showView('school');
@@ -5032,7 +5064,7 @@ function renderDrill(){
   if (di < list.length && list[di].kind === 'pattern') { renderPattern(list[di], prog); return; }
   if (di >= list.length) {
     if (!S.school[c.id]) { S.school[c.id] = true; save(); renderPills(); sound('seal'); }
-    box.innerHTML = prog + `<div class="dcard"><div class="eyebrow">Warm-up done</div><div class="q" style="font-family:var(--serif);font-size:34px;line-height:1.1">Ready to build. ✦</div><p style="color:var(--ink2);line-height:1.6">${c.targets.length} targets wait in this chapter. Start in <b>Normal</b>, then come back for <b>Hard</b> and <b>Expert</b>.</p><div class="row"><button class="btn acc" id="goT">Start target 1 →</button><button class="btn ghost" id="again">Warm up again</button></div></div>`;
+    box.innerHTML = prog + `<div class="dcard"><div class="eyebrow">Warm-up done</div><div class="q" style="font-family:var(--serif);font-size:34px;line-height:1.1">Ready to build. ✦</div>${junie('cheer', esc(WARM_DONE[Math.floor(Math.random() * WARM_DONE.length)]))}<p style="color:var(--ink2);line-height:1.6">${c.targets.length} targets wait in this chapter. Start in <b>Normal</b>, then come back for <b>Hard</b> and <b>Expert</b>.</p><div class="row"><button class="btn acc" id="goT">Start target 1 →</button><button class="btn ghost" id="again">Warm up again</button></div></div>`;
     $('#goT').onclick = () => goTarget(0); $('#again').onclick = () => { di = 0; renderDrill(); };
     return;
   }
@@ -5041,8 +5073,8 @@ function renderDrill(){
   const inp = $('#dIn'); inp.focus();
   const go = () => {
     const r = matchAns(d, inp.value), fb = $('#dFb');
-    if (r === 'ok') { fb.className = 'dfb ok'; fb.textContent = '✓ Correct'; sound('tick'); di++; dMiss = 0; dTimer = setTimeout(renderDrill, 550); return; }
-    dMiss++; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); sound('miss');
+    if (r === 'ok') { const first = dMiss === 0; dRun = first ? dRun + 1 : 0; fb.className = 'dfb ok'; fb.textContent = '✓ Correct' + (first && dRun % 5 === 0 ? '. Junie: ' + DRILL_RUN[(dRun / 5 - 1) % DRILL_RUN.length] : ''); sound('tick'); di++; dMiss = 0; dTimer = setTimeout(renderDrill, first && dRun % 5 === 0 ? 1600 : 550); return; }
+    dRun = 0; dMiss++; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); sound('miss');
     if (r === 'case') { fb.className = 'dfb tip'; fb.innerHTML = 'Almost! Right letters, wrong capitals. JavaScript is case-sensitive' + (d.show ? `: <code>${esc(d.show)}</code>` : '.'); return; }
     fb.className = 'dfb no';
     fb.innerHTML = dMiss >= 2 ? `Answer: <code>${esc(d.show || (typeof d.a[0] === 'string' ? d.a[0] : ''))}</code>. Type it to continue.` : (d.hint ? '✗ ' + d.hint : '✗ Not quite. Try again.');

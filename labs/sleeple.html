@@ -318,6 +318,15 @@ html.hid .trip img{animation-play-state:paused}
 .vfoot{display:flex;gap:8px;justify-content:flex-end;padding:0 12px 12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);color:var(--ink);padding:9px 18px;border-radius:30px;font-family:var(--hud);font-weight:500;letter-spacing:.12em;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;text-transform:uppercase}
 #toast.on{opacity:1}
+#noxpop{position:fixed;left:16px;bottom:72px;z-index:59;max-width:min(440px,calc(100vw - 32px));display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.4;color:var(--ink);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .35s,transform .35s}
+#noxpop.on{opacity:1;transform:none}
+#noxpop img{height:42px;width:auto;flex:none}
+#noxpop b{display:block;font-family:var(--hud);font-style:normal;font-weight:500;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+#bar::after{content:"";position:absolute;left:0;bottom:-1px;width:18%;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.55;animation:barlamp 16s linear infinite;pointer-events:none;will-change:transform}
+@keyframes barlamp{0%{transform:translateX(0);opacity:0}15%,85%{opacity:.55}100%{transform:translateX(455%);opacity:0}}
+.brand svg{animation:moonglow 7s ease-in-out infinite}
+@keyframes moonglow{0%,100%{opacity:1}50%{opacity:.78}}
+html.hid #bar::after,html.hid .brand svg{animation-play-state:paused}
 @media (max-width:1500px){.brand small{display:none}#tsel{flex-basis:190px}}
 @media (max-width:1440px) and (min-width:901px){#comms{display:none}.stg{padding:0 8px;letter-spacing:.1em}#bar{gap:10px}.xlink,.tools button{padding:0 10px;letter-spacing:.08em}}
 @media (max-width:1100px) and (min-width:901px){#bar .xlink,#bar .tools button{padding:0 7px;letter-spacing:.04em;font-size:11.5px}#bar #tsel{min-width:96px;flex-basis:120px}}
@@ -419,6 +428,7 @@ html.hid .trip img{animation-play-state:paused}
 </main>
 <div class="viewer" id="viewer"><div class="vbox"><div class="ph"><b id="vname">Carriage</b><span class="sp"><button id="vclose">Close</button></span></div><div class="vbody" id="vbody"></div><div class="vfoot"><button id="vrebuild">Ride this journey again</button></div></div></div>
 <div id="toast" role="status"></div>
+<div id="noxpop" aria-live="polite"></div>
 <script>
 const RULES={
  d1:{n:'01',title:'print() shows a line',syn:'<span class="k">print</span>(<span class="v">"text"</span>)',note:'print() writes one line in the terminal. Whatever sits between the brackets is shown, and every print starts a new line.',ex:'print("Platform 3 is open")\nprint("Good evening, traveller.")',cat:'Output',t:0},
@@ -734,6 +744,11 @@ function reviewPy(code){
   if(/;\s*$/.test(s))add('tip',n,'Line '+n+' ends with a semicolon. Python does not need them.','semi');
   if(/^\s*except\s*:/.test(s))add('fix',n,'Line '+n+' is a bare except:. It also hides typos, NameErrors and Ctrl+C. Name the error you expect, like except ValueError:.','bareexcept');
   if(/[=!]=\s*None\b/.test(s))add('tip',n,'Compare with None using is None or is not None.','isnone');
+  if(/^\s*\w*(password|passwd|secret|token|api_?key)\w*\s*=\s*[rbf]?["'][^"']{3,}["']/i.test(x.l))add('fix',n,'Line '+n+' writes a secret straight into the file. Anyone who opens or copies it can read it. Read it with os.environ instead.','secret');
+  if(/(^|[^\w.])(eval|exec)\s*\(/.test(s))add('fix',n,'Line '+n+' uses '+s.match(/(eval|exec)\s*\(/)[1]+'(). It runs any text as code, including text a stranger typed. int() or float() reads a number safely.','eval');
+  if(/^\s*from\s+[\w.]+\s+import\s+\*/.test(s))add('fix',n,'Line '+n+' imports everything with *. Nobody can tell where a name came from. Import the names you use.','star');
+  if(/[=!]=\s*(True|False)\b/.test(s))add('tip',n,'Line '+n+': write if ready: or if not ready:, not == True or == False.','eqbool');
+  if(/(^|[^\w.])open\s*\(/.test(s)&&!/^\s*with\b/.test(s))add('tip',n,'Line '+n+' opens a file without with. with open(...) as f: closes it even when the script crashes.','with');
   const as=s.match(/^(\s*)([A-Za-z_]\w*)(\s*)(\+|-|\*|\/)?=(?!=)(\s*)/);
   const fr=s.match(/^\s*for\s+([A-Za-z_]\w*)(?:\s*,\s*([A-Za-z_]\w*))?\s+in\b/);
   const df=s.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/);
@@ -876,7 +891,8 @@ function carArt(car,ghost){return '<img src="'+IMG+car.img+'.webp" alt="'+(ghost
 function stArt(car,cls){return '<img'+(cls?' class="'+cls+'"':'')+' src="'+IMG+car.st+'.webp" alt="'+esc(car.stn)+' station" loading="lazy">'}
 const CARGO_IMG=['ticket','suitcase','timetable','letter','tea','letter','timetable','lantern','suitcase','letter'];
 
-let commsT;function comms(m,mood){$('cmsg').textContent=m;$('dotmini').innerHTML=noxArt(mood);const c=$('comms');c.classList.add('flash');clearTimeout(commsT);commsT=setTimeout(()=>c.classList.remove('flash'),1600)}
+let commsT,popT;function comms(m,mood,inline){$('cmsg').textContent=m;$('dotmini').innerHTML=noxArt(mood);const c=$('comms');c.classList.add('flash');clearTimeout(commsT);commsT=setTimeout(()=>c.classList.remove('flash'),1600);
+ if(inline||c.offsetParent)return;const p=$('noxpop');if(!p)return;p.innerHTML=noxArt(mood)+'<span><b>Nox</b>'+esc(m)+'</span>';p.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>p.classList.remove('on'),Math.min(9000,3500+m.length*45))}
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
 const maxT=()=>{let i=0;while(i<TARGETS.length-1&&S.done[TARGETS[i].id])i++;return i};
 const seqFor=t=>{const out=[];TARGETS[t].rules.forEach(r=>{out.push({les:r});DRILLS.forEach(d=>{if(d.r===r)out.push({drill:d})})});return out};
@@ -1063,6 +1079,7 @@ function renderSchool(){
   $('dtitle').textContent='School · '+T().name;
   box.innerHTML='<div class="donecard">'+stArt(T().car,'scene')+'<div class="dk">School done · next stop '+esc(T().car.stn)+'</div><h2>Ready for the journey</h2><p class="why">You covered '+T().rules.map(r=>RULES[r].title.toLowerCase()).join(', ')+'. Now use it for real: '+esc(T().client)+' is waiting for the '+esc(T().name.toLowerCase())+'.</p><div class="drow"><button id="again">Do the drills again</button><button class="pri" id="tocontract">Board the train</button></div></div>';
   $('again').onclick=()=>{S.les[id]=0;save();render()};$('tocontract').onclick=()=>go('target');
+  if(!schoolSaid[id]){schoolSaid[id]=1;comms(noxPick('school',['School done. The rules are fresh, so use them now, while they are warm.','You know the rules. The ticket will ask you to combine them. That is the real test.','Lessons over. Write it yourself now; reading is not the same as doing.']),'happy')}
   return;
  }
  const it=seq[i];
@@ -1079,21 +1096,34 @@ function renderSchool(){
  drillUI(box,con,stat,d,ok=>{srsMark(d,ok);credit(d,ok,'school');S.les[id]=i+1;save();render()});
 }
 
+const schoolSaid={};
 const KIND={pick:'Pick one',type:'Write it',predict:'Predict the output',fix:'Fix the bug'};
 const NOXSAY={
  err:{NameError:'A NameError means Python met a name it never saw. Check spelling and capitals.',SyntaxError:'A SyntaxError stops the whole file before a single line runs.',IndentationError:'Python reads the spaces. A block that drifts is a block that breaks.',TypeError:'Text and numbers do not mix. On a real ticket machine the print run stops right there. Convert one first.',ValueError:'Right type, wrong value. int() cannot read words as a number.',ZeroDivisionError:'Dividing by zero. No timetable in the world can do that.',IndexError:'That position is past the end of the list. Counting starts at 0, so the last one is len minus 1.',KeyError:'That key is not in the dict. Look it up before you use it.',AttributeError:'That value has no such method. Check the spelling: append, not add.'},
- pick:['Read every option before you choose. The close ones are the traps.','Picture the line running. Which option would Python accept?'],
- type:['Python is strict about every bracket and quote. So is the timetable.','Compare your line with the lesson, one mark at a time.'],
- predict:['Run it in your head, line by line. Python never skips ahead.','print shows exactly what it gets. Spaces and capitals too.'],
- fix:['Read the last line of the error first. It names the problem.','Change one thing, then check again. That is how real bugs get found.'],
- run:{3:['Three in a row. The lamps burn brighter.','Three clean answers. Steady hands.'],5:['Five in a row. The whole carriage is quiet and working.','Five. That is the habit forming.'],10:['Ten without a slip. I will tell the driver.']}};
+ pick:['Read every option before you choose. The close ones are the traps.','Picture the line running. Which option would Python accept?','Cross out the ones Python would refuse first. Then compare the rest.'],
+ type:['Python is strict about every bracket and quote. So is the timetable.','Compare your line with the lesson, one mark at a time.','Type it, then read it back slowly, as Python would.'],
+ predict:['Run it in your head, line by line. Python never skips ahead.','print shows exactly what it gets. Spaces and capitals too.','Write down each name and its value as the lines run. A pencil helps.'],
+ fix:['Read the last line of the error first. It names the problem.','Change one thing, then check again. That is how real bugs get found.','Find the line the error points at, then look one line above it.'],
+ run:{3:['Three in a row. The lamps burn brighter.','Three clean answers. Steady hands.'],5:['Five in a row. The whole carriage is quiet and working.','Five. That is the habit forming.'],8:['Eight. You are reading Python now, not decoding it.'],10:['Ten without a slip. I will tell the driver.'],15:['Fifteen. Take a short stretch soon; the knowledge settles while you rest.']}};
 let noxRun=0,noxAt=0,noxIdx={};
+const HARD_HABIT=['secret','eval','star','bareexcept'];
+const NOXHABIT={
+ secret:'A password in the file travels with every copy of it. Read it from os.environ, and keep the real value out of the code.',
+ eval:'eval() would run anything a passenger typed. int() reads a number and refuses the rest. That refusal is the point.',
+ star:'import * fills the carriage with names nobody asked for. Name what you import, so the next reader can follow it.',
+ bareexcept:'A bare except catches typos and Ctrl+C too. The script looks fine and does the wrong thing. Name the error.',
+ tabs:'Tabs and spaces look the same and are not. Four spaces, every time, and Python never argues.',
+ indent:'Indent in steps of four. Python reads the spaces as meaning, not decoration.',
+ snake:'Python names use snake_case. It is how every Python file you open at work will look.',
+ builtin:'That name belongs to Python. Reuse it and the real one stops working further down.'};
+const noxHabitSeen={};
+function noxHabit(k,held){if(noxHabitSeen[k]&&!held)return;if(Date.now()-noxAt<8000&&!held)return;noxHabitSeen[k]=1;const m=NOXHABIT[k];if(!m)return;noxAt=Date.now();comms((held?'The ticket matches, but I will not couple a car with that in it. ':'')+m,'think')}
 function noxPick(k,L){let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===noxIdx[k])i=(i+1)%L.length;noxIdx[k]=i;return L[i]}
 function noxReact(ok,d,kind){
  noxRun=ok?noxRun+1:0;let m='';
  if(ok){const L=NOXSAY.run[noxRun];if(L)m=noxPick('r'+noxRun,L)}
  else if(Date.now()-noxAt>20000)m=(kind&&NOXSAY.err[kind])||(NOXSAY[d.k]&&noxPick(d.k,NOXSAY[d.k]))||'';
- if(!m)return'';noxAt=Date.now();try{comms(m,ok?'happy':'think')}catch(e){}
+ if(!m)return'';noxAt=Date.now();try{comms(m,ok?'happy':'think',true)}catch(e){}
  return'<span class="noxline">Nox: '+esc(m)+'</span>'}
 function drillUI(box,con,stat,d,done,onRight){
  ['dbox','rbox','jbox'].forEach(k=>{const b=$(k);if(b&&b!==box)b.innerHTML=''});
@@ -1224,9 +1254,10 @@ async function runNow(){
  const fixedNow=wasErrRun;wasErrRun=false;
  const all=st.every(Boolean)&&normOut(r.out)===normOut(t.out);
  if(!all&&!rfix.length&&Date.now()-noxAt>20000){const g=lines(r.out).length,w=lines(t.out).length;if(g&&Math.abs(g-w)===1){noxAt=Date.now();comms(g<w?'One line short of the ticket. Off by one, and the last carriage never gets its notice.':'One line too many. An extra line on a board confuses everyone on the platform.','think')}else if(fixedNow){noxAt=Date.now();comms('The error is gone. Reading the last line first is how real bugs get found.','happy')}}
- if(rfix.length){sc.className='warn';sc.textContent='Habit · line '+rfix[0].line+': '+rfix[0].msg}
+ const hard=rfix.filter(x=>HARD_HABIT.includes(x.k));
+ if(rfix.length){sc.className='warn';sc.textContent=(all&&hard.length?'Held at the platform · line ':'Habit · line ')+rfix[0].line+': '+rfix[0].msg;noxHabit(rfix[0].k,all&&hard.length)}
  else{sc.className=all?'ok':'';sc.textContent=all?'Ticket matches. Arrived.':st.filter(Boolean).length+' of '+st.length+' steps done'}
- if(all)docked();
+ if(all&&!hard.length)docked();
 }
 function docked(){
  const t=T(),first=!S.done[t.id];
@@ -1238,7 +1269,7 @@ function docked(){
  if(paid){earn(paid);renderTarget()}
  $('dockimg').innerHTML=carArt(t.car);$('dockline').textContent=t.car.name+' ('+t.car.cls.toLowerCase()+') is coupled to your train at '+t.car.stn+'.'+(paid?' Paid '+paid+' fr.':'')+(cleanPaid?' Clean file bonus included: '+cleanPaid+' fr.':'');
  $('dockmsg').classList.add('on');$('nextc').hidden=S.t>=TARGETS.length-1;
- if(first){sfx.dock();setTimeout(sfx.whistle,450);slFinale(t,paid);comms(t.car.name+' joins the train. '+t.client+' is happy.','happy');render()}
+ if(first){sfx.dock();setTimeout(sfx.whistle,450);slFinale(t,paid);comms(t.car.name+' joins the train. '+t.client+' is happy. '+noxPick('dock',['Save a copy and run it at home; real files live on your own machine.','Read your file once more tomorrow. If it still makes sense, you own it.','Next time, try Mastery mode: same ticket, empty file.','Every car on this train is a script you wrote yourself.']),'happy');render()}
 }
 function scheduleRun(){clearTimeout(runT);runT=setTimeout(runNow,650)}
 function slFinale(t,paid){
@@ -1326,7 +1357,7 @@ if(!TARGETS[S.t]||(S.t>maxT()&&!S.done[TARGETS[S.t].id]))S.t=maxT();
 comms(S.learned.length?(()=>{const h=new Date().getHours();return h<5?'Welcome back. The night shift is quiet; a short run is plenty.':h<12?'Welcome back. Morning light on the rails, and the lamps still warm.':h<18?'Welcome back. An afternoon run. The lamps are lit anyway.':'Welcome back. The lamps are lit.'})():(new Date().getHours()<18&&new Date().getHours()>=5?'Hello. ':'Good evening. ')+'I am Nox, your conductor. Journeys come in, you write the Python, carriages join your train.');
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
 (()=>{let last=Date.now(),said=0;['keydown','pointerdown'].forEach(e=>addEventListener(e,()=>{last=Date.now()},true));
- const L=['Nox polishes his lantern. No hurry; the train waits for you.','Nox checks the timetable. One small exercise is enough to keep the habit.','Nox hums by the window. When you are ready, the next line is yours.'];
+ const L=['Nox polishes his lantern. No hurry; the train waits for you.','Nox checks the timetable. One small exercise is enough to keep the habit.','Nox hums by the window. When you are ready, the next line is yours.','Nox reads the passenger list. Stuck? The Stuck button shows one step at a time.','Nox winds the corridor clock. Ten quiet minutes a day beats one long night.','The sleepers are quiet. Somewhere a berth light clicks off.'];
  setInterval(()=>{if(document.hidden||Date.now()-last<180000||Date.now()-said<600000||Date.now()-noxAt<20000)return;said=Date.now();comms(L[Math.floor(Math.random()*L.length)],'lantern')},30000)})();
 PY.boot();
 render();

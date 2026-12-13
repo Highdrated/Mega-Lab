@@ -172,9 +172,14 @@ body.seat.stop .steam{opacity:1}
 .steam i{position:absolute;left:10%;bottom:-20%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(240,234,222,.3),transparent 66%);filter:blur(5px);animation:steam 8s linear infinite}
 .steam i:nth-child(2){animation-delay:-2.7s;left:-10%}.steam i:nth-child(3){animation-delay:-5.4s;left:30%}
 @keyframes steam{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-120%) scale(1.4);opacity:0}}
-body.hid #lamp,body.hid .steam i,body.hid .dot,body.hid #holo .hf,body.hid #holo i{animation-play-state:paused}
-@media (max-aspect-ratio:4/3){#lamp,.steam{display:none}}
-@media (prefers-reduced-motion:reduce){#lamp,.steam{display:none}.dot,#holo .hf,#holo i,.scr.pwr,#pR.turn{animation:none}}
+#motes{position:fixed;left:40%;top:12%;width:20%;height:30%;z-index:1;pointer-events:none;opacity:0;transition:opacity 2s;overflow:hidden}
+body.seat #motes{opacity:1}
+#motes i{position:absolute;bottom:0;width:3px;height:3px;border-radius:50%;background:rgba(255,224,170,.7);box-shadow:0 0 4px rgba(255,200,120,.6);animation:mote 14s linear infinite;opacity:0}
+#motes i:nth-child(1){left:12%}#motes i:nth-child(2){left:34%;animation-delay:-3s;animation-duration:17s}#motes i:nth-child(3){left:55%;animation-delay:-7s}#motes i:nth-child(4){left:72%;animation-delay:-10s;animation-duration:19s}#motes i:nth-child(5){left:88%;animation-delay:-5s;animation-duration:15s}
+@keyframes mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}50%{transform:translate(12px,-45%)}85%{opacity:.6}100%{transform:translate(-8px,-95%);opacity:0}}
+body.hid #motes i,body.hid #lamp,body.hid .steam i,body.hid .dot,body.hid #holo .hf,body.hid #holo i{animation-play-state:paused}
+@media (max-aspect-ratio:4/3){#lamp,.steam,#motes{display:none}}
+@media (prefers-reduced-motion:reduce){#lamp,.steam,#motes{display:none}.dot,#holo .hf,#holo i,.scr.pwr,#pR.turn{animation:none}}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:10px 18px;font-size:12.5px;color:rgba(239,230,210,.62);z-index:5;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #hud>*{pointer-events:auto}
 #where{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:17px;color:rgba(201,164,92,.9)}
@@ -226,7 +231,7 @@ body.work #where{visibility:hidden}
       <div class="caller" id="holo"><div class="hf"><img id="holoimg" src="img/h_courier.webp" alt="Hologram of the caller"><i></i><b></b></div></div>
     </div>
 </div>
-<div id="cue"></div><div id="lamp"></div><div class="steam l"><i></i><i></i><i></i></div><div class="steam r"><i></i><i></i><i></i></div>
+<div id="cue"></div><div id="lamp"></div><div id="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="steam l"><i></i><i></i><i></i></div><div class="steam r"><i></i><i></i><i></i></div>
 <div id="libcar"><div id="libcam"><button class="dot" id="readdot" style="left:24.5%;top:56%">Open a book</button><button class="dot" id="backdot" style="left:43.5%;top:47%">Lounge car</button></div></div>
 <div id="lib"><div id="book">
   <i class="bc c1"></i><i class="bc c2"></i><i class="bc c3"></i><i class="bc c4"></i>
@@ -247,6 +252,7 @@ const CW=()=>Math.max(innerWidth,innerHeight*1.75),CH=()=>CW()/1.75;
 const seq=[["landscape",0],["landscape-m",0],["landscape",0],["rider",1],["landscape-m",1],["landscape",0],["station",1],["landscape",1],["landscape-m",0],["forest",1],["forest-m",0],["forest",0],["snow",1],["snow-m",0],["snow",0],["landscape",1],["landscape-m",0],["landscape",0],["rider",1],["landscape-m",1],["landscape",0]];
 const names={landscape:"Red Mesa desert","landscape-m":"Red Mesa desert",rider:"Riders alongside the train",station:"Dry Gulch station",forest:"Giantwood forest","forest-m":"Giantwood forest",snow:"Frostpine pass","snow-m":"Frostpine pass"};
 const G3={"k3":{"Backquote":[1580.2,480.9,1622.7,522.3],"Digit1":[1639.4,480.9,1681.9,522.3],"Digit2":[1698.7,480.9,1741.1,522.3],"Digit3":[1757.9,480.9,1800.3,522.3],"Digit4":[1817.1,480.9,1859.6,522.3],"Digit5":[1876.3,480.9,1918.8,522.3],"Digit6":[1935.6,480.9,1978.0,522.3],"Digit7":[1994.8,480.9,2037.2,522.3],"Digit8":[2054.0,480.9,2096.4,522.3],"Digit9":[2113.2,480.9,2155.7,522.3],"Digit0":[2172.4,480.9,2214.9,522.3],"Minus":[2231.7,480.9,2274.1,522.3],"Equal":[2290.9,480.9,2333.3,522.3],"Backspace":[2350.1,480.9,2451.8,522.3],"Tab":[1580.2,540.1,1652.3,581.5],"KeyQ":[1669.1,540.1,1711.5,581.5],"KeyW":[1728.3,540.1,1770.7,581.5],"KeyE":[1787.5,540.1,1829.9,581.5],"KeyR":[1846.7,540.1,1889.2,581.5],"KeyT":[1905.9,540.1,1948.4,581.5],"KeyY":[1965.2,540.1,2007.6,581.5],"KeyU":[2024.4,540.1,2066.8,581.5],"KeyI":[2083.6,540.1,2126.1,581.5],"KeyO":[2142.8,540.1,2185.3,581.5],"KeyP":[2202.1,540.1,2244.5,581.5],"BracketLeft":[2261.3,540.1,2303.7,581.5],"BracketRight":[2320.5,540.1,2362.9,581.5],"Backslash":[2379.7,540.1,2451.8,581.5],"CapsLock":[1580.2,599.3,1667.1,640.8],"KeyA":[1683.9,599.3,1726.3,640.8],"KeyS":[1743.1,599.3,1785.5,640.8],"KeyD":[1802.3,599.3,1844.7,640.8],"KeyF":[1861.5,599.3,1904.0,640.8],"KeyG":[1920.8,599.3,1963.2,640.8],"KeyH":[1980.0,599.3,2022.4,640.8],"KeyJ":[2039.2,599.3,2081.6,640.8],"KeyK":[2098.4,599.3,2140.9,640.8],"KeyL":[2157.6,599.3,2200.1,640.8],"Semicolon":[2216.9,599.3,2259.3,640.8],"Quote":[2276.1,599.3,2318.5,640.8],"Enter":[2335.3,599.3,2451.8,640.8],"ShiftLeft":[1580.2,658.5,1696.7,700.0],"KeyZ":[1713.5,658.5,1755.9,700.0],"KeyX":[1772.7,658.5,1815.1,700.0],"KeyC":[1831.9,658.5,1874.4,700.0],"KeyV":[1891.1,658.5,1933.6,700.0],"KeyB":[1950.4,658.5,1992.8,700.0],"KeyN":[2009.6,658.5,2052.0,700.0],"KeyM":[2068.8,658.5,2111.2,700.0],"Comma":[2128.0,658.5,2170.5,700.0],"Period":[2187.3,658.5,2229.7,700.0],"Slash":[2246.5,658.5,2288.9,700.0],"ShiftRight":[2305.7,658.5,2451.8,700.0],"ControlLeft":[1580.2,717.7,1637.5,759.2],"MetaLeft":[1654.2,717.7,1711.5,759.2],"AltLeft":[1728.3,717.7,1785.5,759.2],"Space":[1802.3,717.7,2155.7,759.2],"AltRight":[2172.4,717.7,2229.7,759.2],"MetaRight":[2246.5,717.7,2303.7,759.2],"ContextMenu":[2320.5,717.7,2377.8,759.2],"ControlRight":[2394.5,717.7,2451.8,759.2]},"kb":[1552.090909091093,454.2016806717811,2479.909090908907,789.7954911165223],"KS":0.49352030947756065,"PW":4032,"PH":1150,"book":[706.4324151653242,484.2016806717811,1191.8194055642464,820.841044980711],"proj":[3082.8740896352156,652.5213628262461,162.88154040232286]};
+const elWhere=$("where"),elWhere2=$("where2"),elCue=$("cue"),elStatus=$("status");
 let W=0,pos=[],x=0,xr=0,speed=1,state="roll",stopT=0,stationDone=false,last=0;
 const WT0=5.96*2.4;W=WT0;(()=>{let p=0;seq.forEach(([n,b])=>{if(b)p-=W*0.12;pos.push(p);p+=W})})();x=W*0.12;
 const stationIdx=seq.findIndex(s=>s[0]==="station");
@@ -269,10 +275,10 @@ function frame(t){
   const c=x+10;let cur=0;for(let i=0;i<pos.length;i++)if(c>=pos[i])cur=i;
   const key=seq[cur][0];
   const label=names[key];
-  if($("where").textContent!==label){$("where").textContent=label;$("where2").textContent=label;if(started)placeLine(key)}
+  if(elWhere.textContent!==label){elWhere.textContent=label;elWhere2.textContent=label;if(started)placeLine(key)}
   if(document.body.classList.contains("stop")!==(state==="stop"))document.body.classList.toggle("stop",state==="stop");
   const ev=key==="rider"||key==="station";
-  $("cue").classList.toggle("on",ev&&mode!=="look");
+  const cueOn=ev&&mode!=="look";if(elCue.classList.contains("on")!==cueOn)elCue.classList.toggle("on",cueOn);
   if(started&&!busy)hint();
   if(gl)render(t);
   requestAnimationFrame(frame)
@@ -284,9 +290,9 @@ function aside(who,txt,ms,force){const n=Date.now();if(!force&&(n-lastAside<4500
 const CREW="Corvane, conductor",PLACE={landscape:["Red Mesa. The rails run straight here for an hour.","Red Mesa. Dust on the glass again. We wipe it at Dry Gulch."],rider:["Riders alongside. They race us most evenings. They never win.","Riders on the left. Wave if you like. They always wave back."],station:["Dry Gulch. A short stop while the tank crew fills the boiler.","Dry Gulch. Steam on the platform. We leave when the bell rings."],forest:["Giantwood forest. We slow down here. The trees were here first.","Giantwood. The shade plays tricks on a screen. Lean in if you need to."],snow:["Frostpine pass. The heaters knock. That is normal.","Frostpine pass. Cold glass, warm tea. Keep your hands moving."]};
 function placeLine(key){const L=PLACE[key.replace("-m","")];if(L)aside(CREW,L[Math.floor(Math.random()*L.length)])}
 function hint(){
-  if(Date.now()<asideT){if($("status").textContent!==asideTxt)$("status").textContent=asideTxt;return}
-  const pre=state==="stop"?"Stopped at Dry Gulch.  ":$("cue").classList.contains("on")?"Something is passing outside.  ":"";
-  const txt=pre+({look:"Esc turns you back",watch:"Esc puts the watch down",work:"Esc leans back",lib:"Esc walks you back to your seat",read:"Esc closes the book"}[mode]||"Enter leans in  \u00b7  H hint  \u00b7  W window  \u00b7  L library car");if($("status").textContent!==txt)$("status").textContent=txt;
+  if(Date.now()<asideT){if(elStatus.textContent!==asideTxt)elStatus.textContent=asideTxt;return}
+  const pre=state==="stop"?"Stopped at Dry Gulch.  ":elCue.classList.contains("on")?"Something is passing outside.  ":"";
+  const txt=pre+({look:"Esc turns you back",watch:"Esc puts the watch down",work:"Esc leans back",lib:"Esc walks you back to your seat",read:"Esc closes the book"}[mode]||"Enter leans in  \u00b7  H hint  \u00b7  W window  \u00b7  L library car");if(elStatus.textContent!==txt)elStatus.textContent=txt;
 }
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
 const TS=2;
@@ -602,7 +608,14 @@ const tasks=[
   html:"<p>Good code grows in small steps. You keep the names you have and add what is new.</p><pre>apples = 3\ncost = 2\nbag = 1\ntotal = apples * cost + bag\nprint(total)</pre><p>Line 4 does a sum and stores the answer under a new name. Python multiplies before it adds, as in school.</p>",
   ask:"What will line 5 print?",ans:"7",why:"3 times 2 is 6, then plus 1 makes 7. The answer was stored in total, and print(total) shows it.",
   hints:["Leave your first two lines as they are and add a third name that holds the tip.","Make a fourth name, for example total, and give it the sum: price times drinks, plus the tip.","The last line prints the fourth name. Nothing else goes inside the brackets."],
-  expect:"14",need:3,reward:15,miss:{"12":"That is the bill without the tip. My ledger would be 2 coins short tonight.","18":"The tip got multiplied by the drinks. Multiply first, then add the tip.","20":"The tip got multiplied by the price. Multiply first, then add the tip.","24":"That doubles the bill. A tip is added, not multiplied.","9":"That adds everything up. The drinks still need to be multiplied by the price."},done:"Fourteen it is. Much obliged."}
+  expect:"14",need:3,reward:15,miss:{"12":"That is the bill without the tip. My ledger would be 2 coins short tonight.","18":"The tip got multiplied by the drinks. Multiply first, then add the tip.","20":"The tip got multiplied by the price. Multiply first, then add the tip.","24":"That doubles the bill. A tip is added, not multiplied.","9":"That adds everything up. The drinks still need to be multiplied by the price."},done:"Fourteen it is. Much obliged."},
+ {by:"holo",who:"Pip, courier",say:"Pip again. Table 5 wants to split the bill. Two guests, one share each.",
+  brief:"Table 5 had 4 meals at 6 coins each. Two guests split the bill evenly. Store each number under a clear name, then print what one guest pays.",
+  title:"Dividing fairly",
+  html:"<p>Python has two ways to divide. A single slash <b>/</b> gives the exact answer, always as a <b>float</b>: a number with a point. A double slash <b>//</b> drops everything after the point.</p><pre>cake = 9\nfriends = 2\nprint(cake / friends)\nprint(cake // friends)</pre><p>Line 3 shows 4.5. Line 4 shows 4: the half is simply thrown away. On a bill, that lost half is a real coin.</p>",
+  ask:"What will line 3 print?",ans:"4.5",why:"/ gives the exact answer as a float. Even 8 / 2 prints 4.0.",
+  hints:["You need three names: the number of meals, the price of one meal, and the number of guests.","Work out the whole bill first, then divide it by the guests. A fourth name for the bill keeps it readable.","Divide with a single slash. The answer comes out with a point: 12.0."],
+  expect:"12.0",need:3,reward:20,miss:{"12":"That used //. It works tonight, but // drops halves. A bill of 13 would lose a coin. Use / for money.","24":"That is the whole bill for the table. It still needs splitting between the two guests.","7.0":"Only the price got divided, then the meals were added. Store the bill under its own name first, then divide that.","3.0":"That is one meal split in two. The table had four meals.","48":"The bill got doubled. Splitting means dividing."},done:"Split and sent. Both guests paid."}
 ];
 let hintN=0;
 function showHint(){
@@ -868,6 +881,19 @@ function react(t,err,res,c){
   const k=stale?"stale":err?(REACT[err.kind]?err.kind:"out"):!c.out?"out":res.literalPrint?"literal":!c.names&&[...new Set(res.assigned)].some(n=>n.length<3)?"names":!c.calc||!c.names?"few":"out";
   say(t.who,pickLine(missN>=3&&missN%3===0&&k!=="stale"?"again":k));
 }
+const RADIO=[
+ ["Corvane, conductor","Save before you run. The terminal only ever sees what is on disk."],
+ ["Corvane, conductor","Read the last line of a traceback first. It names the problem."],
+ ["Brasswick, from the bar","A name that says what it holds saves the next person ten minutes."],
+ ["Radio, engine cab","Water taken, pressure steady. Next stop Dry Gulch."],
+ ["Corvane, conductor","One change, then run it again. Small steps find a slip fastest."],
+ ["Brasswick, from the bar","If a price changes, I change one line. That is why the numbers live in names."],
+ ["Radio, engine cab","Clear signals all the way to Frostpine. Lamps trimmed."],
+ ["Corvane, conductor","Brackets cost nothing. Add them when the order of a sum is not obvious."],
+ ["Pip, on the wire","/ gives a float, // drops the rest. Halves matter on a bill."],
+ ["Corvane, conductor","Quiet car tonight. A good time to read the reference book. Press L."]];
+let radioI=Math.floor(Math.random()*RADIO.length);
+setInterval(()=>{if(!started||busy||document.hidden||mode==="look"||mode==="read")return;const r=RADIO[radioI++%RADIO.length];aside(r[0],r[1],9000)},95000);
 let lastAct=Date.now(),idleSaid=-1;
 ["keydown","pointerdown"].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},true));
 setInterval(()=>{if(document.hidden||busy||ti<0||ti>=tasks.length||idleSaid===ti||mode!=="work")return;if(Date.now()-lastAct<150000)return;idleSaid=ti;say(tasks[ti].who,["Still on the line. No rush; the train is not going anywhere fast.","Take your time. If you are stuck, press H for a hint.","I will wait. Write one line, save, run, and see what Python says."][ti%3])},20000);
@@ -876,6 +902,7 @@ function next(){
   if(ti<tasks.length)showTask();
   else{
     holoOn=0;$("call").innerHTML="<b>No one on the line</b>";
+    setTimeout(()=>aside(CREW,"That is the shift. Three orders, all calculated by Python, none typed by hand.",10000,true),4200);
     $("vLesson").innerHTML="<h2>End of the demo</h2><p>Lean back with <b>Esc</b>. Then press <b>W</b> to turn to the window. Or walk to the library car: press <b>L</b>, or click the glowing dot above the screen.</p>";
     showView("lesson");
   }

@@ -741,8 +741,13 @@ body[data-phase="4"] #v-kitchen::before,body[data-phase="5"] #v-kitchen::before{
 @keyframes klamp{0%,100%{opacity:.7}40%{opacity:1}65%{opacity:.78}}
 #rmini{transform-origin:50% 100%;animation:rbreath 5.5s ease-in-out infinite}
 @keyframes rbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04,1.03)}}
-body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.kamb{display:none}}
+body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img,body.hid #hroux,body.hid .pchat::before{animation-play-state:paused}
+#hroux{transform-origin:50% 100%;animation:rbreath 6s ease-in-out infinite}
+.pchat{flex:none;margin:auto 14px 8px;padding:6px 0 0 16px;position:relative;font-family:var(--mono);font-size:11.5px;line-height:1.45;color:var(--mute);min-height:4.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;transition:opacity .5s}
+.pchat::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--ember);animation:klamp 3.6s ease-in-out infinite}
+.pchat.fade{opacity:0}
+.pchat:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.kamb{display:none}.pchat::before{animation:none}}
 </style>
 </head>
 <body>
@@ -777,6 +782,7 @@ body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img{animation-play-state
       <div class="ph"><b id="tname">Plate</b><span class="sp" id="tcount"></span></div>
       <div class="slip" id="slip" hidden></div>
       <ol class="steps" id="steps"></ol>
+      <div class="pchat" id="pchat" aria-hidden="true"></div>
       <div class="help"><div class="say" id="say" role="status"></div>
         <div class="ph"><b>Help</b><span class="sp" id="hstep"></span></div>
         <div class="ladder" id="ladder"></div>
@@ -11606,7 +11612,7 @@ function rushAnswer(v){
   if(RUSH.i>=RUSH.list.length)rushFinish(false);else renderRush();
 }
 function rushFinish(timeUp){
-  RUSH.done=true;clearInterval(RUSH.timer);RUSH.timeUp=timeUp;RUSH.used=Math.min(Date.now(),RUSH.deadline)-RUSH.start;
+  RUSH.done=true;setTimeout(()=>ROUXNPC.line('rush'),600);clearInterval(RUSH.timer);RUSH.timeUp=timeUp;RUSH.used=Math.min(Date.now(),RUSH.deadline)-RUSH.start;
   while(RUSH.answers.length<RUSH.list.length){const d=RUSH.list[RUSH.answers.length];RUSH.answers.push({d,v:null,ok:false,skipped:true})}
   RUSH.answers.forEach(a=>{markRule(a.d.r,a.ok);if(!a.ok)noteMiss(a.d)});ghostSave();
   const ok=RUSH.answers.filter(a=>a.ok).length,pct=Math.round(ok/RUSH.list.length*100);
@@ -11722,7 +11728,7 @@ STORY.menucache={w:'The front-of-house screen',tb:'the door',o:'The menu board b
 const LINES={
  step:['Oui, chef.','That is it. Next.','Clean. Keep going.','Mm. Smells correct.','Roux approves, with one whisker.','Yes! Next ticket.','Good knife work.'],
  done:['Service! Plate it up.','Ring the bell.','Perfect. Send it out.','That one goes on the board.'],
- burn:['Something is burning. Read the red box.','Smoke! The error names the line.','Pan on fire. Look at the first line of the error.'],
+ burn:['Something is burning. Read the red box.','Smoke! The error names the line.','Pan on fire. Look at the first line of the error.','Parse error? Look one line above the one PHP names. The missing ; hides there.','A TypeError is strict_types doing its job. Check what type went in.'],
  stuck:['Hold on, Roux has a hint.','Breathe. Read the step again.','Every chef gets stuck. Here.']
 };
 const pickLine=k=>LINES[k][Math.floor(Math.random()*LINES[k].length)];
@@ -11829,7 +11835,13 @@ const ROUXNPC=(()=>{
     Dates:['Store times in UTC and convert for display. Daylight saving bites everyone else.','DateTimeImmutable never changes behind your back.'],
     Testing:['A test that never fails proves nothing. Watch it go red once.'],
     Namespaces:['Two classes with one name clash without namespaces.'],
-    idle:['A waiter pushes through the swing door with three plates and a grin.','The bread oven ticks as it cools. Somebody hums in the scullery.','A guest at table four asks for the wine list. Roux points at you.','Roux sharpens a knife and waits.','The stockpot bubbles. No rush.','Roux licks a paw and glances at your screen.','Stuck? The Lesson button sits above the question.','A pan clatters in the scullery. Back to it when you are ready.']
+    idle:['A waiter pushes through the swing door with three plates and a grin.','The bread oven ticks as it cools. Somebody hums in the scullery.','A guest at table four asks for the wine list. Roux points at you.','Roux sharpens a knife and waits.','The stockpot bubbles. No rush.','Roux licks a paw and glances at your screen.','Stuck? The Lesson button sits above the question.','A pan clatters in the scullery. Back to it when you are ready.','Commis Thessan drops a spoon, looks around, and picks it up very quietly.','Sommelier Arvellon polishes the same glass. The wine list can wait.','The swing door sighs shut. The dining room murmurs on.'],
+    held:['The plate looks right, but I will not send it. A stranger could break it. Fix the habit.','Non. It matches, and it is still unsafe. Guests never see the code, attackers do.','Held at the pass. Tests check the output. I check how you made it.'],
+    school:['School is done. Every rule you drilled is on this plate. Go and cook it.','Lessons finished. Now the real plate, with the ladder there if you need it.','Bien. You have the rules. Now show me on the stove.'],
+    practice:['Practice done. The ones you missed come back first next time.','Short sessions every day beat one long one. Same time tomorrow?','Your weak spots are warmer now. Roux noticed.'],
+    rush:['Service over. Read the tickets you missed. That is where the learning is.','Rush done. Speed comes from knowing, not from guessing.','The last plate goes out. Commis Thessan finally sits down.'],
+    reveal:['Now you have seen the answer. Type it once yourself, so your fingers learn it too.','Answer shown. This rule comes back in Practice soon, without the answer.'],
+    chat:['Thessan: Two plates of soup for table six. Who has the ladle?','Arvellon: Table four sent their order through a form. Escape it before it reaches the menu.','Madame Ondelle: Dish names come from a form now. Escape them on the way out, not on the way in.','Pettibone: My password? Hashed, I hope. I keep it in my head.','Thessan: The order book uses prepared statements now. No more surprises.','Bastrel: The till printed a warning before the receipt. Somebody check the logs.','Arvellon: GET for reading the menu. POST for placing an order. Always.','Thessan: Chef says strict_types on top of every file. No arguing.','Madame Ondelle: The page took a while. Did someone loop over the database?','Bastrel: The stock file got mangled again. Was it written without LOCK_EX?','Arvellon: A guest typed a script into the review box. It showed as text. Merci.','Thessan: Chef, the bread is ready. So is the next ticket.']
   };
   const DAY=['Late service. Roux keeps one eye open for you.','Bonjour. The bread is still warm from the oven.','Bon après-midi. Prep for tonight starts now.','Bonsoir. The first tickets are coming in.'];
   const tod=()=>{const h=new Date().getHours();return DAY[h<5||h>=23?0:h<12?1:h<18?2:3]};
@@ -11854,6 +11866,9 @@ const ROUXNPC=(()=>{
       N.visits=(N.visits||0)+1;N.last=now;keep();if(m){last=now;setTimeout(()=>show(m,gap>=2?'cheer':'happy'),1200)}
     },
     miss(d){const cat=RULES[d.r]&&RULES[d.r].cat;const t=pick(L[cat]&&Math.random()<.75?L[cat]:L.wrong);const r=$('droux');last=Date.now();if(r&&r.offsetParent){rouxSayAt('droux',t);comms(t)}else show(t,'stern')},
+    held(){say(pick(L.held),'stern',true)},
+    line(k,p,f){if(L[k])say(pick(L[k]),p||'cheer',f!==false)},
+    chat(){return L.chat[Math.floor(Math.random()*L.chat.length)]},
     habit(h){say(/injection/.test(h)?"Glued SQL! A guest could type ' OR 1=1 -- and read every row. Prepare and bind.":/XSS/.test(h)?'Raw from the request to the page. A guest puts a script in the link and it runs for every diner. htmlspecialchars.':/password_hash/.test(h)?'md5 on a password? A stolen table is cracked before dessert. password_hash, always.':'No WHERE on that statement. On a real database every row just changed.','stern',true)},
     praise(files){
       const all=Object.keys(files||{}).filter(p=>/\.php$/.test(p)).map(p=>stripC(String(files[p]))).join('\n');
@@ -12926,7 +12941,7 @@ function renderSchool(){
 function renderWelcome(){
   $('dtitle').textContent='Welcome to the pass';$('pips').innerHTML='';
   const box=$('dbox');
-  box.innerHTML='<div class="donecard welcome"><div class="lhead"><div><div class="dk">Passle · PHP kitchen</div><h2>Bonsoir. I run the pass.</h2></div><img src="'+ROUX+'serve.png" alt=""></div>'
+  box.innerHTML='<div class="donecard welcome"><div class="lhead"><div><div class="dk">Passle · PHP kitchen</div><h2>'+(new Date().getHours()>=5&&new Date().getHours()<12?'Bonjour':new Date().getHours()>=12&&new Date().getHours()<18?'Bon après-midi':'Bonsoir')+'. I run the pass.</h2></div><img src="'+ROUX+'serve.png" alt=""></div>'
    +'<p class="why">You learn PHP by cooking real plates: small web pages and apps that grow from a menu card into a full bistro with a database, a login and an API. Every plate follows the same loop.</p>'
    +'<div class="flow"><div class="fs"><b>School</b><span>lesson + 6 drills</span></div><i>→</i><div class="fs"><b>Target</b><span>rebuild the plate, checked live</span></div><i>→</i><div class="fs"><b>Kitchen</b><span>it joins the menu board</span></div></div>'
    +'<div class="flow sub"><div class="fs"><b>Learning</b><span>skeleton laid out</span></div><i>→</i><div class="fs"><b>Mastery</b><span>blank files, by heart</span></div><i>→</i><div class="fs"><b>Bug hunt</b><span>3 planted bugs to fix</span></div></div>'
@@ -12937,6 +12952,7 @@ function renderWelcome(){
 }
 function practiceDone(){
   if(PR&&PR.warm){warmDone();return}
+  setTimeout(()=>ROUXNPC.line('practice'),500);
   $('dtitle').textContent='Practice complete';sideRule(null);
   const box=$('dbox');box.innerHTML='<div class="donecard"><div class="lhead"><div><div class="dk">Practice report</div><h2>'+PR.ft+' of '+PR.list.length+' on the first try</h2></div>'+(PR.ft===PR.list.length?dishImg('badge','ldish'):'')+'<img src="'+ROUX+'cheer.png" alt=""></div><p class="hint0">Practice mixes drills from every rule you have learned, and leans on the rules you missed in drills or in a Rush until you get them right.</p>'+(Object.keys(S.miss||{}).length?'<div class="sec warn"><small>Still on the weak list</small><ul>'+Object.keys(S.miss).filter(r=>RULES[r]).map(r=>'<li>Rule '+RULES[r].n+': '+esc(RULES[r].title)+'</li>').join('')+'</ul></div>':'<div class="win">Nothing on the weak list. Roux approves.</div>')+'<div class="drow"><button class="pri" id="again">New round</button></div></div>';
   const lh=box.querySelector('.lhead');if(lh)lh.insertAdjacentHTML('afterend',takingsHtml());
@@ -12988,11 +13004,11 @@ function passDrill(d){
   if(S.stage==='practice'){if(dState.tries===0)PR.ft++;PR.i++}else S.drill++;
   sfx.ok();save();setTimeout(()=>{if(S.stage==='school'||S.stage==='practice')renderSchool()},800);
 }
-function failDrill(d){if(dState.tries===0){markRule(d.r,false);comboHit(false);noteMiss(d)}dState.tries++;const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h)+(d.code&&dState.tries>=2&&d.k==='pick'?'<span class="reveal">'+(d.err?'PHP says':'PHP prints')+': <code>'+esc(d.o[d.a])+'</code></span>':'')+(d.k==='multi'&&dState.tries>=2?'<span class="reveal">The two: '+d.a.map(i=>fmt(d.o[i])).join(' and ')+'</span>':'');pose($('droux'),'stern',1400);sfx.bad();if(dState.tries===1)ROUXNPC.miss(d)}
+function failDrill(d){if(dState.tries===0){markRule(d.r,false);comboHit(false);noteMiss(d)}dState.tries++;const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h)+(d.code&&dState.tries>=2&&d.k==='pick'?'<span class="reveal">'+(d.err?'PHP says':'PHP prints')+': <code>'+esc(d.o[d.a])+'</code></span>':'')+(d.k==='multi'&&dState.tries>=2?'<span class="reveal">The two: '+d.a.map(i=>fmt(d.o[i])).join(' and ')+'</span>':'');pose($('droux'),'stern',1400);sfx.bad();if(dState.tries===1)ROUXNPC.miss(d);else if(dState.tries===2&&((d.code&&d.k==='pick')||d.k==='multi'))ROUXNPC.line('reveal','happy')}
 function schoolComplete(){
   const tg=T();const fresh=tg.rules.filter(r=>!S.learned.includes(r));
   if(fresh.length){S.learned=S.learned.concat(fresh);save();sfx.rule();comms('New rules in the Rulebook and the Codex.');render();return}
-  $('dtitle').textContent='School complete';
+  $('dtitle').textContent='School complete';setTimeout(()=>ROUXNPC.line('school','cheer',false),500);
   const box=$('dbox');box.innerHTML='<div class="donecard"><div class="lhead"><div><div class="dk">Session report</div><h2>Ready for the pass</h2></div>'+dishImg(tg.id,'ldish big')+'<img src="'+ROUX+'cheer.png" alt=""></div><ul>'+tg.rules.map(r=>'<li>Rule '+RULES[r].n+': '+esc(RULES[r].title)+'</li>').join('')+'</ul><div class="win">Next up: <b>'+esc(tg.name)+'</b>. You only need what you just practised.</div><div class="drow"><button id="redo">Redo drills</button><button class="pri" id="goT">Start the plate</button></div></div>';
   $('redo').onclick=()=>{S.drill=0;save();sfx.click();renderSchool()};
   $('goT').onclick=()=>{sfx.click();go('target')};
@@ -13074,7 +13090,7 @@ function habits(files){
   });
   return out;
 }
-let lastSqlHabit='';
+let lastSqlHabit='',heldFor='';
 function evaluate(k,files){
   const tg=T(),r=k.r,res=k.res,steps=k.st;
   const newPass=lastPass&&res.some((x,i)=>x&&!lastPass[i]);if(newPass){const nn=res.filter((x,i)=>x&&!lastPass[i]).length;earn(nn);questEvent('step',nn);pay(2*nn*cashMult(),'step',$('meter'))}if(newPass){sfx.ok();pose($('hroux'),'happy',1300);pose($('rmini'),'happy',1300)}
@@ -13087,12 +13103,13 @@ function evaluate(k,files){
   const ol=$('steps');ol.innerHTML='';ol.classList.toggle('compact',now===-1);
   steps.forEach((s,i)=>{const li=document.createElement('li');li.className=(res[i]?'ok':(i===now?'now':''))+(res[i]&&prevPass&&!prevPass[i]?' justok':'');li.innerHTML='<span class="n">'+(res[i]?'✓':i+1)+'</span><span>'+fmt(s.t)+'</span>';ol.appendChild(li)});
   const hb=habits(files);
-  const sqlH=hb.find(h=>/injection|without WHERE/.test(h))||'';if(sqlH&&sqlH!==lastSqlHabit&&S.mode!=='hunt')ROUXNPC.habit(sqlH);lastSqlHabit=sqlH;
+  const sqlH=hb.find(h=>/injection|without WHERE|XSS|md5/.test(h))||'';if(sqlH&&sqlH!==lastSqlHabit&&S.mode!=='hunt')ROUXNPC.habit(sqlH);lastSqlHabit=sqlH;
   const sc=$('scan');
   if(r.bad){sc.className='bad';sc.textContent=r.errs[0]||'PHP reported a problem.'}
   else if(hb.length){sc.className='warn';sc.textContent='Habit: '+hb.join(' · ')}
   else{sc.className=now===-1?'ok':'';sc.textContent=now===-1?'Plate matches the target.':'Served without errors. '+n+' of '+res.length+' steps done.'}
   curSteps=steps;if(now!==curStep){curStep=now;lv=0;renderHelp()}
+  if(now===-1&&sqlH&&!r.bad){sc.className='bad';sc.textContent='Plate held at the pass: '+sqlH.replace(/^[^:]*:\s*/,'')+'. Fix it and the plate goes out.';if(heldFor!==tg.id){heldFor=tg.id;ROUXNPC.held()}return}
   if(now===-1){
     S.hunted=S.hunted||{};
     const first=S.mode==='master'?!S.mastered[tg.id]:(S.mode==='hunt'?!S.hunted[tg.id]:!S.done[tg.id]);S.done[tg.id]=true;if(S.mode==='master')S.mastered[tg.id]=true;if(S.mode==='hunt')S.hunted[tg.id]=true;if(S.mode!=='hunt')S.built[tg.id]={out:r.out,files,mode:S.mode};save();
@@ -13117,7 +13134,7 @@ function renderHelp(){
   if(st)for(let i=0;i<lv;i++){const div=document.createElement('div');div.className='lv'+(i===3?' ans':'');const isCode=i>=2&&!/`/.test(st.help[i]);div.innerHTML='<small>'+(i+1)+' · '+names[i]+'</small>'+(isCode?'<pre>'+esc(st.help[i])+'</pre>':fmt(st.help[i]));lad.appendChild(div)}
   if(lv===4){const nt=document.createElement('div');nt.className='hint0';nt.textContent='Noted: this comes back as a review drill in a later School.';lad.appendChild(nt)}
   const b=document.createElement('button');b.id='stuck';b.textContent=lv===0?"I'm stuck":(lv<4?'Still stuck':'Answer shown');b.disabled=lv>=4||!st;
-  b.onclick=()=>{if(lv>=4)return;lv++;sfx.hint();if(lv===1)rouxSay(pickLine('stuck'));if(lv===4&&!S.flag.includes(tg.id)){S.flag.push(tg.id);save()}renderHelp()};
+  b.onclick=()=>{if(lv>=4)return;lv++;sfx.hint();if(lv===1)rouxSay(pickLine('stuck'));if(lv===4){ROUXNPC.line('reveal','happy');if(!S.flag.includes(tg.id)){S.flag.push(tg.id);save()}}renderHelp()};
   foot.appendChild(b);
 }
 function checkNow(){
@@ -13166,7 +13183,7 @@ function finale(tg,got){
   document.body.appendChild(f);
 }
 function fitPlates(){requestAnimationFrame(()=>document.querySelectorAll('.pview').forEach(p=>p.style.setProperty('--s',p.clientWidth/640)))}
-window.addEventListener('resize',()=>{if(S.stage==='kitchen')fitPlates()});
+let fitRT;window.addEventListener('resize',()=>{clearTimeout(fitRT);fitRT=setTimeout(()=>{if(S.stage==='kitchen')fitPlates()},100)});
 function openViewer(name,out){$('vname').textContent=name;$('vframe').srcdoc=out;$('vraw').textContent=out;$('viewer').classList.add('on')}
 function renderKitchen(){
   const ks=$('kscene');if(ks)ks.innerHTML=kitchenScene();
@@ -13279,6 +13296,7 @@ if(S.t>=TARGETS.length)S.t=0;
 render();
 Engine.boot().then(()=>{comms('Stove is hot. Bon appétit.');setTimeout(habitBoot,400)}).catch(()=>setTimeout(habitBoot,400));
 ROUXNPC.greet();
+{const pc=$('pchat');if(pc){pc.textContent=ROUXNPC.chat();setInterval(()=>{if(document.hidden||S.stage!=='target')return;pc.classList.add('fade');setTimeout(()=>{pc.textContent=ROUXNPC.chat();pc.classList.remove('fade')},500)},32000)}}
 
 const NOTES_KEY='megalab-claude-notes',NOTES_LAB='Passle';
 const NOTE_KINDS=[['bug','Bug','Something behaves wrongly or breaks'],['real','Not real PHP','Passle accepts or shows something a real server would not'],['learn','Learning gap','Something explained badly, or not at all'],['idea','Idea','A feature, target or drill you want'],['question','Question','Something to ask Claude next session']];

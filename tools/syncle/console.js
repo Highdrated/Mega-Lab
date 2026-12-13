@@ -189,6 +189,7 @@ function submitLine() {
   const res = exec(src);
   scrollCon();
   crewHabit(src, res);
+  if (habitBlock(src)) return;
   if (R.gate) { R.gateHist.push(src); checkGate(res); }
   else if (R.phase === "recall") checkRecall(res);
   else if (R.phase === "practice") checkPractice(res);

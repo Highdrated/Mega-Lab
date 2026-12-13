@@ -1,4 +1,5 @@
 var nocHear = null;
+var nocEvent = null;
 var NOC = (function(){
   if(typeof document === "undefined" || !document.body) return null;
   var KEY = "junoslab-noc.npc";
@@ -46,7 +47,7 @@ var NOC = (function(){
     return false;
   }
   function show(text){
-    if(document.hidden || tabletCovers()) return false;
+    if(!sayEl || document.hidden || tabletCovers()) return false;
     if(!place()) return false;
     sayEl.textContent = text;
     el.classList.add("show");
@@ -175,13 +176,61 @@ var NOC = (function(){
     }
   }
 
+  var okRun = 0;
+  function errText(out){
+    return out.filter(function(l){ return l.cls === "err"; }).map(function(l){ return String(l.text || ""); }).join("\n");
+  }
   function after(dev, raw, out){
     if(!out || !out.length) return;
+    if(dev && dev.type !== "switch" && dev.type !== "router" && !(dev.cli && dev.cli.sshTo)) return;
     var bad = out.some(function(l){ return l.cls === "err"; });
     if(bad){
-      errRun++;
-      if(errRun === 3) say("Breathe. Type ? and let the box tell you what can come next.");
-    } else errRun = 0;
+      errRun++; okRun = 0;
+      var e = errText(out), w0 = toks(raw)[0] || "";
+      var cfg = dev && dev.cli && dev.cli.mode === "cfg";
+      if(/root-authentication/.test(e) && /commit failed/.test(e)) once("rootpw", "A fresh box will not commit until root has a password. Set it at the prompt, never on the command line.", true);
+      else if(/commit failed/.test(e)) say(pick([
+        "Commit failed, so nothing changed. Read the error lines above it. They name the statement.",
+        "Refused. The live config is untouched. Fix the line it names, then commit check."
+      ]), true);
+      else if(cfg && /unknown command/.test(e) && /^(sh|sho|show|ping|tr|traceroute|mo|monitor|cl|clear|req|request)$/.test(w0))
+        say("That is an operational command. In configuration mode, put run in front of it.", true);
+      else if(/ambiguous/.test(e)) say("Two commands start like that. Add a letter, or press ? to see both.");
+      else if(errRun === 3) say(pick([
+        "Breathe. Type ? and let the box tell you what can come next.",
+        "Three misses in a row. Back up one word and press ? there.",
+        "Slow down. Tab completes only what is valid, so let it check your spelling."
+      ]));
+    } else {
+      errRun = 0;
+      okRun++;
+      if(okRun === 12) say(pick([
+        "Twelve clean commands. You are starting to type like the box thinks.",
+        "That is a steady run. Fluency is just this, repeated on quiet nights."
+      ]));
+    }
+  }
+
+  var EVENTS = {
+    objective: [
+      "Objective ticked. Prove it with a show command, not just the green mark.",
+      "One down. Say out loud what you changed. If you can explain it, you own it.",
+      "That one is in. Before the next, look at show | compare in your head.",
+      "Good. The box agrees with you now. Check the neighbour agrees too."
+    ],
+    done: [
+      "Scenario closed. Write one line in the change log: what, why, how to undo.",
+      "Done. In production this is where you watch the graphs for ten minutes.",
+      "That is a clean finish. Tomorrow, try it again without hints.",
+      "Finished. The hall sounds the same as before, which is the whole point."
+    ]
+  };
+  function event(kind, title){
+    var pool = EVENTS[kind];
+    if(!pool || realMode()) return;
+    var text = pick(pool);
+    if(kind === "done" && title && Math.random() < 0.5) text = "\u201C" + title + "\u201D, done. " + text.split(". ").slice(1).join(". ");
+    say(text, kind === "done");
   }
 
   if(typeof runCliCommand === "function"){
@@ -231,11 +280,48 @@ var NOC = (function(){
     say(pick([
       "Quiet. Somewhere a port LED is blinking for a printer nobody uses.",
       "The UPS just ran its self-test. Nobody noticed. That's the goal.",
-      "Tip from the old days: show system commit tells you who changed what, and when."
+      "Tip from the old days: show system commit tells you who changed what, and when.",
+      "Still there? A good question to ask yourself: how would I undo my last change?",
+      "The cold aisle is at twenty-two degrees. The coffee is not. Both are monitored.",
+      "Radio from Hall B: a contractor wants a port enabled. No ticket, no port.",
+      "Idle hands, idle CLI. Try show interfaces terse and read every line.",
+      "The night courier left a box of optics. Unlabelled. Somebody will regret that.",
+      "Tip: show log messages | last 20 tells you what the box saw while you were away."
     ]));
     lastKey = Date.now();
   }, 60000);
 
+  var HALL = [
+    "Hall B 22.1\u00B0C, fans steady",
+    "UPS on mains, battery 100%",
+    "Change window: tonight 22:00",
+    "Core uplinks green",
+    "Syslog quiet, 0 alarms",
+    "Night courier due at 03:00",
+    "Cold aisle doors shut",
+    "NTP in sync, stratum 2"
+  ];
+  var hall = document.createElement("span");
+  hall.id = "noc-hall";
+  hall.setAttribute("aria-hidden", "true");
+  var fan = document.createElement("i");
+  fan.className = "noc-fan";
+  var hallT = document.createElement("span");
+  hallT.className = "noc-hall-t";
+  hall.appendChild(fan);
+  hall.appendChild(hallT);
+  var hallI = Math.floor(Math.random() * HALL.length);
+  hallT.textContent = HALL[hallI];
+  var sb = document.getElementById("statusbar");
+  if(sb && sb.parentNode) sb.parentNode.insertBefore(hall, sb.nextSibling);
+  var hallTimer = setInterval(function(){
+    if(document.hidden) return;
+    hallI = (hallI + 1) % HALL.length;
+    hall.classList.add("swap");
+    setTimeout(function(){ hallT.textContent = HALL[hallI]; hall.classList.remove("swap"); }, 400);
+  }, 40000);
+
   nocHear = function(dev, raw, masked){ try{ hear(dev, raw, masked); }catch(e){} };
-  return { say: say, hide: hide, timer: idleT };
+  nocEvent = function(kind, title){ try{ event(kind, title); }catch(e){} };
+  return { say: say, hide: hide, timer: idleT, hallTimer: hallTimer };
 })();

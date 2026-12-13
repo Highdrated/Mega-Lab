@@ -3720,7 +3720,12 @@ function wireToolbarMenu(btnId, menuId, items){
     const wasOpen = menu.style.display === "block";
     closeToolbarMenus();
     if(typeof hideCableMenu === "function") hideCableMenu();
-    if(!wasOpen){ build(); menu.style.display = "block"; }
+    if(!wasOpen){
+      build(); menu.style.display = "block";
+      menu.style.left = "";
+      const mr = menu.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+      if(mr.right > vw - 8) menu.style.left = Math.round(Math.max(8 - mr.left, vw - 8 - mr.right)) + "px";
+    }
   };
   TB_MENUS.push(menu);
 }

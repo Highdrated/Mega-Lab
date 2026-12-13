@@ -210,7 +210,7 @@ function resetConsole(setup, pre) {
 function promptStr() { return "PS " + (R.ctx && R.ctx.cwd ? R.ctx.cwd : "/Users/veyra") + ">"; }
 function setPrompt() { const t = $("tprompt"); if (t) t.textContent = promptStr(); }
 function tstate() {
-  setPrompt(); const c = R.ctx; const sc = c.mg ? c.mg.scopes.filter((s) => /\./.test(s) && s !== "User.Read").reverse() : []; $("tstate").title = sc.join(", "); $("tstate").textContent = (c.mg ? "GRAPH · " + sc.join(", ") : "NOT CONNECTED") + (c.exo ? " · EXCHANGE" : "") + (c.teams ? " · TEAMS" : "") + (c.spo ? " · SHAREPOINT" : ""); }
+  setPrompt(); const c = R.ctx; const sc = c.mg ? c.mg.scopes.filter((s) => /\./.test(s) && s !== "User.Read").reverse() : []; $("tstate").title = sc.join(", "); $("tled").classList.toggle("on", !!(c.mg || c.exo || c.teams || c.spo)); $("tstate").textContent = (c.mg ? "GRAPH · " + sc.join(", ") : "NOT CONNECTED") + (c.exo ? " · EXCHANGE" : "") + (c.teams ? " · TEAMS" : "") + (c.spo ? " · SHAREPOINT" : ""); }
 function hl(s) {
   let out = "", cmdNext = true, m;
   const re = /(\s+)|('(?:[^']|'')*'?|"(?:[^"`]|`.)*"?)|(\$(?:\{[^}]*\}?|[\w:?]+))|(-(?:eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|and|or|not|is|isnot|replace|split|join)\b)|(-[A-Za-z][\w]*:?)|(\d+(?:\.\d+)?(?:[kmgt]b)?\b)|(#.*$)|([|;({})\[\],=@+*/%<>!.])|([^\s|;({})\[\],='"$#]+)/gi;
@@ -228,7 +228,7 @@ function hl(s) {
 }
 function scrollCon() { const s = $("tscroll"); if (s) s.scrollTop = s.scrollHeight; }
 function tline(t, cls) { const o = $("tout"); const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = t; o.appendChild(d); scrollCon(); }
-function tcols() { const o = $("tout"), w = o.clientWidth - 32; if (!tcols.cw) { const s = document.createElement("div"); s.style.cssText = "position:absolute;visibility:hidden;white-space:pre;width:auto"; s.textContent = "x".repeat(100); o.appendChild(s); tcols.cw = s.scrollWidth / 100 || 8.1; s.remove(); } return Math.max(40, Math.floor(w / tcols.cw)); }
+function tcols() { const o = $("tout"), cs = getComputedStyle(o), w = o.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2; if (!tcols.cw) { const s = document.createElement("div"); s.style.cssText = "position:absolute;visibility:hidden;white-space:pre;width:auto"; s.textContent = "x".repeat(100); o.appendChild(s); tcols.cw = s.getBoundingClientRect().width / 100 || 8.1; s.remove(); } return Math.max(40, Math.floor(w / tcols.cw)); }
 
 function exec(src, opts) {
   opts = opts || {};
@@ -400,6 +400,7 @@ function checkRecall(res) {
     save();
     earn(first ? Math.max(8, EARN.recall - R.hint * 6) : 10, (first ? "synced " : "reviewed ") + m.name);
     const nxt = nextMemory(m);
+    if (first) { const c = CREW_SYNC[Math.floor(Math.random() * CREW_SYNC.length)]; setTimeout(() => crewSay(c[0], c[1], false), 900); }
     synced_overlay("Synchronized", first ? "Memory " + m.name + " is yours. Now practice it: " + (DRILLS[m.id] || []).length + " different tickets, so it sticks." : "Review done. This one comes back later, spaced further apart.", () => setPhase("practice"), "PRACTICE", nxt ? () => openMemory(nxt) : null);
   }
 }
@@ -467,8 +468,8 @@ function checkPractice(res) {
   if (!ok && !res.error && !cmp) {
     showCompare('<p class="cmpnote">' + (res.out.length ? "It ran without errors, but this output isn't what the ticket asks for." : "It ran without errors, but nothing came back. The tenant didn't change the way the ticket asks either.") + " Read the ticket once more. Hint is there if you need it.</p>");
     $("term").classList.remove("soft"); void $("term").offsetWidth; $("term").classList.add("soft");
-    R.jlineOverride = "Ran clean, not synced yet. Compare what you got with what the ticket asks."; R.jstate = "hint"; junie();
     jwPractice(false);
+    R.jlineOverride = R.pmiss >= 2 ? jwPick("miss") : "Ran clean, not synced yet. Compare what you got with what the ticket asks."; R.jstate = "hint"; junie();
     return;
   }
   showCompare(cmp);
@@ -643,6 +644,9 @@ $("dtJournal").onclick = () => { R.dtab = "journal"; renderDrawer(); };
 $("dsearch").oninput = () => renderDrawer();
 $("home").onclick = () => { closeOverlay(); renderCorridor(); };
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $("kbdhint").textContent = "Cmd K";
+(function crewHello() { const h = new Date().getHours(), d = new Date().getDay(), el = $("crewMsg"); if (!el) return;
+  const l = d === 0 || d === 6 ? ["Lorcan", "Weekend on-call. Only urgent tickets, so practise in peace."] : h < 5 || h >= 21 ? ["Lorcan", "Night shift. Change windows are open, users are asleep. Still, -WhatIf first."] : h < 12 ? ["Elowen", "Morning. Queue is quiet, for now."] : h < 17 ? ["Elowen", "Afternoon. Two password resets done, one guest invite pending."] : ["Lorcan", "Evening. Most of Halvard has gone home. Good time to read logs."];
+  el.innerHTML = "<b>" + esc(l[0]) + "</b>" + esc(l[1]); })();
 document.addEventListener("keydown", (e) => {
   if ((e.key === "k" || e.key === "K") && (e.metaKey || (e.ctrlKey && document.activeElement !== $("cmd")))) { e.preventDefault(); drawer(undefined, "cheat"); return; }
   if (e.key === "Escape" && document.activeElement !== $("cmd")) {
@@ -668,8 +672,9 @@ const JW_LINES = {
   day: ["Midday in the corridor. Good time for one memory, start to finish.", "Afternoon. One memory, then a break. That's how it sticks."],
   evening: ["Evening. One recall before you stop keeps today's memory.", "Lights are low in the corridor. A short session is enough."],
   night: ["Late in the corridor. Short sessions sync best.", "Night shift. Stop while it still feels easy."],
-  idle: ["The crystals wait. Double-click one to step in.", "Every memory starts with a Get-. Look before you change.", "No rush. The tenant isn't going anywhere."],
-  ok: ["Synchronized. Next ticket in a moment.", "Clean. In a real tenant that ticket would be closed now.", "Synced. Read the output once more before you move on.", "That's the one. Next ticket coming."],
+  idle: ["The crystals wait. Double-click one to step in.", "Every memory starts with a Get-. Look before you change.", "No rush. The tenant isn't going anywhere.", "Arrow keys walk the corridor. Enter steps into a memory.", "Forgot a parameter? Get-Help with -Examples beats guessing.", "The cheat sheet is one Ctrl K away. Looking it up is not cheating.", "A quiet corridor. Somewhere a mailbox is filling up."],
+  miss: ["Still not it. Name the noun first: which object does the ticket ask about?", "Try it read-only first. A Get- shows you what the change would touch.", "Check the filter quotes: double outside, single around the value.", "Look at one object with Select-Object * and find the real property name.", "Pipe it to Get-Member. The property you want might be spelled differently.", "Half the misses are the wrong parameter. Get-Help shows the right one.", "Take the hint. It costs a few fragments and saves the memory."],
+  ok: ["Synchronized. Next ticket in a moment.", "Clean. In a real tenant that ticket would be closed now.", "Synced. Read the output once more before you move on.", "That's the one. Next ticket coming.", "Typed from memory, not copied. That's the part that sticks.", "Good. Same command, new ticket. That's fluency.", "Ticket closed. Halvard's helpdesk queue just got shorter."],
   streak3: ["Three tickets in a row. The memory is holding."],
   streak5: ["Five in a row. Halvard's helpdesk would be quiet tonight."],
   streak10: ["Ten in a row. This one is yours now."]
@@ -702,6 +707,7 @@ function jwGreet() {
 }
 function jwPractice(ok) {
   R.pstreak = ok ? (R.pstreak || 0) + 1 : 0;
+  R.pmiss = ok ? 0 : (R.pmiss || 0) + 1;
   if (!ok) return null;
   const n = R.pstreak;
   return n === 3 || n === 5 || n === 10 ? jwPick("streak" + n) : jwPick("ok");
@@ -711,7 +717,7 @@ const CREW_HABITS = [
   [/^(?!.*-WhatIf)(?=.*(\||foreach|ForEach-Object|%\s*\{)).*\b(Update|Remove|Set|Revoke|New)-Mg\w+/i, "Lorcan", "A bulk change without -WhatIf. Last spring a script like that touched 400 accounts before anyone looked.", true],
   [/-Confirm:\$false/i, "Lorcan", "-Confirm:$false removes the last question. Keep it for scripts you already tested with -WhatIf.", true],
   [/Connect-MgGraph\b.*Directory\.ReadWrite\.All/i, "Lorcan", "Directory.ReadWrite.All is the master key. Ask for the narrowest scope that does the job.", true],
-  [/Set-ExecutionPolicy\b.*\b(Unrestricted|Bypass)\b/i, "Lorcan", "Unrestricted runs any script, signed or not. RemoteSigned is enough on a Mac.", true],
+  [/Set-ExecutionPolicy\b.*\b(Unrestricted|Bypass)\b/i, "Lorcan", "Unrestricted runs any script, signed or not. On a Windows box, RemoteSigned is the sane choice. On a Mac pwsh refuses to change it.", true],
   [/ConvertTo-SecureString\b.*-AsPlainText/i, "Lorcan", "That password now sits in your history file in plain text. Use Read-Host -AsSecureString.", true],
   [/^Remove-MgUser\b(?!.*-WhatIf)/i, "Elowen", "Deleted users wait 30 days in the recycle bin. Still, check the name twice. The angry call comes to me.", true],
   [/-WhatIf\b/i, "Lorcan", "-WhatIf first. That dry run is why my phone stays quiet at night.", false],
@@ -728,12 +734,44 @@ const CREW_CHAT = [
   ["Lorcan", "Reminder: Friday changes need a rollback plan. Or a very good reason."],
   ["Elowen", "Coffee machine rebooted itself. Unlike our users."],
   ["Lorcan", "Audit log export is running. If Graph feels slow, that's me."],
-  ["Elowen", "New starters on Monday. Three accounts, three laptops, one very long morning."]
+  ["Elowen", "New starters on Monday. Three accounts, three laptops, one very long morning."],
+  ["Lorcan", "Change board signed off Thursday's licence clean-up. Rollback plan attached, of course."],
+  ["Elowen", "Garrion asked if we can 'just give everyone admin'. I said no, nicely."],
+  ["Lorcan", "Guest accounts review is due. Anyone not signed in for 90 days gets a polite question."],
+  ["Elowen", "Rain on the roof of the server cupboard again. The cupboard is fine. My nerves less so."],
+  ["Lorcan", "Someone shared a password in team chat. Rotated it. Please don't."],
+  ["Elowen", "Tamsin found the old onboarding script. It used -Confirm:$false everywhere. Retired it."],
+  ["Lorcan", "Tenant health is green. Message centre has two notes about Exchange. Reading them now."],
+  ["Elowen", "Ysolde wants a list of who can see Finance. That's a Get- job, not a Set- job."]
 ];
+const CREW_SYNC = [
+  ["Lorcan", "Saw that sync come through. Now practise it on tickets you haven't seen."],
+  ["Elowen", "Nice. Write the command in the journal in your own words. Future you says thanks."],
+  ["Lorcan", "One more memory in the bank. Tomorrow, try it once without the cheat sheet."],
+  ["Elowen", "That one would have saved me a whole morning last year."],
+  ["Lorcan", "Synced. If it went into a script, it would need -WhatIf and a log line."],
+  ["Elowen", "Good work. When you try it on the real tenant, start with the Get- half."]
+];
+const HABIT_BLOCK = [
+  [(src, ctx) => !!(ctx && ctx.mg && ctx.mg.scopes.some((x) => /^Directory\.ReadWrite\.All$/i.test(x))), "That session holds Directory.ReadWrite.All, the master key. It doesn't count here. Disconnect-MgGraph, then connect with the narrow scope."],
+  [(src) => /ConvertTo-SecureString\b[^|;]*["'][^"']+["'][^|;]*-AsPlainText|-AsPlainText[^|;]*["'][^"']+["']/i.test(src), "A real password typed in plain text lands in your history file. It doesn't count. Use Read-Host -AsSecureString instead."]
+];
+function habitBlock(src) {
+  if (!R.gate && R.phase !== "recall" && R.phase !== "practice") return false;
+  for (const [test, line] of HABIT_BLOCK) {
+    if (!test(String(src || ""), R.ctx)) continue;
+    $("term").classList.remove("flash"); void $("term").offsetWidth; $("term").classList.add("flash");
+    R.jlineOverride = line; R.jstate = "desync"; junie();
+    if (R.phase === "practice" && !R.gate) jwPractice(false);
+    return true;
+  }
+  return false;
+}
 function crewSay(who, line, warn) {
   const box = $("crew"), msg = $("crewMsg"); if (!box || !msg) return;
   CREW.at = Date.now();
   msg.classList.add("fade");
+  const ty = $("crewTyping"); if (ty) { ty.classList.add("on"); clearTimeout(CREW.ty); CREW.ty = setTimeout(() => ty.classList.remove("on"), 900); }
   setTimeout(() => { msg.innerHTML = "<b>" + esc(who) + "</b>" + esc(line); box.classList.toggle("warn", !!warn); msg.classList.remove("fade"); }, 260);
 }
 function crewHabit(src, res) {

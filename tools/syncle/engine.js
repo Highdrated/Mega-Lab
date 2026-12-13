@@ -1610,6 +1610,10 @@ def("Set-Location", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0",
   } });
 def("Get-Location", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0", ctype: "Cmdlet", params: {},
   run({ ctx }) { return [obj("System.Management.Automation.PathInfo", { Path: ctx.cwd, Drive: "/", Provider: "Microsoft.PowerShell.Core\\FileSystem", ProviderPath: ctx.cwd })]; } });
+def("Get-ExecutionPolicy", { module: "Microsoft.PowerShell.Security", ver: "7.0.0.0", ctype: "Cmdlet", params: { Scope: P(0) },
+  run() { return ["Unrestricted"]; } });
+def("Set-ExecutionPolicy", { module: "Microsoft.PowerShell.Security", ver: "7.0.0.0", ctype: "Cmdlet", params: { ExecutionPolicy: P(0, { req: true }), Scope: P(1), Force: S() },
+  run({ name }) { throw new PSErr("Operation is not supported on this platform.", { cmd: name || "Set-ExecutionPolicy", term: true }); } });
 def("Test-Path", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0", ctype: "Cmdlet", params: { Path: P(0, { req: true }), PathType: P(null) },
   run({ ctx, b }) { const p = ctx.path(b.Path); const isDir = ctx.dirs.has(p), isFile = !!ctx.fs[p]; const t = b.PathType ? String(b.PathType).toLowerCase() : "any"; return [t === "container" ? isDir : t === "leaf" ? isFile : isDir || isFile]; } });
 def("New-Item", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0", ctype: "Cmdlet", params: { Path: P(0, { req: true }), ItemType: P(null), Value: P(null), Force: S() },
