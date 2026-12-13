@@ -157,7 +157,9 @@ async def tonight(b):
     await pg.click("#lesson [data-view=tonight]")
     check(await pg.inner_text("#tbadge") == "1", "one station left after the lesson")
     await pg.click("[data-wgo=trial]")
-    for _ in range(4):
+    qs = await pg.evaluate("examS.qs.map(i => TQ[i].g + tqLesson(TQ[i]))")
+    check(len(qs) >= 1 and all(k == "tenant0" for k in qs), "a fresh learner's round only asks what lesson 1 taught: " + str(qs))
+    while await pg.locator("[data-exam=next]").count():
         await pg.click("[data-exam=next]")
     await pg.click("[data-exam=finish]")
     check(await pg.locator("#exam [data-view=tonight]").count() == 1, "trial result offers Back to Tonight")
@@ -266,7 +268,10 @@ async def pockle(b):
     check(all("Type" not in t for t in texts), "Pockle oopsie cards are tap only, they never ask her to type")
     qs = await pg.evaluate("LABSTATE.find(x => x.b.id === 'vigil').cards.filter(c => c.u === 'oops').map(c => c.q)")
     check(len(qs) == len(set(qs)), "no oopsie question shows twice in Pockle")
-    check(os.path.getsize(os.path.join(ROOT, "tools", "pockle", "banks", "vigil.js")) < 100000, "the Vigil Pockle bank keeps oopsies as pointers to its cards")
+    vb = open(os.path.join(ROOT, "tools", "pockle", "banks", "vigil.js"), encoding="utf8").read()
+    ntq = len(re.findall(r'\{ g: "[a-z]+", f: \d+, q: ', open(os.path.join(HERE, "data.js"), encoding="utf8").read()))
+    check(re.search(r'"typed":\{"tenant":\[\d+(,\d+)*\]', vb) and re.search(r'"where":\{"tenant":\[\d+(,\d+)*\]', vb), "the Vigil Pockle bank keeps lesson oopsies as pointers to its cards")
+    check(ntq >= 30 and len(vb.encode("utf8")) < 100000 + 300 * (ntq - 5), f"the Vigil Pockle bank stays small: under 100 KB plus 300 bytes per new trial question ({len(vb.encode('utf8'))} bytes, {ntq} questions)")
     check("Vigil" in await pg.inner_text("#labList"), "Vigil is listed in Pockle")
     check(await pg.evaluate("document.documentElement.scrollWidth") <= 1440, "Pockle does not scroll sideways")
     two = '{"lit":[],"seen":[],"sl":0,"read":["tenant0"],"miss":[{"id":"case:{\\"id\\":\\"wrongReport\\"}","kind":"case","g":"workloads","t":"x","ref":{"id":"wrongReport"},"at":1,"st":0,"due":1},{"id":"case:{\\"id\\":\\"sharing\\"}","kind":"case","g":"workloads","t":"y","ref":{"id":"sharing"},"at":1,"st":0,"due":1}]}'
@@ -605,12 +610,10 @@ async def suite(b, F, lab):
         await pg.click("[data-exam=start]")
         check("AB-650" in await pg.inner_text("#exam"), "exam code on the trial screen")
         check("demo" not in (await pg.inner_text("#exam")).lower(), "trial screen never says demo")
-        await pg.click("[data-exam=next]")
-        await pg.click("[data-exam=next]")
-        await pg.click("[data-exam=next]")
-        await pg.click("[data-exam=next]")
+        while await pg.locator("[data-exam=next]").count():
+            await pg.click("[data-exam=next]")
         await pg.click("[data-exam=finish]")
-        check(await pg.evaluate("TQ.every((q, i) => S.miss.some(m => m.kind === 'trial' && m.ref && m.ref.i === i && m.due === dayNo() + 1 && m.st === 0))"), "unanswered trial questions go to the oopsies, due tomorrow")
+        check(await pg.evaluate("examS.qs.length === 5 && examS.qs.every(i => S.miss.some(m => m.kind === 'trial' && m.ref && m.ref.i === i && m.due === dayNo() + 1 && m.st === 0))"), "unanswered trial questions go to the oopsies, due tomorrow")
         check(not errs, "no console or page errors: " + "; ".join(errs[:3]))
         await pg.close()
 
@@ -1884,7 +1887,7 @@ async def fix_ledger(b):
 
 async def fix_tonight(b):
     pg, errs = await fresh(b, LAB_F)
-    await pg.evaluate("S.rev = { nosuch3: { st: 0, due: dayNo(), fade: false } }; S.read = ['nosuch3']; S.miss = [mkMiss('typed', 'nosuch', 'gone', { g: 'nosuch', l: 0 }, dayNo())]; S.watch = { day: dayNo(), items: [{ k: 'oops', id: S.miss[0].id }, { k: 'rev', id: 'rev:nosuch3', key: 'nosuch3' }, { k: 'trial' }], done: [], awarded: false }; save()")
+    await pg.evaluate("S.rev = { nosuch3: { st: 0, due: dayNo(), fade: false } }; S.read = ['nosuch3', 'tenant0', 'tenant1', 'identities0', 'agents2', 'auth3', 'copilot5']; S.miss = [mkMiss('typed', 'nosuch', 'gone', { g: 'nosuch', l: 0 }, dayNo())]; S.watch = { day: dayNo(), items: [{ k: 'oops', id: S.miss[0].id }, { k: 'rev', id: 'rev:nosuch3', key: 'nosuch3' }, { k: 'trial' }], done: [], awarded: false }; save()")
     await pg.reload()
     await pg.wait_for_timeout(400)
     check(not errs and await pg.locator("#v-tonight.on").count() == 1 and await pg.locator("#wbody .stn").count() == 1, "orphaned old stars and oopsies do not break Tonight: " + "; ".join(errs[:2]))
@@ -1895,13 +1898,13 @@ async def fix_tonight(b):
     await pg.click("[data-wgo=trial]")
     check(await pg.evaluate("examS.end - Date.now() <= 6 * 60000 && examS.end - Date.now() > 5 * 60000"), "the short round has a 6 minute clock")
     sl = await pg.evaluate("S.sl")
-    await pg.evaluate("TQ.forEach((q, i) => examS.ans[i] = q.a); examS.end = Date.now() - 1")
+    await pg.evaluate("examS.qs.forEach((qi, k) => examS.ans[k] = TQ[qi].a); examS.end = Date.now() - 1")
     await pg.wait_for_timeout(1300)
     check(await pg.evaluate("examS.done") and "time ran out" in (await pg.inner_text("#exam")).lower(), "the round ends by itself at 00:00")
     check(await pg.evaluate("S.sl") == sl + 40 + 30, "the first round of the day pays, and finishing the watch pays")
     check(await pg.evaluate("S.watch.awarded"), "the trial station finishes the watch")
     sl = await pg.evaluate("S.sl")
-    await pg.evaluate("startExam(); TQ.forEach((q, i) => examS.ans[i] = q.a); finishExam(); renderExam()")
+    await pg.evaluate("startExam(); examS.qs.forEach((qi, k) => examS.ans[k] = TQ[qi].a); finishExam(); renderExam()")
     check(await pg.evaluate("S.sl") == sl, "a second round on the same day pays no starlight")
     for w, h in [(1280, 800), (1440, 900)]:
         await pg.set_viewport_size({"width": w, "height": h})
@@ -5536,6 +5539,69 @@ async def mere_layout(b):
     await pg.close()
 
 
+async def trial_bank(b):
+    pg, errs = await fresh(b, LAB_F)
+    bad = await pg.evaluate("""TQ.map((q, i) => { const G = GROUPS.find(g => g.id === q.g); if (!G || !G.facts[q.f]) return i + ' fact'; if (tqLesson(q) < 0) return i + ' lesson'; if (q.o.length !== 4 || new Set(q.o).size !== 4) return i + ' options'; if (!(q.a >= 0 && q.a < 4)) return i + ' answer'; if (!q.ty.length || q.ty.some(t => norm(t) !== t)) return i + ' typed'; if (!q.why || !q.q.trim()) return i + ' text'; return null; }).filter(Boolean)""")
+    check(not bad, "every trial question names a real fact and lesson, four different options and typed answers: " + str(bad))
+    check(await pg.evaluate("TQ.length >= 30 && new Set(TQ.map(q => q.q)).size === TQ.length"), "the bank holds at least 30 different questions")
+    check(await pg.evaluate("DOMAINS.every(d => TQ.filter((q, i) => tqDom(i) === d.id).length >= 8)"), "every domain has at least 8 questions")
+    check(await pg.evaluate("TQ[0].q.startsWith('A shared mailbox for the stables') && TQ[1].q.startsWith('Admins must not hold') && TQ[4].q.startsWith('Which role is the least-privileged')"), "the first five questions keep their place, so old trial oopsies still resolve")
+    check(await pg.evaluate("tqPool().length") == 0, "a fresh lab opens no trial question")
+    await pg.evaluate("go('trial')")
+    t = await pg.inner_text("#exam")
+    check(await pg.locator("[data-exam=start]").count() == 0 and "Read your first School lesson" in t and "0 of %d questions open" % await pg.evaluate("TQ.length") in t, "the trial stays closed until the first lesson is read")
+    await pg.evaluate("S.watch = { day: dayNo(), items: [{ k: 'trial' }], done: [], awarded: false }; go('tonight')")
+    check("The trial is still closed" in await pg.inner_text("#wbody"), "the Tonight trial station says it is closed with no lesson read")
+    await pg.evaluate("S.read = ['tenant0']; go('tonight')")
+    check("Two questions, like the real exam" in await pg.inner_text("#wbody"), "the station counts the open questions in words")
+    await pg.evaluate("S.read = []; S.pend = ['tenant0']")
+    check(await pg.evaluate("tqPool().length") == 2, "a lesson waiting only for its typed check already opens its questions")
+    await pg.evaluate("S.pend = []; S.read = LADDER.flatMap(g => LESSONS[g].map((_, i) => g + i)); save()")
+    check(await pg.evaluate("tqPool().length === TQ.length"), "every question opens once every lesson is read")
+    mix = await pg.evaluate("[...Array(200)].map(() => { const r = drawRound(); return [r.length, new Set(r).size, DOMAINS.map(d => r.filter(i => tqDom(i) === d.id).length).join()]; })")
+    check(all(m[0] == 5 and m[1] == 5 and m[2] == "1,2,2" for m in mix), "every round has five different questions in the exam's weights (1, 2, 2): " + str(mix[:3]))
+    rot = await pg.evaluate("(() => { S.tqs = {}; const all = []; for (let n = 0; n < 4; n++) { const r = drawRound(); r.forEach(i => { S.tqs[i] = dayNo(); all.push(i); }); } return [all.length, new Set(all).size]; })()")
+    check(rot == [20, 20], "four rounds in a row never repeat a question while unseen ones are left: " + str(rot))
+    pos = await pg.evaluate("[...Array(40)].map(() => { startExam(); return examS.ord[0].indexOf(TQ[examS.qs[0]].a); })")
+    check(len(set(pos)) >= 3, "the right answer moves between positions: " + str(sorted(set(pos))))
+    await pg.evaluate("S.tqs = {}; save(); examS = null; go('trial')")
+    await pg.click("[data-exam=start]")
+    n = await pg.evaluate("examS.qs.length")
+    for k in range(n):
+        right = await pg.evaluate("TQ[examS.qs[examS.i]].o[TQ[examS.qs[examS.i]].a]")
+        await pg.locator("#exam .opt", has_text=right).first.click()
+        check(await pg.evaluate("examS.ans[examS.i] === TQ[examS.qs[examS.i]].a"), "clicking the right text stores the right answer, whatever its position")
+        if k < n - 1:
+            await pg.click("[data-exam=next]")
+    await pg.click("[data-exam=finish]")
+    t = await pg.inner_text("#exam")
+    check("1000" in t and "5 of 5 right" in t and t.count("DOMAIN ") + t.count("Domain ") >= 5, "all right gives 1000, and each answer names its domain")
+    check(await pg.evaluate("examS.qs.every(i => S.tqs[i] === dayNo()) && !S.miss.some(m => m.kind === 'trial')"), "the round remembers what it asked, and right answers make no oopsies")
+    await pg.click("[data-exam=start]")
+    await pg.evaluate("examS.ans[0] = (TQ[examS.qs[0]].a + 1) % 4; finishExam(); renderExam()")
+    m = await pg.evaluate("S.miss.filter(m => m.kind === 'trial').map(m => m.ref.i)")
+    check(len(m) == 5 and await pg.evaluate(f"redoOf(S.miss.find(m => m.kind === 'trial' && m.ref.i === {m[0]})) !== null"), "wrong and empty answers become oopsies that can be redone from memory")
+    bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "vigil.js"), encoding="utf8").read()
+    check("Zero-hour auto purge" in bank and "Group-based licensing" in bank, "the Pockle bank carries the new trial questions for Vigil oopsies")
+    await pg.evaluate("examS = null; go('trial')")
+    for w, h in [(1280, 800), (1440, 900), (1920, 1080)]:
+        await pg.set_viewport_size({"width": w, "height": h})
+        await pg.wait_for_timeout(150)
+        r = await pg.evaluate("(() => { const e = document.querySelector('#exam'), q = document.querySelector('.qbank'), qr = q.getBoundingClientRect(), er = e.getBoundingClientRect(); const cells = [...document.querySelectorAll('.qbr > *, .qbh > *')]; const clip = cells.filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent); const rows = [...document.querySelectorAll('.qbr')].map(r => r.getBoundingClientRect().height); return [qr.left >= er.left && qr.right <= er.right + 0.5, clip, Math.max(...rows) < 40, document.documentElement.scrollWidth <= innerWidth]; })()")
+        check(r[0] and not r[1] and r[2] and r[3], f"the question bank fits with nothing clipped at {w}x{h}: {r}")
+        await pg.screenshot(path=f"/tmp/claude-0/-home-claude-mega-lab/0f5c560a-3f67-5909-bc79-5f9dff55e489/scratchpad/bank_{w}.png")
+        await pg.click("[data-exam=start]")
+        await pg.wait_for_timeout(100)
+        r = await pg.evaluate("(() => { const o = [...document.querySelectorAll('#exam .opt')]; return o.length === 4 && o.every(x => x.scrollWidth <= x.clientWidth + 1); })()")
+        check(r, f"the round's options fit at {w}x{h}")
+        await pg.screenshot(path=f"/tmp/claude-0/-home-claude-mega-lab/0f5c560a-3f67-5909-bc79-5f9dff55e489/scratchpad/round_{w}.png")
+        await pg.evaluate("finishExam(); renderExam()")
+        await pg.screenshot(path=f"/tmp/claude-0/-home-claude-mega-lab/0f5c560a-3f67-5909-bc79-5f9dff55e489/scratchpad/result_{w}.png")
+        await pg.evaluate("examS = null; renderExam()")
+    check(not errs, "no page errors in the trial bank: " + "; ".join(errs[:3]))
+    await pg.close()
+
+
 async def main():
     registry()
     async with async_playwright() as p:
@@ -5553,7 +5619,7 @@ async def main():
                 if os.environ.get("VIGIL_TIMES"):
                     print(f"  {fn.__name__} {time.time() - t0:.1f}s")
 
-        jobs = [("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold)]
+        jobs = [("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank)]
         only = os.environ.get("VIGIL_ONLY")
         if only:
             jobs = [j for j in jobs if j[1].__name__ in only.split(",")]

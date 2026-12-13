@@ -2,7 +2,7 @@ const fs = require("fs"), path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "data.js"), "utf8").replace(/^const (\w+) =/gm, "D.$1 =");
 const D = {};
 new Function("D", src)(D);
-const { GROUPS, LADDER, LESSONS, TYPED, PORTALS, ERRANDS, CAST, CASEX } = D;
+const { GROUPS, LADDER, LESSONS, TYPED, PORTALS, ERRANDS, CAST, CASEX, TRIAL } = D;
 const PORT = Object.fromEntries(PORTALS.map(p => [p.id, p]));
 const G = id => GROUPS.find(g => g.id === id);
 const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
@@ -68,13 +68,7 @@ LADDER.forEach(gid => { if (RECALL[gid].length !== TYPED[gid].length) throw new 
 const OOPS = {
   typed: {}, where: {},
   web: mc("oops", "Copilot must stop using the public web. Where does the real web search policy live?", "The Cloud Policy service, policy Allow web search in Copilot", ["A switch on Copilot > Settings", "Settings > Search & intelligence", "An Edge configuration policy"], "The entry on the Copilot settings page is only a shortcut. The real control is one policy in the Cloud Policy service at config.office.com."),
-  trial: [
-    mc("oops", "A shared mailbox for the stables holds 38 GB and has no archive or hold. What licence does it need?", "None", ["Exchange Online Plan 1", "Exchange Online Plan 2", "Microsoft 365 E3"], "A shared mailbox needs no licence up to 50 GB, unless it uses an archive or a litigation hold."),
-    mc("oops", "Admins must not hold the Exchange Administrator role all the time. They switch it on for a few hours, with MFA and a reason. What do you use?", "Privileged Identity Management", ["An administrative unit", "A Conditional Access policy", "An access review"], "Privileged Identity Management makes the role eligible. The admin activates it for a limited time, with MFA and a justification."),
-    mc("oops", "Users must not install agents from external publishers. Agents from Microsoft and your organisation stay allowed. Where do you set this?", "Agents > Settings > Agent and plugin access", ["Copilot > Settings > Data access > AI providers", "Entra ID > Agents > Agent blueprints", "Settings > Integrated apps > Policies"], "Agent and plugin access has a switch for each type of publisher: Microsoft, your organisation and external publishers."),
-    mc("oops", "Copilot answers keep quoting files from one confidential site. The site's members must keep their access. What is the fastest fix?", "Turn on Restricted Content Discovery for the site", ["Remove the Copilot licence from the users", "Set the site to Read-only", "Turn off web search for Copilot"], "Restricted Content Discovery hides the site from Copilot and organisation-wide search, and leaves the permissions as they are."),
-    mc("oops", "Which role is the least-privileged one that can change the settings on Copilot > Settings?", "AI Administrator", ["Global Administrator", "Global Reader", "Office Apps Administrator"], "AI Administrator can change Copilot settings. Global Reader can only look.")
-  ],
+  trial: TRIAL.map(q => mc("oops", q.q, q.o[q.a], q.o.filter((_, i) => i !== q.a), q.why)),
   errand: {},
   case: {
     rcd: mc("oops", "Which per-site setting hides a site from Copilot and search, without changing who can open it?", "Restricted Content Discovery", ["Site lock: Read-only", "Remove the Copilot licence", "Turn off web search"], "Locks and licences do not hide a file. Restricted Content Discovery stops discovery and leaves the permissions alone."),
