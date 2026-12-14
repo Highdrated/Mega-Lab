@@ -1807,6 +1807,82 @@ const LESSONS_I = [
   pass: 5
  }
 ];
+const LESSONS_J = [
+ {
+  id: "j0", title: "A ship in the cloud",
+  brief: "<p>Builds on Berths H and I: you set up and upgrade real ships. A <strong>Windows 365 Cloud PC</strong> is a Windows device that runs in Microsoft's cloud. A <strong>provisioning policy</strong> tells Intune how to build it.</p><p><code>Devices &gt; Provision Cloud PCs &gt; Provisioning policies &gt; Create policy</code></p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Who gets one</td><td>You assign the policy to groups of users: Microsoft Entra user security groups or Microsoft 365 Groups. Nested groups aren't supported.</td></tr><tr><td>No licence, no Cloud PC</td><td>A user in the group without a Cloud PC licence gets nothing.</td></tr></table>",
+  checks: [
+   {q: "What do you assign a provisioning policy to?", o: ["Single devices", "Groups of users", "Scope tags", "Azure subscriptions"], a: 1, hint: "Look at the first row.", why: "Provisioning policies are assigned to Microsoft Entra user security groups or Microsoft 365 Groups."},
+   {q: "A deckhand is in the assigned group but has no Cloud PC licence. What happens?", o: ["A Cloud PC is built anyway", "A trial Cloud PC is built", "Intune buys a licence", "No Cloud PC is built"], a: 3, hint: "Look at the last row.", why: "Windows 365 checks the licence first. Without one, it won't provision a Cloud PC."}
+  ],
+  drills: [
+   {p: "Type the path to a new provisioning policy, starting at Devices.", a: "Devices > Provision Cloud PCs > Provisioning policies > Create policy", show: true, hint: "Four parts with > between them."},
+   {p: "From memory: the kind of policy that builds Cloud PCs.", a: "provisioning policy", show: false, hint: "Two words, the last one is policy."}
+  ]
+ },
+ {
+  id: "j1", title: "Join and network",
+  brief: "<p>Builds on the last lesson: on the policy's General page you pick how the Cloud PC joins and which network it uses.</p><table class=\"sheet\"><tr><th>Join type</th><th>Network</th></tr><tr><td>Microsoft Entra Join</td><td>The <strong>Microsoft hosted network</strong>, or your own <strong>Azure network connection</strong>.</td></tr><tr><td>Hybrid Microsoft Entra join</td><td>You must pick an <strong>Azure network connection</strong>.</td></tr></table><p>Short name for an Azure network connection: <strong>ANC</strong>.</p>",
+  checks: [
+   {q: "The Cloud PCs must join the yard's on-premises domain too. Which network must the policy use?", o: ["The Microsoft hosted network", "Any network", "An Azure network connection", "No network"], a: 2, hint: "Look at the second row.", why: "Hybrid Microsoft Entra join needs an Azure network connection."},
+   {q: "Which join type may use the Microsoft hosted network?", o: ["Microsoft Entra Join", "Hybrid Microsoft Entra join", "Both", "Neither"], a: 0, hint: "Look at the first row.", why: "Only Microsoft Entra Join can pick the Microsoft hosted network. Hybrid join always needs an ANC."}
+  ],
+  drills: [
+   {p: "Type the network Microsoft runs for you.", a: "Microsoft hosted network", show: true, hint: "Three words."},
+   {p: "From memory: what ANC stands for.", a: "Azure network connection", show: false, hint: "Three words, starts with Azure."}
+  ]
+ },
+ {
+  id: "j2", title: "The Azure network connection",
+  brief: "<p>Builds on the last lesson: what an ANC is, and how Windows 365 keeps an eye on it.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>What it is</td><td>An object in the Intune admin center that connects Cloud PCs to your own Azure virtual network, and from there to your own network.</td></tr><tr><td>First check</td><td>After you create it, Windows 365 checks it. You can't assign it to a policy until that first check succeeds.</td></tr><tr><td>Later checks</td><td>Windows 365 checks it again once every one to six hours.</td></tr></table>",
+  checks: [
+   {q: "You made an ANC a minute ago. Why can't you pick it in a policy yet?", o: ["Its first check hasn't succeeded yet", "ANCs need a restart", "Only Global Administrators can pick it", "ANCs only work with gallery images"], a: 0, hint: "Look at the second row.", why: "An ANC can't be assigned to a provisioning policy until its first check succeeds."},
+   {q: "How often does Windows 365 check an ANC after that?", o: ["Once a month", "Never again", "Every minute", "Once every one to six hours"], a: 3, hint: "Look at the last row.", why: "ANC checks run once every one to six hours."}
+  ],
+  drills: [
+   {p: "Type the short name of an Azure network connection.", a: "ANC", show: true, hint: "Three letters."},
+   {p: "From memory: the kind of Azure network an ANC connects Cloud PCs to.", a: "Azure virtual network", show: false, hint: "Three words, starts with Azure."}
+  ]
+ },
+ {
+  id: "j3", title: "Gallery or custom image",
+  brief: "<p>Builds on the last lessons: the policy's Image page picks what Windows the Cloud PC starts with.</p><table class=\"sheet\"><tr><th>Image</th><th>Meaning</th></tr><tr><td>Gallery image</td><td>A ready Windows Enterprise image from Microsoft. Some come with Microsoft 365 Apps, already optimized for Cloud PCs.</td></tr><tr><td>Updates</td><td>Microsoft updates the gallery images every month.</td></tr><tr><td>Custom image</td><td>Your own image, uploaded to Intune. You keep it up to date.</td></tr></table>",
+  checks: [
+   {q: "The yard wants Microsoft 365 Apps ready on day one, with no image work of its own. Which image?", o: ["A custom image", "A gallery image with Microsoft 365 Apps", "No image", "A Windows 10 Home image"], a: 1, hint: "Look at the first row.", why: "Gallery images come ready from Microsoft, and some include Microsoft 365 Apps, already optimized."},
+   {q: "Who keeps the gallery images up to date?", o: ["You, every month", "Nobody", "Microsoft, every month", "The users"], a: 2, hint: "Look at the second row.", why: "Microsoft updates the gallery images every month."}
+  ],
+  drills: [
+   {p: "Type the kind of image Microsoft makes for you.", a: "Gallery image", show: true, hint: "Two words."},
+   {p: "From memory: the kind of image you upload yourself.", a: "Custom image", show: false, hint: "Two words, the last one is image."}
+  ]
+ },
+ {
+  id: "j4", title: "Rules for a custom image",
+  brief: "<p>Builds on the last lesson: Windows 365 only takes a custom image that follows its rules.</p><table class=\"sheet\"><tr><th>Rule</th><th>Meaning</th></tr><tr><td>Windows</td><td>Windows 10 or 11 Enterprise, as a Generation 2 image.</td></tr><tr><td>Clean</td><td>Generalized, and never joined to a domain, joined to Entra or enrolled in Intune.</td></tr><tr><td>How many</td><td>Up to 20 custom images.</td></tr></table>",
+  checks: [
+   {q: "The image is a Generation 1 virtual machine. Can Windows 365 use it?", o: ["Yes, always", "Only with hybrid join", "Only with the Microsoft hosted network", "No: new custom images must be Generation 2"], a: 3, hint: "Look at the first row.", why: "New custom images must be Generation 2."},
+   {q: "The image was captured from a ship that was already enrolled in Intune. Is it allowed?", o: ["No, it must be generalized and never enrolled", "Yes, it saves time", "Yes, if the ship is retired first", "Only for 20 users"], a: 0, hint: "Look at the second row.", why: "A custom image must be generalized and never joined or enrolled in Intune."}
+  ],
+  drills: [
+   {p: "Type the image generation Windows 365 needs.", a: "Generation 2", show: true, hint: "A word and a number."},
+   {p: "From memory: the edition of Windows a custom image must be.", a: "Enterprise", show: false, hint: "One word."}
+  ]
+ },
+ {
+  id: "j5", title: "Berth inspection",
+  brief: "<p>Six questions on Windows 365 Cloud PCs: the provisioning policy, join and network, the ANC and images.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Where do you start a new provisioning policy?", o: ["Devices > Enrollment", "Devices > Provision Cloud PCs > Provisioning policies", "Endpoint security > Account protection", "Tenant administration > Roles"], a: 1, hint: "Cloud PCs are provisioned.", why: "Provisioning policies live under Devices > Provision Cloud PCs > Provisioning policies."},
+   {q: "A user in the assigned group has no licence. Does a Cloud PC get built?", o: ["Yes, at once", "Yes, after a day", "Yes, with a trial", "No"], a: 3, hint: "The licence comes first.", why: "Windows 365 checks the licence first and won't provision a Cloud PC without one."},
+   {q: "The Cloud PCs use Hybrid Microsoft Entra join. What must the policy have?", o: ["An Azure network connection", "The Microsoft hosted network", "A custom image", "A device name template"], a: 0, hint: "Hybrid needs your own network.", why: "Hybrid Microsoft Entra join always needs an Azure network connection."},
+   {q: "Your new ANC doesn't show in the policy yet. Why?", o: ["It needs a licence", "Its first check hasn't succeeded yet", "It was made in the wrong group", "ANCs only work on Windows 10"], a: 1, hint: "Windows 365 checks it first.", why: "An ANC can be assigned only after its first check succeeds."},
+   {q: "Which image does Microsoft update every month for you?", o: ["A custom image", "A Generation 1 image", "A gallery image", "Any uploaded image"], a: 2, hint: "Made by Microsoft.", why: "Gallery images are made and updated monthly by Microsoft."},
+   {q: "Which image can Windows 365 take as a custom image?", o: ["Windows 11 Pro, Generation 2", "Windows 11 Enterprise, Generation 1", "Windows 11 Enterprise, Generation 2, already enrolled in Intune", "Windows 11 Enterprise, Generation 2, generalized"], a: 3, hint: "Enterprise, Generation 2, clean.", why: "A custom image is Windows 10 or 11 Enterprise, Generation 2, generalized and never enrolled."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -1817,6 +1893,7 @@ const BERTHS = [
   {id:"G", name:"Hello, LAPS and local admins", ship:"Frigate HY-07", lessons:LESSONS_G, outro:"You can set up Hello at enrolment and after it. You can back up and rotate a local admin password. And you can edit local groups without surprises."},
   {id:"H", dock:1, name:"Windows Autopilot", ship:"Schooner HY-08", lessons:LESSONS_H, outro:"You can pick the kind of Autopilot and its mode, set up the profile, name the fleet and show the status page."},
   {id:"I", dock:1, name:"Windows 11 and Backup", ship:"Brigantine HY-09", lessons:LESSONS_I, outro:"You can check Windows 11 readiness, upgrade with a feature update policy and keep settings safe with Windows Backup."},
+  {id:"J", dock:1, name:"Windows 365 Cloud PCs", ship:"Ketch HY-10", lessons:LESSONS_J, outro:"You can write a provisioning policy, pick the join type and network, read the ANC checks and choose the right image."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));

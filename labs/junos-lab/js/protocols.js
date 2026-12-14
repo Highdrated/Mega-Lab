@@ -301,7 +301,7 @@ var PROTO_GUIDES = [
       "A cheap unmanaged switch (no STP at all) cabled into the ring — it forwards everything, loops included. See scenario 20, the rogue switch.",
       "Blocked port mistaken for a broken port — someone 'fixes' the amber port by recabling, creating a second loop."
     ],
-    answer: "Spanning tree protects a switched network from its own redundancy: switches elect a root bridge with BPDU packets, compute their best path to it, and logically block any extra port that would complete a loop — so broadcast frames can't circulate forever as a storm. The blocked ports are hot standbys: RSTP moves one to forwarding in under a second when a live path fails. To verify I read show spanning-tree bridge for the root, check the blocked port is the one I expect, then cut a forwarding link and prove traffic survives.",
+    answer: "Spanning tree protects a switched network from its own redundancy. Switches elect a root bridge with BPDU packets and work out their best path to it. Then they logically block any extra port that would close a loop, so broadcast frames can't circulate forever as a storm. The blocked ports are hot standbys: RSTP moves one to forwarding in under a second when a live path fails. To verify I read show spanning-tree bridge for the root, check the blocked port is the one I expect, then cut a forwarding link and prove traffic survives.",
     quiz: [
       { q: "Triangle of three switches, RSTP everywhere. How many ports end up blocked?",
         opts: ["None — RSTP load-balances all three", "One — exactly enough to break the single loop", "Three — one per switch"],
@@ -381,7 +381,7 @@ var PROTO_GUIDES = [
       "Handoff VLAN mismatch — provider tags the service on VLAN 100, your port expects untagged. Physically up, logically dead.",
       "Client host has no gateway set — the LAN works, the internet doesn't, and the ticket says 'internet is down'."
     ],
-    answer: "DIA is dedicated internet access — a customer's own uncontended internet handoff. What's delivered is a port, usually a VLAN, a /30 with the provider on one address and us on the other, and a route: static default for small handoffs, BGP for serious ones. On our edge that means addressing the WAN, a default route at the provider, and source NAT so private LAN addresses are rewritten to the public one. To test the prerequisites I first ping the provider's side of the /30 to prove the handoff, then ping out from a client host to prove routing and NAT, and traceroute when it fails to see where the path dies.",
+    answer: "DIA is dedicated internet access — a customer's own uncontended internet handoff. What's delivered is a port, usually a VLAN, a /30 with the provider on one address and us on the other, and a route: static default for small handoffs, BGP for serious ones. On our edge that means addressing the WAN, a default route at the provider, and source NAT so private LAN addresses are rewritten to the public one. To test the prerequisites, I first ping the provider's side of the /30 to prove the handoff. Then I ping out from a client host to prove routing and NAT. When that fails, traceroute shows where the path dies.",
     quiz: [
       { q: "Hosts can ping the router, the router pings 8.8.8.8, but hosts can't reach the internet. Most likely?",
         opts: ["The provider is down", "Missing source NAT — replies can't return to private addresses", "The switch is broken"],
@@ -454,7 +454,7 @@ var PROTO_GUIDES = [
       "Pool exhausted — range too small for the room; latecomers get nothing. Check the binding count against the range size.",
       "Two DHCP servers on one VLAN — a rogue server races the real one and hands out wrong gateways. Nasty to diagnose."
     ],
-    answer: "DHCP automates addressing: a new machine broadcasts a Discover, the server answers with an Offer, the client Requests it and the Ack makes it official — address, mask, gateway and DNS in one exchange, that's DORA. On our EX switches the switch itself serves each VLAN from an address pool, bound to the VLAN's irb gateway interface. To test it I run a fresh client, check it appears in show dhcp server binding, and prove the lease works by pinging the gateway it was handed — and if there are no offers at all, the server isn't reachable in that VLAN.",
+    answer: "DHCP hands out addresses automatically. A new machine broadcasts a Discover. The server answers with an Offer. The client Requests it, and the Ack makes it official. Address, mask, gateway and DNS arrive in one exchange: that's DORA. On our EX switches the switch itself serves each VLAN from an address pool, bound to the VLAN's irb gateway interface. To test it, I start a fresh client and check that it appears in show dhcp server binding. Then I ping the gateway it was handed, to prove the lease works. If there are no offers at all, the server isn't reachable in that VLAN.",
     quiz: [
       { q: "A laptop gets an IP, pings everything local, but no internet. The DHCP-shaped suspect?",
         opts: ["The lease expired", "The pool's dhcp-attributes router option is missing or wrong", "DNS is down"],
@@ -525,7 +525,7 @@ var PROTO_GUIDES = [
       "Subnet mismatch on the transit /30 — hellos arrive from an 'alien' subnet and are ignored.",
       "A static route left behind shadowing OSPF — static's preference 5 beats OSPF's 10, so the dynamic route never wins. Delete the training wheels."
     ],
-    answer: "OSPF is our interior routing protocol: routers discover neighbors with hello packets, form adjacencies and synchronize a shared link-state map of the whole network, then each independently runs shortest-path over that map to build its routing table. The payoff is self-healing — a dead link is recomputed around in seconds with no human editing routes. To verify I check show ospf neighbor for Full state, look for [OSPF/10] routes I never typed, and prove it by cutting a transit link and watching the ping survive on the alternate path.",
+    answer: "OSPF is our interior routing protocol. Routers find neighbors with hello packets, form adjacencies and synchronize a shared link-state map of the whole network. Then each router runs shortest-path over that map on its own, to build its routing table. The payoff is self-healing — a dead link is recomputed around in seconds with no human editing routes. To verify I check show ospf neighbor for Full state, look for [OSPF/10] routes I never typed, and prove it by cutting a transit link and watching the ping survive on the alternate path.",
     quiz: [
       { q: "show ospf neighbor is empty on both routers of a properly cabled /30. First check?",
         opts: ["Reboot both routers", "Is OSPF enabled on the LOGICAL interface (.0) on both, same area?", "The cable"],
@@ -605,7 +605,7 @@ var PROTO_GUIDES = [
       "The /30 itself is broken (wrong mask, wrong side) — BGP rides on TCP rides on IP; no IP reachability, no session. Layer 3 before layer BGP.",
       "Session Established but no routes accepted — a policy or the provider filtering; check receive-protocol before blaming your own box."
     ],
-    answer: "BGP is how independent networks exchange routes — each has an AS number, sessions run over TCP 179, and routes carry the AS path they took. At a provider handoff we run eBGP: our edge peers with theirs, and instead of typing a default route we LEARN it — so the route lives and dies with the session, and a dead provider takes their route away instead of blackholing our traffic. To test the interconnect I ping across the /30 first, then show bgp summary for Established — reading the reason column when it isn't — and finally prove show route resolves the internet via [BGP/170], a route nobody typed.",
+    answer: "BGP is how independent networks exchange routes — each has an AS number, sessions run over TCP 179, and routes carry the AS path they took. At a provider handoff we run eBGP: our edge peers with theirs. We don't type a default route; we LEARN it. So the route lives and dies with the session. When the provider dies, their route goes with it, instead of blackholing our traffic. To test the interconnect, I ping across the /30 first. Then show bgp summary should say Established; if it doesn't, I read the reason column. Finally I prove that show route reaches the internet via [BGP/170], a route nobody typed.",
     quiz: [
       { q: "show bgp summary shows the session bouncing Idle/Active, never Established. The /30 pings fine. Prime suspect?",
         opts: ["The cable", "peer-as mismatch — the OPEN message names an AS the far side doesn't accept", "Keepalives too slow"],
@@ -837,7 +837,7 @@ var PROTO_GUIDES = [
       "Forgetting a VLAN is a broadcast domain — 'why doesn't DHCP cross VLANs' is an L2-boundary question you've already answered in the DHCP guide.",
       "Placing BGP at layer 3 — the protocol MANAGES L3 routes but SPEAKS over TCP at layer 4. Exam trap."
     ],
-    answer: "OSI is the shared map: physical bits on layer 1, frames and MAC addresses on layer 2 where switches, VLANs and spanning tree live, IP packets and routing on layer 3, and TCP or UDP transport on layer 4 — with each layer encapsulating the one above as data, segment, packet, frame, bits. Its practical value is diagnostic: a link light is L1, ARP and VLANs are L2, a routing problem is L3, a refused connection is L4 upward — naming the layer is naming the team and the tool that fixes it.",
+    answer: "OSI is the shared map. Layer 1 carries physical bits. Layer 2 carries frames and MAC addresses; switches, VLANs and spanning tree live there. Layer 3 carries IP packets and routing. Layer 4 is TCP or UDP transport. Each layer encapsulates (wraps) the one above it: data, segment, packet, frame, bits. Its real use is diagnosis. A link light is L1. ARP and VLANs are L2. A routing problem is L3. A refused connection is L4 or higher. Name the layer, and you have named the team and the tool that fix it.",
     quiz: [
       { q: "Hosts in the same VLAN can't ping each other, but both have link lights and correct IPs. Highest layer proven working?",
         opts: ["Layer 3 — IP is configured", "Layer 1 — the cables carry bits; everything above is suspect", "Layer 4"],
@@ -1163,7 +1163,7 @@ var PROTO_GUIDES = [
       svg: "cfgedit-problem"
     },
     how: {
-      text: ["DEACTIVATE / ACTIVATE. deactivate <statement> tags a statement inactive. It stays in the configuration, it prints with an inactive: prefix in front of it, and commit skips over it entirely — so the device behaves as though the statement were gone, while the text is still there for you to read. activate <statement> takes the tag off. This is the safe way to test a theory: deactivate, commit, see what changes.",
+      text: ["DEACTIVATE / ACTIVATE. deactivate <statement> tags a statement inactive. It stays in the configuration and prints with an inactive: prefix in front of it. Commit skips over it entirely. So the device acts as if the statement were gone, while the text is still there for you to read. activate <statement> takes the tag off. This is the safe way to test a theory: deactivate, commit, see what changes.",
              "An inactive statement is not validated either. A statement that would fail commit — a port pointing at a VLAN that does not exist, say — stops failing once it is deactivated, because commit never looks inside it.",
              "INSERT. Junos reads firewall filter terms and routing-policy terms top to bottom and stops at the first match, so the ORDER of the terms IS the logic. A deny-all term written before your allow term silently breaks everything below it. insert <statement> before <statement> and insert <statement> after <statement> move one term without touching its contents.",
              "RENAME. rename <statement> to <new-name> changes a name in place, keeping the statement's position in the hierarchy and carrying its comment and any inactive tag along with it. Retyping would lose both.",
@@ -1538,7 +1538,7 @@ var PROTO_GUIDES = [
       "Assuming a VC removes the need for redundancy elsewhere — it is one logical device, so one bad config commit hits every member at once.",
       "Mixing incompatible models or Junos versions between members, which real hardware simply refuses."
     ],
-    answer: "Virtual Chassis merges several physical EX switches into one logical switch with a single configuration, single management address and single commit, with ports renumbered by member as ge-member/0/port. Members are cabled over VCP links and assigned roles: routing-engine members are eligible to become master, which owns the configuration and CLI, or backup, which mirrors it and takes over on failure, while line-card members only forward. The production pattern is preprovisioning, binding member ids to specific chassis serial numbers so a replacement switch cannot claim the wrong slot. Its real payoff is that a LAG can span members, so an uplink survives losing an entire switch rather than just a cable.",
+    answer: "Virtual Chassis merges several physical EX switches into one logical switch with a single configuration, single management address and single commit, with ports renumbered by member as ge-member/0/port. Members are cabled over VCP links and get roles. Routing-engine members can become master or backup. The master owns the configuration and CLI. The backup mirrors it and takes over on failure. Line-card members only forward. The production pattern is preprovisioning, binding member ids to specific chassis serial numbers so a replacement switch cannot claim the wrong slot. Its real payoff is that a LAG can span members, so an uplink survives losing an entire switch rather than just a cable.",
     quiz: [
       { q: "In a Virtual Chassis, what does the port name ge-2/0/1 refer to?",
         opts: ["VLAN 2, port 1", "Member 2, PIC 0, port 1", "The second VCP link"],
@@ -1735,7 +1735,7 @@ var PROTO_GUIDES = [
       { q: "How do ECMP and LACP relate?",
         opts: ["They are the same thing at different names", "LACP load-balances physical cables at layer 2; ECMP load-balances routed paths at layer 3", "ECMP replaces LACP"],
         right: 1,
-        why: "Both share load and both survive a failure, but at different layers: LACP bundles cables between two devices into one logical link, ECMP spreads routed traffic across independent paths that may cross entirely different devices." },
+        why: "Both share load and both survive a failure, but at different layers. LACP bundles cables between two devices into one logical link. ECMP spreads routed traffic across independent paths, which may cross entirely different devices." },
     ],
   },
   {
@@ -1752,7 +1752,7 @@ var PROTO_GUIDES = [
     how: {
       text: ["A Junos box keeps two tables. The routing engine keeps inet.0, the routing table, where it files every route it hears from every source. The packet-forwarding engine keeps the forwarding table, which holds only the routes that won, already resolved down to an outgoing interface. Packets are forwarded by the second table and only ever by the second table.",
              "Choosing winners is what preference is for. When two sources offer a route to the same destination, the lower preference wins: Direct 0, Local 0, Static 5, OSPF internal 10, OSPF external 150, BGP 170. The winner is marked with a star and is called active; the loser stays in the table, unstarred, ready to take over the moment the winner disappears. That standby copy is the whole point of keeping it.",
-             "A route can also fail before preference is ever consulted. If its next hop does not sit on a subnet this device has a live interface in, the box cannot work out which interface to send the packet out of, so the route is hidden: kept, never used, and not printed by plain show route. This is the single most common reason a static route looks like it vanished.",
+             "A route can also fail before preference is ever consulted. Check the next hop. If it is not on a subnet of one of this device's live interfaces, the box cannot tell which interface to send the packet out of. So the route is hidden: kept, never used, and left out of plain show route. This is the single most common reason a static route looks like it vanished.",
              "So the four numbers in the header mean: destinations, how many distinct prefixes; routes, how many entries across all of them; active, how many are forwarding; hidden, how many could not be resolved. Routes minus active minus hidden is the number of standby copies waiting."]
     },
     prereqs: [
@@ -1794,7 +1794,7 @@ var PROTO_GUIDES = [
     real: [
       "On a real box the separation is physical: the routing table lives in the routing engine's memory and the forwarding table is pushed into the line cards. That is why a routing engine can be rebooted on a dual-RE chassis while traffic keeps flowing — the forwarding table in the hardware does not need the routing engine to keep working.",
       "It is also why show route and show route forwarding-table can genuinely disagree during a fault, and why checking both is the real troubleshooting step rather than a formality.",
-      "Preference is configurable per route and per protocol, which is how an operator makes a backup static lose to OSPF on purpose: give the static a preference above 10 and it sits as a standby copy until OSPF stops offering the prefix."
+      "Preference is configurable per route and per protocol. That is how an operator makes a backup static lose to OSPF on purpose. Give the static a preference above 10, and it waits as a standby copy until OSPF stops offering the prefix."
     ],
     verify: [
       ["show route", "A starred line is forwarding; an unstarred line under the same prefix lost on preference"],
@@ -1894,7 +1894,7 @@ var PROTO_GUIDES = [
       "Assuming a neighbour means a working data path — LLDP can be fine while the VLAN configuration makes the link useless for traffic.",
       "Looking for CDP output on a Juniper box — wrong vendor's protocol."
     ],
-    answer: "LLDP is the vendor-neutral neighbour discovery protocol: every device advertises its name, port and capabilities out each interface, and each device stores what it hears. Because the frames are link-local and never cross a switch, a neighbour entry always means a direct physical cable, which makes show lldp neighbors the fastest way to map an undocumented rack or confirm what is really plugged into a port. Endpoints often stay silent since they run no LLDP daemon, and entries persist for a hold time after a cable is pulled, so it maps cabling rather than guaranteeing a working data path.",
+    answer: "LLDP is the vendor-neutral neighbour discovery protocol: every device advertises its name, port and capabilities out each interface, and each device stores what it hears. The frames are link-local and never cross a switch. So a neighbour entry always means a direct physical cable. That makes show lldp neighbors the fastest way to map an undocumented rack, or to confirm what is really plugged into a port. Endpoints often stay silent since they run no LLDP daemon, and entries persist for a hold time after a cable is pulled, so it maps cabling rather than guaranteeing a working data path.",
     quiz: [
       { q: "show lldp neighbors is empty for the port your PC is plugged into. What does that prove?",
         opts: ["The cable is dead", "Very little — most PCs do not run LLDP at all", "The port is disabled"],
@@ -1952,7 +1952,7 @@ var PROTO_GUIDES = [
       "Assuming a link light means a healthy cable — a marginal cable links up and then throws CRC errors under real traffic.",
       "Trusting the cable label over what the port actually reports."
     ],
-    answer: "The physical layer is where roughly half of real faults originate and it cannot be fixed from the CLI. Copper twisted pair runs to 100 metres total channel, with Cat5e at 1 Gbps, Cat6 reaching 10 Gbps only to 55 metres, and Cat6a doing 10 Gbps for the full run. Fiber splits into single-mode for long distances with a laser and a 9-micron core, and multi-mode for shorter cheaper runs, terminated in LC, SC, ST or MPO connectors and driven by SFP, SFP+ or QSFP transceivers that must match the fiber type. The diagnostic habit is to read interface error counters: a link that is up while CRC errors climb is a physical problem wearing a configuration disguise.",
+    answer: "The physical layer is where roughly half of real faults originate and it cannot be fixed from the CLI. Copper twisted pair runs to 100 metres total channel, with Cat5e at 1 Gbps, Cat6 reaching 10 Gbps only to 55 metres, and Cat6a doing 10 Gbps for the full run. Fiber comes in two kinds. Single-mode uses a laser and a 9-micron core for long distances. Multi-mode is for shorter, cheaper runs. The ends use LC, SC, ST or MPO connectors. SFP, SFP+ or QSFP transceivers drive the link, and they must match the fiber type. The diagnostic habit is to read interface error counters: a link that is up while CRC errors climb is a physical problem wearing a configuration disguise.",
     quiz: [
       { q: "A 10 Gbps link over Cat6 runs 80 metres and behaves erratically. Most likely cause?",
         opts: ["Faulty switch port", "Cat6 only supports 10 Gbps to 55 m — the run is too long for that speed", "Wrong VLAN"],
@@ -2010,7 +2010,7 @@ var PROTO_GUIDES = [
       "Blaming coverage when the real problem is co-channel contention — adding another AP makes it worse.",
       "Leaving WPA2-TKIP or WEP in place on legacy SSIDs."
     ],
-    answer: "Wireless is a shared half-duplex medium, so capacity depends on channel planning as much as coverage. The 2.4 GHz band gives better range but only three non-overlapping channels, 1, 6 and 11, while 5 GHz and the 6 GHz band added by Wi-Fi 6E give far more channels and throughput at shorter range. The standards run 802.11n, ac, ax and be as Wi-Fi 4 through 7. Security should be WPA2 with AES at minimum and WPA3 where available, with 802.1X and RADIUS for per-user enterprise authentication. The common diagnostic mistake is treating co-channel interference as a coverage problem and adding more access points, which makes it worse.",
+    answer: "Wireless is a shared half-duplex medium, so capacity depends on channel planning as much as coverage. The 2.4 GHz band gives better range but only three non-overlapping channels: 1, 6 and 11. The 5 GHz band, and the 6 GHz band added by Wi-Fi 6E, give far more channels and throughput at a shorter range. The standards run 802.11n, ac, ax and be as Wi-Fi 4 through 7. Security should be WPA2 with AES at minimum and WPA3 where available, with 802.1X and RADIUS for per-user enterprise authentication. The common diagnostic mistake is treating co-channel interference as a coverage problem and adding more access points, which makes it worse.",
     quiz: [
       { q: "Users complain about slow Wi-Fi in an open-plan office with six APs, all on 2.4 GHz channel 6. Best first action?",
         opts: ["Add more access points", "Re-plan channels across 1, 6 and 11", "Increase transmit power"],
@@ -2041,7 +2041,7 @@ var PROTO_GUIDES = [
     how: {
       text: ["The framing is the CIA triad: Confidentiality (only the right people can read it), Integrity (it was not altered), Availability (it is actually reachable). Every control maps to one or more of these, and exam questions often hinge on naming which one an attack violates.",
              "AAA describes access control: Authentication (who are you), Authorization (what may you do), Accounting (what did you do). RADIUS and TACACS+ are the protocols that deliver it — TACACS+ separates the three and is Cisco-originated, RADIUS combines authentication and authorization and is the wireless and general standard.",
-             "Common attacks worth recognising: ARP spoofing and MAC flooding at layer 2, DHCP starvation and rogue DHCP servers, VLAN hopping, on-path (formerly man-in-the-middle) attacks, DoS and DDoS, and social engineering, which is still the most effective of the lot.",
+             "Common attacks worth recognising: ARP spoofing and MAC flooding at layer 2. DHCP starvation and rogue DHCP servers. VLAN hopping. On-path attacks (formerly man-in-the-middle). DoS and DDoS. And social engineering, still the most effective of the lot.",
              "Standard defences at the switch: port security limiting MAC addresses per port, DHCP snooping to block rogue servers, dynamic ARP inspection, disabling unused ports, and 802.1X for port-based authentication. Above that sit firewalls, ACLs, network segmentation, and VPNs — IPsec for site-to-site tunnels, TLS-based VPNs for remote users."]
     },
     nums: [
@@ -2126,7 +2126,7 @@ var PROTO_GUIDES = [
       "Confusing a virtual switch with a physical one when troubleshooting VM connectivity; the fault is often inside the host.",
       "Selling or buying broadband where the customer expects DIA performance, then being surprised by contention."
     ],
-    answer: "Cloud is described by service model and deployment model: IaaS gives virtual infrastructure you manage from the operating system upward, PaaS gives a managed platform for your code, and SaaS gives a finished application, deployed publicly, privately, as a hybrid or shared by a community. Virtualization underneath uses a hypervisor, Type 1 on bare metal in datacenters and Type 2 hosted on an existing OS, with virtual switches connecting VMs and containers sharing the host kernel instead of running full guest operating systems. On the WAN side, MPLS offers carrier-managed paths with guarantees, SD-WAN steers traffic across cheaper links in software, and Dedicated Internet Access provides uncontended bandwidth with an SLA, as opposed to shared broadband.",
+    answer: "Cloud is described by service model and deployment model. IaaS gives you virtual infrastructure, and you manage it from the operating system up. PaaS gives a managed platform for your code. SaaS gives a finished application. Each can be deployed publicly, privately, as a hybrid or shared by a community. Underneath, virtualization uses a hypervisor. Type 1 runs on bare metal in datacenters; Type 2 is hosted on an existing OS. Virtual switches connect the VMs. Containers share the host kernel instead of running full guest operating systems. On the WAN side, MPLS offers carrier-managed paths with guarantees, SD-WAN steers traffic across cheaper links in software, and Dedicated Internet Access provides uncontended bandwidth with an SLA, as opposed to shared broadband.",
     quiz: [
       { q: "You rent virtual machines and are responsible for patching their operating systems. Which service model?",
         opts: ["SaaS", "IaaS", "PaaS"],
@@ -2183,7 +2183,7 @@ var PROTO_GUIDES = [
       "Never documenting, so the next person, possibly you, starts from zero.",
       "Not asking what changed recently — the crime scene is usually the most recent commit."
     ],
-    answer: "The method is seven ordered steps: identify the problem by gathering information and asking what changed, establish a theory of probable cause, test that theory, establish a plan of action with its likely effects, implement the fix or escalate, verify full system functionality and add preventive measures, and finally document everything. Underneath it runs a divide-and-conquer habit of working the OSI layers in order, since each confirmed layer halves the remaining suspects. The two steps most often skipped in practice and most reliably tested are verifying the whole system rather than the reported symptom, and documenting the outcome.",
+    answer: "The method has seven steps, in this order. Identify the problem: gather information and ask what changed. Establish a theory of probable cause. Test that theory. Establish a plan of action and its likely effects. Implement the fix, or escalate. Verify full system functionality and add preventive measures. Finally, document everything. Underneath it runs a divide-and-conquer habit of working the OSI layers in order, since each confirmed layer halves the remaining suspects. The two steps most often skipped in practice and most reliably tested are verifying the whole system rather than the reported symptom, and documenting the outcome.",
     quiz: [
       { q: "You have a theory, you test it, and it turns out to be wrong. What does the methodology say to do next?",
         opts: ["Implement a fix anyway and observe", "Establish a new theory, or escalate", "Restart the affected devices"],
