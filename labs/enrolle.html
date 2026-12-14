@@ -1883,6 +1883,94 @@ const LESSONS_J = [
   pass: 5
  }
 ];
+const LESSONS_K = [
+ {
+  id: "k0", title: "Two ways to set a ship",
+  brief: "<p>Builds on Berths F and G: you already set rules with policies and profiles. A <strong>device configuration profile</strong> sets how a ship behaves. For most platforms you pick one of two policy types.</p><p><code>Devices &gt; Manage devices &gt; Configuration &gt; Create &gt; New policy</code></p><table class=\"sheet\"><tr><th>Policy type</th><th>Meaning</th></tr><tr><td>Settings catalog</td><td>Lists all the settings you can configure, all in one place.</td></tr><tr><td>Templates</td><td>A logical group of settings for one feature, like email, kiosk devices or device firmware.</td></tr></table>",
+  checks: [
+   {q: "You want to search every Windows setting in one list. Which policy type do you pick?", o: ["Templates", "Settings catalog", "Compliance policy", "Enrollment restriction"], a: 1, hint: "Look at the first row.", why: "The settings catalog lists all the settings you can configure, in one place."},
+   {q: "You need a ready group of settings for kiosk devices. Which policy type fits?", o: ["Settings catalog only", "A provisioning policy", "An app protection policy", "Templates"], a: 3, hint: "Look at the second row.", why: "Templates group the settings for one feature, such as kiosk devices, email or device firmware."}
+  ],
+  drills: [
+   {p: "Type the path to a new configuration profile, starting at Devices.", a: "Devices > Manage devices > Configuration > Create > New policy", show: true, hint: "Five parts with > between them."},
+   {p: "From memory: the policy type that lists every setting in one place.", a: "Settings catalog", show: false, hint: "Two words, the first one is Settings."}
+  ]
+ },
+ {
+  id: "k1", title: "Administrative Templates",
+  brief: "<p>Builds on the last lesson: Group Policy settings from ADMX templates now live in the settings catalog.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Built in</td><td>The settings catalog includes <strong>Administrative Templates</strong>. No download and no OMA-URI needed.</td></tr><tr><td>The old way</td><td>The <strong>Templates &gt; Administrative Templates</strong> profile type is deprecated and read-only.</td></tr><tr><td>Your own files</td><td>For custom ADMX templates you still <strong>import</strong> the files yourself.</td></tr></table>",
+  checks: [
+   {q: "The fleet needs a built-in Windows Group Policy setting. Where do you set it today?", o: ["Templates > Administrative Templates", "A custom OMA-URI profile only", "The settings catalog", "Group Policy on a domain controller"], a: 2, hint: "Look at the first row.", why: "Administrative Templates are built into the settings catalog. The old template is read-only."},
+   {q: "Can you still make a new profile with Templates > Administrative Templates?", o: ["No, it is deprecated and read-only", "Yes, it is the only way", "Yes, but only for macOS", "Only with an ADML file"], a: 0, hint: "Look at the second row.", why: "The Templates > Administrative Templates profile type is deprecated and read-only. Use the settings catalog."}
+  ],
+  drills: [
+   {p: "Type the name of the built-in Group Policy settings in the catalog.", a: "Administrative Templates", show: true, hint: "Two words."},
+   {p: "From memory: what you do with custom ADMX templates to use them.", a: "import", show: false, hint: "One word, a verb."}
+  ]
+ },
+ {
+  id: "k2", title: "Import your own ADMX",
+  brief: "<p>Builds on the last lesson: an app outside Windows, like a browser, brings its own ADMX file. You import it.</p><p><code>Devices &gt; Manage devices &gt; Configuration &gt; Import ADMX</code></p><table class=\"sheet\"><tr><th>Rule</th><th>Meaning</th></tr><tr><td>Two files</td><td>An <strong>ADMX</strong> file and one <strong>ADML</strong> language file. Only en-us ADML files are supported.</td></tr><tr><td>How many</td><td>Up to 20 ADMX files, each 1 MB or smaller.</td></tr></table>",
+  checks: [
+   {q: "Which language file can you upload with an ADMX file?", o: ["Any language", "Only an en-us ADML file", "Up to five ADML files", "No language file"], a: 1, hint: "Look at the first row.", why: "Each ADMX file takes one ADML file, and only en-us ADML files are supported."},
+   {q: "How many ADMX files can you upload?", o: ["Up to 20, each 1 MB or smaller", "Only one", "As many as you like", "Up to 20, each 4 MB or smaller"], a: 0, hint: "Look at the last row.", why: "You can upload up to 20 ADMX files, and each must be 1 MB or smaller."}
+  ],
+  drills: [
+   {p: "Type the tab where you import ADMX files.", a: "Import ADMX", show: true, hint: "Two words."},
+   {p: "From memory: the language file that goes with an ADMX file.", a: "ADML", show: false, hint: "Four letters, like ADMX."}
+  ]
+ },
+ {
+  id: "k3", title: "Dependencies first",
+  brief: "<p>Builds on the last lesson: some ADMX files rely on another ADMX file. Order matters.</p><table class=\"sheet\"><tr><th>Rule</th><th>Meaning</th></tr><tr><td>Parent first</td><td>Import the dependency first. For Firefox: <strong>mozilla.admx</strong> first, then <strong>firefox.admx</strong>.</td></tr><tr><td>Windows.admx</td><td>Some files need <strong>Windows.admx</strong>. Without it the upload fails with NamespaceMissing:Microsoft.Policies.Windows.</td></tr><tr><td>Combo box</td><td>ADMX files with the combo box setting type fail to import.</td></tr></table>",
+  checks: [
+   {q: "You want the Firefox settings. Which file do you import first?", o: ["firefox.admx", "Windows.adml", "Any order works", "mozilla.admx"], a: 3, hint: "Look at the first row.", why: "Import the dependency first: mozilla.admx and mozilla.adml, then firefox.admx and firefox.adml."},
+   {q: "The upload fails with NamespaceMissing:Microsoft.Policies.Windows. What do you do?", o: ["Upload a bigger ADML file", "Use a German ADML file", "Upload Windows.admx first", "Delete every profile"], a: 2, hint: "Look at the second row.", why: "Some files need Windows.admx as a prerequisite. Upload it first, then try again."}
+  ],
+  drills: [
+   {p: "Type the file some ADMX files need first.", a: "Windows.admx", show: true, hint: "A name, a dot and admx."},
+   {p: "From memory: the setting type that makes an ADMX import fail.", a: "combo box", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "k4", title: "Group Policy analytics",
+  brief: "<p>Builds on the last lessons: the yard still has old Group Policy objects (GPOs). <strong>Group Policy analytics</strong> shows which of their settings Intune can take over.</p><table class=\"sheet\"><tr><th>Step</th><th>Meaning</th></tr><tr><td>Export</td><td>In the Group Policy Management console, right-click the GPO, <strong>Save report</strong>, as an XML file.</td></tr><tr><td>Import</td><td><code>Devices &gt; Manage devices &gt; Group Policy analytics</code> &gt; Import. The file must be less than 4 MB.</td></tr><tr><td>Read</td><td><strong>MDM Support</strong> shows the percentage of the GPO's settings that have the same setting in Intune.</td></tr></table>",
+  checks: [
+   {q: "Which file do you import into Group Policy analytics?", o: ["A GPO report saved as XML", "An ADMX file", "A CSV of devices", "A .p7m token"], a: 0, hint: "Look at the first row.", why: "In the Group Policy Management console you save the GPO's report as an XML file, then import that."},
+   {q: "A GPO shows MDM Support 80%. What does that mean?", o: ["80% of the ships are enrolled", "80% of its settings have the same setting in Intune", "The GPO is 80% migrated", "80% of the users signed in"], a: 1, hint: "Look at the last row.", why: "MDM Support is the percentage of the GPO's settings that have a matching setting in Intune."}
+  ],
+  drills: [
+   {p: "Type the path to Group Policy analytics, starting at Devices.", a: "Devices > Manage devices > Group Policy analytics", show: true, hint: "Three parts with > between them."},
+   {p: "From memory: the file format you save a GPO report in.", a: "XML", show: false, hint: "Three letters."}
+  ]
+ },
+ {
+  id: "k5", title: "From GPO to policy",
+  brief: "<p>Builds on the last lesson: once a GPO is imported, you can turn it into a real Intune policy.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Migrate</td><td>Select <strong>Migrate</strong> next to the GPO, pick the settings, and Intune creates a <strong>settings catalog</strong> policy.</td></tr><tr><td>Best effort</td><td>Settings without a match are left out, and some use a different setting. Check the result.</td></tr><tr><td>Not offered</td><td>For imported AppLocker or Firewall rule settings, Migrate is greyed out.</td></tr></table>",
+  checks: [
+   {q: "What kind of policy does Migrate create?", o: ["A Templates profile", "A compliance policy", "A Group Policy object", "A settings catalog policy"], a: 3, hint: "Look at the first row.", why: "Migrate translates the GPO into a settings catalog policy, where a matching setting exists."},
+   {q: "Migrate is greyed out for one GPO. What could it hold?", o: ["Firewall rule settings", "A screen saver setting", "A desktop wallpaper", "Nothing, it is a bug"], a: 0, hint: "Look at the last row.", why: "If you import AppLocker or Firewall rule settings, the Migrate option is disabled and greyed out."}
+  ],
+  drills: [
+   {p: "Type the button that turns an imported GPO into a policy.", a: "Migrate", show: true, hint: "One word."},
+   {p: "From memory: the policy type that Migrate creates.", a: "settings catalog", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "k6", title: "Berth inspection",
+  brief: "<p>Six questions on Windows configuration profiles: the two policy types, Administrative Templates, importing ADMX files and Group Policy analytics.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Where do you start a new configuration profile?", o: ["Devices > Enrollment", "Endpoint security > Account protection", "Devices > Manage devices > Configuration > Create", "Tenant administration > Roles"], a: 2, hint: "Configuration lives under Manage devices.", why: "New profiles start at Devices > Manage devices > Configuration > Create > New policy."},
+   {q: "Which policy type groups the settings for one feature, like email?", o: ["Templates", "Settings catalog", "Custom ADMX", "Group Policy analytics"], a: 0, hint: "A logical group of settings.", why: "Templates group the settings of one feature. The settings catalog lists everything in one place."},
+   {q: "Where are the built-in Administrative Templates today?", o: ["Templates > Administrative Templates", "In the settings catalog", "Only on a domain controller", "In Group Policy analytics"], a: 1, hint: "The old template is read-only.", why: "Administrative Templates are built into the settings catalog. The old template type is deprecated and read-only."},
+   {q: "Which ADMX upload works?", o: ["A 3 MB ADMX file", "An ADMX file with a German ADML file", "The 21st ADMX file", "A 500 KB ADMX file with an en-us ADML file"], a: 3, hint: "1 MB, en-us, up to 20.", why: "Up to 20 ADMX files, each 1 MB or smaller, with one en-us ADML file."},
+   {q: "firefox.admx fails to import. What did you most likely forget?", o: ["To import mozilla.admx first", "To restart the ships", "To export it as XML", "To assign the profile"], a: 0, hint: "Dependencies first.", why: "firefox.admx depends on mozilla.admx, so mozilla.admx goes in first."},
+   {q: "You import a GPO report and select Migrate. What do you get?", o: ["A new GPO", "A settings catalog policy, best effort", "Every setting copied exactly", "A compliance policy"], a: 1, hint: "Migrate is best effort.", why: "Migrate creates a settings catalog policy with the settings that have a match. Some may differ."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -1894,6 +1982,7 @@ const BERTHS = [
   {id:"H", dock:1, name:"Windows Autopilot", ship:"Schooner HY-08", lessons:LESSONS_H, outro:"You can pick the kind of Autopilot and its mode, set up the profile, name the fleet and show the status page."},
   {id:"I", dock:1, name:"Windows 11 and Backup", ship:"Brigantine HY-09", lessons:LESSONS_I, outro:"You can check Windows 11 readiness, upgrade with a feature update policy and keep settings safe with Windows Backup."},
   {id:"J", dock:1, name:"Windows 365 Cloud PCs", ship:"Ketch HY-10", lessons:LESSONS_J, outro:"You can write a provisioning policy, pick the join type and network, read the ANC checks and choose the right image."},
+  {id:"K", dock:1, name:"Windows profiles", ship:"Galleon HY-11", lessons:LESSONS_K, outro:"You can pick the settings catalog or a template, import an ADMX file in the right order and move old GPOs over with Group Policy analytics."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
