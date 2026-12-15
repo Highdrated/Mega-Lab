@@ -1971,6 +1971,70 @@ const LESSONS_K = [
   pass: 5
  }
 ];
+const LESSONS_L = [
+ {
+  id: "l8", title: "Same door, more ships",
+  brief: "<p>Builds on Berth K: you made Windows profiles at Configuration. Android and Apple ships use the same door. Only the platform changes.</p><p><code>Devices &gt; Manage devices &gt; Configuration &gt; Create &gt; New policy</code></p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Platform</td><td>Pick it first: <strong>Android Enterprise</strong>, <strong>iOS/iPadOS</strong>, <strong>macOS</strong> and more.</td></tr><tr><td>Apple</td><td>The <strong>settings catalog</strong> works for iOS/iPadOS, macOS, tvOS and visionOS.</td></tr><tr><td>Android</td><td>The settings catalog covers Android (AOSP) and <strong>corporate-owned</strong> Android Enterprise devices.</td></tr></table>",
+  checks: [
+   {q: "You want to search every macOS setting in one list. What do you pick?", o: ["Platform Windows 10 and later, then Templates", "Platform macOS, then Settings catalog", "A compliance policy for macOS", "An enrollment restriction"], a: 1, hint: "Look at the Apple row.", why: "The settings catalog works for iOS/iPadOS, macOS, tvOS and visionOS. Pick macOS as the platform first."},
+   {q: "Which Android ships does the settings catalog cover?", o: ["Only personally owned phones", "No Android ships at all", "Android (AOSP) and corporate-owned Android Enterprise", "Only Android device administrator"], a: 2, hint: "Look at the Android row.", why: "The settings catalog for Android lists settings for Android (AOSP) and corporate-owned Android Enterprise devices."}
+  ],
+  drills: [
+   {p: "Type the platform name Intune uses for iPhones and iPads.", a: "iOS/iPadOS", show: true, hint: "Two names with a slash between them."},
+   {p: "From memory: the policy type that also works for macOS, besides Windows.", a: "Settings catalog", show: false, hint: "Two words, the first one is Settings."}
+  ]
+ },
+ {
+  id: "l9", title: "Android: whose ship?",
+  brief: "<p>Builds on Berth D and the last lesson: a <strong>device restrictions</strong> profile for Android Enterprise is a template. Its settings are grouped by how the ship was enrolled.</p><table class=\"sheet\"><tr><th>Choice</th><th>Meaning</th></tr><tr><td>Create</td><td>Platform <strong>Android Enterprise</strong>, Profile type <strong>Templates</strong>, then Device restrictions.</td></tr><tr><td>Company ships</td><td><strong>Factory reset</strong>, volume changes and the status bar can be blocked on fully managed and dedicated devices.</td></tr><tr><td>Personal phones</td><td>The <strong>Personal profile</strong> part can block the camera or screen captures during personal use.</td></tr></table>",
+  checks: [
+   {q: "On which Android ships can you block the factory reset option?", o: ["Fully managed and dedicated devices", "Personally owned work profile phones", "Every Android phone", "None, Android does not allow it"], a: 0, hint: "Look at the company ships row.", why: "Factory reset can be blocked on fully managed and dedicated devices, which the company owns."},
+   {q: "Which part of the profile blocks the camera during personal use?", o: ["Dedicated devices", "Kiosk mode", "Enrollment restrictions", "Personal profile"], a: 3, hint: "Look at the last row.", why: "The Personal profile part holds settings like Camera and Screen capture for personal use."}
+  ],
+  drills: [
+   {p: "Type the profile type you pick for an Android device restrictions profile.", a: "Templates", show: true, hint: "One word."},
+   {p: "From memory: the part of the profile that blocks screen captures during personal use.", a: "Personal profile", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "l10", title: "Apple: supervised ships",
+  brief: "<p>Builds on Berth C: ADE ships come out of the box <strong>supervised</strong>. Supervised mode gives the admin more control over company-owned Apple devices.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Supervised only</td><td>Some settings say <strong>Automated device enrollment (supervised)</strong>. Block App store needs a supervised device since iOS/iPadOS 13.</td></tr><tr><td>Later</td><td>After enrolment, only <strong>Apple Configurator</strong> on a Mac can turn on supervised mode, and it <strong>resets</strong> the device.</td></tr><tr><td>Not in Intune</td><td>You can't turn on supervised mode in Intune after enrolment.</td></tr></table>",
+  checks: [
+   {q: "Block App store does nothing on a personal iPhone. Why?", o: ["The profile needs Android Enterprise", "Since iOS/iPadOS 13 it needs a supervised device", "The App Store can never be blocked", "The user must restart the phone"], a: 1, hint: "Look at the first row.", why: "Block App store works on supervised devices. Starting with iOS/iPadOS 13, it requires supervised mode."},
+   {q: "An iPad enrolled without ADE must become supervised. What happens?", o: ["Intune turns it on with one click", "It becomes supervised after a restart", "It cannot work with Intune", "Apple Configurator on a Mac supervises it and resets it"], a: 3, hint: "Look at the last two rows.", why: "After enrolment, only Apple Configurator on a Mac can turn on supervised mode, and it resets the device. Intune cannot do it."}
+  ],
+  drills: [
+   {p: "Type the Apple tool that can supervise a ship after enrolment.", a: "Apple Configurator", show: true, hint: "Two words, Apple first."},
+   {p: "From memory: the mode that ADE ships get, which unlocks more settings.", a: "supervised", show: false, hint: "One word, it starts with s."}
+  ]
+ },
+ {
+  id: "l11", title: "Your own Apple profile",
+  brief: "<p>Builds on the last lessons: when no Intune setting fits, you upload a profile file made with an Apple tool. This is a <strong>custom</strong> profile for iOS/iPadOS or macOS.</p><table class=\"sheet\"><tr><th>Field</th><th>Meaning</th></tr><tr><td>The file</td><td>An <strong>.xml</strong> or <strong>.mobileconfig</strong> file from Apple Configurator or Apple Profile Manager, under 1 MB.</td></tr><tr><td>Configuration profile file</td><td>Where you browse to that file.</td></tr><tr><td>Deployment channel</td><td>Pick it with care: after you save, you <strong>can't change it</strong>. To switch, make a new profile.</td></tr></table>",
+  checks: [
+   {q: "Which file can you upload in a custom Apple profile?", o: [".admx", ".csv", ".mobileconfig", ".p7m"], a: 2, hint: "Look at the first row.", why: "A custom Apple profile takes an .xml or .mobileconfig file from Apple Configurator or Apple Profile Manager."},
+   {q: "You saved a custom macOS profile with the wrong deployment channel. What do you do?", o: ["Create a new profile with the right channel", "Edit the channel in the profile", "Restart the Macs", "Change the platform to iOS/iPadOS"], a: 0, hint: "Look at the last row.", why: "After you save, the deployment channel can't be changed. Make a new profile with the right channel."}
+  ],
+  drills: [
+   {p: "Type the file type that Apple tools save profiles in.", a: ".mobileconfig", show: true, hint: "A dot, then one long word."},
+   {p: "From memory: the field you can't change after you save a custom Apple profile.", a: "Deployment channel", show: false, hint: "Two words."}
+  ]
+ },
+ {
+  id: "l12", title: "Berth inspection",
+  brief: "<p>Six questions on profiles for Android, iOS/iPadOS and macOS: the platform, the settings catalog, Android enrollment types, supervised mode and custom Apple profiles.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Where do you start a new profile for iPhones?", o: ["Devices > Enrollment > Apple", "Devices > Manage devices > Configuration > Create", "Apps > App configuration policies", "Tenant administration > Connectors"], a: 1, hint: "The same door as Windows.", why: "Every platform starts at Devices > Manage devices > Configuration > Create > New policy. Then you pick iOS/iPadOS."},
+   {q: "Which of these does the settings catalog NOT cover?", o: ["macOS", "iOS/iPadOS", "Corporate-owned Android Enterprise", "Personally owned Android work profile"], a: 3, hint: "Android in the catalog is company-owned.", why: "For Android, the settings catalog covers Android (AOSP) and corporate-owned Android Enterprise devices."},
+   {q: "You want to stop users from changing the volume on dedicated Android ships. What do you make?", o: ["A device restrictions template for Android Enterprise", "A custom .mobileconfig profile", "An Apple Configurator file", "A compliance policy"], a: 0, hint: "Templates, grouped by enrollment type.", why: "Volume changes can be blocked in the Android Enterprise device restrictions template, for fully managed and dedicated devices."},
+   {q: "Which setting needs a supervised iPhone since iOS/iPadOS 13?", o: ["Every setting in Intune", "Personal profile camera", "Block App store", "The deployment channel"], a: 2, hint: "It closes the store.", why: "Block App store works on supervised devices and needs supervised mode since iOS/iPadOS 13."},
+   {q: "Can Intune turn on supervised mode for an iPad that is already enrolled?", o: ["Yes, with a remote action", "No, only Apple Configurator, which resets it", "Yes, with a settings catalog policy", "Yes, after a restart"], a: 1, hint: "Intune can't.", why: "You can't turn on supervised mode in Intune after enrolment. Apple Configurator on a Mac can, and it resets the device."},
+   {q: "Which file do you upload in a custom macOS profile?", o: ["An .xml or .mobileconfig file", "A GPO report as XML", "An ADMX and an ADML file", "A .csv of serial numbers"], a: 0, hint: "Made with an Apple tool.", why: "Custom Apple profiles take an .xml or .mobileconfig file from Apple Configurator or Apple Profile Manager."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -1983,6 +2047,7 @@ const BERTHS = [
   {id:"I", dock:1, name:"Windows 11 and Backup", ship:"Brigantine HY-09", lessons:LESSONS_I, outro:"You can check Windows 11 readiness, upgrade with a feature update policy and keep settings safe with Windows Backup."},
   {id:"J", dock:1, name:"Windows 365 Cloud PCs", ship:"Ketch HY-10", lessons:LESSONS_J, outro:"You can write a provisioning policy, pick the join type and network, read the ANC checks and choose the right image."},
   {id:"K", dock:1, name:"Windows profiles", ship:"Galleon HY-11", lessons:LESSONS_K, outro:"You can pick the settings catalog or a template, import an ADMX file in the right order and move old GPOs over with Group Policy analytics."},
+  {id:"L", dock:1, name:"Android and Apple profiles", ship:"Carrack HY-12", lessons:LESSONS_L, outro:"You can pick the platform and policy type, block the right things on company and personal Android ships, know what needs a supervised Apple ship and upload your own Apple profile."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
