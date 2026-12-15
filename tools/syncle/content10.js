@@ -186,7 +186,7 @@ MEMORIES.push(
     what: [
       STORY13,
       "An <b>administrative unit</b> (AU) is a fence. Put the Antwerp people inside, give the Antwerp service desk a role <b>on that unit</b>, and they can help Antwerp people only. Builds on Users and Groups: the members are the same Get-MgUser objects. Least privilege, by place instead of by power.",
-      "<b>New-MgDirectoryAdministrativeUnit</b> creates one (scope <b>AdministrativeUnit.ReadWrite.All</b>). <b>New-MgDirectoryAdministrativeUnitMemberByRef</b> adds <b>one</b> member at a time: <b>-AdministrativeUnitId</b> is the unit's Id, and the member is a full Graph URL with the user's Id: <code>https://graph.microsoft.com/v1.0/users/&lt;Id&gt;</code>."
+      "<b>New-MgDirectoryAdministrativeUnit</b> creates one (scope <b>AdministrativeUnit.ReadWrite.All</b>). <b>New-MgDirectoryAdministrativeUnitMemberByRef</b> adds <b>one</b> member at a time. <b>-AdministrativeUnitId</b> is the unit's Id. The member is a full Graph URL with the user's Id: <code>https://graph.microsoft.com/v1.0/users/&lt;Id&gt;</code>."
     ],
     daily: ["\"Antwerp wants its own service desk\"", "Giving a local IT person power over their office only", "Checking who sits inside a unit"],
     parts: [["Connect-MgGraph -Scopes AdministrativeUnit.ReadWrite.All", "the scope for units"], ["New-MgDirectoryAdministrativeUnit -BodyParameter @{ displayName = 'x' }", "create"], [AUQ("x"), "find it, keep it in $au"], [UQ("x"), "the person, keep in $u"], ["-OdataId \"https://graph.microsoft.com/v1.0/users/$($u.Id)\"", "the member, as a URL"], ["Get-MgDirectoryAdministrativeUnitMember -AdministrativeUnitId $au.Id", "who is inside"]],
