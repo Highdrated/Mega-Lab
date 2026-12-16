@@ -18,11 +18,12 @@ def play(pg, w, h, first):
     assert [l["id"] for l in lessons if l["berth"] == "E"] == ["e0", "e1", "e2", "e3", "e4", "e5", "e6"]
     assert [l["id"] for l in lessons if l["berth"] == "F"] == ["f0", "f1", "f2", "f3", "f4", "f5", "f6"]
     assert [l["id"] for l in lessons if l["berth"] == "G"] == ["g0", "g1", "g2", "g3", "g4", "g5", "g6"]
-    assert [l["id"] for l in lessons if l["berth"] == "H"] == ["h0", "h1", "h2", "h3", "h4", "h5"] and all(l["dock"] == (1 if l["berth"] in ("H", "I", "J", "K", "L") else 0) for l in lessons)
+    assert [l["id"] for l in lessons if l["berth"] == "H"] == ["h0", "h1", "h2", "h3", "h4", "h5"] and all(l["dock"] == (1 if l["berth"] in ("H", "I", "J", "K", "L", "M") else 0) for l in lessons)
     assert [l["id"] for l in lessons if l["berth"] == "I"] == ["i0", "i1", "i2", "i3", "i4", "i5"]
     assert [l["id"] for l in lessons if l["berth"] == "J"] == ["j0", "j1", "j2", "j3", "j4", "j5"]
-    assert [l["id"] for l in lessons if l["berth"] == "K"] == ["k0", "k1", "k2", "k3", "k4", "k5", "k6"] and [l["id"] for l in lessons][-12:-5] == ["k0", "k1", "k2", "k3", "k4", "k5", "k6"]
-    assert [l["id"] for l in lessons if l["berth"] == "L"] == ["l8", "l9", "l10", "l11", "l12"] and [l["id"] for l in lessons][-5:] == ["l8", "l9", "l10", "l11", "l12"]
+    assert [l["id"] for l in lessons if l["berth"] == "K"] == ["k0", "k1", "k2", "k3", "k4", "k5", "k6"] and [l["id"] for l in lessons][-17:-10] == ["k0", "k1", "k2", "k3", "k4", "k5", "k6"]
+    assert [l["id"] for l in lessons if l["berth"] == "L"] == ["l8", "l9", "l10", "l11", "l12"] and [l["id"] for l in lessons][-10:-5] == ["l8", "l9", "l10", "l11", "l12"]
+    assert [l["id"] for l in lessons if l["berth"] == "M"] == ["m0", "m1", "m2", "m3", "m4"] and [l["id"] for l in lessons][-5:] == ["m0", "m1", "m2", "m3", "m4"]
     assert len({l["id"] for l in lessons}) == len(lessons), "every lesson id is unique, Berth L starts at l8 after Berth A's l0 to l7"
     for l in lessons:
         for c in l["checks"]:
@@ -33,7 +34,7 @@ def play(pg, w, h, first):
     for li, l in enumerate(lessons):
         assert pg.inner_text(".head .label").upper().startswith(f"DOCK {l['dock']+1} · BERTH {l['berth']} · LESSON {l['pos']+1} OF {l['n']}"), pg.inner_text(".head .label")
         assert "current" in pg.get_attribute(f'.picker button[data-berth="{l["berth"]}"]', "class")
-        assert "sel" in pg.get_attribute(f'.dock[data-dock="{l["dock"]}"]', "class") and pg.locator(".picker button").count() == (5 if l["dock"] else 7), ("the rail shows the berths of the lesson's dock", l["id"])
+        assert "sel" in pg.get_attribute(f'.dock[data-dock="{l["dock"]}"]', "class") and pg.locator(".picker button").count() == (6 if l["dock"] else 7), ("the rail shows the berths of the lesson's dock", l["id"])
         overflow(pg, f"{tag} {l['id']} brief")
         if l["pos"] in (0, 3):
             pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{tag}-{l['id']}-brief.png")
@@ -248,7 +249,7 @@ def dock_check(pg, w, h, first):
         pg.click('.dock[data-dock="1"]')
         rail = pg.inner_text("#berths")
         assert "DOCK 2 · BERTHS" in rail.upper() and "BERTH H · WINDOWS AUTOPILOT" in rail.upper() and "DOCK 2 · STILL TO COME" in rail.upper(), ("Dock 2 shows Berth H and what is still to come", tag)
-        assert pg.locator(".picker button").count() == 5 and pg.is_disabled('.picker button[data-berth="H"]') and pg.is_disabled('.picker button[data-berth="I"]') and pg.is_disabled('.picker button[data-berth="J"]') and pg.is_disabled('.picker button[data-berth="K"]') and pg.is_disabled('.picker button[data-berth="L"]') and pg.locator("#berths button.berth").count() == 6 and pg.locator("#berths button.berth:not([disabled])").count() == 0, ("Berth H is locked in a fresh lab", tag)
+        assert pg.locator(".picker button").count() == 6 and pg.is_disabled('.picker button[data-berth="H"]') and pg.is_disabled('.picker button[data-berth="I"]') and pg.is_disabled('.picker button[data-berth="J"]') and pg.is_disabled('.picker button[data-berth="K"]') and pg.is_disabled('.picker button[data-berth="L"]') and pg.is_disabled('.picker button[data-berth="M"]') and pg.locator("#berths button.berth").count() == 6 and pg.locator("#berths button.berth:not([disabled])").count() == 0, ("Berth H is locked in a fresh lab", tag)
         assert "BERTH H OPENS WHEN BERTH G OF DOCK 1 IS DONE." in rail.upper(), ("the rail says when Berth H opens", tag)
         assert pg.locator("#bExam").count() == 0 and "DOCK 1 EXAM" not in rail.upper(), ("the Dock 1 exam stays on Dock 1", tag)
         assert pg.inner_text("#planName") == "Schooner HY-08", ("the build sheet shows the Dock 2 ship", tag)
@@ -364,7 +365,7 @@ with sync_playwright() as p:
             plates = pg.evaluate("ENROLLE.state().plates")
             pg.reload()
             assert pg.evaluate("ENROLLE.state().plates") == plates
-            assert "sel" in pg.get_attribute('.dock[data-dock="1"]', "class") and pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH L"), "a reload after the last lesson opens on its dock"
+            assert "sel" in pg.get_attribute('.dock[data-dock="1"]', "class") and pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH M"), "a reload after the last lesson opens on its dock"
             pg.click('.dock[data-dock="0"]')
             pg.click('.picker button[data-berth="B"]')
             assert "BERTH B" in pg.inner_text(".head .label").upper()
@@ -428,7 +429,7 @@ with sync_playwright() as p:
             pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", hs)
             pg.reload(); pg.wait_for_timeout(300)
             assert pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH H · LESSON 1 OF 6") and "sel" in pg.get_attribute('.dock[data-dock="1"]', "class"), "a save on h0 opens Dock 2"
-            assert pg.inner_text("#planName") == "Schooner HY-08" and pg.locator(".picker button").count() == 5 and pg.is_disabled('.picker button[data-berth="I"]') and pg.is_disabled('.picker button[data-berth="J"]') and pg.is_disabled('.picker button[data-berth="K"]') and pg.is_disabled('.picker button[data-berth="L"]'), "Berths I, J, K and L stay locked while Berth H is open"
+            assert pg.inner_text("#planName") == "Schooner HY-08" and pg.locator(".picker button").count() == 6 and pg.is_disabled('.picker button[data-berth="I"]') and pg.is_disabled('.picker button[data-berth="J"]') and pg.is_disabled('.picker button[data-berth="K"]') and pg.is_disabled('.picker button[data-berth="L"]'), "Berths I, J, K and L stay locked while Berth H is open"
             pg.click('.dock[data-dock="0"]')
             assert pg.locator(".picker button").count() == 7 and pg.locator("#bExam").count() == 1, "Dock 1 keeps its seven berths and its exam"
             pg.click('.dock[data-dock="1"]')
@@ -492,7 +493,7 @@ with sync_playwright() as p:
             pg.reload(); pg.wait_for_timeout(300)
             assert pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH J · LESSON 1 OF 6") and pg.inner_text("#planName") == "Ketch HY-10", "a save on j0 opens Berth J with its ship"
             rail = pg.inner_text("#berths").upper()
-            assert "BERTH J · WINDOWS 365 CLOUD PCS" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 5 and pg.is_disabled('.picker button[data-berth="K"]'), rail
+            assert "BERTH J · WINDOWS 365 CLOUD PCS" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 6 and pg.is_disabled('.picker button[data-berth="K"]'), rail
             assert pg.evaluate("(() => { const r = document.querySelector('.berths'); return r.scrollHeight <= r.clientHeight + 1 && [...document.querySelectorAll('#berths .berth, #berths .label, .picker button')].every(e => e.scrollWidth <= e.clientWidth + 1); })()"), "the Berth J rail fits with nothing cut"
             assert pg.is_disabled('.berth[data-id="j1"]'), "j1 stays locked until j0 is done"
             pg.screenshot(path=f"{shots}/{w}x{h}-j0-brief.png")
@@ -534,7 +535,7 @@ with sync_playwright() as p:
             pg.reload(); pg.wait_for_timeout(300)
             assert pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH K · LESSON 1 OF 7") and pg.inner_text("#planName") == "Galleon HY-11", "a save on k0 opens Berth K with its ship"
             rail = pg.inner_text("#berths").upper()
-            assert "BERTH K · WINDOWS PROFILES" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 5 and pg.is_disabled('.picker button[data-berth="L"]'), rail
+            assert "BERTH K · WINDOWS PROFILES" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 6 and pg.is_disabled('.picker button[data-berth="L"]'), rail
             assert pg.evaluate("(() => { const r = document.querySelector('.berths'); return r.scrollHeight <= r.clientHeight + 1 && [...document.querySelectorAll('#berths .berth, #berths .label, .picker button')].every(e => e.scrollWidth <= e.clientWidth + 1); })()"), "the Berth K rail fits with nothing cut"
             assert pg.is_disabled('.berth[data-id="k1"]'), "k1 stays locked until k0 is done"
             pg.screenshot(path=f"{shots}/{w}x{h}-k0-brief.png")
@@ -574,7 +575,7 @@ with sync_playwright() as p:
             pg.reload(); pg.wait_for_timeout(300)
             assert pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH L · LESSON 1 OF 5") and pg.inner_text("#planName") == "Carrack HY-12", "a save on l8 opens Berth L with its ship"
             rail = pg.inner_text("#berths").upper()
-            assert "BERTH L · ANDROID AND APPLE PROFILES" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 5, rail
+            assert "BERTH L · ANDROID AND APPLE PROFILES" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 6 and pg.is_disabled('.picker button[data-berth="M"]'), rail
             assert pg.evaluate("(() => { const r = document.querySelector('.berths'); return r.scrollHeight <= r.clientHeight + 1 && [...document.querySelectorAll('#berths .berth, #berths .label, .picker button')].every(e => e.scrollWidth <= e.clientWidth + 1); })()"), "the Berth L rail fits with nothing cut"
             assert pg.is_disabled('.berth[data-id="l9"]'), "l9 stays locked until l8 is done"
             pg.screenshot(path=f"{shots}/{w}x{h}-l8-brief.png")
@@ -608,6 +609,46 @@ with sync_playwright() as p:
             assert pg.evaluate("ENROLLE.state().done.l12"), "the Berth L inspection completes the ship"
             overflow(pg, f"{w}x{h} l12 done")
             pg.screenshot(path=f"{shots}/{w}x{h}-l12-done.png")
+            st = pg.evaluate("ENROLLE.state()")
+            st["current"] = "m0"
+            pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", st)
+            pg.reload(); pg.wait_for_timeout(300)
+            assert pg.inner_text(".head .label").upper().startswith("DOCK 2 · BERTH M · LESSON 1 OF 5") and pg.inner_text("#planName") == "Caravel HY-13", "a save on m0 opens Berth M with its ship"
+            rail = pg.inner_text("#berths").upper()
+            assert "BERTH M · TARGETING PROFILES" in rail and "DOCK 2 · STILL TO COME" in rail and pg.locator(".picker button").count() == 6, rail
+            assert pg.evaluate("(() => { const r = document.querySelector('.berths'); return r.scrollHeight <= r.clientHeight + 1 && [...document.querySelectorAll('#berths .berth, #berths .label, .picker button, .dock .n, .dock .t')].every(e => e.scrollWidth <= e.clientWidth + 1); })()"), "the Berth M rail and the six-letter picker fit with nothing cut"
+            assert pg.is_disabled('.berth[data-id="m1"]'), "m1 stays locked until m0 is done"
+            pg.screenshot(path=f"{shots}/{w}x{h}-m0-brief.png")
+            for ln, typed in [("m0", [("Assignment filter", False), ("assignment filters", True), ("Managed devices", False), ("managed apps", True)]), ("m1", [("device.manufacturer -eq Microsoft", False), ('device.manufacturer -eq "Microsoft"', True), ("Include", False), ("exclude", True)]), ("m2", [("Windows Autopilot", False), ("windows autopilot device preparation", True), ("Microsoft 365 group", False), ("Security group", True)]), ("m3", [("Intune Provisioning", False), ("intune provisioning client", True), ("Dynamic", False), ("assigned", True)])]:
+                pg.click(f'.berth[data-id="{ln}"]')
+                pg.click("#bNext")
+                for c in range(2):
+                    if ln == "m3" and c == 0:
+                        wrong = (pg.evaluate("ENROLLE.LESSONS.find(l => l.id === 'm3').checks[0].a") + 1) % 4
+                        pg.click(f'.opt[data-i="{wrong}"]')
+                        assert "Not this one" in pg.inner_text(".note") and "m3:0" in pg.evaluate("ENROLLE.state().mistakes"), "a wrong pick in Berth M goes to the Repair bay"
+                    pg.keyboard.press(str(pg.evaluate(f"ENROLLE.LESSONS.find(l => l.id === '{ln}').checks[{c}].a") + 1)); pg.click("#bNext")
+                    if ln in ("m1", "m3") and c == 0:
+                        pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{w}x{h}-{ln}-check.png")
+                for t, ok in typed:
+                    pg.fill("#typeIn", ""); pg.type("#typeIn", t)
+                    assert pg.is_enabled("#bNext") == ok, (ln, t, ok)
+                    if ok:
+                        pg.click("#bNext")
+                overflow(pg, f"{w}x{h} {ln} done")
+            ml = pg.evaluate("ENROLLE.LESSONS.filter(l => l.berth.id === 'M').map(l => [l.id, l.checks.length, l.drills.map(d => d.show), l.checks.map(c => c.a)])")
+            assert all((x[0] == "m4" and x[1] == 6 and x[2] == []) or (x[1] == 2 and x[2] == [True, False]) for x in ml), ml
+            assert len({a for x in ml for a in x[3]}) == 4, "Berth M answers use all four positions"
+            assert all(len(set(x[3])) > 1 for x in ml), "no Berth M lesson keeps its answers in one position"
+            assert pg.evaluate("!JSON.stringify(ENROLLE.LESSONS.filter(l => l.berth.id === 'M').map(l => [l.title, l.brief, l.checks, l.drills])).match(/Kaatje/i)"), "her name is nowhere in Berth M"
+            assert pg.evaluate("ENROLLE.LESSONS.filter(l => l.berth.id === 'M' && l.id !== 'm4').every(l => (l.brief.match(/<tr><td>/g) || []).length <= 3 && l.brief.startsWith('<p>Builds on'))"), "every Berth M lesson teaches at most three facts and says what it builds on"
+            pg.click('.berth[data-id="m4"]'); pg.click("#bNext")
+            for c in range(6):
+                pg.keyboard.press(str(pg.evaluate(f"ENROLLE.LESSONS.find(l => l.id === 'm4').checks[{c}].a") + 1)); pg.click("#bNext")
+            pg.wait_for_timeout(200)
+            assert pg.evaluate("ENROLLE.state().done.m4"), "the Berth M inspection completes the ship"
+            overflow(pg, f"{w}x{h} m4 done")
+            pg.wait_for_timeout(350); pg.screenshot(path=f"{shots}/{w}x{h}-m4-done.png")
             old = {"done": {"l0": True, "l1": True}, "plates": 60, "streak": 2, "lastDay": "2026-12-1", "mistakes": ["l1:0"], "theme": "drafting", "current": "l2"}
             pg.evaluate("s => localStorage.setItem('enrolle.v1', JSON.stringify(s))", old)
             pg.reload()
@@ -621,7 +662,7 @@ with sync_playwright() as p:
             for x in "BCDEFG":
                 assert pg.is_disabled(f'.picker button[data-berth="{x}"]')
             pg.click('.dock[data-dock="1"]')
-            assert pg.is_disabled('.picker button[data-berth="H"]') and pg.is_disabled('.picker button[data-berth="I"]') and pg.is_disabled('.picker button[data-berth="J"]') and pg.is_disabled('.picker button[data-berth="K"]') and pg.is_disabled('.picker button[data-berth="L"]') and pg.locator("#berths button.berth:not([disabled])").count() == 0, "Reset locks Berths H, I, J, K and L too"
+            assert pg.is_disabled('.picker button[data-berth="H"]') and pg.is_disabled('.picker button[data-berth="I"]') and pg.is_disabled('.picker button[data-berth="J"]') and pg.is_disabled('.picker button[data-berth="K"]') and pg.is_disabled('.picker button[data-berth="L"]') and pg.is_disabled('.picker button[data-berth="M"]') and pg.locator("#berths button.berth:not([disabled])").count() == 0, "Reset locks Berths H, I, J, K, L and M too"
         ctx.close()
     for n, (w, h) in enumerate(SIZES):
         ctx = b.new_context(viewport={"width": w, "height": h})
