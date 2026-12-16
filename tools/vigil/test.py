@@ -2013,7 +2013,7 @@ async def place_fold(b):
             break
     check(src.startswith("From lesson 1") or src.startswith("From lesson 2"), "a later lesson asks about an earlier lesson's place")
     check(not bad, "the place asked is never on the page you just read")
-    await pg.evaluate("S.read = ['tenant0', 'tenant1', 'tenant2', 'tenant3', 'tenant4', 'tenant5']; save(); school.g = 'identities'; school.l = 0; school.qa = null; renderLesson()")
+    await pg.evaluate("S.read = LESSONS.tenant.map((_, i) => 'tenant' + i); save(); school.g = 'identities'; school.l = 0; school.qa = null; renderLesson()")
     await pg.click("[data-pfold]")
     check((await pg.inner_text("#lesson .qc .rsrc")).startswith("From step 1, "), "a new step asks about the step before it")
     a = await pg.evaluate("school.qa.a")
@@ -5549,7 +5549,7 @@ async def trial_bank(b):
     badsk = await pg.evaluate("TQ.map((q, i) => { const S = SKILLS.find(s => s[0] === q.s); return S && S[1] === q.g ? null : i; }).filter(x => x !== null)")
     check(not badsk, "every trial question names a real skill from its own School step: " + str(badsk))
     nosk = await pg.evaluate("SKILLS.filter(s => !TQ.some(q => q.s === s[0])).map(s => s[0])")
-    check(sorted(nosk) == ["s07", "s33", "s54"], "every skill has a trial question except the three still waiting for a verified School fact: " + str(nosk))
+    check(nosk == [], "every one of the 58 skills has a trial question: " + str(nosk))
     check(await pg.evaluate("GROUPS.every(G => TQ.filter(q => q.g === G.id).length >= 2)"), "every School step has at least two trial questions")
     check(await pg.evaluate("new Set(TQ.map(q => q.g + ':' + q.f)).size >= 85"), "the questions spread over at least 85 different School facts")
     check(await pg.evaluate("[0, 1, 2, 3].every(a => TQ.filter(q => q.a === a).length >= 10)"), "the stored right answer is not always the first option")
@@ -5616,6 +5616,57 @@ async def trial_bank(b):
     await pg.close()
 
 
+async def gap_lessons(b):
+    pg, errs = await fresh(b, LAB_F)
+    shape = await pg.evaluate("""[['tenant', 6, 'The office network', 's07'], ['purview', 5, 'DLP alerts', 's33'], ['agentgov', 3, 'Finding the gaps', 's54']].map(([g, l, t, sk]) => { const L = LESSONS[g][l]; return [g, !!L && L[0] === t, L ? L[2].length : 0, LESSONS[g].length === TYPED[g].length, TQ.filter(q => q.s === sk && q.g === g && tqLesson(q) === l).length]; })""")
+    check(all(x[1] and 1 <= x[2] <= 3 and x[3] and x[4] >= 1 for x in shape), "the three new lessons sit last in their steps, with at most 3 facts, a typed check each, and a trial question that opens with them: " + str(shape))
+    once = await pg.evaluate("GROUPS.filter(G => { const f = LESSONS[G.id].flatMap(L => L[2]).sort((a, b) => a - b); return f.length !== G.facts.length || f.some((x, i) => x !== i); }).map(G => G.id)")
+    check(once == [], "every School fact sits in exactly one lesson: " + str(once))
+    wo = await pg.evaluate("GROUPS.filter(G => { const w = new Set(LESSONS[G.id].flatMap(L => L[1])), v = new Set(LESSONS[G.id].flatMap(L => L[3])); return G.where.some((_, i) => !w.has(i)) || G.watch.some((_, i) => !v.has(i)); }).map(G => G.id)")
+    check(wo == [], "every place and every watch-out is shown in some lesson: " + str(wo))
+    check(await pg.evaluate("LESSONS.tenant[4][0] === 'Microsoft 365 Backup' && LESSONS.tenant[4][1].join() === '5' && LESSONS.tenant[6][1].join() === '6'"), "the backup lesson keeps backup, and the network place moved to the network lesson")
+    t = await pg.evaluate("[GROUPS[0].facts[10], GROUPS[0].facts[11], GROUPS.find(G => G.id === 'purview').facts[11], GROUPS.find(G => G.id === 'purview').facts[12], GROUPS.find(G => G.id === 'agentgov').facts[7], GROUPS.find(G => G.id === 'agentgov').facts[8]].join(' | ')")
+    for frag in ["Health > Network connectivity", "from 0 to 100", "intercepts and decrypts TLS", "Data Loss Prevention > Alerts", "View details", "Status to Resolved", "DSPM > AI observability", "last 30 days, the riskiest first", "does not cover an agent instance it does not include"]:
+        check(frag in t, "the new facts say what Microsoft Learn says: " + frag)
+    check(await pg.evaluate("resolvePath('purview', 'Solutions > DSPM > AI observability').id === 'dspm2' && resolvePath('purview', 'DSPM for AI').id === 'dspm' && resolvePath('m365', 'Health > Network connectivity').id === 'net'"), "the Lens finds DSPM > AI observability, and the older DSPM for AI rows still find DSPM for AI")
+    check(await pg.evaluate("GROUPS.find(G => G.id === 'copilot').facts[1].includes('Semi-Annual Enterprise Channel gets the same monthly updates')"), "the update channel fact follows the July 2026 change")
+    shots = os.environ.get("VIGIL_SHOTS")
+    lay = "(() => { const l = document.querySelector('#lesson'), r = l.getBoundingClientRect(); return l.scrollWidth <= l.clientWidth + 1 && [...l.querySelectorAll('h2, h3, p, li, td, .blk, button')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= r.right + 1); })()"
+    for g, l, nxt in [("tenant", 6, "identities"), ("purview", 5, "copilot"), ("agentgov", 3, "monitor")]:
+        await pg.evaluate(f"S.read = LADDER.slice(0, LADDER.indexOf('{g}')).flatMap(x => LESSONS[x].map((_, i) => x + i)).concat(LESSONS['{g}'].slice(0, {l}).map((_, i) => '{g}' + i)); S.pend = []; save(); go('school')")
+        await pg.click(f"[data-g={g}]")
+        await pg.evaluate(f"school.l = {l}; school.qa = null; renderLesson()")
+        await pg.wait_for_timeout(150)
+        check(await pg.evaluate("school.g") == g and await pg.evaluate("school.l") == l, f"{g} lesson {l + 1} opens")
+        await pg.click("[data-pfold]")
+        src = await pg.inner_text("#lesson .qc .rsrc")
+        check(src.startswith("From lesson") or src.startswith("From step"), f"{g} lesson {l + 1} asks its place check about an earlier lesson: {src[:40]}")
+        a = await pg.evaluate("school.qa.a")
+        await pg.click("[data-reveal]")
+        await pg.click(f"#lesson [data-o='{a}']")
+        body = await pg.inner_text("#lesson")
+        fx = await pg.evaluate(f"LESSONS['{g}'][{l}][2].map(i => GROUPS.find(G => G.id === '{g}').facts[i])")
+        check(all(f.replace('`', '')[:40] in body.replace('`', '') for f in fx), f"{g} lesson {l + 1} shows its facts")
+        check(await pg.locator("#tyin").count() == 0, f"{g} lesson {l + 1} has no from-memory check on its own page")
+        wh = await pg.evaluate(f"LESSONS['{g}'][{l}][1].map(i => GROUPS.find(G => G.id === '{g}').where[i][2])")
+        check(all(w in body for w in wh), f"{g} lesson {l + 1} shows its place in the notes")
+        for w, h in [(1280, 800), (1440, 900), (1920, 1080)]:
+            await pg.set_viewport_size({"width": w, "height": h})
+            await pg.wait_for_timeout(150)
+            check(await pg.evaluate(lay), f"{g} lesson {l + 1} fits at {w}x{h}")
+            check(await pg.evaluate("(() => { const on = document.querySelector('#lens .it.on'), n = on && on.closest('.pnav'); if (!on || !n) return false; const r = on.getBoundingClientRect(), q = n.getBoundingClientRect(); return r.top >= q.top - 1 && r.bottom <= q.bottom + 1; })()"), f"{g} lesson {l + 1}: the lit menu item is in view in the Lens menu at {w}x{h}")
+            await pg.screenshot(path=os.path.join(shots, f"gap_{g}_{w}.png"), full_page=True) if shots else None
+        await pg.evaluate(f"S.pend = ['{g}{l}']; save(); school.g = '{nxt}'; school.l = 0; school.qa = null; school.rc = null; renderLesson()")
+        await pg.wait_for_timeout(150)
+        check(await pg.evaluate(f"school.rc && school.rc.k === '{g}{l}'"), f"the {g} lesson {l + 1} typed check is asked at the start of the next step")
+        await recall_both(pg)
+        await pg.set_viewport_size({"width": 1440, "height": 900})
+    bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "vigil.js"), encoding="utf8").read()
+    check("network score" in bank and "Data Loss Prevention" in bank and "AI observability" in bank, "the Pockle bank carries the three new lessons and their questions")
+    check(not errs, "no page errors in the three new lessons: " + "; ".join(errs[:3]))
+    await pg.close()
+
+
 async def main():
     registry()
     async with async_playwright() as p:
@@ -5633,7 +5684,7 @@ async def main():
                 if os.environ.get("VIGIL_TIMES"):
                     print(f"  {fn.__name__} {time.time() - t0:.1f}s")
 
-        jobs = [("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank)]
+        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank)]
         only = os.environ.get("VIGIL_ONLY")
         if only:
             jobs = [j for j in jobs if j[1].__name__ in only.split(",")]

@@ -1018,8 +1018,9 @@ function renderLens() {
   const G = GROUPS.find(g => g.id === school.g), w = G.where[school.where], r = resolvePath(w[1], w[2]), it = r.id ? itemOf(w[1], r.id) : null;
   const main = `<div class="crumb">${esc(w[2].split(/\s*>\s*/).join("  ›  "))}</div><h4>${esc(it ? it.lab : w[2])}</h4><p class="sub">${esc(it ? it.desc.charAt(0).toUpperCase() + it.desc.slice(1) + "." : "")}</p><div class="pcard" style="max-width:520px"><b>${esc(w[0])}</b><p>${esc(PORT[w[1]].name)} › <code>${esc(w[2])}</code></p><span class="pill">${esc(PORT[w[1]].url)}</span></div>`;
   $("#lens").innerHTML = portalHTML(w[1], r.id, main);
-  const on = $("#lens .it.on"); if (on) { on.classList.add("hl"); on.scrollIntoView({ block: "nearest" }); }
+  const on = $("#lens .it.on"); if (on) on.classList.add("hl"); lensFocus();
 }
+function lensFocus() { const on = $("#lens .it.on"), nav = on && on.closest(".pnav"); if (!on) return; if (nav) nav.scrollTop += on.getBoundingClientRect().top - nav.getBoundingClientRect().top - (nav.clientHeight - on.offsetHeight) / 2; else on.scrollIntoView({ block: "nearest" }); }
 function keepScroll(fn) { const el = $("#lesson"), y = el.scrollTop; fn(); el.scrollTop = y; }
 function renderSkins() { $("#skins").innerHTML = SKINS.filter(([id]) => id === "paper" || id === "night" || (S.unlocks || []).includes(id)).map(([id, t]) => `<button data-skin="${id}">${t}</button>`).join(""); applySkin(); }
 function applySkin() { const sk = S.skin || "paper"; $("#dome").dataset.skin = sk; $$(".skin button").forEach(b => b.classList.toggle("on", b.dataset.skin === sk)); }
@@ -5119,6 +5120,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => { if (e.target.closest(".psb") && !window.getSelection().toString()) { const i = $("#psin"); if (i) i.focus(); } });
 document.addEventListener("input", e => { if (e.target.id === "psearch") { C.q = e.target.value; const pos = e.target.selectionStart; renderGlass(); const n = $("#psearch"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; } if (e.target.id === "cpin") { C.cpDraft = e.target.value; return; } if (e.target.id === "tyin" && school.tyRes === "no") { school.tyRes = null; e.target.classList.remove("no"); } });
+addEventListener("resize", () => { if (cur === "school") lensFocus(); });
 addEventListener("resize", () => { if (cur === "tonight" && S.watch) { const w = S.watch; $("#wpath").innerHTML = pathSVG(w, W.last ? -1 : w.items.findIndex(it => !stDone(it))); } });
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.ca && cur === "case") caseAct(t.dataset.ca, t); });
 
