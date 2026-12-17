@@ -2035,6 +2035,70 @@ const LESSONS_L = [
   pass: 5
  }
 ];
+const LESSONS_M = [
+ {
+  id: "m0", title: "Filters: aim at check-in",
+  brief: "<p>Builds on Berths K and L: you assign every profile to groups. An <strong>assignment filter</strong> narrows that group down to the right ships.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Where</td><td><code>Tenant administration &gt; Assignment filters &gt; Create</code></td></tr><tr><td>Type</td><td>Pick <strong>Managed devices</strong> or <strong>Managed apps</strong>.</td></tr><tr><td>Speed</td><td>A filter is checked when the device <strong>checks in</strong>. There is no group membership to work out, so there is no wait.</td></tr></table>",
+  checks: [
+   {q: "Where do you create an assignment filter?", o: ["Tenant administration > Assignment filters", "Devices > Enrollment > Windows", "Groups > New group > Dynamic Device", "Apps > App protection policies"], a: 0, hint: "Look at the first row.", why: "Assignment filters live at Tenant administration > Assignment filters > Create."},
+   {q: "Why can a filter act faster than a dynamic group?", o: ["It skips the device check-in", "It runs once a week", "It is checked at check-in, with no group membership to work out", "It only works for apps"], a: 2, hint: "Look at the last row.", why: "Filters are checked at check-in. They need no group membership processing, so group size and rule timing do not slow them down."}
+  ],
+  drills: [
+   {p: "Type the menu item under Tenant administration where filters live.", a: "Assignment filters", show: true, hint: "Two words, the first one is Assignment."},
+   {p: "From memory: the filter type for apps, next to Managed devices.", a: "Managed apps", show: false, hint: "Two words, the first one is Managed."}
+  ]
+ },
+ {
+  id: "m1", title: "Include or exclude",
+  brief: "<p>Builds on the last lesson: a filter is a rule about the device. On each assignment you say what the filter does.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Mode</td><td><strong>Include filtered devices in assignment</strong> or <strong>Exclude filtered devices in assignment</strong>.</td></tr><tr><td>Rule</td><td>A property, an operator and a value: <code>(device.manufacturer -eq \"Microsoft\")</code></td></tr><tr><td>Limits</td><td>Up to <strong>200</strong> filters per tenant. Each filter holds up to <strong>3,072</strong> characters.</td></tr></table>",
+  checks: [
+   {q: "Every Windows ship gets a profile, except the ones Microsoft made. What do you use?", o: ["The filter device.manufacturer -eq \"Microsoft\" in Include mode", "The filter device.manufacturer -eq \"Microsoft\" in Exclude mode", "A new dynamic group for every model", "An enrollment restriction"], a: 1, hint: "You want to leave the matches out.", why: "Exclude filtered devices in assignment leaves out every device that matches the rule."},
+   {q: "How many assignment filters can one tenant have?", o: ["20", "50", "500", "200"], a: 3, hint: "Look at the last row.", why: "You can have up to 200 assignment filters for each tenant."}
+  ],
+  drills: [
+   {p: "Type this rule: device.manufacturer -eq \"Microsoft\"", a: "device.manufacturer -eq \"Microsoft\"", show: true, hint: "Copy it as it is, with the quotes."},
+   {p: "From memory: the filter mode that leaves matching devices out of the assignment. One word.", a: "Exclude", show: false, hint: "The opposite of Include."}
+  ]
+ },
+ {
+  id: "m2", title: "A group at enrolment",
+  brief: "<p>Builds on Berths C, D and H: you know ADE, Android Enterprise and Autopilot device preparation. <strong>Enrollment time grouping</strong> puts the ship in a group while it enrols.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>What</td><td>The device joins a <strong>Microsoft Entra security group</strong> during enrolment, not after.</td></tr><tr><td>Why</td><td>Required apps and policies assigned to that group reach the device <strong>faster</strong>.</td></tr><tr><td>Where</td><td>In the enrollment policy: Apple <strong>ADE</strong>, <strong>Windows Autopilot device preparation</strong>, and Android Enterprise fully managed, corporate-owned work profile and dedicated.</td></tr></table>",
+  checks: [
+   {q: "When does enrollment time grouping put a device in its group?", o: ["A day after enrolment", "When the user signs in the first time", "During enrolment", "When you run a sync by hand"], a: 2, hint: "Look at the first row.", why: "With enrollment time grouping, devices are added to the group during enrolment, rather than after."},
+   {q: "Which Windows way to enrol supports enrollment time grouping?", o: ["Bulk enrolment with a provisioning package", "Windows Autopilot device preparation", "Group Policy automatic enrolment", "Enrolling by hand in Settings"], a: 1, hint: "Look at the last row.", why: "For Windows, enrollment time grouping works with Windows Autopilot device preparation."}
+  ],
+  drills: [
+   {p: "Type the Windows enrolment that supports enrollment time grouping.", a: "Windows Autopilot device preparation", show: true, hint: "Four words, it starts with Windows Autopilot."},
+   {p: "From memory: the kind of Microsoft Entra group the device joins. Two words.", a: "security group", show: false, hint: "Not a Microsoft 365 group."}
+  ]
+ },
+ {
+  id: "m3", title: "The group and its owner",
+  brief: "<p>Builds on the last lesson and on Berth A, where you wrote a dynamic device rule. This group is not dynamic: set it up in one exact way, or the device never joins it.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Group</td><td>A <strong>static</strong> security group: Group type Security, Membership type <strong>Assigned</strong>. One group per enrollment policy.</td></tr><tr><td>Owner</td><td>Add the <strong>Intune Provisioning Client</strong> as an owner of the group. Some tenants show it as Intune Autopilot ConfidentialClient.</td></tr><tr><td>New only</td><td>It works for <strong>new</strong> enrolments only. Failures show in <code>Devices &gt; Monitor &gt; Enrollment time grouping failures</code>.</td></tr></table>",
+  checks: [
+   {q: "You picked a dynamic device group for enrollment time grouping. What is wrong?", o: ["Nothing, any group works", "It must be a Microsoft 365 group", "It must hold users, not devices", "It must be a static security group, membership Assigned"], a: 3, hint: "Look at the first row.", why: "Enrollment time grouping needs a static Microsoft Entra security group: Group type Security, Membership type Assigned."},
+   {q: "Who must be an owner of the group?", o: ["The Intune Provisioning Client", "The Global Administrator", "Every device in the group", "The user who enrols"], a: 0, hint: "Look at the middle row.", why: "You must add the Intune Provisioning Client service principal as an owner of the security group."}
+  ],
+  drills: [
+   {p: "Type the service principal you add as owner of the group.", a: "Intune Provisioning Client", show: true, hint: "Three words, Intune first."},
+   {p: "From memory: the membership type of the group. One word.", a: "Assigned", show: false, hint: "The static kind, not Dynamic."}
+  ]
+ },
+ {
+  id: "m4", title: "Berth inspection",
+  brief: "<p>Six questions on targeting a profile: where filters live, include and exclude, their limits, and enrollment time grouping with its group.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Where do you make a filter for ships of one manufacturer?", o: ["Tenant administration > Assignment filters", "Devices > Enrollment > Apple", "Groups > All groups", "Apps > App configuration policies"], a: 0, hint: "Under Tenant administration.", why: "Create filters at Tenant administration > Assignment filters > Create."},
+   {q: "A profile must reach only the Surface ships in a big group. Which filter mode do you pick?", o: ["Exclude filtered devices in assignment", "No filter, make a new group", "Include filtered devices in assignment", "Managed apps"], a: 2, hint: "You want to keep the matches.", why: "Include filtered devices in assignment keeps only the devices that match the rule."},
+   {q: "How many characters can one filter hold at most?", o: ["255", "3,072", "1,024", "No limit"], a: 1, hint: "A little over three thousand.", why: "Each assignment filter is limited to 3,072 characters."},
+   {q: "Which Apple way to enrol supports enrollment time grouping?", o: ["User enrolment with Company Portal", "Apple Configurator", "Web-based enrolment", "Automated device enrollment (ADE)"], a: 3, hint: "The company-owned, out of the box one.", why: "For Apple, enrollment time grouping works with automated device enrollment for iOS/iPadOS, tvOS, visionOS and macOS."},
+   {q: "Ships enrolled last month are not in your new enrolment group. Why?", o: ["Enrollment time grouping only works for new enrolments", "The group needs Membership type Dynamic", "The filter is in Exclude mode", "The devices need a restart"], a: 0, hint: "Look at what it changes.", why: "Enrollment time grouping applies only to new enrolments. Devices that are already enrolled are not affected."},
+   {q: "Where do you see devices that failed to join their enrolment group?", o: ["Tenant administration > Audit logs", "Groups > Deleted groups", "Devices > Monitor > Enrollment time grouping failures", "Reports > Endpoint analytics"], a: 2, hint: "Under Devices > Monitor.", why: "Devices > Monitor > Enrollment time grouping failures shows only failures. It can take up to 20 minutes to update."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -2046,8 +2110,9 @@ const BERTHS = [
   {id:"H", dock:1, name:"Windows Autopilot", ship:"Schooner HY-08", lessons:LESSONS_H, outro:"You can pick the kind of Autopilot and its mode, set up the profile, name the fleet and show the status page."},
   {id:"I", dock:1, name:"Windows 11 and Backup", ship:"Brigantine HY-09", lessons:LESSONS_I, outro:"You can check Windows 11 readiness, upgrade with a feature update policy and keep settings safe with Windows Backup."},
   {id:"J", dock:1, name:"Windows 365 Cloud PCs", ship:"Ketch HY-10", lessons:LESSONS_J, outro:"You can write a provisioning policy, pick the join type and network, read the ANC checks and choose the right image."},
-  {id:"K", dock:1, name:"Windows profiles", ship:"Galleon HY-11", lessons:LESSONS_K, outro:"You can pick the settings catalog or a template, import an ADMX file in the right order and move old GPOs over with Group Policy analytics."},
-  {id:"L", dock:1, name:"Android and Apple profiles", ship:"Carrack HY-12", lessons:LESSONS_L, outro:"You can pick the platform and policy type, block the right things on company and personal Android ships, know what needs a supervised Apple ship and upload your own Apple profile."},
+  {id:"K", dock:1, name:"Windows profiles", ship:"Galleon HY-11", lessons:LESSONS_K, outro:"You can pick the settings catalog or a template. You can import an ADMX file in the right order. And you can move old GPOs over with Group Policy analytics."},
+  {id:"L", dock:1, name:"Android and Apple profiles", ship:"Carrack HY-12", lessons:LESSONS_L, outro:"You can pick the platform and policy type. You can block the right things on company and personal Android ships. You know what needs a supervised Apple ship, and you can upload your own Apple profile."},
+  {id:"M", dock:1, name:"Targeting profiles", ship:"Caravel HY-13", lessons:LESSONS_M, outro:"You can narrow an assignment with a filter, include or exclude the matches, and put new ships in their group while they enrol."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
