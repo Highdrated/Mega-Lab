@@ -71,7 +71,7 @@ export const bugs = [
       "print(pages(53, 8))"
     ],
     bad: 1,
-    why: "// rounds down. So 53 items at 8 per page gives 6 pages, and the last 5 items have no page to live on. Pagination always needs rounding up.",
+    why: "// rounds down. So 53 items at 8 per page gives 6 pages. The last 5 items have no page to live on. Pagination always needs rounding up.",
     fix: "    return (total + per_page - 1) // per_page"
   },
   {
@@ -113,7 +113,7 @@ export const bugs = [
       "    return items[n]"
     ],
     bad: 2,
-    why: "Indexes stop one below the length — a 4-item list runs 0 to 3, so items[4] is off the end. This one at least crashes loudly, which makes it kinder than most.",
+    why: "Indexes stop one below the length. A 4-item list runs 0 to 3, so items[4] is off the end. This one at least crashes loudly, which makes it kinder than most.",
     fix: "    return items[n - 1]"
   },
   {

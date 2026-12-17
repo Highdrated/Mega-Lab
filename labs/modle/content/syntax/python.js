@@ -76,7 +76,7 @@ export const sets = [
     kind: "reserved word",
     bad: "class = 'Biology'",
     fix: "class_name = 'Biology'",
-    why: "class is a reserved word — it starts a class definition, so it cannot also be a variable name. The same applies to if, for, return, import, lambda and friends.",
+    why: "class is a reserved word. It starts a class definition, so it cannot also be a variable name. The same applies to if, for, return, import, lambda and friends.",
     good: [
       "class_name = 'Biology'",
       "klass = 'Biology'",
@@ -145,4 +145,4 @@ export const sets = [
   }
 ];
 
-export const intro = "Four cards. Three of them run. One will not even start — it breaks Python's grammar, so you get an error before a single line executes. Find it.";
+export const intro = "Four cards. Three of them run. One will not even start. It breaks Python's grammar, so you get an error before a single line runs. Find it.";
