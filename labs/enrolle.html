@@ -2099,6 +2099,70 @@ const LESSONS_M = [
   pass: 5
  }
 ];
+const LESSONS_N = [
+ {
+  id: "n0", title: "Rooms enrol themselves",
+  brief: "<p>Builds on Berth H, where you learned the Autopilot modes. A <strong>Microsoft Teams Rooms</strong> device on Windows is a ship that nobody sails by hand.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Mode</td><td>Teams Rooms on Windows need a <strong>Self-deploying</strong> Windows Autopilot profile.</td></tr><tr><td>Join</td><td><strong>Microsoft Entra join</strong> only. Self-deploying mode does not support Microsoft Entra hybrid join.</td></tr><tr><td>Tag</td><td>When you load the hardware ID, set a <strong>GroupTag</strong> that starts with <code>MTR-</code>.</td></tr></table>",
+  checks: [
+   {q: "Which Autopilot mode do Teams Rooms on Windows need?", o: ["User-driven", "Pre-provisioned", "Self-deploying", "Existing devices"], a: 2, hint: "Look at the first row.", why: "For Teams Rooms devices you must create a Self-deploying Windows Autopilot profile."},
+   {q: "Your rooms are hybrid joined today. Can they use the self-deploying profile?", o: ["No, self-deploying mode does not support hybrid join", "Yes, once the Enrollment Status Page is on", "Yes, with an MTR- group tag", "Yes, but only on Windows 10"], a: 0, hint: "Look at the middle row.", why: "Windows Autopilot self-deploying mode is not supported for Microsoft Entra hybrid joined devices. The rooms must be Microsoft Entra joined."}
+  ],
+  drills: [
+   {p: "Type the start of the GroupTag for a Teams Rooms device.", a: "MTR-", show: true, hint: "Three capital letters and a hyphen."},
+   {p: "From memory: the Autopilot mode for Teams Rooms. One word with a hyphen.", a: "Self-deploying", show: false, hint: "Nobody signs in to set it up."}
+  ]
+ },
+ {
+  id: "n1", title: "Keep the rooms apart",
+  brief: "<p>Builds on the last lesson, on the dynamic device rule from Berth A and on compliance from Berth F. The tag puts every room in one group, and that group keeps other policies away.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Group</td><td>A dynamic device group with the rule <code>(device.devicePhysicalIds -any _ -startswith \"[OrderID]:MTR-\")</code></td></tr><tr><td>Exclude</td><td>Add this group as an <strong>exclusion</strong> on your other configuration and compliance policies, so the rooms get only what is meant for them.</td></tr><tr><td>Compliance</td><td><strong>Password</strong> policies and a <strong>minimum OS version</strong> are not supported. A password policy can stop the room's local Skype account from signing in by itself.</td></tr></table>",
+  checks: [
+   {q: "Your compliance policy for every Windows ship also reaches the rooms. What does Microsoft advise?", o: ["Delete the policy", "Add the Teams Rooms group as an exclusion on it", "Switch the rooms to user-driven mode", "Remove the MTR- tag"], a: 1, hint: "Look at the middle row.", why: "Open each configuration and compliance policy and add the Teams Rooms device group as an exclusion, so the rooms only get the policies meant for them."},
+   {q: "Which compliance setting should a Teams Rooms device not get?", o: ["Require Secure Boot", "Firewall", "Require BitLocker, once BitLocker is on", "A password policy"], a: 3, hint: "Look at the last row.", why: "Password policies are not supported on Teams Rooms: they can stop the local Skype account from signing in automatically. Secure Boot and Firewall are already requirements."}
+  ],
+  drills: [
+   {p: "Type the device property the Teams Rooms group rule reads.", a: "device.devicePhysicalIds", show: true, hint: "It starts with device. and ends with Ids."},
+   {p: "From memory: what you add the Teams Rooms group as on your other policies. One word.", a: "exclusion", show: false, hint: "The opposite of an inclusion."}
+  ]
+ },
+ {
+  id: "n2", title: "HoloLens 2 kiosks",
+  brief: "<p>Builds on Berth K, where you made Windows profiles from templates. A <strong>HoloLens 2</strong> headset takes a Windows profile too.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Edition</td><td>Every HoloLens 2 already runs <strong>Windows Holographic for Business</strong>. The edition upgrade profile is only for HoloLens (1st gen).</td></tr><tr><td>Profile</td><td>Platform <strong>Windows 10 and later</strong>, Profile type <code>Templates &gt; Kiosk</code>. It applies to Windows and Windows Holographic for Business.</td></tr><tr><td>Modes</td><td><strong>Single app, full-screen kiosk</strong> or <strong>Multi app kiosk</strong>.</td></tr></table>",
+  checks: [
+   {q: "A new HoloLens 2 arrives. Do you need an edition upgrade profile?", o: ["Yes, to Windows 10 Enterprise", "Yes, with an XML licence file", "No, every HoloLens 2 already runs Windows Holographic for Business", "Only after a factory reset"], a: 2, hint: "Look at the first row.", why: "All HoloLens 2 devices use Windows Holographic for Business, whatever the SKU. Only HoloLens (1st gen) may need the upgrade."},
+   {q: "A HoloLens 2 must run two apps for the dock crew, and nothing else. Which kiosk mode?", o: ["Multi app kiosk", "Single app, full-screen kiosk", "Not Configured", "Edition upgrade and mode switch"], a: 0, hint: "More than one app.", why: "Multi app kiosk lets the device run a set of apps you choose. Single app, full-screen kiosk runs one app only."}
+  ],
+  drills: [
+   {p: "Type the edition every HoloLens 2 runs.", a: "Windows Holographic for Business", show: true, hint: "Four words, it starts with Windows Holographic."},
+   {p: "From memory: the platform you pick for a HoloLens kiosk profile.", a: "Windows 10 and later", show: false, hint: "The same platform as for Windows PCs."}
+  ]
+ },
+ {
+  id: "n3", title: "Zebra handhelds",
+  brief: "<p>Builds on Berth D, where you met Android Enterprise and the old device administrator, and on Berth L, where you made Android profiles. <strong>Zebra</strong> scanners have settings Intune does not build in.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Today</td><td>On Android Enterprise use <strong>OEMConfig</strong>: add the Zebra OEMConfig app from Managed Google Play, then Platform <strong>Android Enterprise</strong>, Profile type <strong>OEMConfig</strong>.</td></tr><tr><td>Old way</td><td><strong>MX policy (Zebra only)</strong> works only with Android device administrator, which is deprecated on devices with Google Mobile Services.</td></tr><tr><td>StageNow</td><td>For an MX policy, build the profile in Zebra's <strong>StageNow</strong> app, select <strong>Export to MDM</strong> and upload the <strong>XML</strong> file.</td></tr></table>",
+  checks: [
+   {q: "New Zebra scanners are enrolled as Android Enterprise dedicated devices. How do you set Zebra-only settings?", o: ["MX policy (Zebra only)", "An edition upgrade profile", "An OEMConfig profile with the Zebra OEMConfig app", "Templates > Kiosk"], a: 2, hint: "Look at the first row.", why: "For Android Enterprise devices, use OEMConfig. MX policies are for Android device administrator only."},
+   {q: "What file does StageNow give you for an MX policy?", o: ["An XML file", "A .mobileconfig file", "An ADMX file", "A .p7m file"], a: 0, hint: "Look at the last row.", why: "Export to MDM in StageNow makes an XML file. You upload it in the MX policy as the Zebra MX XML file."}
+  ],
+  drills: [
+   {p: "Type the profile type for Zebra settings on Android Enterprise.", a: "OEMConfig", show: true, hint: "OEM, then Config, no space."},
+   {p: "From memory: Zebra's desktop app that builds an MX profile. One word.", a: "StageNow", show: false, hint: "Stage, then Now."}
+  ]
+ },
+ {
+  id: "n4", title: "Berth inspection",
+  brief: "<p>Six questions on specialty ships: Teams Rooms with Autopilot and their own group, HoloLens 2 kiosks, and Zebra settings.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "Teams Rooms on Windows enrol with self-deploying Autopilot. Which join type do they use?", o: ["Microsoft Entra hybrid join", "Microsoft Entra join", "Microsoft Entra registered", "No join at all"], a: 1, hint: "Self-deploying does not support one of them.", why: "Self-deploying mode is not supported for Microsoft Entra hybrid join, so Teams Rooms are Microsoft Entra joined."},
+   {q: "What must the GroupTag of a Teams Rooms device start with?", o: ["ROOM-", "TR-", "MTR-", "AP-"], a: 2, hint: "Microsoft Teams Rooms.", why: "When you load the hardware ID, the GroupTag must start with MTR-. The dynamic group and the Teams Rooms Pro Management portal both use it."},
+   {q: "Why should a Teams Rooms device not get a password compliance policy?", o: ["It can stop the local Skype account from signing in by itself", "Rooms have no keyboard", "Passwords are set in the Enrollment Status Page", "It slows down Teams updates"], a: 0, hint: "Think of how the room signs in.", why: "Password policies are not supported on Teams Rooms: they can prevent the local Skype account from signing in automatically."},
+   {q: "Which HoloLens needs the edition upgrade to Windows Holographic for Business?", o: ["HoloLens 2 Industrial Edition", "Every HoloLens 2", "None of them", "HoloLens (1st gen)"], a: 3, hint: "Not the new one.", why: "Every HoloLens 2 already runs Windows Holographic for Business. Only HoloLens (1st gen) may need the upgrade."},
+   {q: "Where do you set a kiosk for HoloLens 2?", o: ["Platform Android Enterprise, Profile type OEMConfig", "Platform Windows 10 and later, Templates > Kiosk", "Devices > Enrollment > Windows", "Tenant administration > Assignment filters"], a: 1, hint: "The same platform as Windows PCs.", why: "The kiosk template is under Windows 10 and later, Templates > Kiosk, and applies to Windows Holographic for Business."},
+   {q: "Which Zebra profile works only with Android device administrator?", o: ["OEMConfig", "Device restrictions", "MX policy (Zebra only)", "Settings catalog"], a: 2, hint: "Its name says Zebra only.", why: "MX policy (Zebra only) is for Android device administrator. Android Enterprise devices use OEMConfig."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -2113,6 +2177,7 @@ const BERTHS = [
   {id:"K", dock:1, name:"Windows profiles", ship:"Galleon HY-11", lessons:LESSONS_K, outro:"You can pick the settings catalog or a template. You can import an ADMX file in the right order. And you can move old GPOs over with Group Policy analytics."},
   {id:"L", dock:1, name:"Android and Apple profiles", ship:"Carrack HY-12", lessons:LESSONS_L, outro:"You can pick the platform and policy type. You can block the right things on company and personal Android ships. You know what needs a supervised Apple ship, and you can upload your own Apple profile."},
   {id:"M", dock:1, name:"Targeting profiles", ship:"Caravel HY-13", lessons:LESSONS_M, outro:"You can narrow an assignment with a filter, include or exclude the matches, and put new ships in their group while they enrol."},
+  {id:"N", dock:1, name:"Specialty devices", ship:"Yawl HY-14", lessons:LESSONS_N, outro:"You can enrol a Teams Room by itself and keep other policies away from it. You know HoloLens 2 needs no upgrade and takes a kiosk profile. And you can pick OEMConfig or an MX policy for Zebra."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
