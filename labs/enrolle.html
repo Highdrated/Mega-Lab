@@ -2163,6 +2163,82 @@ const LESSONS_N = [
   pass: 5
  }
 ];
+const LESSONS_O = [
+ {
+  id: "o0", title: "Admin rights on a leash",
+  brief: "<p>Builds on Berth G, where you kept the local Administrators group small. <strong>Endpoint Privilege Management</strong> (EPM) lets a deckhand stay a standard user and still run the few tasks that need admin rights.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Idea</td><td>Users run as a <strong>standard user</strong>. EPM raises only the files you allow.</td></tr><tr><td>Two policies</td><td>An <strong>elevation settings policy</strong> turns EPM on. An <strong>elevation rules policy</strong> names the files. Rules only work on a device that also has a settings policy that enables EPM.</td></tr><tr><td>Path</td><td><code>Endpoint security &gt; Endpoint Privilege Management</code>, Policies tab, Create Policy, Platform <strong>Windows</strong>.</td></tr></table>",
+  checks: [
+   {q: "You assigned an elevation rules policy, but nothing changes on the ships. What is missing?", o: ["A compliance policy", "An elevation settings policy that enables EPM", "A Windows LAPS policy", "Local admin rights for the users"], a: 1, hint: "Look at the middle row.", why: "For elevation rules to take effect, the device must also get an elevation settings policy that enables Endpoint Privilege Management."},
+   {q: "Where do you create EPM policies?", o: ["Devices > Configuration", "Tenant administration > Roles", "Apps > App protection policies", "Endpoint security > Endpoint Privilege Management"], a: 3, hint: "Look at the last row.", why: "EPM policies live under Endpoint security > Endpoint Privilege Management, on the Policies tab."}
+  ],
+  drills: [
+   {p: "Type the name of the Intune feature that lets standard users elevate.", a: "Endpoint Privilege Management", show: true, hint: "Three words, short name EPM."},
+   {p: "From memory: the EPM policy that turns EPM on. Three words.", a: "elevation settings policy", show: false, hint: "Not the rules one."}
+  ]
+ },
+ {
+  id: "o1", title: "Three ways up",
+  brief: "<p>Builds on the last lesson. Each rule in an elevation rules policy picks an <strong>elevation type</strong>. Here are the three you use most.</p><table class=\"sheet\"><tr><th>Type</th><th>Meaning</th></tr><tr><td>Automatic</td><td>EPM elevates the file by itself. The user does nothing.</td></tr><tr><td>User confirmed</td><td>The user right-clicks and picks <strong>Run with elevated access</strong>. You can ask for a business justification, Windows authentication, or both.</td></tr><tr><td>Support approved</td><td>The user sends a request. An admin approves it before the file runs elevated.</td></tr></table>",
+  checks: [
+   {q: "A clerk must say why she needs the chart tool before it runs elevated. Which type?", o: ["Automatic", "Support approved", "User confirmed", "Deny"], a: 2, hint: "Look at the middle row.", why: "User confirmed asks the user to confirm, and you can require a business justification, Windows authentication, or both."},
+   {q: "A rare repair tool may only run elevated after an admin says yes. Which type?", o: ["Support approved", "User confirmed", "Automatic", "Elevate as current user"], a: 0, hint: "Someone else must agree.", why: "With Support approved, the user sends a request and an administrator approves it."}
+  ],
+  drills: [
+   {p: "Type the menu item a user picks for a user confirmed file.", a: "Run with elevated access", show: true, hint: "Four words, it starts with Run."},
+   {p: "From memory: the elevation type where the user does nothing at all. One word.", a: "Automatic", show: false, hint: "It happens by itself."}
+  ]
+ },
+ {
+  id: "o2", title: "When no rule fits",
+  brief: "<p>Builds on the two policies and the three types. Some files have no rule. The settings policy decides what happens to them, and the reports show it all.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Default</td><td>The settings policy has a <strong>Default elevation response</strong>. Not Configured works the same as <strong>Deny all requests</strong>.</td></tr><tr><td>Reports</td><td>On the <strong>Reports</strong> tab of Endpoint Privilege Management: the <strong>Elevation report</strong> lists every elevation; the <strong>Managed elevations report</strong> lists only those handled by your rules.</td></tr><tr><td>Timing</td><td>Report data is processed once every <strong>24 hours</strong> and kept for 30 days.</td></tr></table>",
+  checks: [
+   {q: "The Default elevation response is Not Configured. A file with no rule asks to elevate. What happens?", o: ["It runs elevated", "It is denied", "The user is asked to confirm", "An admin gets a request"], a: 1, hint: "Look at the first row.", why: "Not Configured works the same as Deny all requests, the built-in default."},
+   {q: "You want to see only the elevations your rules handled. Which report?", o: ["Elevation report by publisher", "Elevation report", "Device compliance", "Managed elevations report"], a: 3, hint: "Look at the middle row.", why: "The Managed elevations report shows only elevations managed by a Windows elevation rules policy. The Elevation report shows them all."}
+  ],
+  drills: [
+   {p: "Type the default response that Not Configured works like.", a: "Deny all requests", show: true, hint: "Three words, it starts with Deny."},
+   {p: "From memory: report data is processed once every how many hours? Type the number.", a: "24", show: false, hint: "One day."}
+  ]
+ },
+ {
+  id: "o3", title: "Apps from the catalogue",
+  brief: "<p>Builds on Berth N, where you added the Zebra app from Managed Google Play: a ready-made app from a store. The <strong>Enterprise App Catalog</strong> is the same idea for Windows.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>What</td><td>A collection of prepackaged <strong>Win32</strong> apps prepared by Microsoft, from Microsoft and other publishers. It is part of Enterprise App Management in the <strong>Microsoft Intune Suite</strong>.</td></tr><tr><td>Path</td><td><code>Apps &gt; All Apps &gt; Create</code>, platform <strong>Windows</strong>, app type <strong>Enterprise App Catalog app</strong>. Managed 64-bit Windows only.</td></tr><tr><td>Settings</td><td>The install command and detection rules come <strong>prefilled</strong> by Microsoft. You can change them, with care. Required apps can <strong>auto-update</strong>.</td></tr></table>",
+  checks: [
+   {q: "Who fills in the install command and detection rules of a catalogue app?", o: ["You must write them yourself", "The app publisher, by mail", "Microsoft prefills them", "Windows Autopilot"], a: 2, hint: "Look at the last row.", why: "For Enterprise App Catalog apps, the default install and detection settings are configured and confirmed by Microsoft."},
+   {q: "Which app type do you pick to add an app from the catalogue?", o: ["Enterprise App Catalog app", "Managed Google Play app", "Microsoft Store app (new)", "Web link"], a: 0, hint: "Look at the middle row.", why: "Apps > All Apps > Create, platform Windows, then Enterprise App Catalog app."}
+  ],
+  drills: [
+   {p: "Type the app type for a catalogue app.", a: "Enterprise App Catalog app", show: true, hint: "Four words, it ends with app."},
+   {p: "From memory: the kind of Windows app the catalogue holds. One word with a number.", a: "Win32", show: false, hint: "Win, then a number."}
+  ]
+ },
+ {
+  id: "o4", title: "Remote Help",
+  brief: "<p>Builds on Berth E, where roles decided what each admin may do. <strong>Remote Help</strong> lets the yard's helpdesk see or take over a ship's screen.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Turn on</td><td><code>Tenant administration &gt; Remote Help</code>, Settings tab: set <strong>Enable Remote Help</strong> to Enabled. It is off by default.</td></tr><tr><td>Options</td><td><strong>Allow Remote Help to unenrolled devices</strong> is off by default. <strong>Disable chat</strong> is No by default.</td></tr><tr><td>Session</td><td>The Remote Help app goes on each Windows ship. The user must allow you to share or control the screen.</td></tr></table>",
+  checks: [
+   {q: "A trader's laptop is not enrolled in Intune. Can the helpdesk still use Remote Help on it?", o: ["Yes, always", "Never", "Only with Disable chat set to Yes", "Only if Allow Remote Help to unenrolled devices is Enabled"], a: 3, hint: "Look at the middle row.", why: "Allow Remote Help to unenrolled devices is disabled by default. Set it to Enabled to help unenrolled devices."},
+   {q: "Where do you switch Remote Help on for the tenant?", o: ["Tenant administration > Remote Help", "Devices > Configuration", "Endpoint security > Endpoint Privilege Management", "Apps > All Apps"], a: 0, hint: "Look at the first row.", why: "Tenant administration > Remote Help, Settings tab, Enable Remote Help: Enabled, then Save."}
+  ],
+  drills: [
+   {p: "Type the setting that switches Remote Help on.", a: "Enable Remote Help", show: true, hint: "Three words."},
+   {p: "From memory: the part of the admin center that holds the Remote Help settings. Two words.", a: "Tenant administration", show: false, hint: "Where tenant-wide settings live."}
+  ]
+ },
+ {
+  id: "o5", title: "Berth inspection",
+  brief: "<p>Six questions on the Intune Suite tools: Endpoint Privilege Management, the Enterprise App Catalog and Remote Help.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "What does Endpoint Privilege Management let a standard user do?", o: ["Join the device to Microsoft Entra ID", "Run allowed tasks that need admin rights", "Reset their own password", "Skip compliance checks"], a: 1, hint: "Standard user, admin task.", why: "With EPM, users run as a standard user and still complete tasks that need elevated rights."},
+   {q: "Which EPM policy names the files that may elevate?", o: ["The elevation settings policy", "A compliance policy", "The elevation rules policy", "An app protection policy"], a: 2, hint: "Rules name files.", why: "The elevation rules policy defines elevation for files. The settings policy turns EPM on and sets the default response."},
+   {q: "A rule is set to User confirmed. What does the user do?", o: ["Nothing, it runs by itself", "Waits for an admin to approve", "Calls the helpdesk for Remote Help", "Right-clicks and picks Run with elevated access"], a: 3, hint: "The user confirms.", why: "User confirmed: the user picks Run with elevated access and confirms, with a justification or authentication if you ask for it."},
+   {q: "With no Default elevation response set, what happens to a file without a rule?", o: ["It is denied", "It runs elevated", "It runs as the current user", "It is sent for approval"], a: 0, hint: "Not Configured works like one of the choices.", why: "Not Configured works the same as Deny all requests."},
+   {q: "What does the Enterprise App Catalog hold?", o: ["Android apps from Managed Google Play", "Web links only", "Prepackaged Win32 apps prepared by Microsoft", "Apple apps bought in Apple Business Manager"], a: 2, hint: "For Windows.", why: "The Enterprise App Catalog is a collection of prepackaged Win32 apps designed and prepared by Microsoft."},
+   {q: "What is the default for Enable Remote Help?", o: ["Enabled", "Disabled", "Enabled for admins only", "Enabled with chat off"], a: 1, hint: "You have to switch it on.", why: "Enable Remote Help is disabled by default. Set it to Enabled under Tenant administration > Remote Help."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -2178,6 +2254,7 @@ const BERTHS = [
   {id:"L", dock:1, name:"Android and Apple profiles", ship:"Carrack HY-12", lessons:LESSONS_L, outro:"You can pick the platform and policy type. You can block the right things on company and personal Android ships. You know what needs a supervised Apple ship, and you can upload your own Apple profile."},
   {id:"M", dock:1, name:"Targeting profiles", ship:"Caravel HY-13", lessons:LESSONS_M, outro:"You can narrow an assignment with a filter, include or exclude the matches, and put new ships in their group while they enrol."},
   {id:"N", dock:1, name:"Specialty devices", ship:"Yawl HY-14", lessons:LESSONS_N, outro:"You can enrol a Teams Room by itself and keep other policies away from it. You know HoloLens 2 needs no upgrade and takes a kiosk profile. And you can pick OEMConfig or an MX policy for Zebra."},
+  {id:"O", dock:1, name:"Intune Suite tools", ship:"Xebec HY-15", lessons:LESSONS_O, outro:"You can let standard users elevate only what you allow, add a ready-made Windows app from the catalogue, and switch on Remote Help for the helpdesk."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
@@ -2597,8 +2674,9 @@ function renderStage(){
       body.appendChild(el("p", "big", last ? b.ship + " is complete" : "Section fitted"));
       body.appendChild(el("p", "", total ? run.first + " of " + total + " right on the first try." + (was ? "" : " 20 plates for finishing the section.") : ""));
       if (last) body.appendChild(el("p", "", "Berth " + b.id + " is done. " + b.outro + (end ? " The next berth arrives with the daily build." : "")));
-      next.textContent = end ? "Back to Berth A" : last ? "Next berth" : "Next lesson";
-      next.onclick = () => startLesson(end ? LESSONS[0].id : LESSONS[i+1].id);
+      const fix = end && S.mistakes.length > 0;
+      next.textContent = end ? (fix ? "Start repairs" : "Review Berth " + b.id) : last ? "Next berth" : "Next lesson";
+      next.onclick = () => fix ? startRepair() : startLesson(end ? b.lessons[0].id : LESSONS[i+1].id);
       say(pickOne(last ? BR.ship : BR.fitted));
       prizeLine(body, prize);
     }
