@@ -2767,10 +2767,22 @@ function hxNpc(ok,d){
   if(ok){if(dState.tries>0){hxnRun=0;return}hxnRun++;
     if(hxnRun>=3&&hxnRun%3===0){hxnAt=Date.now();comms(hxnRun+' clean answers in a row. '+hxnPick('streak'));return}
     if(Date.now()-hxnAt<20000||Math.random()<.5)return;hxnAt=Date.now();comms(hxnPick('pass'));return}
-  hxnRun=0;if(dState.tries!==1)return;
+  hxnRun=0;
+  if(dState.tries===2&&d){hxnAt=Date.now();comms(HXN_STUCK[d.k]||HXN_STUCK.gen);return}
+  if(dState.tries!==1)return;
   const c=d&&RULES[d.r]?RULES[d.r].cat:'',k=c==='JavaScript'?'js':HX_CSS.includes(c)?'css':c?'html':'gen';
   hxnAt=Date.now();comms(hxnPick(Math.random()<.25?'gen':k));
 }
+const HXN_STUCK={
+ type:'The scribe leans over: write the hint yourself, then compare it with your line letter by letter.',
+ gap:'The scribe leans over: one word fills the gap. Find it in the lesson, then type it exactly.',
+ pick:'The well-keeper says: cross out the two answers that break the rule. Then choose between the rest.',
+ fix:'The lamplighter says: one character is wrong. Read the line slowly, from left to right.',
+ order:'Mother Brindle says: the first wrong line is named below. Fix that one before you touch the rest.',
+ out:'The scribe says: run it in your head, one line at a time. Write down what each line leaves behind.',
+ err:'The scribe says: the error names the line and the thing it could not find. Start there.',
+ gen:'The old scribe says: say the rule in your own words first, then try once more.'
+};
 function passDrill(){
   if(dState.locked)return;dState.locked=true;hxNpc(true,dState.d);
   if(dState.tries===0&&dState.d)srsMark(dState.d,true);
@@ -3227,10 +3239,13 @@ function hxNpcReview(list,code,js){
   if(p){hxSaid['p'+HX_PRAISE.indexOf(p)]=1;hxSayAt=now;setTimeout(()=>say(esc(p[1]),6000),2200)}
 }
 function hxChat(){
-  if(document.hidden||S.stage!=='target'||document.body.classList.contains('typing'))return;
+  if(document.hidden||document.body.classList.contains('typing'))return;
+  const pool=(TARGETS[S.t]||{}).hb?HX_CHAT_HB:HX_CHAT;
+  if(S.stage==='school'||S.stage==='practice'){if(Date.now()-lastAct<60000||Date.now()-hxChatAt<100000||Date.now()-hxnAt<30000)return;hxChatAt=Date.now();comms(pool[Math.floor(Math.random()*pool.length)]);return}
+  if(S.stage!=='target')return;
   const ae=document.activeElement;if(ae&&ae.tagName==='TEXTAREA'&&Date.now()-hxSayAt<60000)return;
-  if(Date.now()-hxChatAt<480000||Date.now()-hxSayAt<60000)return;hxChatAt=Date.now();
-  const pool=(TARGETS[S.t]||{}).hb?HX_CHAT_HB:HX_CHAT;say(esc(pool[Math.floor(Math.random()*pool.length)]),6000);
+  if(Date.now()-hxChatAt<100000||Date.now()-hxSayAt<60000)return;hxChatAt=Date.now();
+  say(esc(pool[Math.floor(Math.random()*pool.length)]),6000);
 }
 setInterval(()=>{if(!document.hidden)hxChat()},60000);
 function codeSig(x){let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return h}

@@ -2499,6 +2499,24 @@ const BR = {
 };
 const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const told = new Set();
+const YARD = [
+  [/Report-only/i, "Why not switch the policy straight to On? It is right, isn't it?", "Right on paper still locks out real people. Report-only shows who it would catch. Then On."],
+  [/LAPS/i, "One admin password for every ship would be so much easier.", "Easier for the thief too. One leak, every hull. LAPS gives each ship its own and rotates it."],
+  [/Multi Admin Approval/i, "Why must two of us approve a wipe? I know what I am doing.", "So did the admin who wiped forty ships. The second key is for the day you are tired."],
+  [/scope tag/i, "Why can't the South Dock desk see every ship? More is better.", "More is more to break. Scope tags keep each desk to its own dock. Less to reset by accident."],
+  [/retire|wipe/i, "Wipe or retire, what is the difference? Both make the phone go away.", "Wipe takes everything, photos too. Retire takes only the yard's data. On a personal phone, retire."],
+  [/no compliance policy|compliance polic/i, "A phone with no policy is fine, right? It has nothing to fail.", "It counts as compliant by default. That is an open door. Give every ship a policy."],
+  [/hardware hash|Autopilot/i, "Why register the hash before the ship even arrives?", "So the yard knows it on first boot. The ship joins and builds itself. Nobody types a thing."],
+  [/Global Administrator|Intune Administrator|least privilege|smallest role/i, "Just give me Global Administrator. Then nothing is ever locked.", "Nothing is locked for the thief either. Take the smallest role that does the job, only while you need it."],
+  [/\bPIN\b|Hello for Business/i, "A six-digit PIN is weaker than my long password, surely.", "The PIN never leaves the ship. It unlocks a key in the TPM. A password can be phished from anywhere."],
+  [/push certificate/i, "Why does Apple get a say in our yard?", "Apple carries the push messages. Without its certificate no iPhone hears Intune. Renew it before it lapses."],
+  [/update ring|feature update|deferral/i, "Why not send every update to every ship on day one?", "Pilot ring first. A bad update on ten ships is a morning. On all of them it is a week."],
+  [/dynamic/i, "Dynamic groups fill themselves. What could go wrong?", "A typo in the rule empties the group by lunch. Write the rule, check the members, then assign."],
+  [/kiosk|self-deploying/i, "Who signs in on the gate kiosk?", "Nobody. Self-deploying mode proves the ship with its TPM. No captain, no password to steal."],
+  [/device limit|devices per user|enrolment restriction|enrollment restriction/i, "Why limit devices per person? More enrolled is more managed.", "Forgotten phones still hold our data. Limits keep the list honest and the old ones retired."]
+];
+const asked = new Set();
+function yardTalk(lesson){ const t = (lesson.title || "") + " " + (lesson.brief || ""); const y = YARD.find(x => !asked.has(x[1]) && x[0].test(t)); if (y) asked.add(y[1]); return y; }
 function yardLine(list, q){ const s = list.find(x => x[0].test(q)); if (!s || told.has(s[1])) return ""; told.add(s[1]); return s[1]; }
 const QUAY = {
   any:["Gulls over Dock 2. Someone dropped a sandwich.","The gatehouse logs a new ship. It gets a registry number before anything else.","A foreman reads a compliance report on a clipboard, frowning at one red line.","Rain taps on the drafting office roof. The plans stay dry.","The harbour light blinks twice, then rests.","A crate marked Return to vendor waits by the gate. Somebody retired it properly.","Two apprentices race to tie the same bowline. Neither wins.","The paint shop smells of tar and tea.","The crane on Berth B swings a hull plate into place.","A tug sounds twice in the outer harbour.","The tide is turning. The berths creak a little.","A rigger whistles while she coils rope on the quay.","Two welders argue about tea. The tea wins.","A courier drops a crate of new laptops at the gatehouse."],
@@ -2623,6 +2641,8 @@ function renderStage(){
     hintBtn.style.visibility = "hidden";
     next.textContent = "I have read it";
     say("Read it once, slowly. Nothing to answer yet. The questions come after.");
+    const yt = run.repair ? null : yardTalk(lesson);
+    if (yt){ $("quayText").textContent = "Dovric, the apprentice, asks: " + yt[1]; say("To Dovric: " + yt[2]); }
   }
 
   if (step.t === "check"){

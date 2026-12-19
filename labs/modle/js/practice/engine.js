@@ -241,7 +241,7 @@ export function submit() {
     if (!item.baby) P.streak = 0;
     card.className = "card wrong";
     fb.className = "feedback no";
-    fb.innerHTML = '<span class="verdict">not quite — answer was <code>' + esc(String(item.pz.answer)) + '</code></span><span class="explain">' + item.pz.explain + "</span>";
+    fb.innerHTML = '<span class="verdict">not quite — answer was <code>' + esc(String(item.pz.show !== undefined ? item.pz.show : item.pz.answer)) + '</code></span><span class="explain">' + item.pz.explain + "</span>";
     updateHud(false);
     cat.onAnswer(false, item.cat);
   }

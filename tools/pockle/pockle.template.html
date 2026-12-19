@@ -242,10 +242,17 @@ body.ext .pane.on { display: block; }
 .say:empty { display: none; }
 .fb .say { margin-top: 8px; border-top: 0; padding-top: 0; font-size: 13.5px; }
 .result .say { margin-top: 10px; border-top: 0; text-align: center; color: var(--muted); }
+#qcard.in { animation: cardin .32s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes cardin { 0% { opacity: 0; } 100% { opacity: 1; } }
+.result img { animation: dgpop .55s ease-out; }
+.result .num { animation: numin .4s ease .1s both; }
+@keyframes numin { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+.fb.on { animation: fbin .25s ease both; }
+@keyframes fbin { 0% { opacity: 0; } 100% { opacity: 1; } }
 html.hid .welcome::before, html.hid .welcome .junie { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .welcome::before { display: none; }
-  .welcome .junie, .fbrow img.good { animation: none; }
+  .welcome .junie, .fbrow img.good, #qcard.in, .result img, .result .num, .fb.on { animation: none; }
 }
 </style>
 </head>
@@ -484,6 +491,12 @@ function hl(src) {
 const inl = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+function countUp(node, n) {
+  if (n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) { node.textContent = n; return; }
+  const t0 = performance.now(), ms = 420;
+  const step = now => { const k = Math.min(1, (now - t0) / ms); node.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
 
 function st(c) { return S.cards[c.id] || null; }
@@ -611,6 +624,7 @@ function render() {
   $("ok").textContent = R.ok;
   [...$("dots").children].forEach((d, k) => { if (k === R.i) d.className = "on"; });
   $("nextBtn").classList.remove("on");
+  const qc = $("qcard"); qc.classList.remove("in"); void qc.offsetWidth; qc.classList.add("in");
   if (c.t) { renderTyped(c); R.t0 = performance.now(); return; }
   const order = shuffle(c.o.map((t, k) => k));
   R.order = order;
@@ -818,7 +832,7 @@ function finish() {
   }
   $("resSay").innerHTML = sayHtml(topD, R.line || "");
   $("resImg").src = (R.mode !== "sprint" && answered && R.ok / answered >= .9 && topD === "night") ? "img/pockle/dragon-night-cheer.webp" : dragonImg(topD);
-  $("resNum").textContent = R.ok;
+  countUp($("resNum"), R.ok);
   $("resSub").textContent = R.mode === "sprint" ? "right in 60 seconds" : "correct of " + answered;
   $("resAcc").textContent = (answered ? Math.round(R.ok / answered * 100) : 0) + "%";
   $("resXp").textContent = "+" + R.xp;

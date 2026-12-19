@@ -45,7 +45,8 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .themes button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
 .clock{height:4px; background:var(--line); overflow:hidden}
 .clock i{display:block; height:100%; width:100%; background:var(--accent); transform-origin:left; transition:transform .1s linear}
-.clock.low i{background:var(--hot)}
+.clock.low i{background:var(--hot); animation:beat .9s ease-in-out infinite}
+@keyframes beat{50%{opacity:.5}}
 main{display:flex; justify-content:center; min-height:0; padding:34px 24px 24px}
 .col{width:100%; max-width:780px; display:flex; flex-direction:column; min-height:0}
 h1{margin:6px 0 14px; font-size:30px; font-weight:600; letter-spacing:-.01em}
@@ -91,8 +92,10 @@ p{margin:0 0 12px}
 .stand .bird{fill:none; stroke:var(--muted); stroke-width:1; animation:bird 46s linear infinite 8s; opacity:0}
 @keyframes bird{0%{transform:translateX(-40px); opacity:0}2%{opacity:.8}30%{transform:translateX(1500px); opacity:.8}31%,100%{transform:translateX(1500px); opacity:0}}
 main{position:relative; z-index:1; padding-bottom:34px}
-html.hid .stand *, html.hid .call b::before{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.card,.call.fresh,.call b::before,.stand *{animation:none} *{transition:none !important}}
+html.hid .stand *, html.hid .call b::before, html.hid .clock.low i{animation-play-state:paused}
+.stand.cheer .glow{animation-duration:1.4s; opacity:.3}
+.stand.cheer .flag{animation-duration:1.1s}
+@media (prefers-reduced-motion:reduce){.card,.call.fresh,.call b::before,.stand *,.clock.low i{animation:none !important} *{transition:none !important}}
 .q{font-size:21px; font-weight:600; margin:8px 0 16px; line-height:1.35}
 .opts{display:grid; gap:8px}
 .opt{display:grid; grid-template-columns:28px 1fr; align-items:baseline; text-align:left; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:2px; transition:border-color .12s, background .12s}
@@ -205,6 +208,11 @@ const CALLS = {
   gaveup: [["Official", "Giving up is honest. Read the answer, then type it once in your head."], ["Official", "No shame in passing. The card comes back first next run."]],
   t30: [["Official", "Thirty seconds."], ["Official", "Thirty on the board. Keep it clean."]],
   t10: [["Stands", "Ten seconds. The crowd counts it down."]]
+};
+const FINISH = {
+  md: ["Brindle", "Read the ones you missed like a build sheet. Each line is a step you skipped.", "Not one plate out of place. The inspector would sign this hull."],
+  ab: ["Mirethil", "The missed ones go on the watch list. They come back first, while the answers are fresh.", "Every star in place. The orrery turns a little brighter tonight."],
+  sc: ["Wick", "Each miss is a lantern still unlit. Light it before the raiders find the gap.", "Every lantern lit. The walls hold tonight."]
 };
 const COACH = {
   md: ["Brindle", {
@@ -516,6 +524,11 @@ function finish(){
   const acc = g.total ? g.right / g.total : 0;
   callHtml(fc, "Official", record ? pick(["New record. They are repainting the board.", "New best. The official writes it in chalk, then in ink."]) : !g.missed.length && g.total >= 5 ? "Not one miss. The official checks the tape twice." : g.total < 5 ? "Short run. The stands are still filing in." : acc < 0.5 ? "Under half right. Read slower; every miss resets the combo." : g.top >= 5 ? "You held x5 for a while. That is where the points are." : acc >= 0.8 ? "Most of them right. The misses go to the front of the queue." : "Run logged. The misses go to the front of the queue.");
   fc.classList.add("home-call"); col.appendChild(fc);
+  if (g.total){
+    const fx = S.pick !== "all" ? S.pick : g.missed.length ? g.missed[g.missed.length - 1].x : pick(Object.keys(FINISH)), fl = FINISH[fx];
+    const cc = el("p", "call home-call"); callHtml(cc, fl[0], g.missed.length ? fl[1] : fl[2]); col.appendChild(cc);
+  }
+  if (record){ const st = document.querySelector(".stand"); if (st){ st.classList.add("cheer"); setTimeout(() => st.classList.remove("cheer"), 6000); } }
   const row = el("div", "row");
   const again = el("button", "btn primary", "Run again"); again.id = "bAgain"; again.onclick = start;
   const back = el("button", "btn", "Change exam"); back.id = "bHome"; back.onclick = home; back.title = "Esc";

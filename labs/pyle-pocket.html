@@ -62,7 +62,13 @@ body::before { content: ""; position: fixed; left: 0; right: 0; top: -240px; bot
   background-size: 240px 240px; animation: drift 90s linear infinite; will-change: transform; }
 @keyframes drift { to { transform: translateY(240px); } }
 html.hid body::before { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+.card.in { animation: cardIn .32s ease-out; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
+.result .num.pop { animation: pop .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.fb.on .fbrow img { animation: junieIn .4s ease-out; }
+@keyframes junieIn { from { transform: translateY(6px) scale(.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body::before, .card.in, .result .num.pop, .fb.on .fbrow img { animation: none; } }
 .nextup { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; text-align: left; width: 100%; background: var(--term-bg); color: var(--term-text); border: 0; border-radius: 14px; padding: 14px 16px; min-height: 78px; }
 .nextup small { display: block; font-family: var(--mono); font-size: 11px; color: var(--term-muted); letter-spacing: .1em; text-transform: uppercase; }
 .nextup strong { display: block; font-family: var(--serif); font-size: 20px; font-weight: 500; margin-top: 3px; }
@@ -353,6 +359,7 @@ function hl(src) {
 const codeBlock = (src) => `<div class="code">${hl(src)}</div>`;
 const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
+function slide(el) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
 function buzz() { try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
 
@@ -540,6 +547,7 @@ function renderCard() {
     h += `<div class="chk"><div class="q">quick check · what does it print?</div>${codeBlock(q.code)}<div class="choices" id="cc">${q.choices.map((ch, j) => `<button class="choice${ERRS.includes(ch) ? " err" : ""}" data-j="${j}">${esc(outLabel(ch))}</button>`).join("")}</div><div class="wnote" id="cn">${LS.review ? "" : "Answer this to go on."}</div></div>`;
   }
   $("lessonBody").innerHTML = h;
+  slide($("lessonBody"));
   if (c.check) {
     const q = c.check;
     $("cc").querySelectorAll(".choice").forEach((b) => (b.onclick = () => {
@@ -723,6 +731,7 @@ function renderQ() {
     }));
   }
   gateRecall(q, box);
+  slide(box);
 }
 
 function answer(good, why, extra) {
@@ -779,6 +788,7 @@ const JUNIE_SAY = {
     8: ["Junie: eight. You are not guessing any more, you are reading."],
     12: ["Junie hums: twelve straight. Take a short break soon, it helps it stick."]
   },
+  twice: ["Junie: two misses in a row. Slow down. Read the line above the one that breaks.", "Junie: two in a row. Say each value out loud before you tap."],
   pass: ["Junie: passed. Come back tomorrow for Daily 10; that is when it really sticks.", "Junie: lesson cleared. Try the field mission on your Mac while it is fresh.", "Junie: a clean pass. Reading code is a skill, and you are building it."],
   fail: ["Junie: not yet. Read the cards to look at again, then try once more.", "Junie: a miss now is cheap. In a real script it would stop the run.", "Junie: go again. The second round is where it starts to make sense."],
   daily: ["Junie: Daily done. Spaced review is how short-term turns into long-term.", "Junie: that is today's review. Same time tomorrow?"],
@@ -788,6 +798,8 @@ let junieAt = 0;
 function junieLine(L) { return L[Math.floor(Math.random() * L.length)]; }
 function junieReact(good, t, k) {
   R.run = good ? (R.run || 0) + 1 : 0;
+  R.missRun = good ? 0 : (R.missRun || 0) + 1;
+  if (R.missRun === 2) { junieAt = Date.now(); return junieLine(JUNIE_SAY.twice); }
   if (good) { const L = JUNIE_SAY.run[R.run]; if (L) { junieAt = Date.now(); return junieLine(L); } return ""; }
   if (Date.now() - junieAt < 20000) return "";
   const tl = JUNIE_SAY.topic[String(k || "").split(":")[0]];
@@ -825,6 +837,8 @@ function finish() {
   addXp(xp);
   save();
   $("resNum").textContent = ok;
+  slide($("resNum").parentElement);
+  $("resNum").classList.remove("pop"); void $("resNum").offsetWidth; $("resNum").classList.add("pop");
   $("resSub").textContent = `correct of ${n}`;
   $("resAcc").textContent = n ? Math.round(ok / n * 100) + "%" : "0%";
   $("resXp").textContent = "+" + xp;

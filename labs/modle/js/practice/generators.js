@@ -111,19 +111,19 @@ export const generators = {
     else { const d = rand(2, cap), whole = rand(2, cap); a = d * whole; b = d; ans = whole; viz = { t: "grid", total: d * whole, per: d }; }
 
     if (kind === "var") {
-      return { code: "x = " + a + "\n>>> x " + op + " " + b, answer: ans,
-        explain: "<code>x = " + a + "</code> puts " + a + " into a box labelled x. After that, writing <code>x</code> anywhere means " + a + ".<br>So swap the name for its value and work it out: " + a + " " + op + " " + b + " = <b>" + ans + "</b>.", viz: viz };
+      return { code: "x = " + a + "\n>>> x " + op + " " + b, answer: ans, show: op === "/" ? ans + ".0" : undefined,
+        explain: "<code>x = " + a + "</code> puts " + a + " into a box labelled x. After that, writing <code>x</code> anywhere means " + a + ".<br>So swap the name for its value and work it out: " + a + " " + op + " " + b + " = <b>" + (op === "/" ? ans + ".0" : ans) + "</b>." + (op === "/" ? " Python prints the decimal because <code>/</code> always gives a float." : ""), viz: viz };
     }
     if (kind === "var2") {
-      return { code: "x = " + a + "\n>>> y = " + b + "\n>>> x " + op + " y", answer: ans,
-        explain: "Two boxes this time: x holds " + a + " and y holds " + b + ".<br>Swap both names for their values, then work it out: " + a + " " + op + " " + b + " = <b>" + ans + "</b>.", viz: viz };
+      return { code: "x = " + a + "\n>>> y = " + b + "\n>>> x " + op + " y", answer: ans, show: op === "/" ? ans + ".0" : undefined,
+        explain: "Two boxes this time: x holds " + a + " and y holds " + b + ".<br>Swap both names for their values, then work it out: " + a + " " + op + " " + b + " = <b>" + (op === "/" ? ans + ".0" : ans) + "</b>." + (op === "/" ? " Python prints the decimal because <code>/</code> always gives a float." : ""), viz: viz };
     }
     const opName = { "+": "add", "-": "subtract", "*": "multiply", "/": "divide" }[op];
-    const opNote = op === "/" ? "<br>Careful: <code>/</code> always gives a decimal in Python, so the real answer is " + ans + ".0 rather than a plain " + ans + ". Both count as correct here." :
+    const opNote = op === "/" ? "<br>Careful: <code>/</code> always gives a decimal in Python. Python prints " + ans + ".0, not a plain " + ans + ". Both count as correct here." :
       op === "*" ? "<br>Python uses <code>*</code> rather than × because there is no multiply key on a keyboard." :
       op === "+" ? "<br>Adding is the one that behaves exactly like you would expect. Enjoy it while it lasts." :
       "<br>Order matters with subtraction: " + b + " − " + a + " would give something different.";
-    return { code: a + " " + op + " " + b, answer: ans, explain: "<code>" + op + "</code> means <b>" + opName + "</b>. So this is " + a + " " + opName + " " + b + ", which comes to <b>" + ans + "</b>." + opNote, viz: viz };
+    return { code: a + " " + op + " " + b, answer: ans, show: op === "/" ? ans + ".0" : undefined, explain: "<code>" + op + "</code> means <b>" + opName + "</b>. So this is " + a + " " + opName + " " + b + ", which comes to <b>" + (op === "/" ? ans + ".0" : ans) + "</b>." + opNote, viz: viz };
   },
 
   powers(diff, force) {

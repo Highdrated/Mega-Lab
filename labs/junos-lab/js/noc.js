@@ -88,7 +88,8 @@ var NOC = (function(){
 
   function hear(dev, raw, masked){
     if(!dev || masked || !raw || !raw.trim()) return;
-    if(dev.cli && dev.cli.sshTo && devices[dev.cli.sshTo]) dev = devices[dev.cli.sshTo];
+    var remote = !!(dev.cli && dev.cli.sshTo && devices[dev.cli.sshTo]);
+    if(remote) dev = devices[dev.cli.sshTo];
     if(dev.type !== "switch" && dev.type !== "router") return;
     var st = dev.cli && dev.cli.stage;
     var line = raw.trim();
@@ -142,6 +143,10 @@ var NOC = (function(){
           return;
         }
         if(pre(w1, "comment", 4)) once("comment", "A commit comment. Whoever reads show system commit at three in the morning will thank you.");
+        if(remote && pending(dev) && !seen["remote-commit"]){
+          once("remote-commit", "You are on this box over SSH. If that change cuts your own path, you are locked out. commit confirmed 5 first, then commit once you can still reach it.", true);
+          return;
+        }
         if(pending(dev) && compared[dev.id] !== cur){
           say(pick([
             "You committed without show | compare. Last spring a typo here moved the uplink into the guest VLAN. Read the diff first.",
@@ -182,6 +187,10 @@ var NOC = (function(){
   }
   function after(dev, raw, out){
     if(!out || !out.length) return;
+    if(/packet_write_wait/.test(errText(out))){
+      once("sawed", "And there goes the session. On a real site that is a drive to the hall at two in the morning. The confirmed timer would have saved you.", true);
+      return;
+    }
     if(dev && dev.type !== "switch" && dev.type !== "router" && !(dev.cli && dev.cli.sshTo)) return;
     var bad = out.some(function(l){ return l.cls === "err"; });
     if(bad){
@@ -223,6 +232,19 @@ var NOC = (function(){
       "Done. In production this is where you watch the graphs for ten minutes.",
       "That is a clean finish. Tomorrow, try it again without hints.",
       "Finished. The hall sounds the same as before, which is the whole point."
+    ],
+    exam: [
+      "Exam mode. No hints, no starting setup. Read every objective before you type a letter.",
+      "Timer running. Work like the bench is live: compare, commit check, then commit."
+    ],
+    shift: [
+      "Shift done. Readiness counts answers, not hours. Come back tomorrow for the next one.",
+      "Good shift. Say the three commands you used most, out loud, before you close the lid.",
+      "That is the day. Write one line about what you got wrong. It is the line you will remember."
+    ],
+    mock: [
+      "Mock exam. Read every option before you pick. The exam loves the almost-right one.",
+      "Timed paper. If a question stalls you, mark it and move on. Come back with the minutes you saved."
     ]
   };
   function event(kind, title){
@@ -230,7 +252,7 @@ var NOC = (function(){
     if(!pool || realMode()) return;
     var text = pick(pool);
     if(kind === "done" && title && Math.random() < 0.5) text = "\u201C" + title + "\u201D, done. " + text.split(". ").slice(1).join(". ");
-    say(text, kind === "done");
+    say(text, kind !== "objective");
   }
 
   if(typeof runCliCommand === "function"){
@@ -276,7 +298,7 @@ var NOC = (function(){
 
   var idleT = setInterval(function(){
     if(document.hidden || !cliEl || !cliEl.classList.contains("open")) return;
-    if(Date.now() - lastKey < 240000 || Date.now() - lastSay < 240000) return;
+    if(Date.now() - lastKey < 150000 || Date.now() - lastSay < 150000) return;
     say(pick([
       "Quiet. Somewhere a port LED is blinking for a printer nobody uses.",
       "The UPS just ran its self-test. Nobody noticed. That's the goal.",
@@ -286,7 +308,11 @@ var NOC = (function(){
       "Radio from Hall B: a contractor wants a port enabled. No ticket, no port.",
       "Idle hands, idle CLI. Try show interfaces terse and read every line.",
       "The night courier left a box of optics. Unlabelled. Somebody will regret that.",
-      "Tip: show log messages | last 20 tells you what the box saw while you were away."
+      "Tip: show log messages | last 20 tells you what the box saw while you were away.",
+      "A trainee once asked why we compare before commit. I showed them the outage report. They compare now.",
+      "Hall A just lost a fan tray. Redundant, so nobody runs. We walk.",
+      "Try show interfaces descriptions. If a port has no description, that is a ticket waiting to happen.",
+      "The quietest switches here are the ones with the most commit comments."
     ]));
     lastKey = Date.now();
   }, 60000);
@@ -299,7 +325,15 @@ var NOC = (function(){
     "Syslog quiet, 0 alarms",
     "Night courier due at 03:00",
     "Cold aisle doors shut",
-    "NTP in sync, stratum 2"
+    "NTP in sync, stratum 2",
+    "Hall A humidity 41%",
+    "Optics drawer: two SFP+ short",
+    "Vendor window: Thursday 23:00",
+    "Config backups pulled 01:00",
+    "Floor 3 printer port: no ticket yet",
+    "Badge log clean, 3 entries",
+    "Patch panel B12 relabelled",
+    "Last core commit: 14 days ago"
   ];
   var hall = document.createElement("span");
   hall.id = "noc-hall";

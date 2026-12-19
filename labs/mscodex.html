@@ -91,7 +91,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .page{flex:1;min-width:0;padding:34px 40px 140px;max-width:1180px}
 .vol-head{margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .vol-art{height:150px;margin:0 0 20px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
-.vol-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.vol-art{position:relative}.vol-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 50%;animation:drift 52s ease-in-out infinite alternate}.vol-art::after{content:"";position:absolute;inset:-40% auto -40% -30%;width:40%;background:radial-gradient(closest-side,rgba(255,220,150,.22),transparent);animation:lamp 19s ease-in-out infinite alternate;pointer-events:none}@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06) translateX(-1.5%)}}@keyframes lamp{from{transform:translateX(0)}to{transform:translateX(280%)}}.entry.open .note{animation:notein .22s ease both}@keyframes notein{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}html.hid .vol-art img,html.hid .vol-art::after{animation-play-state:paused}
 html[data-theme="night"] .vol-art img{filter:brightness(.55) saturate(.8)}
 body.print-one .vol-art{display:none}
 .vol-head h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;color:var(--strong)}
@@ -213,7 +213,7 @@ body.print-one .vol-art{display:none}
   .brand span{display:none}
   .kbd{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.vol-art::after{display:none}}
 @media print{
   .top,.rail,.tools,.sec-foot,.readbtn,.resume{display:none}
   .page{padding:0;max-width:none}
@@ -3186,5 +3186,6 @@ setTheme(store(KEY_THEME, "day"));
 state.vol = store(KEY_VOL, "connect");
 render();
 </script>
+<script>document.addEventListener("visibilitychange",()=>document.documentElement.classList.toggle("hid",document.hidden));</script>
 </body>
 </html>

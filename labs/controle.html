@@ -182,7 +182,7 @@ main{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:0}
 @keyframes flicker{0%,100%{opacity:1;transform:scale(1)}30%{opacity:.82;transform:scale(.94)}55%{opacity:.95;transform:scale(1.03)}75%{opacity:.86;transform:scale(.97)}}
 .wick p.say{animation:sayin .4s ease-out}
 @keyframes sayin{from{opacity:.2}to{opacity:1}}
-html.hid *{animation-play-state:paused!important}
+html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!important}
 .wick .lamp{position:relative;flex:none;display:block;margin-top:2px}
 .wick .lamp svg{display:block;margin:0}
 .wick .embers{position:absolute;left:12px;top:-2px;width:6px;height:20px;pointer-events:none}
@@ -200,6 +200,8 @@ html.hid *{animation-play-state:paused!important}
 .mainc.night::after{content:"";position:absolute;left:0;right:0;top:0;height:170px;z-index:-1;pointer-events:none;background:radial-gradient(1.2px 1.2px at 7% 28%,rgba(205,215,255,.6),transparent),radial-gradient(1px 1px at 19% 62%,rgba(205,215,255,.5),transparent),radial-gradient(1.4px 1.4px at 33% 18%,rgba(205,215,255,.55),transparent),radial-gradient(1px 1px at 52% 44%,rgba(205,215,255,.45),transparent),radial-gradient(1.2px 1.2px at 68% 22%,rgba(205,215,255,.6),transparent),radial-gradient(1px 1px at 81% 58%,rgba(205,215,255,.5),transparent),radial-gradient(1.3px 1.3px at 93% 30%,rgba(205,215,255,.55),transparent);animation:nstar 7s ease-in-out infinite alternate}
 .mainc.night::before{content:"";position:absolute;top:-30px;left:-140px;width:140px;height:90px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(240,160,70,.16),transparent);animation:sentry 64s linear infinite 4s}
 @keyframes nstar{from{opacity:.3}to{opacity:.9}}
+.mainc:not(.night)::after{content:"";position:absolute;left:-70px;bottom:-50px;width:280px;height:170px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(224,138,58,.14),transparent);animation:forge 5.5s ease-in-out infinite}
+@keyframes forge{50%{opacity:.5;transform:scale(1.08)}}
 @keyframes sentry{0%{transform:translateX(0)}45%,100%{transform:translateX(calc(100vw + 140px))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:1100px){.exam span{display:none}}
@@ -998,6 +1000,11 @@ const WHY=[
  [/read every secret|read billing-db-password/,'One stolen app credential, a vault open to the internet, and the secrets walk out the gate.']
 ];
 function wickWhy(R){const m=R.waves.filter(v=>!v.held).map(v=>v.msg).concat(R.checks.filter(c=>c.k!=='held').map(c=>c.m));for(const x of m){const w=WHY.find(y=>y[0].test(x));if(w)return '<b>Wick:</b> '+w[1]}return ''}
+const CREW={
+ win:['Marenthe, at the gate log: not one standing admin all night. The steward slept well.','Tobrin, from the helpdesk: no locked-out tickets this morning. First time in a month.','Marenthe: the raiders tried the east road and found the lantern lit. They went home.','Tobrin: the night shift signed in with their second factor and never noticed the raid.'],
+ broke:['Tobrin, from the helpdesk: the queue is full of "someone changed my password" tickets.','Marenthe, at the gate log: a sign-in from a city nobody here has visited, at three in the morning.','Tobrin: the night shift says the doors opened for the wrong people. They want to know why.','Marenthe: the steward\'s seal was used while the steward slept. Someone had her session.'],
+ contained:['Marenthe: the raiders got into the yard but not the keep. The walls did half their work.','Tobrin: a few strange sign-ins, then nothing. Something turned them away halfway.','Marenthe: they reached a door and found it needed a second key. That is where they stopped.']};
+function crewLine(R){const a=CREW[R.win?'win':R.waves.some(v=>resOf(v)==='broke')?'broke':'contained'];return a[(S.ch*7+R.waves.length)%a.length]}
 function renderReport(p){
   setNight(false);
   const C=CH[S.ch],R=S.report;if(!R){S.stage='console';render();return}
@@ -1006,6 +1013,7 @@ function renderReport(p){
   const fails=R.waves.filter(v=>!v.held).map(v=>v.msg).concat(R.checks.filter(c=>c.k==='broke').map(c=>c.m));
   p.innerHTML=`<div class="kicker">Morning after night ${S.ch}</div><h2>${title}</h2>
   <p style="color:var(--mute)">${R.win?C.winLine:`Read why below, fix ${C.fixWhere} and try the night again. Every wrong turn went to your oopsies.`}</p>
+  <p class="scout">${crewLine(R)}</p>
   ${R.waves.map(v=>{const r=resOf(v);return `<div class="res ${r}"><span class="tag">${tag[r]}</span><div><b>${v.w.name}</b><p>${esc(v.msg)}</p></div></div>`}).join('')}
   ${R.checks.map(c=>`<div class="res ${c.k}"><span class="tag">${c.t}</span><div><p style="color:var(--ink)">${esc(c.m)}</p></div></div>`).join('')}
   ${C.extra?C.extra(R):''}

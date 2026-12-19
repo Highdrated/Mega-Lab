@@ -251,6 +251,15 @@
   .cell .hero.left { transform: scaleX(-1); }
   .cell .hero.down { height: auto; width: 110%; bottom: 14%; }
   .cell .hero.bump { animation: bump 0.25s; }
+  .cell .hero.idle { animation: heroIdle 2.6s ease-in-out infinite; }
+  @keyframes heroIdle { 50% { translate: 0 -2px; } }
+  .torch { animation: torchFlick 2.3s ease-in-out infinite alternate; }
+  @keyframes torchFlick { 0% { opacity: 1; } 35% { opacity: 0.93; } 60% { opacity: 0.98; } 100% { opacity: 0.9; } }
+  #dungeon-wrap.misfire #dungeon-sheet { animation: misfireShake 0.4s ease-out; }
+  @keyframes misfireShake { 0%, 100% { translate: 0 0; } 25% { translate: -4px 0; } 55% { translate: 3px 0; } 80% { translate: -2px 0; } }
+  #dungeon-wrap.misfire #ember { background: radial-gradient(ellipse at 50% 108%, rgba(220,70,40,0.42) 0, rgba(220,70,40,0) 62%); }
+  #brief.enter { animation: briefIn 0.38s ease-out; }
+  @keyframes briefIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
   .torch { position: absolute; inset: 0; pointer-events: none; z-index: 3; transition: background 0.18s; }
   .ico { height: 1.25em; width: auto; vertical-align: -0.3em; }
   #satchel:empty { display: none; }
@@ -279,7 +288,8 @@
     transition: opacity 0.25s;
     z-index: 5;
   }
-  .stamp.show { opacity: 1; }
+  .stamp.show { opacity: 1; animation: stampLand 0.45s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  @keyframes stampLand { from { transform: rotate(-24deg) scale(1.9); opacity: 0; } 60% { opacity: 1; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
   #satchel {
     position: absolute;
     left: 24px; bottom: 26px;
@@ -383,6 +393,7 @@
     left: 12px; right: 24px; top: 0; bottom: 16px;
     pointer-events: none;
     z-index: 4;
+    transition: background 0.35s;
     background: radial-gradient(ellipse at 50% 108%, rgba(255,150,60,0.2) 0, rgba(255,150,60,0) 58%),
                 radial-gradient(ellipse at 0% 0%, rgba(255,170,80,0.08) 0, rgba(255,170,80,0) 40%);
     animation: ember 3.7s ease-in-out infinite alternate;
@@ -420,10 +431,11 @@
     10.1%, 100% { opacity: 0; transform: translate(calc(100% + 30px), 8px); }
   }
   @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.35); } }
-  body.tab-hidden #ember, body.tab-hidden #dungeon-wrap::after, body.tab-hidden #bat, body.tab-hidden #bat svg { animation-play-state: paused; }
+  body.tab-hidden #ember, body.tab-hidden #dungeon-wrap::after, body.tab-hidden #bat, body.tab-hidden #bat svg, body.tab-hidden .cell .hero.idle, body.tab-hidden .torch { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) {
     #ember { animation: none; opacity: 0.8; }
     #dungeon-wrap::after { animation: none; }
+    .cell .hero.idle, .torch, #brief.enter, .stamp.show, #dungeon-wrap.misfire #dungeon-sheet { animation: none; }
     #junie-say { transition: none; transform: none; }
     #bat-lane { display: none; }
   }
@@ -1392,9 +1404,25 @@ function neighbors(x, y) {
   return [[x,y],[x+1,y],[x-1,y],[x,y+1],[x,y-1],[x+1,y+1],[x-1,y-1],[x+1,y-1],[x-1,y+1]].map(p => p[0] + "," + p[1]);
 }
 
+function briefEnter() {
+  const b = $("brief");
+  b.classList.remove("enter");
+  void b.offsetWidth;
+  b.classList.add("enter");
+  b.scrollTop = 0;
+}
+function misfire() {
+  const w = $("dungeon-wrap");
+  w.classList.remove("misfire");
+  void w.offsetWidth;
+  w.classList.add("misfire");
+  clearTimeout(misfire.t);
+  misfire.t = setTimeout(() => w.classList.remove("misfire"), 700);
+}
 function renderDrill() {
   clearInterval(animTimer);
   JUNIE.drillStart();
+  briefEnter();
   stepCtx = null;
   const cur = currentDrill();
   const { m, d, drill } = cur;
@@ -1510,7 +1538,7 @@ function castSpell() {
   const code = editor.value;
   const ctx = newRunCtx(drill, code);
   HERO.pose = "idle"; HERO.face = 1;
-  if (ctx.res.error) log(`<i>THE SPELL MISFIRES</i> — ${escapeHtml(ctx.res.error)}`);
+  if (ctx.res.error) { log(`<i>THE SPELL MISFIRES</i> — ${escapeHtml(ctx.res.error)}`); misfire(); }
   $("satchel").textContent = "";
   renderDungeon(drill.level, ctx.pos, ctx.removed, ctx.opened, ctx.visited);
   animTimer = setInterval(() => {
@@ -1532,7 +1560,7 @@ function stepCast() {
   if (!stepCtx || stepCtx.code !== code || stepCtx.drill !== drill) {
     stepCtx = newRunCtx(drill, code);
     HERO.pose = "idle"; HERO.face = 1;
-    if (stepCtx.res.error) log(`<i>THE SPELL MISFIRES</i> — ${escapeHtml(stepCtx.res.error)}`);
+    if (stepCtx.res.error) { log(`<i>THE SPELL MISFIRES</i> — ${escapeHtml(stepCtx.res.error)}`); misfire(); }
     $("satchel").textContent = "";
     renderDungeon(drill.level, stepCtx.pos, stepCtx.removed, stepCtx.opened, stepCtx.visited);
     log(`<em>STEP MODE</em> — the spell is cast but frozen. Each press = one action, in order.`);
@@ -1858,7 +1886,7 @@ const JUNIE = (() => {
         if (chronN++ % 2) log(CHRON[Math.floor(Math.random() * CHRON.length)]); else say(pick("idle"));
       }
       idle();
-    }, 150000);
+    }, 80000);
   }
   function chapterDone(mod) {
     const line = DONE[mod.id] || pick("chapter");
@@ -1888,6 +1916,22 @@ const JUNIE = (() => {
     algorithms: "No route in the spell at all. The hero decides. This is the deep end.",
     delve: "The Delve. No hand-holding below this point."
   };
+  const STUCK = {
+    lesson0: "Each line is one order. Write them in the order the hero must walk, then cast.",
+    motion: "Count the floor tiles between the hero and the turn. That count is the number in move.",
+    variables: "Change the number inside the jar only. Every move that uses the jar follows it.",
+    loops: "Say the loop out loud: start, keep going while, count up. Then count the passes it really makes.",
+    conditions: "Ask look first, then decide. The if comes before the moves that depend on it.",
+    functions: "Define first, call after. A definition alone moves nobody.",
+    arrays: "Index 0 is the first item. path.length is the count, one more than the last index.",
+    objects: "The dot reaches inside the jar. hero.hp reads it, hero.hp = something writes it.",
+    modern: "An arrow needs three parts: the parameter list, the arrow, the body. Check all three.",
+    nested: "Walk it as the hero would. The inner loop finishes a whole row before the outer loop moves down.",
+    runes: "Build the value first, then say it. Match the quest's text exactly, spaces included.",
+    algorithms: "No route. The spell must ask look on every pass and decide. Step mode shows one decision at a time.",
+    delve: "Scout with short spells. Light the map first, then write the real one."
+  };
+  let stuckSaid = false;
   let lastMod = null;
   const HAB = [
     { k: "fe", fail: true, t: c => /\.forEach\(\s*move\s*\)/.test(c), line: "forEach(move) also hands move the index. The first call becomes move(\"right\", 0). Wrap it: dir => move(dir)." },
@@ -1912,6 +1956,7 @@ const JUNIE = (() => {
   }
   function drillStart() {
     fails = 0;
+    stuckSaid = false;
     if (state.custom || state.mod === lastMod) return;
     const first = lastMod === null;
     lastMod = state.mod;
@@ -1932,6 +1977,11 @@ const JUNIE = (() => {
     }
     fails++;
     streak = 0;
+    if (fails >= 2 && !stuckSaid && !state.custom && (!err || /600 steps/.test(err))) {
+      stuckSaid = true;
+      say(STUCK[MODULES[state.mod].id] || pick("notYet"), true);
+      return;
+    }
     let kind = "notYet";
     if (/^ReferenceError/.test(err)) kind = "ref";
     else if (/^SyntaxError/.test(err)) kind = "syntax";

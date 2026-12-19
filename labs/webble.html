@@ -191,6 +191,10 @@ select{font:inherit;font-weight:600;border:1px solid var(--line);background:var(
 .dcard input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 .dcard input.shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.stage.mine.miss .sh{animation:shake .35s}
+.stage.mine.sealed{animation:sealGlow 1.1s ease-out}
+@keyframes sealGlow{0%{box-shadow:0 0 0 0 rgba(255,120,60,.55)}100%{box-shadow:0 0 0 18px rgba(255,120,60,0)}}
+@media (prefers-reduced-motion:reduce){.stage.mine.miss .sh,.stage.mine.sealed{animation:none}}
 .dfb{margin-top:12px;font-size:13px;line-height:1.55;min-height:20px}
 .dfb.ok{color:var(--ok)}.dfb.no{color:var(--bad)}.dfb.tip{color:var(--tip)}
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:12px 0}
@@ -4637,6 +4641,7 @@ async function check(){
   const tips = craftTips();
   if (!S.bug) { jnFirst = ok && failCount === 0; jnRun = ok ? (jnFirst ? jnRun + 1 : 0) : 0; }
   if (ok) { if (S.bug) squash(); else seal(); sound('seal'); } else { failCount++; sound('miss'); }
+  const stU = $('#stU'); if (stU) { stU.classList.remove('miss', 'sealed'); void stU.offsetWidth; stU.classList.add(ok ? 'sealed' : 'miss'); }
   renderBrief({res, tips, ok, graph});
   drawGraph();
   const ck = $('#brief .checks'); if (ck) $('#brief').scrollTo({top: ck.offsetTop - 60, behavior: 'smooth'});
@@ -4829,6 +4834,7 @@ const JN_LINES = {
   sealH:['Sealed. That one is yours now.','Sealed without the HTML handed to you. That is how real projects start.','Sealed. You could ship that on a real site today.','Sealed. You wrote the markup and the motion. That is the whole front-end job in small.'],
   sealRetry:['Sealed. The failed checks before it were the lesson.','There it is. Check, read the red line, fix one thing: that is the whole job.','Sealed after a retry. Every studio dev checks twice.'],
   streak:['Three first-try seals in a row. The water is getting warm.','Another one on the first check. You are reading motion well now.','On a roll. Junie is doing loops in the tank.'],
+  stuck:['Two misses. Pick one red check. Say what it wants in words, change only that line, then check again.','Two checks down. Play both, pause at the first moment they differ, and name the property. Change only that.','The Solution button is open now. Read it once, close it, then write it yourself from memory.','Second miss. Open the target in Overlay. The gap you see is the property you still need.'],
   miss:['Play both side by side. Where does yours move differently?','Read the first red line. It names the property that is off.','Change one thing, then check again. Changing five at once hides which one worked.','Same start and same end can still feel different. Look at the duration and the easing.','Open the graph under the checks. Where the lines split is where your timing differs.','Check the selector first. A style on the wrong element still runs, just nowhere you can see.'],
   missReal:['It moves right, but a real-world rule failed. Real teams would block this in review, so the lab does too.','The motion is fine. Fix the red real-world line first. Accessibility and safety are part of done.','Almost. A page that looks right but locks out a keyboard user is not finished yet.'],
   missJs:['The console below shows JavaScript errors. One typo stops the whole script, so nothing after it runs.','One uncaught error and every effect after it is dead. On a live site, the menu dies with it.','JavaScript is case-sensitive. querySelector is not queryselector.','Read the console line from left to right: the error type, then the message, then the line number.','null usually means querySelector found nothing. Check the selector against the HTML.'],
@@ -4872,7 +4878,7 @@ document.addEventListener('visibilitychange', () => document.body.classList.togg
 function jnMiss(result){
   const bad = (result.res || []).filter((r) => !r.ok).map((r) => (r.label || '') + ' ' + (r.why || '')).join(' ');
   if ((result.res || []).some((r) => !r.ok && /^Real-world rule/.test(r.label || '')) && (result.res || []).filter((r) => !r.ok).every((r) => /^Real-world rule/.test(r.label || ''))) return 'missReal';
-  return /is linked|never loads/.test(bad) ? 'missFile' : /JavaScript|console|case-sensitive/.test(bad) ? 'missJs' : 'miss';
+  return /is linked|never loads/.test(bad) ? 'missFile' : /JavaScript|console|case-sensitive/.test(bad) ? 'missJs' : failCount >= 2 ? 'stuck' : 'miss';
 }
 const JN_HABIT = [
   {k:'xss', warn:true, block:'No visitor text in innerHTML', why:'Typed text goes into <code>innerHTML</code>, so it runs as HTML. That is XSS, and a real code review stops it. Use <code>textContent</code>.', t:(c) => /\.innerHTML\s*\+?=\s*[^;\n]*(\.value\b|location|URLSearchParams|prompt\()/.test(c.js), line:'You put typed text into innerHTML. On a real site that runs as HTML: that is XSS. Use textContent for text.'},
@@ -4932,7 +4938,7 @@ const JN_CHAT = [
 ];
 let jnChatAt = 0, jnChatN = 0;
 function jnChat(){
-  if (S.view !== 'work' || document.hidden || !document.getElementById('jnB') || Date.now() - jnChatAt < 600000) return;
+  if (S.view !== 'work' || document.hidden || !document.getElementById('jnB') || Date.now() - jnChatAt < 120000) return;
   const ae = document.activeElement; if (ae && ae.id === 'ta') return;
   jnChatAt = Date.now();
   const t = tgt(), own = jnChatN++ % 2 === 0;

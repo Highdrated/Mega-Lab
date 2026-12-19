@@ -116,6 +116,10 @@ html.hid .yard::before,html.hid .rail{animation-play-state:paused}
 .contract .pay{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
 .contract .pay b{color:var(--ink);font-weight:500}
 .contract .pay .got{color:var(--ok)}
+.csay{margin:6px 12px 0;padding:9px 14px;border:1px dashed var(--line);border-radius:var(--r);background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--ink2);flex:none}
+.csay.on{animation:rise .5s ease-out}
+.csay b{color:var(--acc);font-weight:500}
+.csay[hidden]{display:none}
 .steps{list-style:none;margin:0;padding:8px 0;flex:1;min-height:0;overflow:auto}
 .steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:8px 16px;font-size:14.5px;line-height:1.5;border-left:2px solid transparent;color:var(--ink2)}
 .steps .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--hud);font-weight:500;font-size:12px;border:1px solid var(--line2);color:var(--mute)}
@@ -387,6 +391,7 @@ html.hid #bar::after,html.hid .brand svg{animation-play-state:paused}
       <div class="ph"><b id="tname">Journey</b><span class="sp" id="tcount"></span></div>
       <div class="stop" id="stop"></div>
       <div class="contract" id="contract"></div>
+      <div class="csay" id="csay" hidden></div>
       <div class="trip" id="trip" aria-hidden="true"></div>
       <ol class="steps" id="steps"></ol>
       <div class="help">
@@ -1186,10 +1191,21 @@ function renderTarget(){
  $('contract').innerHTML='<div class="who"><span>'+esc(t.client)+'</span><span>'+esc(t.time)+'</span></div><p>'+esc(t.order)+'</p><div class="pay" title="Mastery bonus: switch to Mastery, press Reset and write it from an empty file"><span'+(S.done[id]?' class="got"':'')+'>Pays <b>'+pay+' fr</b>'+(S.done[id]?' ✓':'')+'</span><span'+(S.mastered[id]?' class="got"':'')+'>Mastery bonus <b>'+mb+' fr</b>'+(S.mastered[id]?' ✓':' · empty file')+'</span></div>';
  $('ticket').innerHTML='<span class="hd"><span>'+esc(t.name.toUpperCase())+'</span><em>'+esc(t.car.reg)+' · '+esc(t.time)+'</em></span>'+esc(t.out);
  $('fname').textContent=t.file;
- if(shownT!==S.t){shownT=S.t;if(S.code[id]==null)S.mstart[id]=S.mode==='master';$('ed').value=S.code[id]!=null?S.code[id]:starterFor(S.t);paint();$('dockmsg').classList.remove('on');lastRun={out:'',err:''};drawOut();drawSteps();drawReview(edCode());if(PY.ready)runNow()}
+ if(shownT!==S.t){shownT=S.t;const cs=$('csay');if(cs)cs.hidden=true;if(S.code[id]==null)S.mstart[id]=S.mode==='master';$('ed').value=S.code[id]!=null?S.code[id]:starterFor(S.t);paint();$('dockmsg').classList.remove('on');lastRun={out:'',err:''};drawOut();drawSteps();drawReview(edCode());if(PY.ready)runNow()}
  else{drawOut();drawSteps();drawReview(edCode())}
 }
 function stepState(){const t=T(),x=S.x[t.id]||{},code=edCode();return t.steps.map(s=>{try{return!!s.c(code,lastRun.err?'':lastRun.out,x)}catch(e){return false}})}
+const CLIENTSAY={
+ arrivals:{first:'Orrowyn, from the platform: the first line is lit. One print() makes one line on my board.',half:'Orrowyn: halfway there. Keep the text inside the quotes exactly as the board shows it.',err:'Orrowyn squints at the dark board: read the last red line first. It names the line that broke.',done:'Orrowyn signs the ticket: four lines, exactly like the old board. The passengers can read again.'},
+ tag:{first:'Isolwen checks the tag: a variable is a label on a case. Store it once, read it anywhere.',half:'Isolwen: halfway. Numbers get no quotes. A quoted 12 is text, and text cannot be weighed.',err:'Isolwen, patient: a NameError is a label nobody tied on. Check the spelling against the ticket.',done:'Isolwen clips the tag to the case: train, bags and weight, each read from its own variable.'},
+ loadsheet:{first:'Varrowick leans on the trolley: good. Let Python do the sums. I only count cases.',half:'Varrowick: halfway. Full trolleys is //, loose bags is %. Both come from the same two numbers.',err:'Varrowick frowns at the sheet: the constant goes in CAPITALS at the top. Then no magic number hides below.',done:'Varrowick stamps the load sheet: the numbers add up. The night train leaves on weight.'},
+ clearance:{first:'Signal box, by wire: first check passed. One if per question, read top to bottom.',half:'Signal box: halfway. elif is only asked when the if above was false. Order the checks by size.',err:'Signal box: a check that never runs is a signal stuck at red. Check the colon and the indent.',done:'Signal box, by wire: all clear. The lamp goes green. Departure granted.'},
+ hold:{first:'Brix, counting blankets: len() counted the stock for you. Never count a list by hand.',half:'Brix: halfway. The loop does every item the same way. Change it once, every line changes.',err:'Brix peers in: an IndexError is a berth that is not there. The last one is index -1.',done:'Brix ticks the last berth: every item listed, the new one on the end. Supplies signed off.'},
+ fuel:{first:'Saltwick, from the footplate: the total starts at zero. Every leg adds to it, nothing else.',half:'Saltwick: halfway. += adds to what is already there. total = leg would throw the rest away.',err:'Saltwick wipes his hands: range(1, 4) stops before 4. Count what it gives you, not what you meant.',done:'Saltwick signs the route log: forty kilometres, every leg counted. We take on water at the halt.'},
+ trade:{first:'Magpie, from the galley: one price looked up by name. A dict is a menu, not a queue.',half:'Magpie: halfway. .items() hands you each dish with its price. Two names in the for line.',err:'Magpie clatters a pan: a KeyError is a dish not on the menu. Check with in before you look it up.',done:'Magpie pins the menu to the dining car door: every dish priced, no coffee tonight.'},
+ roster:{first:'Kestrel, checking the roster: a named function is a greeting I can give twice without rewriting it.',half:'Kestrel: halfway. return hands the number back to main(). print only shows it and keeps nothing.',err:'Kestrel, quietly: a function missing an argument stops the whole roster. Count the names in the brackets.',done:'Kestrel tips her cap: every guest welcomed, every fee computed by the same function.'}};
+let csayT=0,csayK={},errAt=0;
+function clientSay(kind){const t=T(),L=CLIENTSAY[t.id];if(!L||!L[kind])return;const k=t.id+':'+kind;if(csayK[k]>=(kind==='err'?2:1))return;csayK[k]=(csayK[k]||0)+1;const el=$('csay');if(!el)return;const m=L[kind],i=m.indexOf(':');el.innerHTML=i>0?'<b>'+esc(m.slice(0,i))+'</b>'+esc(m.slice(i)):esc(m);el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(csayT);csayT=setTimeout(()=>{el.hidden=true},15000)}
 let prevSt=null,prevStT=null;
 let wasErrRun=false;
 function drawTrip(st){
@@ -1206,7 +1222,7 @@ function drawSteps(){
  $('steps').innerHTML=t.steps.map((s,i)=>'<li class="'+(st[i]?'ok':i===now?'now':'')+(st[i]&&was&&!was[i]?' justok':'')+'"><span class="n">'+(st[i]?'✓':i+1)+'</span><span>'+md(s.t)+'</span></li>').join('');
  drawTrip(st);
  const prev=S.stepsOk[t.id]||0,cnt=st.filter(Boolean).length;
- if(cnt>prev&&lastRun.ran){sfx.step();S.stepsOk[t.id]=cnt;save()}
+ if(cnt>prev&&lastRun.ran){sfx.step();S.stepsOk[t.id]=cnt;save();if(cnt===1)clientSay('first');else if(cnt===Math.ceil(t.steps.length/2))clientSay('half')}
  if(was&&st.some((x,i)=>x&&!was[i]))setTimeout(noxDo,30);
  drawHelp(now);
  return st;
@@ -1250,7 +1266,7 @@ async function runNow(){
  const e=parseErr(r.err),sc=$('scan');
  if(r.offline){sc.className='er';sc.textContent='No Python engine: open Sleeple over http(s) with an internet connection.';return}
  if(r.timeout){sc.className='er';sc.textContent='Timed out after 4 seconds.';return}
- if(e){sc.className='er';sc.textContent=(e.line?'Line '+e.line+': ':'')+e.msg;if(!wasErrRun)sfx.oops();wasErrRun=true;comms(e.why||e.msg,'worry');return}
+ if(e){sc.className='er';sc.textContent=(e.line?'Line '+e.line+': ':'')+e.msg;if(!wasErrRun){sfx.oops();errAt=Date.now()}else if(errAt&&Date.now()-errAt>8000){errAt=0;clientSay('err')}wasErrRun=true;comms(e.why||e.msg,'worry');return}
  const fixedNow=wasErrRun;wasErrRun=false;
  const all=st.every(Boolean)&&normOut(r.out)===normOut(t.out);
  if(!all&&!rfix.length&&Date.now()-noxAt>20000){const g=lines(r.out).length,w=lines(t.out).length;if(g&&Math.abs(g-w)===1){noxAt=Date.now();comms(g<w?'One line short of the ticket. Off by one, and the last carriage never gets its notice.':'One line too many. An extra line on a board confuses everyone on the platform.','think')}else if(fixedNow){noxAt=Date.now();comms('The error is gone. Reading the last line first is how real bugs get found.','happy')}}
@@ -1269,7 +1285,7 @@ function docked(){
  if(paid){earn(paid);renderTarget()}
  $('dockimg').innerHTML=carArt(t.car);$('dockline').textContent=t.car.name+' ('+t.car.cls.toLowerCase()+') is coupled to your train at '+t.car.stn+'.'+(paid?' Paid '+paid+' fr.':'')+(cleanPaid?' Clean file bonus included: '+cleanPaid+' fr.':'');
  $('dockmsg').classList.add('on');$('nextc').hidden=S.t>=TARGETS.length-1;
- if(first){sfx.dock();setTimeout(sfx.whistle,450);slFinale(t,paid);comms(t.car.name+' joins the train. '+t.client+' is happy. '+noxPick('dock',['Save a copy and run it at home; real files live on your own machine.','Read your file once more tomorrow. If it still makes sense, you own it.','Next time, try Mastery mode: same ticket, empty file.','Every car on this train is a script you wrote yourself.']),'happy');render()}
+ if(first){clientSay('done');sfx.dock();setTimeout(sfx.whistle,450);slFinale(t,paid);comms(t.car.name+' joins the train. '+t.client+' is happy. '+noxPick('dock',['Save a copy and run it at home; real files live on your own machine.','Read your file once more tomorrow. If it still makes sense, you own it.','Next time, try Mastery mode: same ticket, empty file.','Every car on this train is a script you wrote yourself.']),'happy');render()}
 }
 function scheduleRun(){clearTimeout(runT);runT=setTimeout(runNow,650)}
 function slFinale(t,paid){

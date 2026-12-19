@@ -267,6 +267,8 @@ function openMemory(m, keepMix) {
   flowband(m.brief.flow, "HOW " + m.name.toUpperCase() + " WORKS");
   setPhase(R.phase);
   $("cmd").focus();
+  R.announced = R.announced || {};
+  if (!R.announced[m.id] && !synced(m.id)) { R.announced[m.id] = true; const no = 4810 + MEMORIES.indexOf(m); setTimeout(() => crewSay("Elowen", "Ticket " + no + " is yours: " + m.title.toLowerCase() + ". Start with the Get- half, shout if it bites."), 1400); }
 }
 
 function firstOpenDrill(m) { const ds = DRILLS[m.id] || []; const i = ds.findIndex((_, k) => !S.drills[drillKey(m, k)]); return i < 0 ? 0 : i; }
@@ -399,6 +401,7 @@ function checkRecall(res) {
     if (first) maybeBreak();
     save();
     earn(first ? Math.max(8, EARN.recall - R.hint * 6) : 10, (first ? "synced " : "reviewed ") + m.name);
+    $("term").classList.remove("good"); void $("term").offsetWidth; $("term").classList.add("good");
     const nxt = nextMemory(m);
     if (first) { const c = CREW_SYNC[Math.floor(Math.random() * CREW_SYNC.length)]; setTimeout(() => crewSay(c[0], c[1], false), 900); }
     synced_overlay("Synchronized", first ? "Memory " + m.name + " is yours. Now practice it: " + (DRILLS[m.id] || []).length + " different tickets, so it sticks." : "Review done. This one comes back later, spaced further apart.", () => setPhase("practice"), "PRACTICE", nxt ? () => openMemory(nxt) : null);
@@ -672,10 +675,10 @@ const JW_LINES = {
   day: ["Midday in the corridor. Good time for one memory, start to finish.", "Afternoon. One memory, then a break. That's how it sticks."],
   evening: ["Evening. One recall before you stop keeps today's memory.", "Lights are low in the corridor. A short session is enough."],
   night: ["Late in the corridor. Short sessions sync best.", "Night shift. Stop while it still feels easy."],
-  idle: ["The crystals wait. Double-click one to step in.", "Every memory starts with a Get-. Look before you change.", "No rush. The tenant isn't going anywhere.", "Arrow keys walk the corridor. Enter steps into a memory.", "Forgot a parameter? Get-Help with -Examples beats guessing.", "The cheat sheet is one Ctrl K away. Looking it up is not cheating.", "A quiet corridor. Somewhere a mailbox is filling up."],
-  miss: ["Still not it. Name the noun first: which object does the ticket ask about?", "Try it read-only first. A Get- shows you what the change would touch.", "Check the filter quotes: double outside, single around the value.", "Look at one object with Select-Object * and find the real property name.", "Pipe it to Get-Member. The property you want might be spelled differently.", "Half the misses are the wrong parameter. Get-Help shows the right one.", "Take the hint. It costs a few fragments and saves the memory."],
+  idle: ["The crystals wait. Double-click one to step in.", "Hear that hum? Synced memories. The quiet ones are still waiting.", "Halvard's queue never empties. One ticket at a time is how it moves.", "Every memory starts with a Get-. Look before you change.", "No rush. The tenant isn't going anywhere.", "Arrow keys walk the corridor. Enter steps into a memory.", "Forgot a parameter? Get-Help with -Examples beats guessing.", "The cheat sheet is one Ctrl K away. Looking it up is not cheating.", "A quiet corridor. Somewhere a mailbox is filling up."],
+  miss: ["Still not it. Name the noun first: which object does the ticket ask about?", "Read the ticket once more. The word it uses is usually the parameter name.", "Close, but PowerShell is exact. Compare your line with the error, word by word.", "Try it read-only first. A Get- shows you what the change would touch.", "Check the filter quotes: double outside, single around the value.", "Look at one object with Select-Object * and find the real property name.", "Pipe it to Get-Member. The property you want might be spelled differently.", "Half the misses are the wrong parameter. Get-Help shows the right one.", "Take the hint. It costs a few fragments and saves the memory."],
   ok: ["Synchronized. Next ticket in a moment.", "Clean. In a real tenant that ticket would be closed now.", "Synced. Read the output once more before you move on.", "That's the one. Next ticket coming.", "Typed from memory, not copied. That's the part that sticks.", "Good. Same command, new ticket. That's fluency.", "Ticket closed. Halvard's helpdesk queue just got shorter."],
-  streak3: ["Three tickets in a row. The memory is holding."],
+  streak3: ["Three tickets in a row. The memory is holding.", "Three clean. The crystal behind you just brightened."],
   streak5: ["Five in a row. Halvard's helpdesk would be quiet tonight."],
   streak10: ["Ten in a row. This one is yours now."]
 };
@@ -742,7 +745,13 @@ const CREW_CHAT = [
   ["Lorcan", "Someone shared a password in team chat. Rotated it. Please don't."],
   ["Elowen", "Tamsin found the old onboarding script. It used -Confirm:$false everywhere. Retired it."],
   ["Lorcan", "Tenant health is green. Message centre has two notes about Exchange. Reading them now."],
-  ["Elowen", "Ysolde wants a list of who can see Finance. That's a Get- job, not a Set- job."]
+  ["Elowen", "Ysolde wants a list of who can see Finance. That's a Get- job, not a Set- job."],
+  ["Tamsin", "Finance asked why their shared mailbox needs a licence. It doesn't, until it grows past 50 GB. Told them."],
+  ["Lorcan", "Conditional Access report-only mode for two weeks first. Then we switch it on. No surprises on a Monday."],
+  ["Tamsin", "Found a Get-MgUser without -All in the old report script. It only ever counted the first page. Years."],
+  ["Elowen", "The lift in the east wing is stuck between floors. Not a ticket. Not our ticket, anyway."],
+  ["Lorcan", "Break-glass account got tested this morning. Still works, still excluded from CA, still in the safe."],
+  ["Tamsin", "Someone piped Get-MgGroup into Remove-MgGroup in the test tenant. The test tenant. Breathe."]
 ];
 const CREW_SYNC = [
   ["Lorcan", "Saw that sync come through. Now practise it on tickets you haven't seen."],
@@ -750,7 +759,9 @@ const CREW_SYNC = [
   ["Lorcan", "One more memory in the bank. Tomorrow, try it once without the cheat sheet."],
   ["Elowen", "That one would have saved me a whole morning last year."],
   ["Lorcan", "Synced. If it went into a script, it would need -WhatIf and a log line."],
-  ["Elowen", "Good work. When you try it on the real tenant, start with the Get- half."]
+  ["Elowen", "Good work. When you try it on the real tenant, start with the Get- half."],
+  ["Tamsin", "Synced. Put a -WhatIf version in your notes next to it. Future ticket, future you."],
+  ["Lorcan", "Clean. The best admins I know type slower than you and check twice. Keep both."]
 ];
 const HABIT_BLOCK = [
   [(src, ctx) => !!(ctx && ctx.mg && ctx.mg.scopes.some((x) => /^Directory\.ReadWrite\.All$/i.test(x))), "That session holds Directory.ReadWrite.All, the master key. It doesn't count here. Disconnect-MgGraph, then connect with the narrow scope."],

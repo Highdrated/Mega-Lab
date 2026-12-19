@@ -740,8 +740,10 @@ body[data-phase="4"] #v-kitchen::before,body[data-phase="5"] #v-kitchen::before{
 @keyframes ksteam{0%{opacity:0;transform:translateY(0) scale(.8,1)}30%{opacity:.7}100%{opacity:0;transform:translateY(-110%) scale(1.7,1.3)}}
 @keyframes klamp{0%,100%{opacity:.7}40%{opacity:1}65%{opacity:.78}}
 #rmini{transform-origin:50% 100%;animation:rbreath 5.5s ease-in-out infinite}
+.plamp{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px;vertical-align:middle;background:radial-gradient(circle at 40% 35%,#ffe9b8,#e49a30 60%,#9a5a12);box-shadow:0 0 9px 3px rgba(255,176,70,.45);animation:plampb 3.4s ease-in-out infinite}
+@keyframes plampb{0%,100%{box-shadow:0 0 9px 3px rgba(255,176,70,.45)}50%{box-shadow:0 0 14px 5px rgba(255,176,70,.7)}}
 @keyframes rbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04,1.03)}}
-body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img,body.hid #hroux,body.hid .pchat::before{animation-play-state:paused}
+body.hid .plamp,body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img,body.hid #hroux,body.hid .pchat::before{animation-play-state:paused}
 #hroux{transform-origin:50% 100%;animation:rbreath 6s ease-in-out infinite}
 .pchat{flex:none;margin:auto 14px 8px;padding:6px 0 0 16px;position:relative;font-family:var(--mono);font-size:11.5px;line-height:1.45;color:var(--mute);min-height:4.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;transition:opacity .5s}
 .pchat::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--ember);animation:klamp 3.6s ease-in-out infinite}
@@ -789,7 +791,7 @@ body.hid .kamb i,body.hid #rmini,body.hid .kscene .kwin img,body.hid #hroux,body
         <div class="hfoot" id="hfoot"></div>
       </div>
     </div>
-    <div class="panel"><div class="ph"><b>Target</b><span class="sp"><span class="seg" data-for="tfr"><button data-m="page" class="on">Page</button><button data-m="raw">Output</button></span></span></div>
+    <div class="panel"><div class="ph"><b>Target</b><span class="sp"><i class="plamp" aria-hidden="true" title="Heat lamp over the pass"></i><span class="seg" data-for="tfr"><button data-m="page" class="on">Page</button><button data-m="raw">Output</button></span></span></div>
       <div class="fr" id="tfr"><iframe id="tframe" title="Target"></iframe><pre class="rawout" id="traw"></pre></div></div>
     <div class="panel"><div class="ph"><b>Your build</b><span class="sp"><span class="reqline" id="req">GET /</span><span class="seg" data-for="bfr"><button data-m="page" class="on">Page</button><button data-m="raw">Output</button></span><span class="meter" id="meter"><span class="bar"><i></i></span><b>0%</b></span></span></div>
       <div id="reqbox"></div><div class="fr" id="bfr"><iframe id="bframe" title="Your build"></iframe><iframe id="ovl" title="Target overlay" tabindex="-1"></iframe><pre class="rawout" id="braw"></pre></div>
@@ -11867,9 +11869,10 @@ const ROUXNPC=(()=>{
     },
     miss(d){const cat=RULES[d.r]&&RULES[d.r].cat;const t=pick(L[cat]&&Math.random()<.75?L[cat]:L.wrong);const r=$('droux');last=Date.now();if(r&&r.offsetParent){rouxSayAt('droux',t);comms(t)}else show(t,'stern')},
     held(){say(pick(L.held),'stern',true)},
+    rule(d){const r=RULES[d.r];if(!r)return;const t='Rule '+r.n+', '+r.title+'. '+String(r.note||'').replace(/<[^>]+>/g,'').split(/(?<=\.)\s+/)[0];const el=$('droux');last=Date.now();if(el&&el.offsetParent){rouxSayAt('droux',t);comms(t)}else show(t,'stern')},
     line(k,p,f){if(L[k])say(pick(L[k]),p||'cheer',f!==false)},
     chat(){return L.chat[Math.floor(Math.random()*L.chat.length)]},
-    habit(h){say(/injection/.test(h)?"Glued SQL! A guest could type ' OR 1=1 -- and read every row. Prepare and bind.":/XSS/.test(h)?'Raw from the request to the page. A guest puts a script in the link and it runs for every diner. htmlspecialchars.':/password_hash/.test(h)?'md5 on a password? A stolen table is cracked before dessert. password_hash, always.':'No WHERE on that statement. On a real database every row just changed.','stern',true)},
+    habit(h){if(/extract|include from|shell|unserialize|eval runs/.test(h)){say('Non. '+h.replace(/^[^:]*:\s*/,'')+'. Not on my pass.','stern',true);return}say(/injection/.test(h)?"Glued SQL! A guest could type ' OR 1=1 -- and read every row. Prepare and bind.":/XSS/.test(h)?'Raw from the request to the page. A guest puts a script in the link and it runs for every diner. htmlspecialchars.':/password_hash/.test(h)?'md5 on a password? A stolen table is cracked before dessert. password_hash, always.':'No WHERE on that statement. On a real database every row just changed.','stern',true)},
     praise(files){
       const all=Object.keys(files||{}).filter(p=>/\.php$/.test(p)).map(p=>stripC(String(files[p]))).join('\n');
       const P=[
@@ -13004,7 +13007,7 @@ function passDrill(d){
   if(S.stage==='practice'){if(dState.tries===0)PR.ft++;PR.i++}else S.drill++;
   sfx.ok();save();setTimeout(()=>{if(S.stage==='school'||S.stage==='practice')renderSchool()},800);
 }
-function failDrill(d){if(dState.tries===0){markRule(d.r,false);comboHit(false);noteMiss(d)}dState.tries++;const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h)+(d.code&&dState.tries>=2&&d.k==='pick'?'<span class="reveal">'+(d.err?'PHP says':'PHP prints')+': <code>'+esc(d.o[d.a])+'</code></span>':'')+(d.k==='multi'&&dState.tries>=2?'<span class="reveal">The two: '+d.a.map(i=>fmt(d.o[i])).join(' and ')+'</span>':'');pose($('droux'),'stern',1400);sfx.bad();if(dState.tries===1)ROUXNPC.miss(d);else if(dState.tries===2&&((d.code&&d.k==='pick')||d.k==='multi'))ROUXNPC.line('reveal','happy')}
+function failDrill(d){if(dState.tries===0){markRule(d.r,false);comboHit(false);noteMiss(d)}dState.tries++;const fb=$('fb');fb.className='fb err';fb.innerHTML='Not quite. '+fmt(d.h)+(d.code&&dState.tries>=2&&d.k==='pick'?'<span class="reveal">'+(d.err?'PHP says':'PHP prints')+': <code>'+esc(d.o[d.a])+'</code></span>':'')+(d.k==='multi'&&dState.tries>=2?'<span class="reveal">The two: '+d.a.map(i=>fmt(d.o[i])).join(' and ')+'</span>':'');pose($('droux'),'stern',1400);sfx.bad();if(dState.tries===1)ROUXNPC.miss(d);else if(dState.tries===2&&((d.code&&d.k==='pick')||d.k==='multi'))ROUXNPC.line('reveal','happy');else if(dState.tries===2)ROUXNPC.rule(d)}
 function schoolComplete(){
   const tg=T();const fresh=tg.rules.filter(r=>!S.learned.includes(r));
   if(fresh.length){S.learned=S.learned.concat(fresh);save();sfx.rule();comms('New rules in the Rulebook and the Codex.');render();return}
@@ -13087,6 +13090,13 @@ function habits(files){
     c.replace(/->\s*(?:query|exec|prepare)\s*\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g,(m,q,sql)=>{if(sql.split(';').some(x=>/^\s*(UPDATE|DELETE)\b/i.test(x)&&!/\bWHERE\b/i.test(x)))out.push(p+': UPDATE or DELETE without WHERE changes every row');return m});
     if(/(<\?=|\becho\b|\bprint\b)\s*\$_(GET|POST|REQUEST|COOKIE)\b/.test(c))out.push(p+': a request value printed raw is XSS, wrap it in htmlspecialchars()');
     if(/\b(md5|sha1)\s*\(\s*\$\w*pass/i.test(c))out.push(p+': md5 or sha1 on a password cracks in seconds, use password_hash()');
+    if(/\bextract\s*\(\s*\$_(GET|POST|REQUEST|COOKIE)/.test(c))out.push(p+': extract() on request data lets a guest name your variables, read each field by name');
+    if(/\b(include|require)(_once)?\b[^;]*\$_(GET|POST|REQUEST|COOKIE)/.test(c))out.push(p+': include from the request can open any file on the disk, map the name to a fixed list');
+    if(/\b(exec|shell_exec|system|passthru|popen|proc_open)\s*\([^;]*\$_(GET|POST|REQUEST|COOKIE)/.test(c))out.push(p+': a request value in a shell command is a remote shell for a stranger, use a PHP function');
+    if(/\bunserialize\s*\([^;]*\$_(GET|POST|REQUEST|COOKIE)/.test(c))out.push(p+': unserialize on outside data can run code, use json_decode');
+    if(/\beval\s*\(/.test(c))out.push(p+': eval runs text as code, there is always another way');
+    if(/\bmysql_\w+\s*\(/.test(c))out.push(p+': mysql_ functions left PHP in version 7, use PDO');
+    if(/ini_set\s*\(\s*['"]display_errors['"]\s*,\s*['"]?(1|on|true)/i.test(c))out.push(p+': display_errors on shows file paths and queries to every guest, log errors instead');
   });
   return out;
 }
@@ -13103,7 +13113,7 @@ function evaluate(k,files){
   const ol=$('steps');ol.innerHTML='';ol.classList.toggle('compact',now===-1);
   steps.forEach((s,i)=>{const li=document.createElement('li');li.className=(res[i]?'ok':(i===now?'now':''))+(res[i]&&prevPass&&!prevPass[i]?' justok':'');li.innerHTML='<span class="n">'+(res[i]?'✓':i+1)+'</span><span>'+fmt(s.t)+'</span>';ol.appendChild(li)});
   const hb=habits(files);
-  const sqlH=hb.find(h=>/injection|without WHERE|XSS|md5/.test(h))||'';if(sqlH&&sqlH!==lastSqlHabit&&S.mode!=='hunt')ROUXNPC.habit(sqlH);lastSqlHabit=sqlH;
+  const sqlH=hb.find(h=>/injection|without WHERE|XSS|md5|extract|include from|shell|unserialize|eval runs/.test(h))||'';if(sqlH&&sqlH!==lastSqlHabit&&S.mode!=='hunt')ROUXNPC.habit(sqlH);lastSqlHabit=sqlH;
   const sc=$('scan');
   if(r.bad){sc.className='bad';sc.textContent=r.errs[0]||'PHP reported a problem.'}
   else if(hb.length){sc.className='warn';sc.textContent='Habit: '+hb.join(' · ')}

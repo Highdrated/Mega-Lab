@@ -1,5 +1,6 @@
 import { el } from "../core/dom.js";
 import { P, track, trackLabel, trackReady, markRead } from "../core/profile.js";
+import { onLearn } from "../progress/cat.js";
 import { go } from "../core/router.js";
 import { checkAchievements } from "../progress/hud.js";
 
@@ -55,6 +56,7 @@ export async function page(slug) {
   const nextL = mod.lessons[i + 1];
 
   if (markRead(l.slug)) checkAchievements();
+  onLearn(l.slug);
 
   box.innerHTML =
     '<a class="crumb" id="learnBack">← all lessons</a>' +

@@ -30,7 +30,12 @@
 .chip.soon { opacity: 0.45; cursor: not-allowed; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; margin-top: 6px; position: relative; overflow: hidden; }
 .card.correct { border-color: var(--correct); box-shadow: 0 0 0 1px var(--correct), 0 0 30px -6px var(--ok-ring); }
-.card.wrong { border-color: var(--wrong); }
+.card.wrong { border-color: var(--wrong); animation: cardNudge 0.32s ease; }
+.card.correct { animation: lampUp 0.6s ease; }
+.feedback.ok .verdict { display: inline-block; animation: stamp 0.35s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes cardNudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+@keyframes lampUp { 0% { box-shadow: 0 0 0 1px var(--correct), 0 0 0 -6px var(--ok-ring); } 45% { box-shadow: 0 0 0 1px var(--correct), 0 0 46px -2px var(--ok-ring); } 100% { box-shadow: 0 0 0 1px var(--correct), 0 0 30px -6px var(--ok-ring); } }
+@keyframes stamp { 0% { transform: scale(1.5) rotate(-4deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 .prompt { font-size: 22px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; padding-right: 30px; }
 .prompt.fresh { animation: fadeUp 0.3s ease both; }
 .prompt .arrows { color: var(--muted); }

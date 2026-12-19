@@ -1657,6 +1657,7 @@ function renderScenarioMeta(){
   renderObjectives();
 }
 let sfxObjState = { id: null, done: 0 };
+let objFreshSeen = { id: null, set: {} };
 function renderObjectives(){
   const objDiv = document.getElementById("scen-objectives");
   objDiv.innerHTML = "";
@@ -1664,15 +1665,21 @@ function renderObjectives(){
   let doneCount = 0;
   let nextShown = false;
   const exam = examState.active;
-  currentScenario.checks.forEach(c => {
+  if(objFreshSeen.id !== currentScenario.id){ objFreshSeen = { id: currentScenario.id, set: {} }; }
+  currentScenario.checks.forEach((c, ci) => {
     let done = false;
     try{ done = !!c.test(); }catch(e){ done = false; }
     if(done) doneCount++;
     if(!done) all = false;
     const isNext = !done && !nextShown && !exam;
     if(isNext) nextShown = true;
+    let fresh = false;
+    if(done){
+      if(!objFreshSeen.set[ci]) objFreshSeen.set[ci] = Date.now();
+      fresh = Date.now() - objFreshSeen.set[ci] < 1200;
+    } else if(objFreshSeen.set[ci]) delete objFreshSeen.set[ci];
     const el2 = document.createElement("div");
-    el2.className = "obj" + (done ? " done" : "") + (c.why && !exam ? " obj-has-why" : "") + (isNext ? " obj-next" : "");
+    el2.className = "obj" + (done ? " done" : "") + (fresh ? " obj-fresh" : "") + (c.why && !exam ? " obj-has-why" : "") + (isNext ? " obj-next" : "");
     const dot = document.createElement("div"); dot.className = "dot";
     const span = document.createElement("span"); span.textContent = c.desc;
     el2.append(dot, span);
@@ -1955,6 +1962,7 @@ document.getElementById("exam-btn").onclick = () => {
   document.getElementById("exam-timer").style.display = examState.active ? "block" : "none";
   if(examState.active){
     examState.start = Date.now();
+    if(typeof nocEvent === "function" && nocEvent) nocEvent("exam");
     document.getElementById("hint-list").innerHTML = "";
     hintIndex = 0;
     resetHintBtn();

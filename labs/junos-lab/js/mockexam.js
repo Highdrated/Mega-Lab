@@ -244,6 +244,7 @@ function examDraw(n, rng){
 
 var MOCK = null;
 function startMockExam(){
+  if(typeof nocEvent === "function" && nocEvent) setTimeout(function(){ nocEvent("mock"); }, 1500);
   modalChoice("Mock exam \u2014 JNCIA format", "Timed, multiple choice, mistakes remembered: up to 40 percent of every exam is drawn from questions you got wrong before, so they come back until you get them right. Pick a length:", [
     { value: 20, label: "20 questions \u00b7 ~25 min", desc: "Coffee-break exam" },
     { value: 40, label: "40 questions \u00b7 ~50 min", desc: "Serious rehearsal" },

@@ -179,6 +179,52 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
 
+### 2026-12-19, evening (routine "Effeciency and accuracy lab")
+
+Checked
+- Setup: push access works (dry run accepted). LOG first line not HOLD. Main unchanged since the nightly (CACHE workshop-v220). The CDN is still blocked (403): pyodide, php-wasm and sql.js could not run; their code was run in python3, PHP 8.3 and node:sqlite instead.
+- Every lab played, not only loaded: one worker per group of labs drove the main flow headless at 1440x900 and 390x844 (touch), passed and failed on purpose, typed wrong and dangerous commands, and random-clicked 60 times per size. Sweep over all 35 pages before and after: 62 page loads, no page errors, no console errors, no failed local requests, no sideways scroll. Every inline script of the 33 changed pages passes node --check.
+- Code run for real: Pyle's 8 workbook sets, 14 scenarios, 16 bug hunts and 6 ghosts; Sleeple's 76 drills and 8 journeys; the Lounge car's interpreter on 12 new snippets; Subnle Pocket's 3150 generated tickets against ipaddress (0 mismatches); Spelle's 33 quest hints through its own simulate(); Passle's 110 solution files through php -l; Seqle's 105 drills and 12 orders in node:sqlite (0 wrong); Rebble's 34 PHP files and 14 scripts; Git Lab's 24 mission commands plus 18 bad lines against real git; Meridian's t1-snap and t2-dns tickets end to end; Junle ticket 001 in the room; the Junos Lab's ssh lockout.
+- Suites after the changes: proxle, pockle, enrolle, sprint, controle, hexle assist ALL OK; pockle typed 1602 cards fails 0; opsle and pockle sync NO ERRORS (their test files hardcode /home/claude/mega-lab, run from a copy with the right root); syncle test.js to test5, t_teams, t_clock, t_ab650 FAIL 0; junos-lab 6477 passed, no-emoji, coverage and soak 8000 clean. Vigil test.py with 5 lanes fails one check ("a remediation without a name is held back") on the untouched main too and passes with VIGIL_LANES=1: a timing failure of the test under load, not a lab bug. Enrolle's suite failed once when run beside six other browsers (a 300 ms fixed wait after reload) and passes alone.
+
+Fixed (bugs)
+- Pyle: scenario sc5 "The duplicate invitation" held B@CONTOSO.COM in its sample data, so a right answer printed a third address and was marked wrong; the data is now six entries, three people twice, one domain (a@, b@, c@ashvale.com), which also removes the Contoso name. The STRFTIME drill showed a fixed "2026-09-30" for today; it is computed on load now. Bug hunt 4 (if without indent) had no cpu_load and bug hunt 11 (except valueerror) had no text, so their fixed files still crashed; both start with the missing line now. All proven in python3.
+- Meridian: statements separated by `;` were read as one command, so `Set-Service DNS -StartupType Automatic; Start-Service DNS` failed with "Cannot find any service with service name 'DNS Start-Service DNS'". The console splits on `;` outside quotes, braces and brackets at the prompt, inside Enter-PSSession and inside Invoke-Command blocks, and stops after a statement that asks Confirm.
+- Junos Lab: Odrin never reacted to the SSH lockout (his hook returned before the check); his exam, shift and mock lines were dropped when he had spoken in the last 25 s. The dead `renderResume` in js/course.js (73 lines, listed) is removed. APP_VERSION 3.30.14, CACHE junoslab-v66.
+- Git Lab: `rm -rf .`, `rm -rf ..` and `rm -rf /` ran silently; they now answer like BSD rm (`rm: "." and ".." may not be removed`).
+- Shelle: `docker run --privileged ... :latest` got the ":latest" reply because that rule sat above the --privileged one; the more serious rule wins now. In the free terminal `ls`, `ls -l`, `cat .env`, `cat notes.txt` and `whoami` in station-site and `ls` in ~ and ~/Projects printed nothing; they now match the scenarios' own `ls -la`.
+- Syncle: `ConvertTo-SecureString` and `Read-Host` were "not recognized" although the crew's advice names them; both exist now, with Get-Help entries.
+- Subnle Pocket: "Prefix for N hosts" asked "Smallest prefix?" where the answer is the largest prefix number. Now: "Which prefix gives the smallest subnet that still fits?" The block catcher no longer costs a life in a hidden tab.
+- Modle: a true-division card said "answer was 2" for `8 / 4`; Python prints 2.0 and so does the card now (2 still counts).
+- Controle: `html.hid *` paused elements but not pseudo-elements, so the night sentry glow kept running in a hidden tab. Sprint: the reduced-motion rule lost to `.stand .flag`, `.glow` and `.bird` on specificity, so the stands kept moving for people who asked for less motion.
+- Launcher: no bug. The dockmaster gained two context lines (last docked room, a fresh room waiting); js/launcher.js?v=25.
+
+Habits (refused or graded as in real life, new tonight)
+- Junos Lab: Odrin warns before a plain `commit` of a pending change inside an ssh session ("commit confirmed 5 first, then commit once you can still reach it") and names the drive to the hall after a lockout.
+- Proxle: `ssh -o StrictHostKeyChecking=no` and `UserKnownHostsFile=/dev/null` ("The fingerprint is how you know it is your own server. Never wave it through.") and `sshpass -p` ("A password on the command line ends up in the history. Use a key.").
+- Git Lab: Varro flags `git restore .` and `git checkout .` (drops every unsaved edit, no undo), `git commit --no-verify`, `git clean -f` (run `git clean -n` first) and `git pull --force`.
+- Passle: the pass holds the plate for extract() on request data, include/require with a request value, shell functions fed from the request, unserialize on request data and eval; mysql_ functions and display_errors on get a warning. Rebble: the same four as house rules, 0 false hits on the 17 references.
+- Already refused and re-checked tonight: Pyle's server shell (rm -rf, chmod 777, sudo su, sudo pip, 0.0.0.0), Shelle's 13 bad lines, Syncle's master-key scope and plain-text passwords, Meridian's Stop-VM, Cancel and healthy-DC reboots, Seqle's DROP and WHERE-less writes, Junle's telnet and root-login, Hexle's and Webble's seal gates, Modle's Build review.
+
+Immersion (her ask: movement, NPC comments, soul)
+- Every lab now reacts to a second miss on the same drill with a teaching line in a character's voice instead of a generic one: Pyle (23 concept chips the first time a form is learned), Sleeple (the eight journey clients speak for the first time), the Lounge car (Corvane points at the hint), Pyle Pocket and Modle (Junie and the cat), Subnle Pocket (Vessa), Spelle (chapter-specific Junie lines), Hexle (well-keeper, lamplighter, scribe by drill kind), Webble (concrete steps), Passle and Seqle (Roux and Bix quote the rule itself), Rebble (the stage's idea, then the first red check), Proxle (Maelis), Junos Lab (Odrin at exam, shift and mock moments), Enrolle (Dovric the apprentice asks, Brindle answers: 14 exchanges over 41 lessons), Opsle (Bryndel and Nyxa open a mission), Sprint (the coach of the exam you ran on the finish screen), Controle (Tobrin and Marenthe on the morning report).
+- Story kept: Meridian writes every crew line of a ticket into the Comms feed with ship time, so a ticket reads like a shift log; Junle's ticket givers react to each step and 16 castle folk pass through; Syncle's Elowen opens each ticket in team chat.
+- World chatter cadences tightened and new lines added in the Lounge car, Spelle, Hexle (now also in School and Practice), Webble, Seqle (now also in the Dinner rush), Rebble (now also in Build), Shelle, Git Lab, Syncle, Proxle, Meridian, Junos Lab (plus 8 hall ticker lines). Samples: Vessa, "The register had 172.32.0.0 marked private. It is not. Private stops at 172.31." Ossian, "The archive remembers fifty configurations. So does your switch: rollback 0 to 49." Tamsin, "Found a Get-MgUser without -All in the old report script. It only ever counted the first page. Years."
+- Motion: pass and fail effects everywhere (a lamp brightens or a stamp lands on a pass, a jolt or dim on a fail), new cards and lines slide or fade in, Codex and Codex Microsoft banners drift with a lamp sweep, Vigil's Tonight has a night sky of 26 stars from 17:00 to 08:00, Proxle gets a night light after 19:00, Git Lab's hangar beacons turn green on a finished mission, Shelle's harbor beacon too, Sprint's stands cheer a new best. Every new animation is off under prefers-reduced-motion and pauses when the tab is hidden (checked by computed style in each lab).
+- Pockle kept light on purpose: opacity-only card and feedback fades, a result dragon pop and a 0.4 s score count. No typing field added, no card added, the numbers table stands.
+
+Efficiency
+- Hidden tabs cost less: Pyle's rain gain, gramophone, lightning and 24 s syslog timers (the last appended DOM rows forever), the Lounge car's 20 s vitals repaint, Subnle Pocket's block catcher, Controle's pseudo-element glow, Codex's new visibilitychange pause. Seqle's two chatter lines share one interval. Junos Lab drops 73 dead lines.
+- No emoji, no code comment and no real-world name added (checked over the whole diff). One new fantasy name: Dovric (Enrolle). Every new learner-facing sentence is 20 words or fewer.
+- CACHE now workshop-v221, junoslab-v66; js/launcher.js?v=25 in index.html and sw.js.
+
+Listed
+- Codex: 17 more explainer sentences split tonight (24 to 21 words), 75 of 20 to 29 words remain (blurbs, quiz answers, lists).
+- Meridian: the promenade backdrop art shows through the debrief table at 1440 px (a soft grey shape over rows 1-4); her art, a readability call for her.
+- Enrolle: "PIN history blocks the last 5 PINs by default" could not be verified here; left.
+- Vigil: tools/vigil/test.py fails one timing check when its 5 lanes run in parallel (see Checked); a Vigil session can widen that wait. tools/opsle/test_opsle.py and tools/pockle/test_sync.py still hardcode /home/claude/mega-lab.
+- Everything the LOG already lists as her call stayed as it is (Webble emoji, Spelle strict shapes, Shelle prompt folder, Junos Acme and quiz options, Modle mock-up numbers, Junle mist and Veylin, Lounge car lean-in, Pockle ellipsis).
+
 ### 2026-12-19
 
 Checked
@@ -503,6 +549,7 @@ Fixed
 
 ### Older (folded)
 
+- 2026-12-19, evening (routine "Effeciency and accuracy lab"): every lab played at both sizes, 11 bugs fixed (Pyle sc5 data, Meridian semicolons, Junos Odrin lockout, Git Lab rm -rf ., Shelle --privileged order, Syncle SecureString/Read-Host, Subnle wording, Modle 2.0, Controle and Sprint reduced-motion), new refusals in Junos Lab, Proxle, Git Lab, Passle and Rebble, second-miss teaching lines and world chatter in every lab, hidden-tab timers stopped. CACHE workshop-v221, junoslab-v66.
 - 2026-12-09, daytime cycle 10: Passle's 48 target solutions run in PHP 8.3 (163 runs, clean), Sleeple's predict drills and journey solutions run in Python 3, 33 Seqle Pockle cards run in SQLite: nothing wrong, no lab file changed.
 - 2026-12-09, daytime cycle 9: Seqle's 120 drills and 12 orders run in SQLite, nothing wrong; 714 Pockle code cards run for real; three "(crash)" answers on caught errors fixed in Pyle Pocket and Pockle. CACHE workshop-v186.
 - 2026-12-09, daytime cycle 8: Meridian's frozen cargo ticket driven with 19 PowerCLI commands, nothing wrong; Git Lab's plain `git fetch` with no remote now prints nothing, like real git. Raised her own name as the operator in twelve labs (still waiting for her). CACHE workshop-v185.

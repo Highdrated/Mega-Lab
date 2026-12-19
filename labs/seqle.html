@@ -399,7 +399,7 @@ body.hid .lamp,body.hid .ladder .idle img,body.hid #dotmini img{animation-play-s
     <div class="panel"><div class="ph"><b>Refits</b><span class="sp" id="pwallet"></span></div><div class="pbody" id="pyard"></div></div>
   </section>
   <section class="view" id="v-rush">
-    <div class="panel"><div class="ph"><b id="jtitle">Dinner rush</b><span class="sp pips" id="jpips"></span></div><div class="client" id="jclient" hidden></div><div class="scroll"><div class="drill" id="jbox"></div></div></div>
+    <div class="panel"><div class="ph"><b id="jtitle">Dinner rush</b><span class="sp pips" id="jpips"></span></div><div class="client" id="jclient" hidden></div><div class="scroll"><div class="drill" id="jbox"></div></div><div class="tchat" id="jchat" aria-hidden="true"></div></div>
     <div class="panel"><div class="ph"><b>Console</b><span class="sp">sqlite</span></div><div class="console" id="jout"></div><div class="cfoot"><span id="jstat">Your answers run here.</span></div></div>
   </section>
   <section class="view" id="v-cookbook">
@@ -910,11 +910,11 @@ const NPC=(()=>{
   ladder:['That is the full answer. Type it out yourself, not copy. Your fingers learn too.','A similar example first. Change the table and the column, and you are there.'],
   held:['The result matches, but the query broke a house rule. Ottaline will not serve that.','Right rows, wrong way. Fix the habit and the ticket goes out.'],
   drop:['DROP TABLE on the kitchen? The data is gone for good, and so is every order in it. Nobody here does that.','Never drop a live table to fix a query. On a real system there is no undo and the backup is hours old.'],
-  chat:['Pipwen: Table 4 wants it sorted. ORDER BY, or it goes back.','Ottaline: Text in single quotes. Double quotes are for names in SQL.','Pipwen: Two orders for the same guest. That is what the guest_id is for.','Ottaline: Check the column headers. The ticket reads them out loud.','Samwyn: Larder count is due. Nobody touch stock without a WHERE.','Pipwen: Who ran a JOIN without ON? Every dish just met every order.','Ottaline: Run it as a SELECT first. Then change it.','Daxian: The bar wants totals per day. GROUP BY day, please.','Pipwen: Empty result? Check the case. main is not Main.','Ottaline: A NULL is not zero. COALESCE if the guest wants a number.','Samwyn: LIMIT without ORDER BY is a lucky dip. Sort first.','Junora: The winter card goes in its own table. CREATE it first.']
+  chat:['Pipwen: Table 4 wants it sorted. ORDER BY, or it goes back.','Ottaline: Text in single quotes. Double quotes are for names in SQL.','Pipwen: Two orders for the same guest. That is what the guest_id is for.','Ottaline: Check the column headers. The ticket reads them out loud.','Samwyn: Larder count is due. Nobody touch stock without a WHERE.','Pipwen: Who ran a JOIN without ON? Every dish just met every order.','Ottaline: Run it as a SELECT first. Then change it.','Daxian: The bar wants totals per day. GROUP BY day, please.','Pipwen: Empty result? Check the case. main is not Main.','Ottaline: A NULL is not zero. COALESCE if the guest wants a number.','Samwyn: LIMIT without ORDER BY is a lucky dip. Sort first.','Junora: The winter card goes in its own table. CREATE it first.','Daxian: Who sorted the bar tab by name? Tonight it goes by time.','Pipwen: Table 9 asked for the vegetarian dishes only. That is a WHERE, not a new table.','Ottaline: Twelve rows, five guests. Somebody forgot GROUP BY.','Samwyn: The larder count comes back NULL for saffron. Nobody logged it. COALESCE it to 0.','Bix: A regular asked for the cheapest three. ORDER BY price, then LIMIT 3.']
  };
  const DAY=[[5,'Morning, chef. The prep crew is still yawning.'],[12,'Afternoon, chef. The lunch plates are drying.'],[18,'Evening, chef. The candles are lit for service.'],[23,'Night shift, chef. Only the regulars and the stars are out.']];
  const tod=()=>{const h=new Date().getHours();return DAY[h<5||h>=23?3:h<12?0:h<18?1:2][1]};
- let last=0,lastLine='',hideT,streak=0;const H={};
+ let last=0,lastLine='',hideT,streak=0;const H={},M={};
  const pick=a=>{let x=a[Math.floor(Math.random()*a.length)];if(a.length>1&&x===lastLine)x=a[(a.indexOf(x)+1)%a.length];lastLine=x;return x};
  function show(text,mood){
   comms(text,mood);
@@ -937,8 +937,10 @@ const NPC=(()=>{
    N.visits=(N.visits||0)+1;N.last=now;keep();last=now;show(m,gap>=2?'happy':'idle');
   },
   answer(d,ok,first){
-   if(ok){streak=first?streak+1:0;const s=L.streak[streak];say(s||pick(first?L.right:L.again),'happy',true);return}
-   streak=0;const cat=RULES[d.r]&&RULES[d.r].cat;say(pick(L[cat]&&Math.random()<.7?L[cat]:L.wrong),'think',true);
+   if(ok){M[dkey(d)]=0;streak=first?streak+1:0;const s=L.streak[streak];say(s||pick(first?L.right:L.again),'happy',true);return}
+   streak=0;const k=dkey(d);M[k]=(M[k]||0)+1;const r=RULES[d.r];
+   if(M[k]>=2&&r){say('Rule '+r.n+', '+r.title+'. '+String(r.note||'').replace(/<[^>]+>/g,'').split(/(?<=\.)\s+/)[0],'think',true);return}
+   const cat=r&&r.cat;say(pick(L[cat]&&Math.random()<.7?L[cat]:L.wrong),'think',true);
   },
   served(m){say(m||pick(L.served),'happy',true)},
   line(k,mood){if(L[k])say(pick(L[k]),mood||'happy',true)},
@@ -953,8 +955,8 @@ const NPC=(()=>{
    const el=$('hcap');if(!el)return;const lines=['Deck 3 dims its lights for the night cycle.','A ship drifts past the window, slow and silver.','The espresso machine hisses behind the bar.','Table 6 laughs at something the chef said.','Steam rolls off a fresh bowl of Nebula Soup.','The candle on table 2 leans toward the vent.','Rain of micrometeors ticks softly on the dome.','A cargo drone hums past with tomorrow\'s vegetables.','Someone at the bar argues about JOINs. Bix pretends not to listen.'];
    let i=Math.floor(Math.random()*lines.length);const set=()=>{el.textContent=lines[i++%lines.length]};set();
    setInterval(()=>{if(document.hidden||S.stage!=='dining')return;el.classList.add('fade');setTimeout(()=>{set();el.classList.remove('fade')},650)},24000);
-   const tc=$('tchat');if(!tc)return;const chat=()=>{tc.textContent=L.chat[Math.floor(Math.random()*L.chat.length)]};chat();
-   setInterval(()=>{if(document.hidden||S.stage!=='target')return;tc.classList.add('fade');setTimeout(()=>{chat();tc.classList.remove('fade')},550)},32000);
+   const tc=$('tchat'),jc=$('jchat');if(!tc)return;const chat=el=>{el.textContent=L.chat[Math.floor(Math.random()*L.chat.length)]};chat(tc);if(jc)chat(jc);
+   setInterval(()=>{if(document.hidden)return;const el=S.stage==='target'?tc:S.stage==='rush'?jc:null;if(!el)return;el.classList.add('fade');setTimeout(()=>{chat(el);el.classList.remove('fade')},550)},32000);
   }
  };
 })();

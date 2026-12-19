@@ -69,12 +69,14 @@ kbd{font-family:var(--mono);font-size:10px;opacity:.7}
 
 .view{display:none;height:calc(100% - 54px)}
 .view.on{display:block}
-#workView.on{display:grid;grid-template-columns:330px minmax(0,1.05fr) minmax(0,1fr)}
+#workView.on{position:relative;display:grid;grid-template-columns:330px minmax(0,1.05fr) minmax(0,1fr)}
 .col{min-height:0;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
 .col:last-child{border-right:0}
 .mtabs{display:none}
 
 .brief{background:var(--sheet);overflow:auto;padding:20px 20px 30px}
+.blamp{position:absolute;left:-60px;top:-110px;width:360px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,110,.26),rgba(255,196,110,0));pointer-events:none;z-index:1;animation:lampb 7s ease-in-out infinite}
+@keyframes lampb{0%,100%{opacity:.55;transform:scale(1)}40%{opacity:.9;transform:scale(1.06)}60%{opacity:.7}}
 .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);font-weight:600}
 .brief h1{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.02;margin:6px 0 12px}
 .brief p{line-height:1.6;color:var(--ink2);margin:0 0 12px}
@@ -443,13 +445,13 @@ kbd{font-family:var(--mono);font-size:10px;opacity:.7}
 .rack b:nth-child(2){animation-duration:1.7s;animation-delay:-.6s;background:var(--acc)}
 .rack b:nth-child(3){animation-duration:3.9s;animation-delay:-1.9s}
 @keyframes led{0%,100%{opacity:.35}12%{opacity:1}24%{opacity:.35}61%{opacity:.9}66%{opacity:.35}}
-body.hid .jn img,body.hid .jnhero,body.hid .logo i,body.hid .rack b,body.hid .top::after{animation-play-state:paused}
+body.hid .blamp,body.hid .jn img,body.hid .jnhero,body.hid .logo i,body.hid .rack b,body.hid .top::after{animation-play-state:paused}
 .top{position:relative}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;opacity:0;pointer-events:none;animation:plot 48s linear infinite}
 @keyframes plot{0%{transform:scaleX(0);opacity:0}2%{opacity:.5}38%{transform:scaleX(1);opacity:.5}44%,100%{transform:scaleX(1);opacity:0}}
 .wchat{margin:6px 0 0;font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--ink3);transition:opacity .5s}
 .wchat.fade{opacity:0}
-@media (prefers-reduced-motion:reduce){.logo i,.rack b{animation:none}#jbub,.wchat{transition:none}.top::after{display:none}}
+@media (prefers-reduced-motion:reduce){.logo i,.rack b{animation:none}.blamp{display:none}#jbub,.wchat{transition:none}.top::after{display:none}}
 
 </style>
 </head>
@@ -473,7 +475,7 @@ body.hid .jn img,body.hid .jnhero,body.hid .logo i,body.hid .rack b,body.hid .to
 <div class="view" id="missionView"><div class="wrap"><div class="inner mission" id="mission"></div></div></div>
 <div class="view" id="workView">
   <div class="mtabs" id="mtabs"><button class="chip on" data-c="0">Brief</button><button class="chip" data-c="1">Code</button><button class="chip" data-c="2">Preview</button></div>
-  <aside class="col brief mon" id="brief"></aside>
+  <aside class="col brief mon" id="brief"></aside><i class="blamp" aria-hidden="true"></i>
   <section class="col" id="edcol">
     <div class="edhead" id="ftabs"></div>
     <div class="edbox">
@@ -620,7 +622,7 @@ const JNPC = (() => {
     passed: ['Stage passed. Commit it while you still remember why it works.', 'Green across the board. Junie pins the sheet to the wall.', 'That holds weight. On to the next stage.', 'Passed. Try it in Expert mode later, from a blank file.'],
     commit: ['Committed. A clear message is a note to future you.', 'Small commit, clear message. That is how real history stays readable.', 'In the log. git log --oneline now tells the story of your build.'],
     recall: ['Recall done. Pulling it from memory is what makes it stick.', 'Warm-ups finished. The faded concepts are bright again.'],
-    chat: ['Workshop board: plotter 2 is out of blue ink again.', 'Radio: the server room says rack 3 is running warm. Fans are on it.', 'Junie: Commit small. One stage, one message.', 'Workshop board: please do not leave secrets in config files. Use .env.', 'Radio: someone pushed display_errors on to the live box. It is off again.', 'Junie: Check the network tab before you blame the PHP.', 'Workshop board: every fetch needs a catch. Networks drop.', 'Radio: the CSV import from accounts had a comma in a name. Quote your fields.', 'Junie: A 4xx status says it failed before anyone reads the body.', 'Workshop board: tea is in the second drawer. Leave the last bag.']
+    chat: ['Workshop board: plotter 2 is out of blue ink again.', 'Radio: the server room says rack 3 is running warm. Fans are on it.', 'Junie: Commit small. One stage, one message.', 'Workshop board: please do not leave secrets in config files. Use .env.', 'Radio: someone pushed display_errors on to the live box. It is off again.', 'Junie: Check the network tab before you blame the PHP.', 'Workshop board: every fetch needs a catch. Networks drop.', 'Radio: the CSV import from accounts had a comma in a name. Quote your fields.', 'Junie: A 4xx status says it failed before anyone reads the body.', 'Workshop board: tea is in the second drawer. Leave the last bag.', 'Radio: rack 3 lost a fan. Junie already ordered two.', 'Junie: Name the thing by what it does, not by where it sits.', 'Workshop board: no secrets in git. If one got in, rotate it today.', 'Radio: the plotter finished the floor plan. Blue ink everywhere.', 'Junie: One stage, one commit. The log should read like a diary.', 'Workshop board: a 404 in the console is a path problem, not a PHP problem.', 'Radio: the skylight leaks again. Buckets are under the drafting table.', 'Junie: escapeHtml before innerHTML. Every time, no exceptions.']
   };
   const HAB = [
     { k: 'xss', block: 'Escape what you print', t: (P) => /(echo|print)\s+(\$_(GET|POST|REQUEST|COOKIE)|(["'])[^;]*?\4\s*\.\s*\$_(GET|POST|REQUEST|COOKIE)|"[^"]*\{?\$_(GET|POST|REQUEST|COOKIE))/.test(P), line: 'You echo $_GET straight into the page. Someone sends a link with a script in it, and it runs for every visitor. That is XSS.' },
@@ -629,6 +631,10 @@ const JNPC = (() => {
     { k: 'errs', block: 'Errors go to the log', t: (P) => /ini_set\s*\(\s*['"]display_errors['"]\s*,\s*['"]?(1|on|true)/i.test(P), line: 'display_errors on. On a live server every visitor would see your file paths and queries. Log errors instead.' },
     { k: 'lock', block: 'Lock the file when you write', t: (P) => /file_put_contents\s*\(/.test(P) && !/LOCK_EX|flock\s*\(/.test(P), line: 'file_put_contents without LOCK_EX. Two saves in the same second can wipe each other out.' },
     { k: 'inner', t: (P, J) => !/escapeHtml\s*\(/.test(J) && /\.innerHTML\s*\+?=\s*`[^`]*\$\{(?![^}]*\b(esc|escapeHtml)\w*\s*\()[^}]*\}/.test(J), line: 'Data in innerHTML without escapeHtml. One note titled <img onerror=...> runs code on every screen that shows it.' },
+    { k: 'ext', block: 'No extract() on request data', t: (P) => /\bextract\s*\(\s*\$_(GET|POST|REQUEST|COOKIE)/.test(P), line: 'extract($_POST) turns every field a stranger sends into a variable in your code. Read the fields you need by name.' },
+    { k: 'inc', block: 'No include from the request', t: (P) => /\b(include|require)(_once)?\b[^;]*\$_(GET|POST|REQUEST|COOKIE)/.test(P), line: 'A file name from the request can point anywhere on the disk. Map a page name to a fixed list of files.' },
+    { k: 'sh', block: 'No shell from the request', t: (P) => /\b(exec|shell_exec|system|passthru|popen|proc_open)\s*\([^;]*\$_(GET|POST|REQUEST|COOKIE)/.test(P), line: 'A request value inside a shell command is a remote shell for whoever sends it. Use a PHP function instead.' },
+    { k: 'unser', block: 'No unserialize on request data', t: (P) => /\bunserialize\s*\([^;]*\$_(GET|POST|REQUEST|COOKIE)/.test(P), line: 'unserialize on outside data can build any object and run its code. Cross the wire with json_decode.' },
     { k: 'eval', block: 'No eval', t: (P, J) => /\beval\s*\(/.test(J + P), line: 'eval runs any text as code. Fed with user input, it hands a stranger your keyboard.' },
     { k: 'hsc', ok: true, t: (P) => /htmlspecialchars\s*\(/.test(P), line: 'htmlspecialchars on the way out. A name like <script> shows up as text, not as code.' },
     { k: 'ph', ok: true, t: (P) => /password_hash\s*\(|password_verify\s*\(/.test(P), line: 'password_hash and password_verify. A stolen users.json gives away no readable password.' },
@@ -671,6 +677,11 @@ const JNPC = (() => {
       say(why && Math.random() < .7 ? why : pick(L.wrong), 'think', true);
     },
     fails() { say(pick(L.fails), 'worry'); },
+    again(st, k, tests, res) {
+      const why = st && WHY[st.title], i = (res || []).findIndex((r) => !r.ok), name = i >= 0 && tests && tests[i] ? String(tests[i].t).replace(/<[^>]+>/g, '').replace(/`/g, '') : '';
+      if (k === 2 && why) { say('Second red on this stage. The idea here: ' + why.charAt(0).toLowerCase() + why.slice(1), 'think', true); return; }
+      say(name ? 'Take only the first red one: ' + name + '. Fix that, then Check again.' : pick(L.fails), 'worry', true);
+    },
     habit(fs, ok) {
       const { P, J } = split(fs);
       for (const h of HAB) {
@@ -1283,7 +1294,7 @@ function makeCtx(sp) {
   return c;
 }
 let checking = false;
-const LASTCHK = {};
+const LASTCHK = {}, FAILN = {};
 async function check() {
   if (S.view !== 'work' || checking) return;
   const st = ST(), n = curN(), tests = testsFor(n), dk = draftKey();
@@ -1319,8 +1330,8 @@ async function check() {
   const fails = res.filter((r) => !r.ok).length + (rule ? 1 : 0);
   if (rule) JNPC.refuse(rule);
   const habSaid = rule ? true : JNPC.habit(snapshot, !fails);
-  if (fails) { sfx.bad(); if (!habSaid) JNPC.fails(); setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
-  sfx.pass();
+  if (fails) { sfx.bad(); FAILN[dk] = (FAILN[dk] || 0) + 1; if (!habSaid) { if (FAILN[dk] >= 2) JNPC.again(st, FAILN[dk], tests, res); else JNPC.fails(); } setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
+  sfx.pass(); FAILN[dk] = 0;
   if (S.mode === 'grand') { for (let g = 1; g <= (BP().grandStage || 13); g++) touch(g); } else touch(n);
   if (S.mode === 'hunt') { S.hunt[key(n)] = Date.now(); save(); renderBrief(); bugsFoundModal(n, st.bugs || []); return; }
   if (S.mode === 'repair') {
@@ -1398,7 +1409,7 @@ function renderBrief() {
   const jn = sp
     ? (S.mode === 'hunt' ? junie('peek', 'Three bugs are hiding in this finished stage. Run it, read the red checks, and track them down.', 'jnBrief') : S.mode === 'repair' ? junie('wrench', 'One thing in this stage broke overnight. Find it and close the ticket.', 'jnBrief') : junie('swim', 'The clock is running. Rebuild it from memory, as fast as you can.', 'jnBrief'))
     : p ? junie('cheer', n < NST() ? 'Stage built! Commit it, then on to the next one.' : 'Every stage built. Your project is whole again.', 'jnBrief') : (LASTCHK[draftKey()] || []).some((r) => !r.ok) ? junie('worry', 'A few checks are red. The small line under each one says what is missing.', 'jnBrief') : hints ? junie('think', 'Try one change from the hints, then Check again.', 'jnBrief') : junie('wrench', 'Build to the specs below, then press Check. I will look over every file.', 'jnBrief');
-  $('#brief').innerHTML = '<div class="eyebrow">' + (sp ? MODES[S.mode].name + ' · ' : '') + 'Stage ' + n + ' of ' + NST() + ' · ' + esc(st.sub) + '</div><h1>' + esc(S.mode === 'grand' ? 'The whole dashboard' : st.title) + '</h1>' + (sp ? '' : '<p>' + st.brief + '</p>') + jn
+  $('#brief').innerHTML = '<div class="eyebrow">' + (sp ? MODES[S.mode].name + ' · ' : '') + 'Stage ' + n + ' of ' + NST() + ' · ' + esc(st.sub) + '</div><h1>' + esc(S.mode === 'grand' ? 'The whole dashboard' : st.title) + '</h1>' + (sp ? '' : '<p>' + st.brief + '</p>') + jn + '<p class="wchat" id="bchat" aria-hidden="true">' + esc(JNPC.chat()) + '</p>'
     + (sp ? '<div class="row" style="margin:4px 0 8px"><button class="btn ghost sm" id="leaveSp">← Back to Builder</button>' + (S.mode === 'run' || S.mode === 'grand' ? '<span class="timer" id="runTimer">' + (S.runStart ? fmtTime(Date.now() - S.runStart) : '0:00') + '</span>' + (best ? '<span class="note" style="margin:0">best ' + fmtTime(best) + '</span>' : '') : '') + '</div>'
       : '<div class="seg" id="modes" style="margin:4px 0 8px;display:inline-flex">' + Object.keys(MODES).filter((m) => !MODES[m].hidden).map((m) => '<button data-m="' + m + '"' + (S.mode === m ? ' class="on"' : '') + '>' + MODES[m].name + '</button>').join('') + '</div>')
     + '<p class="note">' + MODES[S.mode].tip + '</p>'
@@ -2543,7 +2554,7 @@ Object.assign(BLUEPRINTS.find((b) => b.id === 'dash'), { grand: DASH_GRAND, gran
 
 init();
 JNPC.greet();
-setInterval(() => { const w = document.getElementById('wchat'); if (!w || document.hidden || S.view !== 'home') return; w.classList.add('fade'); setTimeout(() => { w.textContent = JNPC.chat(); w.classList.remove('fade'); }, 500); }, 30000);
+setInterval(() => { const w = document.getElementById(S.view === 'home' ? 'wchat' : S.view === 'work' ? 'bchat' : ''); if (!w || document.hidden) return; w.classList.add('fade'); setTimeout(() => { w.textContent = JNPC.chat(); w.classList.remove('fade'); }, 500); }, 30000);
 
 </script>
 </body>
