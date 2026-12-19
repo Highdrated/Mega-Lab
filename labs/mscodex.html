@@ -295,7 +295,7 @@ const DATA = [
      {
       "c": "Import-Module Microsoft.Graph.Users",
       "d": "Load just one part of Graph",
-      "n": "Graph is split into sub-modules. Loading only Users is much faster than loading everything, and PowerShell usually does this for you automatically."
+      "n": "Graph is split into sub-modules. Loading only Users is much faster than loading everything. PowerShell usually does this for you."
      }
     ]
    },
@@ -337,7 +337,7 @@ const DATA = [
      {
       "c": "Connect-PnPOnline -Url https://TENANT.sharepoint.com/sites/IT -Interactive -ClientId <app-id>",
       "d": "Log into one SharePoint site",
-      "n": "PnP connects to one site at a time. Since 2024 PnP needs your own Entra app registration, so the ClientId is the id of that app."
+      "n": "PnP connects to one site at a time. Since 2024 PnP needs your own Entra app registration. The ClientId is the id of that app."
      },
      {
       "c": "Connect-MicrosoftTeams",
@@ -1227,7 +1227,7 @@ const DATA = [
      {
       "c": "After unblocking",
       "d": "Check all@ and other group memberships by hand",
-      "n": "An org-wide team can remove a blocked account at night and does not reliably add it back after the unblock. Unblocking itself never restores anything. Compare the user's groups with a colleague in the same role and re-add what is missing.",
+      "n": "An org-wide team can remove a blocked account at night. After the unblock, it does not reliably add the account back. Unblocking itself never restores anything. Compare the user's groups with a colleague in the same role and re-add what is missing.",
       "x": "Get-UnifiedGroupLinks -Identity all@ashvale.com -LinkType Members | Where-Object PrimarySmtpAddress -eq \"user@ashvale.com\"\nAdd-UnifiedGroupLinks -Identity all@ashvale.com -LinkType Members -Links user@ashvale.com\nGet-MgUserMemberOf -UserId user@ashvale.com | ForEach-Object { $_.AdditionalProperties.displayName }"
      }
     ]
@@ -1767,7 +1767,7 @@ const AUG = {
   "lab": "connect"
  },
  "pipeline::Filter and pick": {
-  "concept": "The pipe does not pass text, it passes objects: complete little records with properties like DisplayName and AccountEnabled. That is what makes PowerShell different from a normal terminal. Where-Object looks at each object and decides whether it continues. Select-Object decides which properties to keep. The next command receives real objects it can act on. The key habit is filter left: filter as early as possible, ideally at Microsoft with -Filter. Every object you don't download is time saved. Use Where-Object for checks Graph cannot do, like a regex.",
+  "concept": "The pipe does not pass text. It passes objects: complete little records with properties like DisplayName and AccountEnabled. That is what makes PowerShell different from a normal terminal. Where-Object looks at each object and decides whether it continues. Select-Object decides which properties to keep. The next command receives real objects it can act on. The key habit is filter left: filter as early as possible, ideally at Microsoft with -Filter. Every object you don't download is time saved. Use Where-Object for checks Graph cannot do, like a regex.",
   "figure": "Get-MgUser -All  |  Where-Object {...}  |  Select-Object ...  |  Export-Csv\n  500 users           23 users               3 columns           file\n  (everything)        (the ones you want)    (what you need)",
   "traps": [
    "Piping Format-Table into Export-Csv. The CSV fills with formatting junk. Format-Table always goes last.",
@@ -1787,7 +1787,7 @@ const AUG = {
   "lab": "users"
  },
  "entra::Change users": {
-  "concept": "A user has two names that look the same but live in different places. The UserPrincipalName (UPN) is the sign-in name, stored in Entra ID. The primary SMTP address is the email address, stored in Exchange. Usually they match, and they should, but changing one never changes the other. Teams builds its chat address (SIP) from the UPN. That is why Adara's card showed the old chat address for a while after the rename.",
+  "concept": "A user has two names that look the same but live in different places. The UserPrincipalName (UPN) is the sign-in name, stored in Entra ID. The primary SMTP address is the email address, stored in Exchange. Usually they match, and they should. But changing one never changes the other. Teams builds its chat address (SIP) from the UPN. That is why Adara's card showed the old chat address for a while after the rename.",
   "figure": "  UPN   (Entra)     adv@...   <- login, Teams SIP follows this\n  SMTP  (Exchange)  adv@...   <- primary email\n  smtp  (Exchange)  adara.velling@...  <- old alias, still receives",
   "traps": [
    "Changing only the UPN: people log in with the new name but still send from the old address.",
@@ -1820,7 +1820,7 @@ const AUG = {
   "quiz": [
    {
     "q": "Why add -ErrorAction Stop inside a try block?",
-    "a": "Without it, many cmdlet errors are non-terminating: they print red text and continue, so catch never runs."
+    "a": "Without it, many cmdlet errors are non-terminating. They print red text and carry on, so catch never runs."
    }
   ],
   "lab": "secrename"
