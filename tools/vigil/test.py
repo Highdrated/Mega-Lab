@@ -5543,9 +5543,9 @@ async def trial_bank(b):
     pg, errs = await fresh(b, LAB_F)
     bad = await pg.evaluate("""TQ.map((q, i) => { const G = GROUPS.find(g => g.id === q.g); if (!G || !G.facts[q.f]) return i + ' fact'; if (tqLesson(q) < 0) return i + ' lesson'; if (q.o.length !== 4 || new Set(q.o).size !== 4) return i + ' options'; if (!(q.a >= 0 && q.a < 4)) return i + ' answer'; if (!q.ty.length || q.ty.some(t => norm(t) !== t)) return i + ' typed'; if (!q.why || !q.q.trim()) return i + ' text'; return null; }).filter(Boolean)""")
     check(not bad, "every trial question names a real fact and lesson, four different options and typed answers: " + str(bad))
-    check(await pg.evaluate("TQ.length >= 120 && new Set(TQ.map(q => q.q)).size === TQ.length"), "the bank holds at least 120 different questions")
+    check(await pg.evaluate("TQ.length >= 150 && new Set(TQ.map(q => q.q)).size === TQ.length"), "the bank holds at least 150 different questions")
     dc = await pg.evaluate("DOMAINS.map(d => TQ.filter((q, i) => tqDom(i) === d.id).length)")
-    check(dc[0] >= 26 and dc[1] >= 51 and dc[2] >= 43, "the domains hold at least 26, 51 and 43 questions: " + str(dc))
+    check(dc[0] >= 33 and dc[1] >= 63 and dc[2] >= 54, "the domains hold at least 33, 63 and 54 questions: " + str(dc))
     badsk = await pg.evaluate("TQ.map((q, i) => { const S = SKILLS.find(s => s[0] === q.s); return S && S[1] === q.g ? null : i; }).filter(x => x !== null)")
     check(not badsk, "every trial question names a real skill from its own School step: " + str(badsk))
     nosk = await pg.evaluate("SKILLS.filter(s => !TQ.some(q => q.s === s[0])).map(s => s[0])")
@@ -5555,7 +5555,10 @@ async def trial_bank(b):
     nof = await pg.evaluate("GROUPS.flatMap(G => G.facts.map((_, i) => TQ.some(q => q.g === G.id && q.f === i) ? null : G.id + i)).filter(Boolean)")
     check(nof == [], "every School fact has at least one trial question: " + str(nof))
     check(await pg.evaluate("DOMAINS.every(d => { const n = TQ.filter((q, i) => tqDom(i) === d.id).length; return Math.abs(n / TQ.length - d.share) < 0.04; })"), "each domain holds about its exam share of the bank")
-    check(await pg.evaluate("[0, 1, 2, 3].every(a => TQ.filter(q => q.a === a).length >= 20)"), "the stored right answer is not always the first option")
+    check(await pg.evaluate("[0, 1, 2, 3].every(a => TQ.filter(q => q.a === a).length >= 30)"), "the stored right answer is not always the first option")
+    check(await pg.evaluate("TQ.slice(120).every(q => q.a !== 0)"), "the questions added on 19 Dec store their answer away from the first option")
+    check(await pg.evaluate("TQ[119].q.startsWith('You want a pay-as-you-go service') && TQ[120].q.startsWith('Next to the default theme') && TQ[149].q.startsWith('Keeper Mirethil wants an email')"), "the questions added on 19 Dec sit after the old 120, so old trial oopsies still resolve")
+    check(await pg.evaluate("TQ.slice(120).every(q => TQ.filter(o => o.g === q.g && o.f === q.f).length >= 2)"), "each question added on 19 Dec asks a fact that already had a question, from another angle")
     check(await pg.evaluate("TQ.slice(93).filter(q => q.a === 0).length <= 3"), "the new questions mostly store their answer away from the first option")
     check(await pg.evaluate("TQ[31].q.startsWith('You try to remove the old domain') && TQ[59].q.startsWith('The council wants to see Copilot adoption') && TQ[60].q.startsWith('The Couriers team has one owner')"), "the new questions sit after the old 60, so old trial oopsies still resolve")
     check(await pg.evaluate("TQ[92].q.startsWith('Your DLP policy covers all users') && TQ[93].q.startsWith('A network insight says') && TQ[119].q.startsWith('You want a pay-as-you-go service')"), "the newest questions sit after the old 93, so old trial oopsies still resolve")
@@ -5567,9 +5570,9 @@ async def trial_bank(b):
     await pg.evaluate("S.watch = { day: dayNo(), items: [{ k: 'trial' }], done: [], awarded: false }; go('tonight')")
     check("The trial is still closed" in await pg.inner_text("#wbody"), "the Tonight trial station says it is closed with no lesson read")
     await pg.evaluate("S.read = ['tenant0']; go('tonight')")
-    check("Two questions, like the real exam" in await pg.inner_text("#wbody"), "the station counts the open questions in words")
+    check("Three questions, like the real exam" in await pg.inner_text("#wbody"), "the station counts the open questions in words")
     await pg.evaluate("S.read = []; S.pend = ['tenant0']")
-    check(await pg.evaluate("tqPool().length") == 2, "a lesson waiting only for its typed check already opens its questions")
+    check(await pg.evaluate("tqPool().length") == 3, "a lesson waiting only for its typed check already opens its questions")
     await pg.evaluate("S.pend = []; S.read = LADDER.flatMap(g => LESSONS[g].map((_, i) => g + i)); save()")
     check(await pg.evaluate("tqPool().length === TQ.length"), "every question opens once every lesson is read")
     mix = await pg.evaluate("[...Array(200)].map(() => { const r = drawRound(); return [r.length, new Set(r).size, DOMAINS.map(d => r.filter(i => tqDom(i) === d.id).length).join()]; })")
@@ -5598,6 +5601,7 @@ async def trial_bank(b):
     bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "vigil.js"), encoding="utf8").read()
     check("Zero-hour auto purge" in bank and "Group-based licensing" in bank and "Password writeback" in bank and "Agents overview" in bank, "the Pockle bank carries the new trial questions for Vigil oopsies")
     check("Forty new copyists start next week" in bank and "night riders" in bank and "Ledger agent did last month" in bank and "pay-as-you-go service" in bank, "the Pockle bank carries the questions added on 18 Dec")
+    check("deleted 35 days ago" in bank and "What If tool" in bank and "zero-hour auto purge act on" in bank and "Keeper Mirethil wants an email" in bank, "the Pockle bank carries the questions added on 19 Dec")
     await pg.evaluate("examS = null; go('trial')")
     shots = os.environ.get("VIGIL_SHOTS")
     for w, h in [(1280, 800), (1440, 900), (1920, 1080)]:
@@ -5713,6 +5717,49 @@ async def bank_120(b):
         check("120" in t or str(await pg.evaluate("TQ.length")) in t, f"the Question bank panel counts the whole bank at {w}x{h}")
         await pg.screenshot(path=os.path.join(shots, f"bank120_panel_{w}.png")) if shots else None
     check(not errs, "no page errors with the 120-question bank: " + "; ".join(errs[:3]))
+    await pg.close()
+
+
+async def bank_150(b):
+    pg, errs = await fresh(b, LAB_F)
+    lt = await pg.evaluate("TQ.slice(120).map((q, k) => { const i = 120 + k, l = tqLesson(q), key = q.g + l; S.read = LADDER.flatMap(g => LESSONS[g].map((_, j) => g + j)).filter(x => x !== key); S.pend = []; const shut = !tqPool().includes(i); S.read.push(key); return [i, l >= 0 && LESSONS[q.g][l][2].includes(q.f), shut, tqPool().includes(i)]; }).filter(x => !(x[1] && x[2] && x[3]))")
+    check(lt == [], "each new question opens only with the lesson that teaches its fact: " + str(lt))
+    rd = await pg.evaluate("TQ.slice(120).map((q, k) => { const i = 120 + k; const m = { kind: 'trial', t: q.q, ref: guessRef({ kind: 'trial', t: q.q }) }; const R = redoOf(m); if (!R || m.ref.i !== i) return [i, 'no redo']; if (!q.ty.every(t => redoRight(R, t))) return [i, 'typed refused']; if (!redoRight(R, q.o[q.a])) return [i, 'shown answer refused']; const w = q.o.filter((_, j) => j !== q.a).filter(o => redoRight(R, o)); if (w.length) return [i, 'wrong accepted: ' + w]; if (redoRight(R, 'no idea')) return [i, 'nonsense accepted']; return null; }).filter(Boolean)")
+    check(rd == [], "every new question works as a typed redo: its answers and the shown answer are accepted, wrong options refused: " + str(rd))
+    ww = await pg.evaluate("TQ.slice(120).map((q, k) => [120 + k, q.why.split('. ').length]).filter(x => x[1] > 3)")
+    check(ww == [], "every new explanation stays short, three sentences at most: " + str(ww))
+    lng = await pg.evaluate("TQ.slice(120).map((q, k) => [120 + k, Math.max(...q.o.map(o => o.length))]).filter(x => x[1] > 70)")
+    check(lng == [], "no new option is longer than 70 characters: " + str(lng))
+    await pg.evaluate("S.read = LADDER.flatMap(g => LESSONS[g].map((_, i) => g + i)); S.pend = []; S.tqs = {}; TQ.forEach((_, i) => { if (i < 120) S.tqs[i] = dayNo(); }); save(); examS = null; go('trial')")
+    await pg.click("[data-exam=start]")
+    check(await pg.evaluate("examS.qs.every(i => i >= 120)"), "a round prefers the unseen new questions once the old ones were asked today")
+    n = await pg.evaluate("examS.qs.length")
+    for k in range(n):
+        right = await pg.evaluate("TQ[examS.qs[examS.i]].o[TQ[examS.qs[examS.i]].a]")
+        await pg.locator("#exam .opt", has_text=right).first.click()
+        if k < n - 1:
+            await pg.click("[data-exam=next]")
+    await pg.click("[data-exam=finish]")
+    check("5 of 5 right" in await pg.inner_text("#exam"), "a round of new questions played right scores 5 of 5")
+    await pg.click("[data-exam=start]")
+    await pg.evaluate("examS.qs.forEach((_, k) => examS.ans[k] = (TQ[examS.qs[k]].a + 2) % 4); finishExam(); renderExam()")
+    got = await pg.evaluate("examS.qs.filter(i => S.miss.some(m => m.kind === 'trial' && m.ref && m.ref.i === i)).length")
+    check(got == 5, "wrong answers to new questions become oopsies: " + str(got))
+    shots = os.environ.get("VIGIL_SHOTS")
+    for w, h in [(1280, 800), (1440, 900), (1920, 1080)]:
+        await pg.set_viewport_size({"width": w, "height": h})
+        over = await pg.evaluate("""(() => { const bad = []; for (let i = 120; i < TQ.length; i++) { examS = { i: 0, qs: [i], ord: [[3, 2, 1, 0]], ans: {}, flag: {}, end: Date.now() + 60000, done: false }; renderExam(); const o = [...document.querySelectorAll('#exam .opt')]; const qt = document.querySelector('#exam'); if (o.length !== 4 || o.some(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1) || qt.scrollWidth > qt.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth) bad.push(i); } return bad; })()""")
+        check(not over, f"every new question shows its four options whole at {w}x{h}: {over}")
+        for i in (133, 139):
+            await pg.evaluate(f"examS = {{ i: 0, qs: [{i}], ord: [[0, 1, 2, 3]], ans: {{}}, flag: {{}}, end: Date.now() + 600000, done: false }}; renderExam()")
+            await pg.wait_for_timeout(100)
+            await pg.screenshot(path=os.path.join(shots, f"bank150_q{i}_{w}.png")) if shots else None
+        await pg.evaluate("examS = null; go('trial')")
+        await pg.wait_for_timeout(100)
+        t = await pg.inner_text(".qbank")
+        check("150" in t or str(await pg.evaluate("TQ.length")) in t, f"the Question bank panel counts the whole bank at {w}x{h}")
+        await pg.screenshot(path=os.path.join(shots, f"bank150_panel_{w}.png")) if shots else None
+    check(not errs, "no page errors with the 150-question bank: " + "; ".join(errs[:3]))
     await pg.close()
 
 
@@ -5858,7 +5905,7 @@ async def main():
                 if os.environ.get("VIGIL_TIMES"):
                     print(f"  {fn.__name__} {time.time() - t0:.1f}s")
 
-        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank), ("tonight", bank_120), ("tonight", mock_exam)]
+        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank), ("tonight", bank_120), ("tonight", bank_150), ("tonight", mock_exam)]
         only = os.environ.get("VIGIL_ONLY")
         if only:
             jobs = [j for j in jobs if j[1].__name__ in only.split(",")]
