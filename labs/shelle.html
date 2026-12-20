@@ -296,7 +296,7 @@ const SCEN = [
  {task:"Look at the permissions of deploy.sh.", cmd:"ls -l deploy.sh", out:"-rw-r--r--  1 user    staff  418 Oct 18 21:15 deploy.sh\n"},
  {task:"Make it executable. <b>+x</b> adds the execute permission.", cmd:"chmod +x deploy.sh"},
  {task:"Check again: the x's are there now (rwx for you, r-x for the rest).", cmd:"ls -l deploy.sh", out:"-rwxr-xr-x  1 user    staff  418 Oct 18 21:15 deploy.sh\n"},
- {task:"Lock the .env file down to you only: 600 = read and write for the owner, nothing for anyone else.", cmd:"chmod 600 .env"},
+ {task:"Lock the .env file down to you only. 600 means read and write for the owner, and nothing for anyone else.", cmd:"chmod 600 .env"},
  {task:"Delete the old notes. <b>rm</b> has no bin: it is gone straight away.", cmd:"rm notes-old.txt"}
 ]},
 {id:"search", name:"Search & pipes", sub:"grep, find, sort, wc", steps:[
@@ -456,7 +456,7 @@ const CASES = [
  ],
  options:[
   {t:"The logs grew too big. Empty /var/log.", why:"/var/log is only 1.2G of the 57G disk."},
-  {t:"Every rebuild left an old untagged image behind. Remove the dangling images and the build cache; leave volumes alone.", ok:true, why:"docker system df shows 27GB of reclaimable images and 6GB of build cache, and docker images lists dozens of <none> images."},
+  {t:"Every rebuild left an old untagged image behind. Remove the dangling images and the build cache; leave volumes alone.", ok:true, why:"docker system df shows 27GB of reclaimable images and 6GB of build cache. docker images lists dozens of <none> images."},
   {t:"The database volume is full. Delete the volumes.", why:"Volumes are only 1.8GB, and deleting them deletes your data."},
   {t:"The disk is failing and shows the wrong size.", why:"df and du agree: Docker's folder really holds 38G."}
  ],
