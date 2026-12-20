@@ -1925,7 +1925,7 @@ async def fix_tonight(b):
     check(await pg.evaluate("S.watch.awarded && S.nights.includes(dayNo())"), "a case that finished the watch awards the night after a reload")
     await pg.evaluate("go('tonight')")
     t = (await pg.inner_text("#wbody")).lower()
-    check("0 nights" not in t and "1 night in a row" in t, "the completed card never says 0 nights in a row: " + t[:300])
+    check("0 nights" not in t and "1 night in a row" in t, "the completed card never says 0 nights in a row: " + repr(t[:400]))
     await pg.evaluate("localStorage.clear()")
     await pg.reload()
     await pg.wait_for_timeout(400)
@@ -5888,6 +5888,104 @@ async def mock_exam(b):
     check(not errs, "no page errors on the demo Trial page")
     await pg.close()
 
+async def exam_gate(b):
+    pg, errs = await fresh(b, LAB_F)
+    await pg.evaluate("S.read = LADDER.flatMap(g => LESSONS[g].map((_, i) => g + i)); S.watch = null; save(); go('trial')")
+    t = await pg.inner_text(".gate")
+    check("EXAM GATE · EXAM AB-650" in t.upper() and "NONE YET" in t.upper() and "Sit your first full mock to start" in t and await pg.locator(".gate a").count() == 0, "a lab with no mocks shows a closed gate with no booking link")
+    check(await pg.evaluate("[...document.querySelectorAll('.gate .gd')].map(e => e.innerText.replace(/\\s+/g, ' ')).join('|')") == "Today Next|Tomorrow To come|" + await pg.evaluate("dayTxt(dayNo() + 2)") + " To come", "three empty day slots start today")
+    check("Exam gate: 0 of 3 days in a row" in await pg.evaluate("go('obs'), document.querySelector('#rdyn').innerText") , "the Observatory names the gate and the run")
+    st = await pg.evaluate("""(() => { const t = dayNo(), mk = (d, sc) => ({ day: t - d, ok: sc / 20, n: 50, sc, d: [[8, 11], [sc / 20 - 16, 21], [8, 18]] }), R = []; const run = m => { S.mocks = m; const G = gateState(); R.push([G.run, G.open, G.v == null ? null : Math.round(G.v * 100)]); };
+      run([mk(2, 820), mk(1, 840), mk(0, 800)]);
+      run([mk(2, 820), mk(1, 840), mk(0, 790)]);
+      run([mk(3, 820), mk(1, 840), mk(0, 900)]);
+      run([mk(1, 840), mk(0, 800), mk(0, 500)]);
+      run([mk(1, 840), mk(0, 500), mk(0, 900)]);
+      run([mk(6, 820), mk(5, 840)]);
+      run([mk(1, 840)]);
+      run([mk(9, 820), mk(8, 840), mk(7, 860)]);
+      run([mk(3, 820), mk(2, 840), mk(1, 860), mk(0, 700)]);
+      run([{ day: t, sc: 900 }, { bad: 1 }, null]);
+      return R; })()""")
+    check(st == [[3, True, 82], [0, False, 82], [2, False, 85], [2, False, 82], [0, False, 67], [0, False, 83], [1, False, 84], [3, True, 84], [0, False, 80], [1, False, 90]], "the gate counts first mocks of each day in a row at 800 or more, a later try never replaces the first, a gap or a low day breaks the run, a stale run resets, an open gate stays open until a low day, readiness is the last three first mocks, broken records are skipped: " + str(st))
+    w = await pg.evaluate("(() => { const t = dayNo(); S.mocks = [{ day: t - 1, ok: 40, n: 50, sc: 800, d: [[10, 11], [12, 21], [18, 18]] }, { day: t, ok: 42, n: 50, sc: 840, d: [[11, 11], [14, 21], [17, 18]] }]; return gateState().weak; })()")
+    check(w and w["d"]["id"] == 2 and w["p"] == 62, "the weakest domain is summed over the gate mocks: " + str(w))
+    await pg.evaluate("S.mocks = []; save()")
+    sl0 = await pg.evaluate("S.sl")
+    async def sit(right, label):
+        await pg.evaluate("go('trial')")
+        await pg.click("[data-exam=mock]")
+        await pg.evaluate("examS.qs.forEach((qi, k) => { examS.ans[k] = k < %d ? TQ[qi].a : (TQ[qi].a + 1) %% 4; }); mockKeep(); examS.rev = 'all'; renderExam()" % right)
+        await pg.click("[data-exam=end]")
+        await pg.click("[data-exam=endok]")
+        return await pg.inner_text("#exam")
+    t = await sit(41, "d1")
+    check("Exam gate: day 1 of 3 at 800 or more." in t, "the first good mock says day 1 of 3")
+    t = await sit(30, "d1b")
+    check("Only your first mock of the day counts for the exam gate." in t and await pg.evaluate("gateState().run") == 1, "a second mock the same day does not count, good or bad")
+    await pg.click("[data-exam=back]")
+    g = await pg.evaluate("[...document.querySelectorAll('.gate .gd')].map(e => e.className.replace('gd ', '') + ':' + e.innerText.replace(/\\s+/g, ' ')).join('|')")
+    check(g == "ok:Today 820|wait:Tomorrow Next|wait:" + await pg.evaluate("dayTxt(dayNo() + 2)") + " To come", "after one good day the slots show it and the next day: " + g)
+    check("Come back tomorrow" in await pg.inner_text(".gate"), "the gate tells her to come back tomorrow")
+    await pg.evaluate("SHIFT = 1")
+    await pg.evaluate("go('trial')")
+    check("Sit today's mock to keep the run going" in await pg.inner_text(".gate") and (await pg.inner_text(".gate .gd >> nth=0")).startswith("Yesterday"), "the next day asks for today's mock and the first slot reads Yesterday")
+    t = await sit(40, "d2")
+    check("Exam gate: day 2 of 3 at 800 or more." in t, "exactly 800 counts as a good day")
+    await pg.evaluate("SHIFT = 2")
+    kl0 = await pg.evaluate("S.kline || ''")
+    t = await sit(45, "d3")
+    await pg.wait_for_timeout(2900)
+    check("The exam gate is open." in t and await pg.evaluate("S.gate === dayNo() && /exam gate is open/.test(S.kline)") and "gate is open" in await pg.evaluate("document.querySelector('#toast').textContent"), "the third good day opens the gate with a Keeper line and a toast")
+    await pg.click("[data-exam=back]")
+    t = await pg.inner_text(".gate")
+    href = await pg.get_attribute(".gate a.btn", "href")
+    check(await pg.evaluate("document.querySelector('.gate').classList.contains('open')") and "The gate is open" in t and href == await pg.evaluate("EXAM.url") and await pg.get_attribute(".gate a.btn", "target") == "_blank", "the open gate links to the real exam page in a new tab")
+    check("MOCK READINESS" in t.upper() and await pg.inner_text(".gate .gr b") == str(round((820 + 800 + 900) / 30)) + "%", "mock readiness is the average of the three first mocks")
+    await pg.evaluate("go('obs')")
+    check("The exam gate is open" in await pg.inner_text("#rdyn"), "the Observatory says the gate is open")
+    await pg.evaluate("SHIFT = 3")
+    t = await sit(42, "d4")
+    check("The exam gate stays open." in t, "a fourth good day keeps it open")
+    await pg.evaluate("SHIFT = 4")
+    t = await sit(20, "d5")
+    check("Below 800, so the exam gate run starts again" in t and not await pg.evaluate("gateState().open") and await pg.evaluate("S.gate") is not None, "a low first mock closes the gate again, and the saved open day stays")
+    await pg.click("[data-exam=back]")
+    t = await pg.inner_text(".gate")
+    check("Your last first mock scored 400" in t and await pg.locator(".gate a").count() == 0, "the closed gate says why and hides the link")
+    await pg.evaluate("SHIFT = 5"); kl = await pg.evaluate("S.kline")
+    for k in range(3):
+        await pg.evaluate("SHIFT = %d" % (5 + k))
+        await sit(44, "re%d" % k)
+    check(await pg.evaluate("gateState().open && S.kline") == kl, "opening the gate a second time does not repeat the Keeper line")
+    await pg.reload(); await pg.wait_for_timeout(300)
+    check(await pg.evaluate("S.mocks.length === 9 && typeof S.gate === 'number'"), "the mocks and the open day survive a reload")
+    shots = os.environ.get("VIGIL_SHOTS")
+    lay = "(() => { const g = document.querySelector('.gate'), e = g.getBoundingClientRect(); const bad = [...g.querySelectorAll('*')].filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.right > e.right + 0.5 || r.left < e.left - 0.5 || x.scrollWidth > x.clientWidth + 1); }).map(x => x.textContent.slice(0, 30)); const ds = [...g.querySelectorAll('.gd')].map(d => d.getBoundingClientRect().top); return [bad, new Set(ds).size === 1, document.documentElement.scrollWidth <= innerWidth, g.querySelector('.gh h3').getBoundingClientRect().height < 30]; })()"
+    for state, js in [("open", "SHIFT = 7"), ("run", "SHIFT = 7; S.mocks = S.mocks.slice(0, 1).map(x => Object.assign({}, x, { day: dayNo() }))"), ("none", "SHIFT = 7; S.mocks = []")]:
+        await pg.evaluate(js + "; examS = null; go('trial')")
+        for w, h in [(1280, 800), (1440, 900), (1920, 1080)]:
+            await pg.set_viewport_size({"width": w, "height": h})
+            await pg.wait_for_timeout(120)
+            r = await pg.evaluate(lay)
+            check(not r[0] and all(r[1:]), f"the {state} gate fits at {w}x{h}: {r}")
+            await pg.locator(".gate").screenshot(path=os.path.join(shots, f"gate_{state}_{w}.png")) if shots else None
+            await pg.screenshot(path=os.path.join(shots, f"gate_page_{state}_{w}.png"), full_page=True) if shots and state == "open" else None
+    for w, h in [(1280, 800), (1920, 1080)]:
+        await pg.set_viewport_size({"width": w, "height": h})
+        await pg.evaluate("go('obs')"); await pg.wait_for_timeout(200)
+        r = await pg.evaluate("(() => { const n = document.querySelector('#rdyn'), p = n.parentElement.getBoundingClientRect(), r = n.getBoundingClientRect(); return [r.right <= p.right + 0.5, n.scrollWidth <= n.clientWidth + 1, Math.round(r.height / parseFloat(getComputedStyle(n).lineHeight))]; })()")
+        check(r[0] and r[1] and r[2] <= 3, f"the Observatory gate note fits in three lines at {w}x{h}: {r}")
+        await pg.screenshot(path=os.path.join(shots, f"gate_obs_{w}.png")) if shots else None
+    check(not errs, "no page errors at the exam gate: " + "; ".join(errs[:3]))
+    await pg.close()
+    pg, errs = await fresh(b, DEMO_F)
+    await pg.evaluate("go('trial')")
+    g = await pg.evaluate("[gateState().run, gateState().open, document.querySelectorAll('.gate .gd.ok').length]")
+    check(g == [2, False, 2] and "Sit today's mock" in await pg.inner_text(".gate"), "the demo shows a run of two good days, one to go: " + str(g))
+    check(not errs, "no page errors on the demo gate")
+    await pg.close()
+
 async def main():
     registry()
     async with async_playwright() as p:
@@ -5905,7 +6003,7 @@ async def main():
                 if os.environ.get("VIGIL_TIMES"):
                     print(f"  {fn.__name__} {time.time() - t0:.1f}s")
 
-        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank), ("tonight", bank_120), ("tonight", bank_150), ("tonight", mock_exam)]
+        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank), ("tonight", bank_120), ("tonight", bank_150), ("tonight", mock_exam), ("tonight", exam_gate)]
         only = os.environ.get("VIGIL_ONLY")
         if only:
             jobs = [j for j in jobs if j[1].__name__ in only.split(",")]
