@@ -2303,6 +2303,82 @@ const LESSONS_P = [
   pass: 5
  }
 ];
+const LESSONS_Q = [
+ {
+  id: "q0", title: "A gate for the yard",
+  brief: "<p>Builds on Berth P, where Cloud PKI gave the ships their certificates. <strong>Microsoft Tunnel</strong> is a VPN gateway that Intune manages, so ships can reach the yard's own servers.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Where</td><td><strong>Microsoft Tunnel Gateway</strong> runs in a container on a <strong>Linux server</strong>, with Podman or Docker CE.</td></tr><tr><td>Site</td><td>The connection point that devices use: a public <strong>IP address or FQDN</strong>.</td></tr><tr><td>Server configuration</td><td>Every Site needs one. It holds the IP address range, DNS servers, split tunneling rules and the port. The default port is <strong>443</strong>, for TCP and UDP.</td></tr></table>",
+  checks: [
+   {q: "What does Microsoft Tunnel Gateway run on?", o: ["A Windows server with IIS", "A container on a Linux server", "An Intune-managed phone", "Intune itself, no server"], a: 1, hint: "Look at the first row.", why: "Microsoft Tunnel Gateway installs into a container that runs on a Linux server, with Podman or Docker CE."},
+   {q: "Which port does the gateway listen on by default?", o: ["443, for TCP and UDP", "80, TCP only", "3389, TCP only", "8443, UDP only"], a: 0, hint: "Look at the last row.", why: "By default port 443 is used for both TCP and UDP. You can change it in the Server configuration."}
+  ],
+  drills: [
+   {p: "Type the name of the gateway.", a: "Microsoft Tunnel Gateway", show: true, hint: "Three words."},
+   {p: "From memory: the connection point devices use, with its public IP address or FQDN. One word.", a: "Site", show: false, hint: "Not the Server configuration."}
+  ]
+ },
+ {
+  id: "q1", title: "Build it in order",
+  brief: "<p>Builds on the Site and the Server configuration from the last lesson. Now you build them, then the server.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Path</td><td><code>Tenant administration &gt; Microsoft Tunnel Gateway</code>, with the tabs <strong>Server configurations</strong> and <strong>Sites</strong>.</td></tr><tr><td>Order</td><td>First a <strong>Server configuration</strong> (Create new), then a <strong>Site</strong> (Create). Then install the server and pick the Site it joins.</td></tr><tr><td>Install</td><td>Run <code>sudo ./mstunnel-setup</code> as root. You sign in with an account that has <strong>Intune Administrator</strong> rights and an <strong>Intune licence</strong>.</td></tr></table>",
+  checks: [
+   {q: "On a new tenant, what do you create before the Site?", o: ["An app protection policy", "The Linux server install", "A Server configuration", "A trusted certificate profile"], a: 2, hint: "Look at the middle row.", why: "Configure at least one Server configuration, then create a Site. The server is installed after both."},
+   {q: "The install script asks you to sign in. What does that account need?", o: ["Only the Global Reader role", "Nothing, it signs in as root", "A Microsoft Defender app", "Intune Administrator rights and an Intune licence"], a: 3, hint: "Look at the last row.", why: "The account needs permissions equal to the Intune Administrator and must have an Intune licence. Its credentials are not saved."}
+  ],
+  drills: [
+   {p: "Type the menu where you build the tunnel.", a: "Tenant administration > Microsoft Tunnel Gateway", show: true, hint: "Tenant administration, then Microsoft Tunnel Gateway."},
+   {p: "From memory: the name of the install script, without sudo or ./", a: "mstunnel-setup", show: false, hint: "m, s, tunnel, a dash, setup."}
+  ]
+ },
+ {
+  id: "q2", title: "Phones without enrolment",
+  brief: "<p>Builds on the gateway you built in lessons 1 and 2. <strong>Tunnel for MAM</strong> lets ships use it without being enrolled.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>What</td><td>Tunnel for MAM lets <strong>Android and iOS</strong> devices that are <strong>not enrolled</strong> in Intune use the same Tunnel Gateway. The gateway must already be deployed.</td></tr><tr><td>Licence</td><td><strong>Microsoft Intune Plan 2</strong> or an additional subscription.</td></tr><tr><td>Client</td><td>Android: the <strong>Microsoft Defender</strong> app gives the VPN, and Company Portal is installed (no sign-in). iOS: no Company Portal or Defender app; the app itself has the <strong>Tunnel for MAM SDK</strong>.</td></tr></table>",
+  checks: [
+   {q: "A contractor's Android phone is not enrolled. Which app gives it the Tunnel VPN?", o: ["Microsoft Defender", "Company Portal, signed in", "Microsoft Authenticator", "Microsoft Teams"], a: 0, hint: "Look at the last row.", why: "On Android the VPN is provided by the Defender for Endpoint app. Company Portal must be installed, but nobody signs in."},
+   {q: "What does an iOS phone need for Tunnel for MAM?", o: ["Company Portal, signed in", "Enrolment in Intune", "The Microsoft Defender app", "An app with the Tunnel for MAM SDK"], a: 3, hint: "iOS needs no extra app.", why: "On iOS there is no Company Portal or Defender requirement. The VPN comes from the Tunnel for MAM SDK inside the app."}
+  ],
+  drills: [
+   {p: "Type the licence that covers Tunnel for MAM.", a: "Microsoft Intune Plan 2", show: true, hint: "Four words."},
+   {p: "From memory: the Android app that gives the VPN. Two words.", a: "Microsoft Defender", show: false, hint: "Not Company Portal."}
+  ]
+ },
+ {
+  id: "q3", title: "Three policies for Android",
+  brief: "<p>Builds on the Android client from the last lesson. Three policies tell Defender and Edge to use the tunnel.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Defender</td><td>An <strong>app configuration policy for Microsoft Defender</strong>: Use Microsoft Tunnel VPN set to Yes, a Connection name, and Select a site. Path: <code>Apps &gt; Configuration &gt; Create &gt; Managed apps</code>.</td></tr><tr><td>Edge</td><td>An app configuration policy for Microsoft Edge, and an <strong>app protection policy</strong> for Edge with <strong>Start Microsoft Tunnel connection on app-launch</strong> set to Yes.</td></tr><tr><td>Order</td><td>Any order. Assign all three to the <strong>same groups</strong>. Then the tunnel connects whenever Edge starts.</td></tr></table>",
+  checks: [
+   {q: "Which setting in the Edge app protection policy starts the tunnel?", o: ["Use Microsoft Tunnel VPN", "Start Microsoft Tunnel connection on app-launch", "Per-App VPN", "Select a site"], a: 1, hint: "It sits in the app protection policy.", why: "Start Microsoft Tunnel connection on app-launch is on the Data protection tab of the app protection policy. Use Microsoft Tunnel VPN belongs to the Defender policy."},
+   {q: "In which order must you create the three policies?", o: ["Defender first, then Edge", "App protection first, then the rest", "Any order, but assign them to the same groups", "Edge first, then Defender"], a: 2, hint: "Look at the last row.", why: "The policies can be created in any order. When all three reach the same groups, Edge starts the tunnel by itself."}
+  ],
+  drills: [
+   {p: "Type the path for an app configuration policy.", a: "Apps > Configuration > Create > Managed apps", show: true, hint: "Apps, Configuration, Create, Managed apps."},
+   {p: "From memory: the Defender setting you set to Yes. Four words.", a: "Use Microsoft Tunnel VPN", show: false, hint: "Use, then the product name, then VPN."}
+  ]
+ },
+ {
+  id: "q4", title: "Watching the tunnel",
+  brief: "<p>Builds on the server you installed in lesson 2. Now you check that it stays healthy.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Path</td><td><code>Tenant administration &gt; Microsoft Tunnel Gateway &gt; Health status</code>. Pick a server and open its <strong>Health check</strong> tab.</td></tr><tr><td>Last check-in</td><td><strong>Healthy</strong> if the server checked in within the last <strong>five minutes</strong>. <strong>Unhealthy</strong> if it was longer ago.</td></tr><tr><td>Connections</td><td><strong>Current connections</strong> counts the unique connections active at the last check-in. Healthy up to <strong>4,990</strong>.</td></tr></table>",
+  checks: [
+   {q: "A server last checked in twelve minutes ago. What does Last check-in show?", o: ["Healthy", "Warning", "Unknown", "Unhealthy"], a: 3, hint: "The line is five minutes.", why: "Healthy means a check-in within the last five minutes. Over five minutes is Unhealthy."},
+   {q: "Where do you see one server's health metrics?", o: ["Devices > Monitor", "Health status, then the server's Health check tab", "Reports > Endpoint analytics", "Apps > Monitor"], a: 1, hint: "Look at the first row.", why: "Go to Tenant administration > Microsoft Tunnel Gateway > Health status, select a server and open the Health check tab."}
+  ],
+  drills: [
+   {p: "Type the path to the health of the tunnel.", a: "Tenant administration > Microsoft Tunnel Gateway > Health status", show: true, hint: "The tunnel menu, then Health status."},
+   {p: "From memory: a healthy server checked in within how many minutes? Type the number.", a: "5", show: false, hint: "Fewer than ten."}
+  ]
+ },
+ {
+  id: "q5", title: "Berth inspection",
+  brief: "<p>Six questions on Microsoft Tunnel for MAM: the gateway, building it, MAM phones, the policies and keeping watch.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "What does Tunnel for MAM need on top of Intune Plan 1?", o: ["Nothing more", "Microsoft Intune Plan 2 or an additional subscription", "Microsoft Entra ID P2", "A Windows Enterprise licence"], a: 1, hint: "It is an add-on.", why: "Tunnel for MAM needs Microsoft Intune Plan 2 or an additional subscription."},
+   {q: "Where does Microsoft Tunnel Gateway run?", o: ["On a Windows server", "Inside Azure Firewall", "In a container on a Linux server", "Inside Intune, with no server"], a: 2, hint: "Podman or Docker.", why: "The gateway installs into a container on a Linux server, with Podman or Docker CE."},
+   {q: "What is a Site?", o: ["The connection point devices use, a public IP address or FQDN", "A group of users", "A SharePoint site for logs", "An app protection policy"], a: 0, hint: "Where devices connect.", why: "A Site is the connection point for devices that use the tunnel, with a public IP address or FQDN."},
+   {q: "Which Android app must be installed, though nobody signs in to it?", o: ["Microsoft Edge", "Microsoft Defender", "Microsoft Authenticator", "Company Portal"], a: 3, hint: "It is usually for enrolment.", why: "Company Portal must be installed for Tunnel for MAM on Android, but users do not sign in or enrol."},
+   {q: "The Edge app protection policy is ready. What else does Android need?", o: ["Enrolment in Intune", "An app configuration policy for Defender and one for Edge", "A compliance policy", "A Windows Hello for Business policy"], a: 1, hint: "Three policies in all.", why: "Android needs an app configuration policy for Microsoft Defender, one for Microsoft Edge, and the app protection policy for Edge."},
+   {q: "Up to how many active connections does a server still show Healthy?", o: ["4,990", "500", "10,000", "There is no limit"], a: 0, hint: "Just under five thousand.", why: "Current connections is Healthy at 4,990 or fewer, and Unhealthy above that."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -2320,6 +2396,7 @@ const BERTHS = [
   {id:"N", dock:1, name:"Specialty devices", ship:"Yawl HY-14", lessons:LESSONS_N, outro:"You can enrol a Teams Room by itself and keep other policies away from it. You know HoloLens 2 needs no upgrade and takes a kiosk profile. And you can pick OEMConfig or an MX policy for Zebra."},
   {id:"O", dock:1, name:"Intune Suite tools", ship:"Xebec HY-15", lessons:LESSONS_O, outro:"You can let standard users elevate only what you allow, add a ready-made Windows app from the catalogue, and switch on Remote Help for the helpdesk."},
   {id:"P", dock:1, name:"Cloud PKI", ship:"Felucca HY-16", lessons:LESSONS_P, outro:"You can build a root and an issuing CA in the cloud, send certificates to the ships with a SCEP profile, and revoke one when a ship is lost."},
+  {id:"Q", dock:1, name:"Tunnel for MAM", ship:"Dhow HY-17", lessons:LESSONS_Q, outro:"You can build a Tunnel Gateway, let phones that are not enrolled use it through Defender and Edge, and check that the server stays healthy."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
