@@ -280,12 +280,21 @@ details.ex.why[open]{border-left-color:var(--ok)}
 @keyframes runlight{0%{background-position:-140px 0}40%,100%{background-position:calc(100% + 140px) 0}}
 .hero .shuttle{position:absolute;top:30%;left:0;width:3px;height:2px;border-radius:2px;background:#fff;box-shadow:-10px 0 8px 1px rgba(255,236,190,.35);opacity:0;pointer-events:none;animation:shuttle 34s linear infinite 5s}
 @keyframes shuttle{0%{transform:translate(-20px,8px);opacity:0}3%{opacity:.85}30%{transform:translate(900px,-14px);opacity:.85}31%,100%{transform:translate(900px,-14px);opacity:0}}
-.hid .shipt i,.hid .svc.down i,.hid .hero .tw,.hid .hero:after,.hid .top:after,.hid .hero .shuttle{animation-play-state:paused}
+.steps li.fresh{animation:stepin 1.6s ease-out}
+@keyframes stepin{0%{background:var(--ok2);box-shadow:inset 3px 0 0 var(--ok)}100%{background:transparent;box-shadow:none}}
+.svc.up i{animation:lampidle 7s ease-in-out infinite}
+.svc.up:nth-child(3n) i{animation-delay:-2.3s}.svc.up:nth-child(3n+1) i{animation-delay:-4.6s}
+@keyframes lampidle{0%,100%{opacity:1}50%{opacity:.55}}
+.closedfx .svc.up i{animation:lampup 1.4s ease-out}
+@keyframes lampup{0%{box-shadow:0 0 0 0 var(--ok2)}40%{box-shadow:0 0 0 6px var(--ok2)}100%{box-shadow:0 0 0 0 transparent}}
+.msg.new{animation:msgin .6s ease-out}
+@keyframes msgin{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.hid .shipt i,.hid .svc.down i,.hid .svc.up i,.hid .hero .tw,.hid .hero:after,.hid .top:after,.hid .hero .shuttle{animation-play-state:paused}
 #crewd{display:none}
 #term .crewl{font-family:var(--sans);font-style:italic;font-size:12px;opacity:.85;border-left:2px dotted var(--gold);padding-left:8px;margin:2px 0 8px;white-space:normal}
 #term .crewl b{font-style:normal;color:var(--gold);font-weight:600;margin-right:4px}
 @media (max-width:820px){#crewb{display:none}#crewd{display:flex;order:4;width:100%;box-sizing:border-box;gap:8px;align-items:flex-start;min-height:60px;padding:8px 2px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.4;color:var(--ink)}#crewd .face{width:26px;height:26px;font-size:9px}#crewd .mt{display:block;font-size:10.5px;color:var(--mute)}#crewd p{margin:1px 0 0}#crewd.idle p{color:var(--mute);font-style:italic}#crewd.flash{border-top-color:var(--gold)}}
-@media (prefers-reduced-motion:reduce){.shipt i,.svc.down i,.hero .tw,.hero:after,.top:after,.hero .shuttle{animation:none}.hero:after,.top:after,.hero .shuttle{display:none}#crewb{transition:none}}
+@media (prefers-reduced-motion:reduce){.shipt i,.svc.down i,.svc.up i,.steps li.fresh,.closedfx .svc.up i,.msg.new,.hero .tw,.hero:after,.top:after,.hero .shuttle{animation:none}.hero:after,.top:after,.hero .shuttle{display:none}#crewb{transition:none}}
 </style>
 </head>
 <body data-theme="promenade">
@@ -979,15 +988,18 @@ function winNative(line,c,w,h,gate){
 
 function invokeCmd(targets,inner,c,w,gate){
  const hs=targets.split(',').map(x=>x.trim().toLowerCase().replace(/\.meridian\.local$/,'')).filter(Boolean);const outs=[],rows=[];let type=null,note=null,ev=null,errs=[];
+ const stmts=splitStmts(inner);
  for(const h of hs){const v=w.vms[h];
   if(!v||v.os!=='windows'||!(v.on&&!v.paused&&w.hosts[v.host].state==='Connected')||winInit(w,h).svcs.WinRM.status!=='Running'){errs.push(`[${h}] Connecting to remote server ${h} failed with the following error message : WinRM cannot complete the operation.`);continue}
   c.winHost=h;sawSet(c,'invoke',h);
-  const nat=winNative(inner,c,w,h,gate);if(nat){if(nat.ev)ev=nat.ev;if(nat.out)outs.push(nat.out+`\n(PSComputerName: ${h})`);if(nat.err)errs.push(`[${h}] ${nat.err}`);continue}
-  const norm=normalize(inner);if(norm.err){errs.push(norm.err);break}
+  for(const stm of stmts){
+  const nat=winNative(stm,c,w,h,gate);if(nat){if(nat.ev)ev=nat.ev;if(nat.out)outs.push(nat.out+`\n(PSComputerName: ${h})`);if(nat.err)errs.push(`[${h}] ${nat.err}`);continue}
+  const norm=normalize(stm);if(norm.err){errs.push(norm.err);break}
   c._raw=true;const r=psExec(norm.line,c,w,gate);c._raw=false;
   if(r.ev)ev=r.ev;
   if(r.err){errs.push(`[${h}] ${r.err}`);continue}
   if(r.raw){r.data.forEach(o=>{o.PSComputerName=h});rows.push(...r.data);type=type||r.type;note=note||r.note;if(r.ev)ev=r.ev}else if(r.out)outs.push(r.out+`\n(PSComputerName: ${h})`)}
+  }
  c.winHost=null;
  let out=outs.join('\n\n');if(rows.length){const C=(DEFCOLS[type]||Object.keys(rows[0]).filter(k=>k[0]!=='_')).filter(k=>k!=='PSComputerName').concat(['PSComputerName']);out=(out?out+'\n\n':'')+table(rows,C)}
  return{out:out||null,err:errs.length?errs.join('\n'):null,note,ev};
@@ -1207,8 +1219,8 @@ function renderBoard(){
  $('board').innerHTML=SVCS.map(s=>{const up=svcUp(w,s);return `<div class="svc ${up?'up':'down'} ${(T.watch||[]).includes(s.id)?'watch':''}"><i></i><span>${esc(s.name)}</span></div>`}).join('');
 }
 function renderComms(){
- const c=S.cur,w=c.w;
- $('comms').innerHTML=w.comms.map(m=>`<div class="msg"><span class="face sm">${face(m.who)}</span><div><span class="mt">${esc(CREW[m.who].name)} · ${m.t}</span><p>${esc(m.text)}</p></div></div>`).join('');
+ const c=S.cur,w=c.w,seen=c.commsSeen||0;c.commsSeen=w.comms.length;
+ $('comms').innerHTML=w.comms.map((m,i)=>`<div class="msg${i>=seen&&seen?' new':''}"><span class="face sm">${face(m.who)}</span><div><span class="mt">${esc(CREW[m.who].name)} · ${m.t}</span><p>${esc(m.text)}</p></div></div>`).join('');
 }
 
 const VM02=['galley-disp-01','cabin-tv-02','crew-wiki-01'];
@@ -1844,12 +1856,14 @@ function face(id){const c=CREW[id];return `<img src="img/meridian/npc-${id}.webp
 
 function startTicket(id){
  const T=TICKETS[id];
- if(!S.cur||S.cur.id!==id||S.cur.recordOk||!S.cur.w||!S.cur.w.hosts){const w=baseWorld();if(T.setup)T.setup(w);S.cur={id,vc:false,shell:null,confirm:null,w,seen:{},cmdbSeen:{},saw:{vm:{},hostVms:{},host:{},events:{},logs:{},svc:{},esxiVms:{}},ciAll:!T.ci.length,hypo:null,isolated:false,recordOk:false,fails:0,hints:0,subs:0,rec:{what:'',why:'',rollback:'',verify:'',follow:''},log:[],failed:{},mistakes:[]}}
+ if(!S.cur||S.cur.id!==id||S.cur.recordOk||!S.cur.w||!S.cur.w.hosts){const w=baseWorld();if(T.setup)T.setup(w);S.cur={id,vc:false,shell:null,confirm:null,w,seen:{},cmdbSeen:{},saw:{vm:{},hostVms:{},host:{},events:{},logs:{},svc:{},esxiVms:{}},ciAll:!T.ci.length,hypo:null,isolated:false,recordOk:false,fails:0,hints:0,subs:0,rec:{what:'',why:'',rollback:'',verify:'',follow:''},log:[],failed:{},mistakes:[]};setTimeout(()=>{if(S.cur&&S.cur.id===id)CREWV.open(T)},700)}
  save();setPane('console');renderDesk(true);
 }
 const cur=()=>S.cur&&TICKETS[S.cur.id];
 function curTicketId(){return S.cur&&S.cur.id}
 function stepIdx(){const T=cur(),c=S.cur;return T.steps.findIndex(s=>!s[2](c.w,c))}
+let freshSteps=[];
+function stepFx(from,to){freshSteps=[];for(let i=from;i<to;i++)freshSteps.push(i);clearTimeout(stepFx.t);stepFx.t=setTimeout(()=>{freshSteps=[];document.querySelectorAll('.steps li.fresh').forEach(l=>l.classList.remove('fresh'))},1800)}
 
 function renderDesk(fresh){
  const T=cur(),c=S.cur;
@@ -1860,7 +1874,7 @@ function renderDesk(fresh){
  let hypoHtml='';
  if(hk>=0&&k===hk)hypoHtml=`<div class="hypo"><p class="lbl">Your hypothesis</p><p style="font-size:13px;color:var(--ink2);margin:0 0 8px">Which layer do you think is broken, and what makes you think so?</p><select id="h-layer"><option value="">Pick a layer</option>${T.stack.map(n=>`<option value="${esc(n[0])}">${esc(n[1])}: ${esc(n[2])}</option>`).join('')}</select><textarea id="h-why" placeholder="I think it is ... because ..."></textarea><button class="pri" id="h-go">Commit hypothesis</button></div>`;
  else if(c.hypo)hypoHtml=`<div class="hypo"><p class="lbl">Your hypothesis</p><p class="mine">${esc(c.hypo.layer)}: ${esc(c.hypo.why)}</p></div>`;
- const steps=T.steps.length?`<p class="lbl">Steps</p><ul class="steps">${T.steps.map((s,i)=>`<li class="${i<k||k<0?'done':i===k?'now':''}">${ic(i<k||k<0?'check':i===k?'point':'lock')}${s[1]}</li>`).join('')}</ul>`:'';
+ const steps=T.steps.length?`<p class="lbl">Steps</p><ul class="steps">${T.steps.map((s,i)=>`<li class="${i<k||k<0?'done':i===k?'now':''}${freshSteps.includes(i)?' fresh':''}">${ic(i<k||k<0?'check':i===k?'point':'lock')}${s[1]}</li>`).join('')}</ul>`:'';
  $('tk-left').innerHTML=`<div class="npc"><span class="face">${face(T.npc)}</span><span><span class="nm">${esc(cr.name)}</span><br><span class="rl">${esc(cr.role)}</span></span></div><span class="tk-type">${T.type}</span><p class="tk-title">${esc(T.title)}</p><p class="brief">${esc(T.brief)}</p>${steps}${hypoHtml}<div class="hintbox">${T.hints.slice(0,c.hints).map(h=>`<p class="hint">${esc(h)}</p>`).join('')}</div><p class="lbl" style="margin-top:18px">Comms · ship time ${hhmm(c.w.clock)}</p><div class="comms" id="comms"></div>`;
  renderComms();
  const hg=$('h-go');if(hg)hg.onclick=commitHypo;
@@ -1885,6 +1899,7 @@ function commitHypo(){
  const node=T.stack.find(n=>n[0]===layer);
  c.hypo={id:layer,layer:node[1]+' '+node[2],why};
  sfx.step();
+ const hk=T.steps.findIndex(s=>s[0]==='hypo');CREWV.step(T,hk,hk+1);stepFx(hk,hk+1);
  termLine('ok','Step complete: Hypothesis');
  termEx('why','Why this step',T.steps.find(s=>s[0]==='hypo')[3]+(layer===T.fault.node?'':' Your pick is worth testing. If the evidence points elsewhere, change your mind: that is the job, not a failure.'));
  save();renderDesk(false);
@@ -2080,12 +2095,15 @@ function keyDown(e){
  }
 }
 
+function splitStmts(line){const out=[];let d=0,q=null,s='';for(const ch of line){if(q){s+=ch;if(ch===q)q=null;continue}if(ch==='"'||ch==="'"){q=ch;s+=ch;continue}if(ch==='{'||ch==='('||ch==='[')d++;if(ch==='}'||ch===')'||ch===']')d--;if(ch===';'&&d===0){out.push(s.trim());s='';continue}s+=ch}if(s.trim())out.push(s.trim());return out.filter(Boolean)}
 function run(raw){
  const T=cur(),c=S.cur,w=c.w,line=raw.trim().replace(/\s+/g,' ');
  if(c.confirm){const pend=c.confirm;c.confirm=null;termLine('in',line);if(/^(y|a|yes|)$/i.test(line)){c.confirmed=true;run2(pend,true);c.confirmed=false}else{save();renderDesk(false)}return}
  if(!line){termLine('in',promptStr());return}
  const h0=hist();if(h0[h0.length-1]!==line){h0.push(line);if(h0.length>300)h0.shift()}
  termLine('in',promptStr()+' '+line);
+ const parts=splitStmts(line);
+ if(parts.length>1){for(const p of parts){run2(p,false);if(c.confirm)break}return}
  run2(line,false);
 }
 function run2(line,confirmed){
@@ -2126,7 +2144,7 @@ function run2(line,confirmed){
  if(c.collateral&&c.collateral.length&&!T.sandbox){const ids=c.collateral;c.collateral=[];ids.forEach(id=>{const sv=SVCS.find(x=>x.id===id),k='collateral:'+id;if(!c.failed[k]){c.failed[k]=1;fail('collateral',`Took down ${sv.name} without warning its owner.`,'A service went down because of your action and its owner found out from their users, not from you. Before any change, check what else runs there, and tell the owner first.');termEx('bad','What this would mean for real',`${esc(sv.name)} went down because of what you just did. On a real ship that is a second incident, caused by the person fixing the first one.`)}})}
  const after=stepIdx();
  if(!T.sandbox&&T.steps.length&&after!==before&&before>=0)CREWV.step(T,before,after);
- if(T.steps.length&&after!==before&&before>=0){sfx.step();for(let i=before;i<(after<0?T.steps.length:after);i++){termLine('ok',`Step complete: ${T.steps[i][1]}`);if(T.steps[i][3])termEx('why','Why this step',T.steps[i][3])}}
+ if(T.steps.length&&after!==before&&before>=0){sfx.step();stepFx(before,after<0?T.steps.length:after);for(let i=before;i<(after<0?T.steps.length:after);i++){termLine('ok',`Step complete: ${T.steps[i][1]}`);if(T.steps[i][3])termEx('why','Why this step',T.steps[i][3])}}
  save();renderDesk(false);
  if(c.confirm)$('ps1').textContent='';
 }
@@ -2142,7 +2160,7 @@ function flagNode(id){
  if(k<iso){toast(k<T.steps.findIndex(s=>s[0]==='hypo')?'Not yet: scope the problem before you name a fault.':'Commit a hypothesis first, then prove it.');return}
  if(id!==T.fault.node){if(!c.failed['evidence:'+id]){c.failed['evidence:'+id]=1;fail('evidence',`Marked ${id} as the fault, but it was healthy.`,'Naming the wrong layer sends the fix to the wrong team. On a real shift that is an hour lost and a confused colleague. Mark a fault only when output you saw proves it.');termEx('bad','What this would mean for real',`You marked ${esc(id)} as the fault, but nothing you ran shows it broken. Query it, read the output, then decide.`)}else{c.fails++;sfx.bad()}save();renderDesk(false);return}
  if(!T.fault.evidence(c,c.w)){toast('You may be right, but you have no proof yet. Query that layer first.');return}
- c.isolated=true;sfx.step();termLine('ok',`Fault isolated: ${id}`);CREWV.step(T,iso,iso+1);
+ c.isolated=true;sfx.step();termLine('ok',`Fault isolated: ${id}`);CREWV.step(T,iso,iso+1);stepFx(iso,iso+1);
  termEx('why','Why this step',T.steps[iso][3]+(c.hypo&&c.hypo.id!==id?' Your hypothesis pointed elsewhere and the evidence corrected you. That is exactly how it should go.':' Your hypothesis held up under evidence.'));
  save();renderDesk(false);
 }
@@ -2250,6 +2268,8 @@ const CREWV=(()=>{
   if(react&&r.bottom<8&&tr&&tr.height&&tr.top<innerHeight&&Date.now()-termAt>4000){termAt=Date.now();const d=document.createElement('div');d.className='crewl';d.innerHTML=`<b>${esc(CREW[who].name.split(' ')[0])}</b>${esc(t)}`;tm.appendChild(d);tm.scrollTop=1e9}
  }
  const rand=a=>{const f=a.filter(x=>!recent.includes(x)),p=f.length?f:a,l=p[Math.floor(Math.random()*p.length)];recent.push(l);if(recent.length>16)recent.shift();return l};
+ function log(who,text){const c=S.cur;if(!c||!c.w||!c.w.comms||!cur()||cur().sandbox)return;c.w.comms.push({t:hhmm(c.w.clock),who,text});if(c.w.comms.length>60)c.w.comms.shift();if($('comms'))renderComms();const tl=$('tk-left');if(tl)tl.scrollTop=1e9}
+ const OPEN={odran:['Read it, look it up, then touch it. I will be on the engine deck.','CMDB first, console second. Call me on comms when you have evidence.'],tamsin:['Comms is yours when you need it. Scope first, then name the half that is quiet.','I keep the relay open. Tell me what you find before you fix it.'],linnea:['The guests only see screens. Keep them lit, and tell me before anything goes dark.','I can hold dinner service a while. Warn me first, fix second.'],seraphine:['Evidence before action. Bring me a rollback plan before you change a thing.','Measure it. I sign numbers, not feelings.']};
  function say(who,lines,react,delay){
   if(document.hidden||!CREW[who])return;const now=Date.now();if(!react&&now-shownAt<20000)return;shownAt=now;
   if(phone())return delay?setTimeout(()=>sayPhone(who,lines,react),delay):sayPhone(who,lines,react);
@@ -2312,10 +2332,16 @@ const CREWV=(()=>{
   ['linnea','The café wanted their tills on the guest wifi. I said no. Tills live on their own network.'],
   ['seraphine','Quiet sector ahead. Good time to clear old tickets.'],
   ['tamsin','A trader convoy is passing to port. Their beacons are noisy on relay two.'],
-  ['odran','Someone left a password on a sticky note in the engine room. It went in the shredder, and the password got changed.']];
+  ['odran','Someone left a password on a sticky note in the engine room. It went in the shredder, and the password got changed.'],
+  ['odran','The bilge pump controller still runs on an old server nobody dares touch. Next quarter\'s ticket.'],
+  ['tamsin','The lighthouse keeper on the Halden rock pinged us for the weather. Comms is a village out here.'],
+  ['linnea','A child asked if the ship has a basement. I said yes, and it is full of blinking lights.'],
+  ['seraphine','I read every incident record. The honest ones get the crew promoted.'],
+  ['odran','Snapshot report came in clean. Nothing older than a day. That alarm was worth the ticket.'],
+  ['tamsin','The relay logs say the storm passes by two bells. Expect a few dropped frames, nothing more.']];
  const said=new Set();let keyAt=0,errRun=0;
  document.addEventListener('keydown',()=>{keyAt=Date.now()},{passive:true});
- setInterval(()=>{if(document.hidden||Date.now()-keyAt<15000||Math.random()<.5)return;const r=CHAT[Math.floor(Math.random()*CHAT.length)];say(r[0],r[1])},180000);
+ setInterval(()=>{if(document.hidden||Date.now()-keyAt<15000||Math.random()<.4)return;const r=CHAT[Math.floor(Math.random()*CHAT.length)];say(r[0],r[1])},120000);
  function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(S.view==='tickets'&&S.cur&&!S.cur.recordOk&&cur()&&!cur().sandbox)say(cur().npc,IDLE);else if(S.view==='school')say('tamsin',['Take your time with the reading. The tickets use every page.','The figures are worth a second look. They are the ship as it really is.'])},100000)}
  ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,poke,{passive:true}));
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
@@ -2333,11 +2359,12 @@ const CREWV=(()=>{
   else say('tamsin','Evening watch. The promenade lights are on.')},1500);
  poke();
  return{
-  fail(k){clean=0;const f=FAIL[k];if(f&&Math.random()<.85)say(f[0],f[1],true,1200)},
+  fail(k){clean=0;const f=FAIL[k];if(!f)return;const line=rand(f[1]);log(f[0],line);if(Math.random()<.85)say(f[0],line,true,1200)},
+  open(T){if(T.sandbox||!OPEN[T.npc])return;const line=rand(OPEN[T.npc]);log(T.npc,line);say(T.npc,line,true,900)},
   step(T,from,to){clean+=Math.max(1,(to<0?T.steps.length:to)-from);const kind=(T.steps[(to<0?T.steps.length:to)-1]||[])[0];
-   if(clean>=4&&clean<6){clean=6;return say('seraphine','Four steps and not one mistake. That is how a senior works.',true)}
-   if(STEP[kind]&&Math.random()<.6)say(T.npc,STEP[kind],true)},
-  closed(fails){clean=0;say('seraphine',fails?['Ticket closed. The ship runs a little smoother because of you.','Closed and recorded. The debrief shows what a senior would do.']:'Closed without a single mistake. I have put that in the log.',true,600)},
+   if(clean>=4&&clean<6){clean=6;log('seraphine','Four steps and not one mistake. That is how a senior works.');return say('seraphine','Four steps and not one mistake. That is how a senior works.',true)}
+   if(!STEP[kind])return;const line=rand(STEP[kind]);log(T.npc,line);if(Math.random()<.6)say(T.npc,line,true)},
+  closed(fails){clean=0;document.body.classList.add('closedfx');setTimeout(()=>document.body.classList.remove('closedfx'),2600);say('seraphine',fails?['Ticket closed. The ship runs a little smoother because of you.','Closed and recorded. The debrief shows what a senior would do.']:'Closed without a single mistake. I have put that in the log.',true,600)},
   cmd(line,res){if(res&&res.err&&!res.fail){if(++errRun===3)say('odran',['Three errors in a row. Stop and read the last error line. It names the problem.','Slow down. The error text says which part it could not read. Fix that part only.'],true,600);}else errRun=0;if(!res||res.fail)return;if(res.ev&&res.ev.k==='winreboot'&&/^ad-dc/.test(res.ev.host)&&!said.has('dc'))return said.add('dc'),say('seraphine','One domain controller at a time, and only when the other answers. On the old ship both rebooted together and nobody could log on for twelve minutes.',true,900);const b=!res.err&&BAD.find(x=>x[0].test(line)),g=!res.err&&GOOD.find(x=>x[0].test(line)),m=b||g;if(!m||said.has(m[2]))return;said.add(m[2]);say(m[1],m[2],true,b?900:500)},
   lesson(){say(Math.random()<.5?'odran':'tamsin',['Lesson logged. The tickets will use exactly this.','Good. Theory first is how this crew works.','Read and logged. The next ticket will feel familiar.','Theory done. Now the console will make sense.'],true)},
   view(v){if(said.has('v:'+v))return;said.add('v:'+v);

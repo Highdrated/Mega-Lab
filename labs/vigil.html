@@ -446,6 +446,10 @@ nav.tabs button .tb{display:inline-grid;place-items:center;min-width:16px;height
 @keyframes wsay{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
 .sky{display:block;margin-top:2px;color:var(--mute)}
 .sky i{display:inline-block;width:5px;height:5px;margin-right:6px;vertical-align:1px;border-radius:50%;background:var(--warn);animation:twinkle 3.6s ease-in-out infinite}
+.nightsky{position:fixed;inset:0;z-index:1;pointer-events:none;display:none}
+html.dusk .nightsky{display:block}
+.nightsky i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc);opacity:.6;animation:twinkle var(--d,4s) ease-in-out var(--o,0s) infinite}
+.nightsky i:nth-child(3n){width:2px;height:2px;background:var(--warn);box-shadow:0 0 5px var(--warn)}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 html.hid *{animation-play-state:paused!important}
 .dome .comet{position:absolute;top:9%;left:62%;width:90px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--sa));opacity:0;transform:rotate(-24deg) translateX(0);animation:comet 31s linear 6s infinite}
@@ -681,6 +685,7 @@ main{height:auto}
 </style>
 </head>
 <body>
+<div class="nightsky" id="nightsky" aria-hidden="true"></div>
 <header class="bar">
   <div class="crest">
     <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="15.5" stroke="#c4ccd4"/><ellipse cx="17" cy="17" rx="15.5" ry="5.6" stroke="#232a31" transform="rotate(-18 17 17)"/><circle cx="17" cy="17" r="3.6" fill="#232a31"/><circle cx="29.3" cy="12.6" r="2" fill="#e0701a"/></svg>
@@ -5716,7 +5721,15 @@ function keeperLine(w, curI) {
 }
 function greetV(d) { const h = (d || new Date()).getHours(); return h < 5 ? "A late watch, Veyra" : h < 12 ? "Good morning, Veyra" : h < 17 ? "Good afternoon, Veyra" : "Good evening, Veyra"; }
 function skyLine(d) { const h = d.getHours(); return h < 5 ? "DEEP NIGHT · DOME OPEN" : h < 8 ? "FIRST LIGHT · STARS FADING" : h < 17 ? "DAY WATCH · SHUTTERS UP" : h < 21 ? "DUSK · LAMPS LIT" : "CLEAR SKY · DOME OPEN"; }
+function nightSky(on) {
+  const h = new Date(nowMs()).getHours(), el = $("#nightsky");
+  document.documentElement.classList.toggle("dusk", !!on && (h >= 17 || h < 8));
+  if (!el || el.childElementCount) return;
+  let x = 7;
+  el.innerHTML = Array.from({ length: 26 }, (_, i) => { x = (x * 48271) % 2147483647; const l = x % 1000 / 10; x = (x * 48271) % 2147483647; const t = x % 1000 / 10; return `<i style="left:${l.toFixed(1)}%;top:${t.toFixed(1)}%;--d:${(3 + i % 5 * .9).toFixed(1)}s;--o:${(i * .7 % 4).toFixed(1)}s"></i>`; }).join("");
+}
 function renderTonight() {
+  nightSky(cur === "tonight");
   if (W.last && W.last.day !== dayNo()) W.last = null;
   const w0 = ensureWatch(); if (!w0.awarded && w0.items.every(stDone)) watchCheck(true);
   const w = S.watch, curI = w.items.findIndex(it => !stDone(it)), t = dayNo(), d = new Date(nowMs()), k = streakOf();
@@ -5806,7 +5819,7 @@ let cur = "obs", booted = false;
 function closeCard(bt) { const el = bt.closest(".closed"), id = bt.dataset.closed; if (el) el.remove(); if (id !== "ledger") caseFresh(id); if (CB.id === id) pickCase(nextCase().id); watchCheck(); go(bt.dataset.back === "tonight" ? "tonight" : "obs"); }
 function go(v) {
   if (cur !== v && booted) snd("page");
-  cur = v; $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v)); $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  cur = v; nightSky(v === "tonight"); $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v)); $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   if (v === "tonight") { W.last = null; renderTonight(); } if (v === "obs") { renderObs(); startLoop(); } if (v === "school") { renderStrip(); renderLesson(); } if (v === "case") renderCase(); if (v === "trial") renderExam(); if (v === "chart") renderChart();
   $("#tip").style.opacity = 0; try { history.replaceState(null, "", "#" + v); } catch (e) {}
 }

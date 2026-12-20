@@ -179,7 +179,15 @@ body.seat #motes{opacity:1}
 @keyframes mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}50%{transform:translate(12px,-45%)}85%{opacity:.6}100%{transform:translate(-8px,-95%);opacity:0}}
 body.hid #motes i,body.hid #lamp,body.hid .steam i,body.hid .dot,body.hid #holo .hf,body.hid #holo i{animation-play-state:paused}
 @media (max-aspect-ratio:4/3){#lamp,.steam,#motes{display:none}}
-@media (prefers-reduced-motion:reduce){#lamp,.steam,#motes{display:none}.dot,#holo .hf,#holo i,.scr.pwr,#pR.turn{animation:none}}
+#screen.ok{animation:served 1.2s ease-out}
+@keyframes served{0%{filter:none}18%{filter:brightness(1.32) saturate(1.1)}100%{filter:none}}
+#screen.bad{animation:flub .5s ease-out}
+@keyframes flub{0%,100%{filter:none}20%{filter:brightness(.7)}45%{filter:brightness(1.05)}70%{filter:brightness(.85)}}
+body.served #lamp{opacity:1;transition:opacity .3s;animation:flare 1.5s ease-out}
+@keyframes flare{0%{transform:scale(1)}30%{transform:scale(1.55)}100%{transform:scale(1)}}
+#hintBtn.nudge{animation:nudge 1.4s ease-in-out 3}
+@keyframes nudge{50%{color:#fff;border-bottom-color:#fff;text-shadow:0 0 1.4cqw rgba(240,214,150,.95)}}
+@media (prefers-reduced-motion:reduce){#lamp,.steam,#motes{display:none}.dot,#holo .hf,#holo i,.scr.pwr,#pR.turn,#screen.ok,#screen.bad,#hintBtn.nudge{animation:none}}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:10px 18px;font-size:12.5px;color:rgba(239,230,210,.62);z-index:5;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #hud>*{pointer-events:auto}
 #where{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:17px;color:rgba(201,164,92,.9)}
@@ -285,7 +293,7 @@ function frame(t){
 }
 let asideT=0,asideTxt="",lastKey=0,lastAside=0;
 addEventListener("keydown",()=>{lastKey=Date.now()},true);
-document.addEventListener("visibilitychange",()=>document.body.classList.toggle("hid",document.hidden));
+document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("hid",document.hidden);if(!document.hidden&&typeof drawVitals==="function")drawVitals()});
 function aside(who,txt,ms,force){const n=Date.now();if(!force&&(n-lastAside<45000||n-lastKey<5000||document.hidden||busy))return false;lastAside=n;asideTxt=who+": "+txt;asideT=n+(ms||9000);hint();return true}
 const CREW="Corvane, conductor",PLACE={landscape:["Red Mesa. The rails run straight here for an hour.","Red Mesa. Dust on the glass again. We wipe it at Dry Gulch."],rider:["Riders alongside. They race us most evenings. They never win.","Riders on the left. Wave if you like. They always wave back."],station:["Dry Gulch. A short stop while the tank crew fills the boiler.","Dry Gulch. Steam on the platform. We leave when the bell rings."],forest:["Giantwood forest. We slow down here. The trees were here first.","Giantwood. The shade plays tricks on a screen. Lean in if you need to."],snow:["Frostpine pass. The heaters knock. That is normal.","Frostpine pass. Cold glass, warm tea. Keep your hands moving."]};
 function placeLine(key){const L=PLACE[key.replace("-m","")];if(L)aside(CREW,L[Math.floor(Math.random()*L.length)])}
@@ -550,6 +558,7 @@ try{const v=JSON.parse(localStorage.getItem("pyle-vitals")||"null");if(v&&v.wate
 if(vit.day!==new Date().toDateString()){vit.sets=0;vit.day=new Date().toDateString()}
 function mins(ms){const m=Math.max(0,Math.round((Date.now()-ms)/6e4));return m<1?"now":m<60?m+" min":Math.floor(m/60)+" h "+(m%60)}
 function drawVitals(){
+  if(document.hidden)return;
   const d=new Date();$("clock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   document.querySelectorAll("#vit button").forEach(b=>{
     const k=b.dataset.k,sp=b.querySelector("span");
@@ -601,21 +610,21 @@ const tasks=[
   html:"<p>A <b>variable</b> is a name that holds a value. A single equals sign stores the value under the name.</p><pre>bottles = 2\nprice = 5\nprint(bottles * price)</pre><p>Python reads from the top down. Line 1 stores 2 under <b>bottles</b>. Line 2 stores 5 under <b>price</b>. Line 3 multiplies the two and <b>print()</b> shows the result.</p><p>You work the way you would on any machine. Write in <b>order.py</b> and save with <b>Ctrl S</b>. Then run the saved file in the terminal with <b>python order.py</b>.</p>",
   ask:"What will line 3 print?",ans:"10",why:"2 times 5 is 10. print() shows the result, not the calculation you typed.",
   hints:["You need two names: one for the price of a drink and one for how many drinks there were.","Each name gets one line with a single equals sign, like the bottles example. The number goes on the right.","On the last line, put print() with the two names multiplied inside the brackets. The star sign * multiplies."],
-  expect:"12",need:2,reward:10,miss:{"7":"That adds the count to the price. Three drinks at 4 coins each means times, not plus.","3":"That is only the number of drinks. The bill needs the price too.","4":"That is the price of one drink. Table 3 had three."},done:"Total received. Thank you."},
+  expect:"12",need:2,reward:10,miss:{"7":"That adds the count to the price. Three drinks at 4 coins each means times, not plus.","3":"That is only the number of drinks. The bill needs the price too.","4":"That is the price of one drink. Table 3 had three."},done:"Total received. Thank you.",teach:"Two names, one sum. When the price changes, only one line does."},
  {by:"npc",who:"Brasswick, bartender",say:"Evening. The guest at table 3 left a tip of 2 coins. I need the new total for my ledger.",
   brief:"The guest left a tip of 2 coins. Keep your two names and add one for the tip. Store the full amount under a new name. Then print that name.",
   title:"Build on what you have",
   html:"<p>Good code grows in small steps. You keep the names you have and add what is new.</p><pre>apples = 3\ncost = 2\nbag = 1\ntotal = apples * cost + bag\nprint(total)</pre><p>Line 4 does a sum and stores the answer under a new name. Python multiplies before it adds, as in school.</p>",
   ask:"What will line 5 print?",ans:"7",why:"3 times 2 is 6, then plus 1 makes 7. The answer was stored in total, and print(total) shows it.",
   hints:["Leave your first two lines as they are and add a third name that holds the tip.","Make a fourth name, for example total, and give it the sum: price times drinks, plus the tip.","The last line prints the fourth name. Nothing else goes inside the brackets."],
-  expect:"14",need:3,reward:15,miss:{"12":"That is the bill without the tip. My ledger would be 2 coins short tonight.","18":"The tip got multiplied by the drinks. Multiply first, then add the tip.","20":"The tip got multiplied by the price. Multiply first, then add the tip.","24":"That doubles the bill. A tip is added, not multiplied.","9":"That adds everything up. The drinks still need to be multiplied by the price."},done:"Fourteen it is. Much obliged."},
+  expect:"14",need:3,reward:15,miss:{"12":"That is the bill without the tip. My ledger would be 2 coins short tonight.","18":"The tip got multiplied by the drinks. Multiply first, then add the tip.","20":"The tip got multiplied by the price. Multiply first, then add the tip.","24":"That doubles the bill. A tip is added, not multiplied.","9":"That adds everything up. The drinks still need to be multiplied by the price."},done:"Fourteen it is. Much obliged.",teach:"Multiply first, then add the tip. Python keeps that order for you."},
  {by:"holo",who:"Pip, courier",say:"Pip again. Table 5 wants to split the bill. Two guests, one share each.",
   brief:"Table 5 had 4 meals at 6 coins each. Two guests split the bill evenly. Store each number under a clear name, then print what one guest pays.",
   title:"Dividing fairly",
   html:"<p>Python has two ways to divide. A single slash <b>/</b> gives the exact answer, always as a <b>float</b>: a number with a point. A double slash <b>//</b> drops everything after the point.</p><pre>cake = 9\nfriends = 2\nprint(cake / friends)\nprint(cake // friends)</pre><p>Line 3 shows 4.5. Line 4 shows 4: the half is simply thrown away. On a bill, that lost half is a real coin.</p>",
   ask:"What will line 3 print?",ans:"4.5",why:"/ gives the exact answer as a float. Even 8 / 2 prints 4.0.",
   hints:["You need three names: the number of meals, the price of one meal, and the number of guests.","Work out the whole bill first, then divide it by the guests. A fourth name for the bill keeps it readable.","Divide with a single slash. The answer comes out with a point: 12.0."],
-  expect:"12.0",need:3,reward:20,miss:{"12":"That used //. It works tonight, but // drops halves. A bill of 13 would lose a coin. Use / for money.","24":"That is the whole bill for the table. It still needs splitting between the two guests.","7.0":"Only the price got divided, then the meals were added. Store the bill under its own name first, then divide that.","3.0":"That is one meal split in two. The table had four meals.","48":"The bill got doubled. Splitting means dividing."},done:"Split and sent. Both guests paid."}
+  expect:"12.0",need:3,reward:20,miss:{"12":"That used //. It works tonight, but // drops halves. A bill of 13 would lose a coin. Use / for money.","24":"That is the whole bill for the table. It still needs splitting between the two guests.","7.0":"Only the price got divided, then the meals were added. Store the bill under its own name first, then divide that.","3.0":"That is one meal split in two. The table had four meals.","48":"The bill got doubled. Splitting means dividing."},done:"Split and sent. Both guests paid.",teach:"One slash keeps the half coin. Two slashes would have dropped it."}
 ];
 let hintN=0;
 function showHint(){
@@ -829,6 +838,8 @@ function interpret(src){
   return {text:out.text,assigned,literalPrint,scope}
 }
 
+function flash(c){const e=$("screen");e.classList.remove("ok","bad");void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),1300);if(c==="ok"){document.body.classList.add("served");setTimeout(()=>document.body.classList.remove("served"),1600)}}
+function nudgeHint(){const b=$("hintBtn");if(!b.textContent)return;b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge");setTimeout(()=>b.classList.remove("nudge"),4300)}
 function mark(k,ok){const li=document.querySelector('#checks li[data-k="'+k+'"]');if(li)li.className=ok?"ok":"no"}
 function run(){
   if(ti<0||ti>=tasks.length||!$("vCode").classList.contains("on"))return;
@@ -845,11 +856,11 @@ function run(){
   $("names").innerHTML=runs&&res.assigned.length?[...new Set(res.assigned)].map(n=>esc(n)+" <i>=</i> "+esc(pyRepr(res.scope[n]))).join("\n"):"<i>none yet</i>";
   if(runs&&out&&names&&calc){
     coins+=t.reward;$("coins").textContent=coins;
-    say(t.who,t.done);
+    say(t.who,t.done+(t.teach?" "+t.teach:""));flash("ok");
     const clean=missTask!==ti;setTimeout(()=>aside(CREW,clean?"Right on the first run. Saved, run, checked. A good habit.":"Got there. Every slip you read properly is one you will not make twice.",8000,true),3900);
     busy=true;$("status").textContent="Served. "+t.reward+" coins earned.";
-    setTimeout(()=>{busy=false;next()},3800)
-  }else react(t,err,res,{runs,out,names,calc});
+    setTimeout(()=>{busy=false;next()},t.teach?5200:3800)
+  }else{if(err||!out)flash("bad");react(t,err,res,{runs,out,names,calc})}
 }
 $("run").onclick=e=>{e.stopPropagation();run()};
 const REACT={
@@ -873,6 +884,7 @@ function pickLine(k){const L=REACT[k];let i=Math.floor(Math.random()*L.length);i
 function react(t,err,res,c){
   if(missTask!==ti){missTask=ti;missN=0}missN++;
   const stale=$("code").value!==saved;
+  if(missN===2&&!stale){nudgeHint();setTimeout(()=>aside(CREW,"Twice on that one. The left screen holds a hint, or press H.",8000,true),2600)}
   if(!stale&&res&&!c.out){const got=res.text.trim(),sv=Object.entries(res.scope).find(([,v])=>v.t==="str"&&/^\s*\d/.test(v.v));
    if(sv){say(t.who,sv[0]+" holds "+pyRepr(sv[1])+", in quotes. That is text, not a number."+(got?" The bill reads "+got+". No guest pays that.":""));return}
    if(t.miss&&t.miss[got]){say(t.who,t.miss[got]);return}}
@@ -891,7 +903,12 @@ const RADIO=[
  ["Radio, engine cab","Clear signals all the way to Frostpine. Lamps trimmed."],
  ["Corvane, conductor","Brackets cost nothing. Add them when the order of a sum is not obvious."],
  ["Pip, on the wire","/ gives a float, // drops the rest. Halves matter on a bill."],
- ["Corvane, conductor","Quiet car tonight. A good time to read the reference book. Press L."]];
+ ["Corvane, conductor","Quiet car tonight. A good time to read the reference book. Press L."],
+ ["Brasswick, from the bar","Table 5 wants the bill split three ways. One slash, not two."],
+ ["Corvane, conductor","Frostpine grade ahead. The lamps dip on the climb. Your screen is fine."],
+ ["Pip, on the wire","Galley printer jammed again. Paper this time, not Python."],
+ ["Radio, engine cab","Riders alongside, port side. They turn back at the dry creek."],
+ ["Brasswick, from the bar","A guest asked why I never type the total. Because the till does the sum."]];
 let radioI=Math.floor(Math.random()*RADIO.length);
 setInterval(()=>{if(!started||busy||document.hidden||mode==="look"||mode==="read")return;const r=RADIO[radioI++%RADIO.length];aside(r[0],r[1],9000)},95000);
 let lastAct=Date.now(),idleSaid=-1;

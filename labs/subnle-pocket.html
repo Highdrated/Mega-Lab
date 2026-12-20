@@ -550,7 +550,13 @@ table.cheat td:first-child, table.cheat th:first-child { text-align: left; color
 .top .spacer::after { content: ""; position: absolute; left: 0; top: calc(50% - 3px); width: 100%; height: 6px; opacity: 0; background: radial-gradient(circle 3px at 3px 3px, var(--accent) 0 2.5px, transparent 3px) no-repeat; animation: packet 13s linear infinite 2s; }
 @keyframes packet { 0% { transform: translateX(0); opacity: 0; } 2% { opacity: .9; } 26% { opacity: .9; } 28% { transform: translateX(calc(100% - 6px)); opacity: 0; } 100% { transform: translateX(calc(100% - 6px)); opacity: 0; } }
 .hid .noc i, .hid .orbit .moon, .hid .top .spacer::after { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .noc i, .orbit .moon, .top .spacer::after { animation: none; } #npcb { transition: none; } }
+#drill .card.in { animation: tcktIn .3s ease-out; }
+@keyframes tcktIn { from { opacity: 0; transform: translateY(8px); } }
+.answer.good { animation: stamp .45s ease-out; }
+@keyframes stamp { 0% { transform: scale(1.03); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 35%, transparent); } 100% { transform: none; box-shadow: none; } }
+.result .num.pop { animation: pop .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .noc i, .orbit .moon, .top .spacer::after, #drill .card.in, .answer.good, .result .num.pop { animation: none; } #npcb { transition: none; } }
 </style>
 </head>
 <body>
@@ -883,7 +889,7 @@ const GEN = {
     const n = R() < 0.6 ? rnd(3, 250) : rnd(251, 4000);
     let p = 30;
     while (hostsOf(p) < n) p--;
-    return { ask: `${fmt(n)} devices in one VLAN. Smallest prefix?`, big: fmt(n) + " <small>devices</small>", ans: String(p), how: `/${p + 1} gives ${fmt(hostsOf(p + 1))} — too few. <code>/${p}</code> gives ${fmt(hostsOf(p))}.` };
+    return { ask: `${fmt(n)} devices in one VLAN. Which prefix gives the smallest subnet that still fits?`, big: fmt(n) + " <small>devices</small>", ans: String(p), how: `/${p + 1} gives ${fmt(hostsOf(p + 1))} — too few. <code>/${p}</code> gives ${fmt(hostsOf(p))}.` };
   },
   subnets() {
     const bp = rnd(16, 26);
@@ -1124,6 +1130,7 @@ function nextQ() {
   $("ok").textContent = G.ok;
   buildPad();
   paintAnswer();
+  const tc = $("drill").querySelector(".card"); tc.classList.remove("in"); void tc.offsetWidth; tc.classList.add("in");
 }
 
 function buildPad() {
@@ -1228,6 +1235,7 @@ function finish() {
   paintCats();
   $("resTitle").textContent = { sprint: "Sprint over", pocket: "Shift complete", daily: "Daily shift complete", practice: "Practice ended" }[G.mode];
   $("resNum").textContent = G.ok;
+  $("resNum").classList.remove("pop"); void $("resNum").offsetWidth; $("resNum").classList.add("pop");
   $("resSub").textContent = `correct of ${Math.max(answered, 0)}`;
   $("resAcc").textContent = answered > 0 ? Math.round((G.ok / answered) * 100) + "%" : "–";
   $("resXp").textContent = "+" + (S.xp - G.xp0);
@@ -1881,6 +1889,11 @@ function bcOver() {
   $("bcBack").onclick = goHome;
 }
 function bcQuit() { BC.live = false; cancelAnimationFrame(BC.raf); goHome(); }
+document.addEventListener("visibilitychange", () => {
+  if (!BC.live) return;
+  if (document.hidden) { BC.paused = performance.now(); cancelAnimationFrame(BC.raf); }
+  else if (BC.paused) { BC.t0 += performance.now() - BC.paused; BC.paused = 0; BC.raf = requestAnimationFrame(bcFrame); }
+});
 
 function paintGames() {
   $("gCr").textContent = S.games.crBest ? `best ${S.games.crBest.toFixed(1)}s` : "build the chart";
@@ -1958,7 +1971,7 @@ const NPC = (() => {
   const FAST = ["That was fast. On a live router a guess is an outage. Work it out first.", "Quick, and wrong. Slow down. Nobody pages you for taking ten seconds.", "Too fast. Write the numbers down before you answer."];
   const TWICE = ["Same kind twice now. Tap Not sure once and read the how. It is short.", "That type again. Do it on paper with me, one step at a time."];
   const FIXED = ["That one bit you earlier. Not this time.", "Fixed it. That is the one that tripped you before.", "Good. You learned that one the honest way."];
-  const CHAT = ["OOST1 paged again. Someone plugged a printer into the trunk port.", "The core switch fans just spun up. Somebody is backing up the file server.", "The pager is quiet. That is the best sound in a NOC.", "Ticket from the warehouse: they want a /30 for a camera. I said use the plan.", "Night crew left a note: the IP register is up to date. Keep it that way.", "Brask from facilities asked for a /24 for six sensors. I sent back a /29 and a smile.", "The DHCP scope on floor two is at ninety percent. Someone will need a bigger block soon.", "Rain on the roof again. The uplinks do not care, the bike shed does.", "Somebody wrote an address on a sticky note and stuck it to a rack. Use the register.", "A contractor asked for the admin password over the phone. I said no and wrote it up.", "The night bus just went past. That means it is quarter past. The pager agrees."];
+  const CHAT = ["OOST1 paged again. Someone plugged a printer into the trunk port.", "The core switch fans just spun up. Somebody is backing up the file server.", "The pager is quiet. That is the best sound in a NOC.", "Ticket from the warehouse: they want a /30 for a camera. I said use the plan.", "Night crew left a note: the IP register is up to date. Keep it that way.", "Brask from facilities asked for a /24 for six sensors. I sent back a /29 and a smile.", "The DHCP scope on floor two is at ninety percent. Someone will need a bigger block soon.", "Rain on the roof again. The uplinks do not care, the bike shed does.", "Somebody wrote an address on a sticky note and stuck it to a rack. Use the register.", "A contractor asked for the admin password over the phone. I said no and wrote it up.", "The night bus just went past. That means it is quarter past. The pager agrees.", "Somebody put a /16 mask on a /24 VLAN. Half the floor could ping, half could not.", "The register had 172.32.0.0 marked private. It is not. Private stops at 172.31.", "Transit link got a /31. Two addresses, both usable, RFC 3021. Saves half the block.", "A new tech typed .255 as a gateway. The broadcast address. We had a chat."];
   const IDLE = ["Still there? The next ticket is waiting.", "Quiet moment. Write the cheat row on paper if it helps.", "Take your time. Slow and right beats fast and wrong.", "Stuck? Tap Not sure. That is what it is for.", "No rush. The queue is patient tonight.", "Try saying the block size out loud. It helps more than it should.", "If the mask feels foggy, the cheat row is one tap away on the home screen."];
   const tod = () => {
     const h = new Date().getHours();

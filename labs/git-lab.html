@@ -223,7 +223,14 @@ body.gd-on #gd{display:flex;}
 
 #term{flex:1;}
 #log{flex:1;overflow-y:auto;padding:12px 14px;font-size:12px;line-height:1.65;background:var(--void);min-height:0;}
-#log div{margin-bottom:3px;word-break:break-word;}
+#log div{margin-bottom:3px;word-break:break-word;animation:lin .22s ease-out both;}
+@keyframes lin{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#term.jolt{animation:jolt .28s ease-out;}
+@keyframes jolt{0%,100%{transform:none}30%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
+.ring{fill:none;stroke-width:2;animation:ring 1.1s ease-out 2;transform-box:fill-box;transform-origin:center;}
+@keyframes ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+body.launch .beacons i{background:#6fcf97;box-shadow:0 0 6px #6fcf97;animation-duration:.7s;}
+body.launch #canvas::before{animation-duration:4s;}
 #log div.pre{white-space:pre-wrap;}
 #log .cmd{color:var(--cyan);}
 #log .err{color:var(--red);}
@@ -413,7 +420,7 @@ body.day .stars{display:none;}
 .deckstat{margin-left:auto;margin-right:12px;min-width:0;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.8px;color:var(--dim,#7d8590);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .6s;}
 @media(max-width:600px){.deckstat{display:none;}}
 html.hid #canvas::before,html.hid .beacons i,html.hid .shuttle,html.hid .stars{animation-play-state:paused;}
-@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}.shuttle,.stars{display:none;}.deckstat{transition:none;}}
+@media (prefers-reduced-motion:reduce){#canvas::before{display:none;}.beacons i{animation:none;opacity:.6;}#comms{transition:none;}.shuttle,.stars{display:none;}.deckstat{transition:none;}#log div,#term.jolt,.ring{animation:none;}}
 
 @media(max-width:860px){
   #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}
@@ -667,7 +674,7 @@ function sameMap(a,b){
 }
 
 function w(html,cls){
-  if(cls&&/(^| )err( |$)/.test(cls)){ NPCG.err=true; NPCG.lastErr=html; }
+  if(cls&&/(^| )err( |$)/.test(cls)){ NPCG.err=true; NPCG.lastErr=html; const tm=document.getElementById('term'); if(tm){ tm.classList.remove('jolt'); void tm.offsetWidth; tm.classList.add('jolt'); } }
   const d=document.createElement('div');
   if(cls)d.className=cls;
   d.innerHTML=html; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
@@ -678,6 +685,7 @@ function esc(s){ return String(s).replace(/[<>&]/g,m=>({'<':'&lt;','>':'&gt;','&
 function laneY(l){ return 46 + l*74; }
 function colX(c){ return 62 + c*96; }
 
+let drawnTip=null;
 function drawGraph(){
   LANE_COLORS=pal().lanes;
   svg.innerHTML='';
@@ -704,6 +712,7 @@ function drawGraph(){
   const headTip=S.branches[S.head]?S.branches[S.head].tip:null;
   S.commits.forEach(c=>node(colX(c.col),laneY(c.lane),
     c.type==='merge'?pal().merge:LANE_COLORS[c.lane%4],c.label,c.id===headTip));
+  drawnTip=headTip?((S.commits.find(c=>c.id===headTip)||{}).label||null):null;
   const perTip={};
   Object.entries(S.branches).forEach(([name,b])=>{
     const t=byId[b.tip]; if(!t)return;
@@ -739,6 +748,11 @@ function node(x,y,col,label,isHead){
   t.setAttribute('class','nlabel');t.textContent=label;g.appendChild(t);
   svg.appendChild(g);
   requestAnimationFrame(()=>{c.style.transition='r .3s ease';c.setAttribute('r',9);});
+  if(isHead&&label!==drawnTip){
+    const r=document.createElementNS(NS,'circle');
+    r.setAttribute('cx',x);r.setAttribute('cy',y);r.setAttribute('r',12);r.setAttribute('stroke',col);r.setAttribute('class','ring');
+    g.appendChild(r); setTimeout(()=>r.remove(),2400);
+  }
   if(isHead){
     const f=document.createElementNS(NS,'text');
     f.setAttribute('x',x);f.setAttribute('y',y-20);f.setAttribute('text-anchor','middle');
@@ -1233,7 +1247,7 @@ function checkMission(cmd){
     stepIdx++;
     if(stepIdx>=MISSIONS[missionIdx].steps.length){
       missionIdx++; stepIdx=0;
-      if(missionIdx<MISSIONS.length) w('&#9733; MISSION COMPLETE — next briefing loaded','ok');
+      if(missionIdx<MISSIONS.length){ w('&#9733; MISSION COMPLETE — next briefing loaded','ok'); document.body.classList.add('launch'); clearTimeout(window.__launchT); window.__launchT=setTimeout(()=>document.body.classList.remove('launch'),5000); }
       else w('&#9733; ALL MISSIONS COMPLETE','ok');
       if(MISSIONS[missionIdx] && MISSIONS[missionIdx].name.indexOf('INBOUND')>-1 && S.remote)
         S.incoming={label:'crew: nav beacon update'};
@@ -1616,6 +1630,8 @@ function run(raw){
   m=c.match(/^rm((?:\s+-[a-zA-Z]+)*)\s+([\w\-\.\/]+)$/);
   if(m){
     const fl=m[1]||'', name=m[2].replace(/(.)\/+$/,'$1'), n=cwdNode();
+    if(name==='.'||name==='..'){ w('rm: "." and ".." may not be removed','err'); return; }
+    if(name==='/'){ w('rm: "/" may not be removed','err'); return; }
     if(!n.children[name]){ if(/f/.test(fl)) return after(c); w('rm: '+esc(name)+': No such file or directory','err'); return; }
     if(n.children[name].type==='dir'){
       if(!/r/i.test(fl)){ w('rm: '+esc(name)+': is a directory','err'); return; }
@@ -3169,21 +3185,21 @@ const NPCG_LINES={
   day:["Midday on the deck. Busy hangar, calm console.","Afternoon run. The crew is loading cargo, the console is yours."],
   evening:["Evening shift. Landing lights are on.","Dusk over the hangar. Good hour for one more mission."],
   night:["Night shift. Only the beacons and your cursor are blinking.","Late on deck. Stop while it still feels easy, it sticks better."],
-  ok:["Logged. That's how the ground crew does it.","Clean. Watch the flight path, it just moved.","Good. One small step, then check. That keeps surprises off the deck.","Right call. A real repo would answer the same."],
+  ok:["Logged. That's how the ground crew does it.","Clean. Watch the flight path, it just moved.","Good. One small step, then check. That keeps surprises off the deck.","Right call. A real repo would answer the same.","Smooth. The crew reads the log the way pilots read instruments.","That landed clean. One idea per commit keeps the log readable."],
   mission:["Mission logged. Next briefing is on the board.","That's a mission. The crew noticed.","Briefing complete. Take the next one while it's fresh."],
   err:["Read the red line slowly. Git usually says exactly what it needs.","Nothing broke. Git refused before it changed anything.","Check the spelling and the folder you're in. Git won't guess.","Run git status. It tells you where you are and what git expects."],
   streak5:["Five clean commands in a row. You run a tidy deck."],
   streak10:["Ten clean in a row. I'd let you sign off a launch."],
   solved:["Case closed. Evidence first, then the fix. That's how real outages end.","Solved. On a real team you'd write that cause in the ticket."],
   wrong:["Not that one. Which clue rules it out?","Check the clues again. One of them contradicts that answer."],
-  idle:["Quiet on deck. The console is waiting when you are.","Take a breather. The ship doesn't launch without you."],
+  idle:["Quiet on deck. The console is waiting when you are.","Take a breather. The ship doesn't launch without you.","Still here. The beacons are, too. Type git status whenever you want to find your feet."],
   quest:["Side quest logged. Little habits like that are what the crew notices.","Quest done. The hangar board has your name on it now.","Another quest off the board. Repetition is how commands become reflexes."],
   hint:["Asking for a hint is fine. On a real team, asking early saves the night.","Follow the hint, but read every line it prints. The clue is in there.","Hints point at evidence. You still have to decide what it means."],
   caseOpen:["New case on the board. Evidence first, then a cause, then the fix.","Read the error word for word. Git usually names the problem.","Start with git status and git log. Cheap looks rule things out."],
   free:["Free flight. No briefing, no grade. Bad habits still get flagged, though.","Free flight. Try the commands you're least sure of. Nothing here can break."],
   guided:["Back on the briefing. One step at a time, check after each one.","Guided mode. Read the task, then the output, then move on."],
   secret:["Varro here: no secrets in the hold. Rotate it, ignore it, keep it out of history.","That file is ignored for a reason. Forcing it in is how keys leak."],
-  chatter:["Radio: hangar three reports a clean merge. Nobody shouting, for once.","Pellin from cargo asked why we tag releases. So we know what flew, I said.","The station mirror synced overnight. Every push is a second copy of your work.","Radio: night crew, reminder. Pull before you start, push before you leave.","Radio: cargo lift two is stuck again. Somebody bring a wrench.","Radio: refuel crew to bay four. Bay four, refuel crew.","The launch crew tags every release. Saves arguments about what shipped.","Tamsel in navigation swears by git log --oneline. Her console is always tidy.","A cadet once committed the hangar door code. We changed the code. And the cadet's desk.","Radio: inbound shuttle on approach, landing lights green.","Someone left coffee on the console again. Not naming names.","Clear skies over the pad tonight. Good flying weather."]
+  chatter:["Radio: hangar three reports a clean merge. Nobody shouting, for once.","Pellin from cargo asked why we tag releases. So we know what flew, I said.","The station mirror synced overnight. Every push is a second copy of your work.","Radio: night crew, reminder. Pull before you start, push before you leave.","Radio: cargo lift two is stuck again. Somebody bring a wrench.","Radio: refuel crew to bay four. Bay four, refuel crew.","The launch crew tags every release. Saves arguments about what shipped.","Tamsel in navigation swears by git log --oneline. Her console is always tidy.","A cadet once committed the hangar door code. We changed the code. And the cadet's desk.","Radio: inbound shuttle on approach, landing lights green.","Someone left coffee on the console again. Not naming names.","Clear skies over the pad tonight. Good flying weather.","Radio: Ysra in the tower says the mirror is two commits behind. Someone forgot to push.","Pellin asked what a branch costs. One pointer, I said. Cheaper than the coffee.","Tamsel found a bug from last spring with git log -S. The log remembers what we forget.","Radio: bay two, a merge conflict. Nobody panics. Read the markers, pick the lines, add, commit.","Night crew wrote the launch checklist as a commit message. Best message in the log all year.","Radio: tower to deck, a cadet ran git init in the home folder. Again. Removing the stray .git now."]
 };
 const NPCG_HABITS=[
   [/^git push\b.*(\s-f\b|\s--force(?!-with-lease)\b)/i,"Force-push rewrites the shared branch and can wipe a teammate's commits. Pull and merge instead."],
@@ -3195,7 +3211,11 @@ const NPCG_HABITS=[
   [/^git branch\b.*\s-D\b/,"-D deletes unmerged work too. Those commits only linger in the reflog for a while."],
   [/^git config\b.*\b(password|token)\b/i,"Never put a password or token in git config. Use a credential helper or an SSH key."],
   [/^git clone\s+https:\/\/[^\s@]+:[^\s@]+@/i,"That URL has a password in it. It lands in .git/config and your shell history. Use SSH or a token helper."],
-  [/^chmod\s+(-R\s+)?777\b/,"777 lets anyone on the machine change your repo. Git only cares about the x bit, so chmod +x is enough."]
+  [/^chmod\s+(-R\s+)?777\b/,"777 lets anyone on the machine change your repo. Git only cares about the x bit, so chmod +x is enough."],
+  [/^git (restore|checkout)\s+(--\s+)?\.$/,"That drops every unsaved edit in one go. No undo. git stash keeps them if you are not sure."],
+  [/^git commit\b.*--no-verify\b/,"--no-verify skips the hooks the team set up. They run for a reason. Fix what they flag."],
+  [/^git clean\b.*-[a-z]*f/i,"clean -f deletes untracked files for good. git clean -n first shows what would go."],
+  [/^git pull\b.*--force\b/i,"pull --force overwrites local branches. Look at git status and git log before you let it."]
 ];
 const NPCG_MISSION=[null,
   "First cargo. A file exists before git knows it. Watch status say so.",

@@ -707,6 +707,7 @@ function prepShiftFinish(res){
   if(res) lines.push((sh.kind === "weekly" ? "Weekly check: " : "Cool-down: ") + res.correct + " of " + res.total + " (" + res.pct + "%).");
   lines.push("Readiness: " + prepOverall() + "% overall.");
   if(typeof SFX !== "undefined") SFX.fanfare();
+  if(typeof nocEvent === "function" && nocEvent) setTimeout(function(){ nocEvent("shift"); }, 1200);
   modalConfirm("Shift complete", lines.join("\n"), "Back to the station").then(function(){ prepFrontDoor(); });
   if(typeof renderCourseBar === "function") renderCourseBar();
 }

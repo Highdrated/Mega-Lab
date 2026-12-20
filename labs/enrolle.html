@@ -2239,6 +2239,70 @@ const LESSONS_O = [
   pass: 5
  }
 ];
+const LESSONS_P = [
+ {
+  id: "p0", title: "A key yard in the cloud",
+  brief: "<p>Builds on Berth O, where you met the first Intune Suite tools. <strong>Microsoft Cloud PKI</strong> gives the yard its own certificate authority, run by Microsoft in the cloud.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>What</td><td>A cloud service that issues and renews certificates for Intune-managed ships. No on-premises CA, <strong>NDES</strong> or Intune certificate connector is needed.</td></tr><tr><td>Licence</td><td>A subscription <strong>on top of</strong> Microsoft Intune Plan 1 or Plan 2, for example the Intune Suite.</td></tr><tr><td>Two tiers</td><td>A <strong>root CA</strong> at the top and an <strong>issuing CA</strong> under it. Only the issuing CA hands out certificates to devices.</td></tr></table>",
+  checks: [
+   {q: "The yard wants device certificates but has no servers of its own. What does Cloud PKI remove the need for?", o: ["The Intune Plan 1 licence", "An on-premises CA, NDES and the certificate connector", "Device enrolment", "Microsoft Entra ID"], a: 1, hint: "Look at the first row.", why: "Cloud PKI replaces an on-premises certificate authority, NDES and the Intune certificate connector."},
+   {q: "Which CA in Cloud PKI issues the certificates that land on the ships?", o: ["The root CA", "Any CA, both do it", "The Intune certificate connector", "The issuing CA"], a: 3, hint: "Look at the last row.", why: "A Cloud PKI issuing CA is required to issue certificates for Intune-managed devices. The root CA anchors it."}
+  ],
+  drills: [
+   {p: "Type the name of the service.", a: "Microsoft Cloud PKI", show: true, hint: "Three words."},
+   {p: "From memory: the CA that sits at the top of the two tiers. Two words.", a: "root CA", show: false, hint: "Not the issuing one."}
+  ]
+ },
+ {
+  id: "p1", title: "Root first, then issuing",
+  brief: "<p>Builds on the two tiers from the last lesson. Now you build them, top first.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Path</td><td><code>Tenant administration &gt; Cloud PKI</code>, then <strong>Create</strong>. Pick the <strong>CA type</strong>: Root CA or Issuing CA.</td></tr><tr><td>Order</td><td>At least one <strong>root CA</strong> must exist before you can create an issuing CA. The issuing CA picks its root as its anchor.</td></tr><tr><td>Validity</td><td>A root CA lasts <strong>5, 10, 15, 20 or 25 years</strong>. An issuing CA lasts <strong>2, 4, 6, 8 or 10 years</strong>.</td></tr></table>",
+  checks: [
+   {q: "You open Cloud PKI on a new tenant and want an issuing CA. What must you make first?", o: ["A SCEP certificate profile", "A compliance policy", "A root CA", "A trusted certificate profile"], a: 2, hint: "Look at the middle row.", why: "At least one root CA must be created before an issuing CA can be created."},
+   {q: "Which validity period can you pick for an issuing CA?", o: ["6 years", "25 years", "15 years", "1 year"], a: 0, hint: "Issuing CAs go 2, 4, 6, 8 or 10.", why: "An issuing CA lasts 2, 4, 6, 8 or 10 years. 15 and 25 years are choices for a root CA."}
+  ],
+  drills: [
+   {p: "Type the menu where you create a CA.", a: "Tenant administration > Cloud PKI", show: true, hint: "Tenant administration, then Cloud PKI."},
+   {p: "From memory: the longest validity a root CA can have, in years. Type the number.", a: "25", show: false, hint: "The root list goes up in fives."}
+  ]
+ },
+ {
+  id: "p2", title: "Certificates to the ships",
+  brief: "<p>Builds on Berth L, where you assigned profiles per platform, and on the CAs you just made. Ships get their certificates through three profiles.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Trust</td><td>A <strong>trusted certificate profile</strong> for the root CA and one for the issuing CA. Download each public key from the CA's <strong>Properties</strong>.</td></tr><tr><td>Issue</td><td>A <strong>SCEP certificate profile</strong> for each platform. Under Root Certificate, link the trusted profile of the root CA.</td></tr><tr><td>Address</td><td>Copy the <strong>SCEP URI</strong> from the issuing CA's Properties. Paste it in SCEP Server URLs and leave <code>{{CloudPKIFQDN}}</code> as it is.</td></tr></table>",
+  checks: [
+   {q: "Which certificate profile type asks Cloud PKI for a device certificate?", o: ["PKCS certificate", "Trusted certificate", "Imported PKCS certificate", "SCEP certificate"], a: 3, hint: "Look at the middle row.", why: "You create a platform-specific SCEP certificate profile. The device sends a certificate request to the Cloud PKI SCEP service."},
+   {q: "Where do you copy the SCEP URI from?", o: ["The root CA's Properties", "The issuing CA's Properties", "Devices > Configuration", "The Intune certificate connector"], a: 1, hint: "Only one CA type has it.", why: "Select a CA with the Issuing type, go to Properties and copy the SCEP URI. Only issuing CAs have it."}
+  ],
+  drills: [
+   {p: "Type the profile type that links the root CA's public key.", a: "trusted certificate profile", show: true, hint: "Three words."},
+   {p: "From memory: the address you copy from the issuing CA. Two words, short form.", a: "SCEP URI", show: false, hint: "SCEP, then three letters."}
+  ]
+ },
+ {
+  id: "p3", title: "Watching the certificates",
+  brief: "<p>Builds on the certificates you just sent out. A certificate can expire or go missing, so you keep watch.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Dashboard</td><td>Shows <strong>active, expired and revoked</strong> certificates in the Intune admin center. Reports update every <strong>24 hours</strong>.</td></tr><tr><td>Revoke</td><td>An admin with the right permission can <strong>revoke</strong> a leaf certificate that an issuing CA issued.</td></tr><tr><td>CRL</td><td>Intune hosts the <strong>CRL</strong> for each CA. It is valid for seven days and updated with every revocation.</td></tr></table>",
+  checks: [
+   {q: "A ship was lost at sea. Its certificate must stop working now. What do you do?", o: ["Revoke its certificate", "Wait for the CRL to expire", "Delete the root CA", "Renew the issuing CA"], a: 0, hint: "Look at the middle row.", why: "You can manually revoke a leaf certificate issued by an issuing CA. The CRL is updated with every revocation."},
+   {q: "You revoked a certificate an hour ago. Why might the dashboard not show it yet?", o: ["Revoked certificates never show", "The CRL lasts seven days", "Reports update every 24 hours", "Only the root CA reports"], a: 2, hint: "Look at the first row.", why: "The Cloud PKI reports are updated every 24 hours."}
+  ],
+  drills: [
+   {p: "Type what you do to a leaf certificate so it stops working.", a: "revoke", show: true, hint: "One word, it starts with r."},
+   {p: "From memory: the list Intune hosts for each CA. Three letters.", a: "CRL", show: false, hint: "Certificate revocation list."}
+  ]
+ },
+ {
+  id: "p4", title: "Berth inspection",
+  brief: "<p>Six questions on Microsoft Cloud PKI: the two tiers, building the CAs, the profiles and keeping watch.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "What licence does Cloud PKI need?", o: ["Microsoft Intune Plan 1 alone", "A subscription on top of Intune Plan 1 or Plan 2", "Microsoft Entra ID Free", "No licence at all"], a: 1, hint: "It is an add-on.", why: "Cloud PKI needs a subscription in addition to Microsoft Intune Plan 1 or Plan 2, for example the Intune Suite."},
+   {q: "Which two CAs make the Cloud PKI hierarchy?", o: ["A root CA and an issuing CA", "Two root CAs", "An issuing CA and NDES", "A root CA and the certificate connector"], a: 0, hint: "Two tiers.", why: "Cloud PKI builds a two-tier hierarchy: a root CA and an issuing CA in the cloud."},
+   {q: "Where do you create a Cloud PKI CA?", o: ["Devices > Configuration", "Endpoint security > Endpoint Privilege Management", "Apps > All Apps", "Tenant administration > Cloud PKI"], a: 3, hint: "A tenant-wide setting.", why: "Go to Tenant administration > Cloud PKI and select Create."},
+   {q: "Which validity period is only for a root CA?", o: ["2 years", "4 years", "20 years", "10 years"], a: 2, hint: "The issuing list stops at 10.", why: "A root CA lasts 5, 10, 15, 20 or 25 years; an issuing CA 2, 4, 6, 8 or 10. Only 20 is root only here."},
+   {q: "In the SCEP profile, what do you do with {{CloudPKIFQDN}} in the SCEP URI?", o: ["Replace it with the root CA name", "Leave it as it is", "Delete it", "Replace it with the device name"], a: 1, hint: "Intune fills it in.", why: "When you paste the SCEP URI, it is important to leave the string {{CloudPKIFQDN}} as it is."},
+   {q: "How long is a Cloud PKI CRL valid?", o: ["One day", "30 days", "One year", "Seven days"], a: 3, hint: "One week.", why: "The CRL validity period is seven days. It is published every 3.5 days and updated with every revocation."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -2255,6 +2319,7 @@ const BERTHS = [
   {id:"M", dock:1, name:"Targeting profiles", ship:"Caravel HY-13", lessons:LESSONS_M, outro:"You can narrow an assignment with a filter, include or exclude the matches, and put new ships in their group while they enrol."},
   {id:"N", dock:1, name:"Specialty devices", ship:"Yawl HY-14", lessons:LESSONS_N, outro:"You can enrol a Teams Room by itself and keep other policies away from it. You know HoloLens 2 needs no upgrade and takes a kiosk profile. And you can pick OEMConfig or an MX policy for Zebra."},
   {id:"O", dock:1, name:"Intune Suite tools", ship:"Xebec HY-15", lessons:LESSONS_O, outro:"You can let standard users elevate only what you allow, add a ready-made Windows app from the catalogue, and switch on Remote Help for the helpdesk."},
+  {id:"P", dock:1, name:"Cloud PKI", ship:"Felucca HY-16", lessons:LESSONS_P, outro:"You can build a root and an issuing CA in the cloud, send certificates to the ships with a SCEP profile, and revoke one when a ship is lost."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
@@ -2434,6 +2499,24 @@ const BR = {
 };
 const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const told = new Set();
+const YARD = [
+  [/Report-only/i, "Why not switch the policy straight to On? It is right, isn't it?", "Right on paper still locks out real people. Report-only shows who it would catch. Then On."],
+  [/LAPS/i, "One admin password for every ship would be so much easier.", "Easier for the thief too. One leak, every hull. LAPS gives each ship its own and rotates it."],
+  [/Multi Admin Approval/i, "Why must two of us approve a wipe? I know what I am doing.", "So did the admin who wiped forty ships. The second key is for the day you are tired."],
+  [/scope tag/i, "Why can't the South Dock desk see every ship? More is better.", "More is more to break. Scope tags keep each desk to its own dock. Less to reset by accident."],
+  [/retire|wipe/i, "Wipe or retire, what is the difference? Both make the phone go away.", "Wipe takes everything, photos too. Retire takes only the yard's data. On a personal phone, retire."],
+  [/no compliance policy|compliance polic/i, "A phone with no policy is fine, right? It has nothing to fail.", "It counts as compliant by default. That is an open door. Give every ship a policy."],
+  [/hardware hash|Autopilot/i, "Why register the hash before the ship even arrives?", "So the yard knows it on first boot. The ship joins and builds itself. Nobody types a thing."],
+  [/Global Administrator|Intune Administrator|least privilege|smallest role/i, "Just give me Global Administrator. Then nothing is ever locked.", "Nothing is locked for the thief either. Take the smallest role that does the job, only while you need it."],
+  [/\bPIN\b|Hello for Business/i, "A six-digit PIN is weaker than my long password, surely.", "The PIN never leaves the ship. It unlocks a key in the TPM. A password can be phished from anywhere."],
+  [/push certificate/i, "Why does Apple get a say in our yard?", "Apple carries the push messages. Without its certificate no iPhone hears Intune. Renew it before it lapses."],
+  [/update ring|feature update|deferral/i, "Why not send every update to every ship on day one?", "Pilot ring first. A bad update on ten ships is a morning. On all of them it is a week."],
+  [/dynamic/i, "Dynamic groups fill themselves. What could go wrong?", "A typo in the rule empties the group by lunch. Write the rule, check the members, then assign."],
+  [/kiosk|self-deploying/i, "Who signs in on the gate kiosk?", "Nobody. Self-deploying mode proves the ship with its TPM. No captain, no password to steal."],
+  [/device limit|devices per user|enrolment restriction|enrollment restriction/i, "Why limit devices per person? More enrolled is more managed.", "Forgotten phones still hold our data. Limits keep the list honest and the old ones retired."]
+];
+const asked = new Set();
+function yardTalk(lesson){ const t = (lesson.title || "") + " " + (lesson.brief || ""); const y = YARD.find(x => !asked.has(x[1]) && x[0].test(t)); if (y) asked.add(y[1]); return y; }
 function yardLine(list, q){ const s = list.find(x => x[0].test(q)); if (!s || told.has(s[1])) return ""; told.add(s[1]); return s[1]; }
 const QUAY = {
   any:["Gulls over Dock 2. Someone dropped a sandwich.","The gatehouse logs a new ship. It gets a registry number before anything else.","A foreman reads a compliance report on a clipboard, frowning at one red line.","Rain taps on the drafting office roof. The plans stay dry.","The harbour light blinks twice, then rests.","A crate marked Return to vendor waits by the gate. Somebody retired it properly.","Two apprentices race to tie the same bowline. Neither wins.","The paint shop smells of tar and tea.","The crane on Berth B swings a hull plate into place.","A tug sounds twice in the outer harbour.","The tide is turning. The berths creak a little.","A rigger whistles while she coils rope on the quay.","Two welders argue about tea. The tea wins.","A courier drops a crate of new laptops at the gatehouse."],
@@ -2558,6 +2641,8 @@ function renderStage(){
     hintBtn.style.visibility = "hidden";
     next.textContent = "I have read it";
     say("Read it once, slowly. Nothing to answer yet. The questions come after.");
+    const yt = run.repair ? null : yardTalk(lesson);
+    if (yt){ $("quayText").textContent = "Dovric, the apprentice, asks: " + yt[1]; say("To Dovric: " + yt[2]); }
   }
 
   if (step.t === "check"){

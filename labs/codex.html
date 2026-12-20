@@ -91,7 +91,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .page{flex:1;min-width:0;padding:34px 40px 140px;max-width:1180px}
 .vol-head{margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .vol-art{height:150px;margin:0 0 20px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
-.vol-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.vol-art{position:relative}.vol-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 50%;animation:drift 52s ease-in-out infinite alternate}.vol-art::after{content:"";position:absolute;inset:-40% auto -40% -30%;width:40%;background:radial-gradient(closest-side,rgba(255,220,150,.22),transparent);animation:lamp 19s ease-in-out infinite alternate;pointer-events:none}@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06) translateX(-1.5%)}}@keyframes lamp{from{transform:translateX(0)}to{transform:translateX(280%)}}.entry.open .note{animation:notein .22s ease both}@keyframes notein{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}html.hid .vol-art img,html.hid .vol-art::after{animation-play-state:paused}
 html[data-theme="night"] .vol-art img{filter:brightness(.55) saturate(.8)}
 body.print-one .vol-art{display:none}
 .vol-head h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;color:var(--strong)}
@@ -224,7 +224,7 @@ body.print-one .vol-art{display:none}
   .brand span{display:none}
   .kbd{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.vol-art::after{display:none}}
 @media print{
   .top,.rail,.tools,.sec-foot,.readbtn,.resume{display:none}
   .page{padding:0;max-width:none}
@@ -305,7 +305,7 @@ groups:[
  {c:"set vlans SERVERS l3-interface irb.10", d:"Give the VLAN a gateway interface", n:"irb is the routed virtual interface for a VLAN. The unit number does not have to match the VLAN id, but make it match anyway so the config reads itself."},
  {c:"set interfaces irb unit 10 family inet address 10.0.10.1/24", d:"Address the VLAN gateway", n:"This is the default gateway your servers in VLAN 10 will point at. The irb stays down until at least one access port in that VLAN is up."},
  {c:"set vlans LAB vlan-id-list 10-20", d:"Create a range of VLANs at once", n:"A shortcut for building lab or customer ranges. Each id gets its own VLAN named with the range prefix."},
- {c:"set interfaces ge-0/0/2 native-vlan-id 99", d:"Set the untagged VLAN on a trunk", n:"On ELS it sits on the physical interface, not under unit 0, and VLAN 99 must also be in the trunk's vlan members. Frames arriving untagged on the trunk land in VLAN 99. Mismatched native VLANs between two switches are a classic silent misconfiguration."},
+ {c:"set interfaces ge-0/0/2 native-vlan-id 99", d:"Set the untagged VLAN on a trunk", n:"On ELS it sits on the physical interface, not under unit 0. VLAN 99 must also be in the trunk's vlan members. Frames arriving untagged on the trunk land in VLAN 99. Mismatched native VLANs between two switches are a classic silent misconfiguration."},
  {c:"show ethernet-switching table", d:"See which MAC addresses are learned where", n:"Your first stop for 'is the server actually plugged in'. Add vlan SERVERS to narrow it, or interface ge-0/0/1 to check one port."}
 ]},
 {t:"Link aggregation and LACP", e:[
@@ -318,7 +318,7 @@ groups:[
  {c:"show virtual-chassis", d:"See members, roles and neighbour IDs", n:"Roles are Master, Backup and Linecard. Prsnt means the member is up. This is the command you run first when a stack behaves oddly."},
  {c:"request virtual-chassis vc-port set pic-slot 1 port 0", d:"Convert an uplink port into a VC port", n:"Run it on the member you are cabling, in operational mode. Dedicated VC ports on the rear need no conversion."},
  {c:"set virtual-chassis preprovisioned", d:"Pin roles to serial numbers", n:"Preprovisioning stops the stack from electing a different master after a reboot. You list each member's serial and role explicitly.", x:"set virtual-chassis preprovisioned\nset virtual-chassis member 0 role routing-engine serial-number PE3714120001\nset virtual-chassis member 1 role line-card serial-number PE3714120002"},
- {c:"show virtual-chassis vc-port statistics", d:"Check VC link health and errors", n:"Rising errors on a VC port mean a bad cable or optic, and show up as members flapping in and out of the stack."}
+ {c:"show virtual-chassis vc-port statistics", d:"Check VC link health and errors", n:"Rising errors on a VC port mean a bad cable or optic. They show up as members flapping in and out of the stack."}
 ]},
 {t:"Spanning tree and port protection", e:[
  {c:"set protocols rstp bridge-priority 4096", d:"Influence which switch becomes root", n:"Lower wins, in steps of 4096. Set the core switch low on purpose rather than letting the lowest MAC address decide for you."},
@@ -1180,7 +1180,7 @@ groups:[
  {"r":"pz46","w":"Master · Kitchen with a router","c":"http_response_code(404); · 200 OK · 303 See Other · 403 Forbidden · 404 Not Found · 500","d":"HTTP status codes","n":"Every response carries a status code. Pages that do not exist must answer 404, not a cheerful 200, so browsers, search engines and monitoring know. Set it before any output. Learned in Master · Kitchen with a router.","x":"<?php\n\ndeclare(strict_types=1);\n\nhttp_response_code(404);\n\necho 'Status is now ' . http_response_code();"},
  {"r":"pz57","w":"Special XVI · Kitchen API","c":"header('Content-Type: application/json; charset=utf-8'); · echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);","d":"JSON responses","n":"An API answers with data instead of a page. Set the Content-Type header to application/json, set the status code, then echo json_encode of an array. Nothing else may be printed: one stray space or warning breaks the JSON. Learned in Special XVI · Kitchen API.","x":"<?php\n\ndeclare(strict_types=1);\n\n$dish = ['name' => 'Crème brûlée', 'price' => 8.5, 'veg' => true];\n\necho json_encode($dish) . PHP_EOL;\necho json_encode($dish, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);"},
  {"r":"pz58","w":"Special XVI · Kitchen API","c":"GET 200 · POST created 201 · bad input 400 · missing 404 · wrong method 405 + Allow","d":"API methods and status codes","n":"The method says what the client wants: GET reads, POST creates. The status says how it went: 200 OK, 201 Created, 400 Bad Request with the reasons, or 404 Not Found. A 405 Method Not Allowed comes with an Allow header that lists the methods that are allowed. Learned in Special XVI · Kitchen API.","x":"<?php\n\ndeclare(strict_types=1);\n\n$price = filter_var('-1', FILTER_VALIDATE_FLOAT);\n$errors = [];\n\nif ($price === false || $price <= 0) {\n    $errors[] = 'price must be a positive number';\n}\n\nhttp_response_code($errors === [] ? 201 : 400);\necho json_encode(['errors' => $errors]) . PHP_EOL . http_response_code();"},
- {"r":"pz63","w":"Special XIX · Loyalty card","c":"$_COOKIE['loyalty'] ?? null · setcookie('loyalty', $value, ['expires' => …, 'path' => '/', 'httponly' => true, 'secure' => true, 'samesite' => 'Lax'])","d":"Cookies: small notes in the browser","n":"A cookie is a small value the browser keeps. It sends it back with every request to your site, and PHP reads it in $_COOKIE. setcookie sends one. Its options say when it expires, which path, httponly (no JavaScript access), secure (HTTPS only) and samesite (not sent along from other sites). Learned in Special XIX · Loyalty card.","x":"<?php\n\ndeclare(strict_types=1);\n\n$cookies = ['loyalty' => '3'];\n\n$visits = (int) ($cookies['loyalty'] ?? 0) + 1;\necho 'Visit ' . $visits . PHP_EOL;\n\nprint_r(['expires' => '30 days', 'path' => '/', 'httponly' => true, 'secure' => true, 'samesite' => 'Lax']);"},
+ {"r":"pz63","w":"Special XIX · Loyalty card","c":"$_COOKIE['loyalty'] ?? null · setcookie('loyalty', $value, ['expires' => …, 'path' => '/', 'httponly' => true, 'secure' => true, 'samesite' => 'Lax'])","d":"Cookies: small notes in the browser","n":"A cookie is a small value the browser keeps. It sends it back with every request to your site, and PHP reads it in $_COOKIE. setcookie sends one. Its options say when it expires and which path. httponly means no JavaScript access, secure means HTTPS only, samesite means not sent along from other sites. Learned in Special XIX · Loyalty card.","x":"<?php\n\ndeclare(strict_types=1);\n\n$cookies = ['loyalty' => '3'];\n\n$visits = (int) ($cookies['loyalty'] ?? 0) + 1;\necho 'Visit ' . $visits . PHP_EOL;\n\nprint_r(['expires' => '30 days', 'path' => '/', 'httponly' => true, 'secure' => true, 'samesite' => 'Lax']);"},
  {"r":"pz99","w":"Special XXXVII · Kitchen cache","c":"header('Cache-Control: public, max-age=60'); header('ETag: ' . $etag); if ($_SERVER['HTTP_IF_NONE_MATCH'] === $etag) { http_response_code(304); return; }","d":"Headers, caching and 304","n":"header() sends an HTTP header, and must run before any output. An ETag is a fingerprint of the content; the browser sends it back as If-None-Match. If nothing changed, answer 304 Not Modified with no body, and the browser reuses its copy. Learned in Special XXXVII · Kitchen cache.","x":"<?php\n\ndeclare(strict_types=1);\n\n$body = json_encode(['soup' => 8.5]);\n$etag = '\"' . md5($body) . '\"';\n$fromBrowser = $etag;\n\necho 'ETag ' . $etag . PHP_EOL;\necho $fromBrowser === $etag ? 'Answer 304, send nothing' : 'Send the body';"},
  {"r":"pz100","w":"Special XXXVII · Kitchen cache","c":"$accept = $_SERVER['HTTP_ACCEPT'] ?? 'text/html'; if (str_contains($accept, 'application/json')) { header('Content-Type: application/json'); echo $json; } · header('Vary: Accept')","d":"Content negotiation","n":"One URL can answer in several formats. The client says what it wants in the Accept header; you pick the format and set Content-Type to match. Vary: Accept tells caches that the answer depends on that header. Learned in Special XXXVII · Kitchen cache.","x":"<?php\n\ndeclare(strict_types=1);\n\nfunction pick(string $accept): string\n{\n    return str_contains($accept, 'application/json') ? 'json' : 'html';\n}\n\necho pick('application/json') . ' · ' . pick('text/html,application/xhtml+xml') . ' · ' . pick('*/*');"}
 ]},
@@ -1329,7 +1329,7 @@ const AUG = {
 },
 
 "sql::Subqueries": {
-  concept: "A subquery is a query in brackets inside another query. It runs first, and its answer is used like a value or a list. Use it when the comparison value has to be calculated, like the average price, or when the list of ids comes from another table.",
+  concept: "A subquery is a query in brackets inside another query. It runs first, and its answer is used like a value or a list. Use it when the comparison value has to be calculated, like the average price. Use it too when the list of ids comes from another table.",
   traps: [
     "A subquery that returns several rows where one value is expected, as in price > (SELECT price FROM menu).",
     "NOT IN with a list that contains NULL: the result is empty.",
@@ -1400,7 +1400,7 @@ const AUG = {
 },
 
 "git::Branches": {
-  concept: "A branch is not a copy of your files. It is a small label that points at one commit, and it moves forward each time you commit on it. HEAD is a second label that says which branch you are on. Switching branches moves HEAD and rewrites your working files to match. A merge either slides a label forward, when nothing else changed, or creates a commit with two parents to join two lines of work.",
+  concept: "A branch is not a copy of your files. It is a small label that points at one commit, and it moves forward each time you commit on it. HEAD is a second label that says which branch you are on. Switching branches moves HEAD and rewrites your working files to match. A merge either slides a label forward, when nothing else changed, or makes a merge commit. That commit has two parents and joins two lines of work.",
   figure: "        A ── B ── C          main\n                   \\\n                    D ── E   feature  <- HEAD\n\n  git switch main ; git merge feature\n        A ── B ── C ──────── M   main\n                   \\        /\n                    D ── E",
   traps: [
     "Working on main by accident. Run git switch -c before the first edit, not after the third commit.",
@@ -1414,7 +1414,7 @@ const AUG = {
 },
 
 "git::Merge conflicts": {
-  concept: "A conflict happens when both branches changed the same lines. Git cannot guess which version is right, so it stops halfway through the merge and writes both versions into the file between markers. Nothing is broken. The merge is simply waiting for you: edit the file to the result you want, stage it, commit.",
+  concept: "A conflict happens when both branches changed the same lines. Git cannot guess which version is right, so it stops halfway through the merge. It writes both versions into the file between markers. Nothing is broken. The merge is simply waiting for you: edit the file to the result you want, stage it, commit.",
   figure: "  git merge  ->  CONFLICT  ->  edit file, remove markers  ->  git add  ->  git commit\n                    |\n                    └── git merge --abort  (back to before)",
   traps: [
     "Committing a file that still contains <<<<<<< lines, so the live site shows the markers.",
@@ -1496,7 +1496,7 @@ const AUG = {
 },
 
 "shell::Search and pipes": {
-  concept: "Shell tools each do one small job and talk through text. A pipe passes one tool's output into the next, so a question like 'which folder is biggest' becomes du, then sort, then tail. Redirection sends output to a file instead of the screen.",
+  concept: "Shell tools each do one small job and talk through text. A pipe passes one tool's output into the next. So a question like 'which folder is biggest' becomes du, then sort, then tail. Redirection sends output to a file instead of the screen.",
   figure: "  du -sh *  ──|──>  sort -h  ──|──>  tail -n 3\n  sizes            biggest last       top three",
   traps: [
     "Using > when you meant >>, wiping the log you wanted to add to.",
@@ -1611,7 +1611,7 @@ const AUG = {
 },
 
 "junos::VLANs and switching": {
-  concept: "A VLAN is a separate broadcast domain living on shared hardware. Two servers in VLAN 10 can talk to each other directly. A server in VLAN 20 on the same switch cannot reach them. Its traffic has to pass through something that routes. The tag is how a frame carries its VLAN between switches. An access port strips the tag and hands the device plain, untagged Ethernet. A trunk port keeps the 802.1Q tag, so the far switch knows which VLAN the frame belongs to. So access ports face things that do not know VLANs exist — servers, cameras, door controllers — and trunks face things that do. The moment you want traffic to cross between VLANs, you need a layer 3 interface. On an EX that is the irb. It is a virtual interface with an IP address. It belongs to one VLAN and is the default gateway for everything in it.",
+  concept: "A VLAN is a separate broadcast domain living on shared hardware. Two servers in VLAN 10 can talk to each other directly. A server in VLAN 20 on the same switch cannot reach them. Its traffic has to pass through something that routes. The tag is how a frame carries its VLAN between switches. An access port strips the tag and hands the device plain, untagged Ethernet. A trunk port keeps the 802.1Q tag, so the far switch knows which VLAN the frame belongs to. So access ports face things that do not know VLANs exist: servers, cameras, door controllers. Trunks face things that do. The moment you want traffic to cross between VLANs, you need a layer 3 interface. On an EX that is the irb. It is a virtual interface with an IP address. It belongs to one VLAN and is the default gateway for everything in it.",
   figure: "  server --untagged--> [access port]        switch A\n                                |\n                           [trunk port] ==tagged 10,20==\n                                |\n                           [trunk port]              switch B\n\n  VLAN 10 --+\n            +--> irb.10 (10.0.10.1) --routes--> irb.20",
   traps: [
     "Creating the VLAN but never adding it to the trunk between switches, so it works locally and nowhere else.",
@@ -1626,7 +1626,7 @@ const AUG = {
 },
 
 "junos::Link aggregation and LACP": {
-  concept: "A link aggregation group makes several physical links behave as one logical interface. You get more bandwidth and, more usefully, you survive a cable, optic or line card failing without a spanning tree reconvergence. The traffic is not spread evenly across the members. The switch hashes each flow, usually on MAC and IP, and pins that flow to one member. A single large transfer therefore never exceeds one member's speed — two 1G links do not make one 2G link for one file copy. LACP is the protocol that negotiates the bundle instead of trusting you. Each side advertises, and both sides agree which links belong. A member cabled to the wrong neighbour is left out, so it cannot silently black-hole traffic. That is why static bundles are a bad habit. With a mis-patched cable, the bundle looks fine but drops half the traffic.",
+  concept: "A link aggregation group makes several physical links behave as one logical interface. You get more bandwidth and, more usefully, you survive a cable, optic or line card failing without a spanning tree reconvergence. The traffic is not spread evenly across the members. The switch hashes each flow, usually on MAC and IP, and pins that flow to one member. A single large transfer therefore never exceeds one member's speed. Two 1G links do not make one 2G link for one file copy. LACP is the protocol that negotiates the bundle instead of trusting you. Each side advertises, and both sides agree which links belong. A member cabled to the wrong neighbour is left out, so it cannot silently black-hole traffic. That is why static bundles are a bad habit. With a mis-patched cable, the bundle looks fine but drops half the traffic.",
   traps: [
     "Forgetting set chassis aggregated-devices ethernet device-count. Nothing works and the error does not point at it.",
     "Leaving family statements on the member ports. All configuration belongs on the ae interface.",
@@ -1747,7 +1747,7 @@ const AUG = {
 },
 
 "python::Functions": {
-  concept: "A function is the unit you test, name and reuse, and the boundary it draws is scope. Names created inside a function are invisible outside it, and names outside are readable inside but not assignable unless you say so. That is a good thing. A function cannot quietly change your variables, unless you handed it something mutable or you assigned what it returned. The one place the boundary leaks is the default argument. Defaults are evaluated once, when the function is defined, not each time it is called. So a mutable default like def add(item, bucket=[]) shares one list across every call. It slowly collects data from calls you thought were separate. Use None as the default and build the real object in the body. A good function also returns a value instead of printing it. Printing decides how things look. Bury it inside the logic and you can no longer reuse that logic.",
+  concept: "A function is the unit you test, name and reuse, and the boundary it draws is scope. Names created inside a function are invisible outside it. Names outside are readable inside, but not assignable unless you say so. That is a good thing. A function cannot quietly change your variables, unless you handed it something mutable or you assigned what it returned. The one place the boundary leaks is the default argument. Defaults are evaluated once, when the function is defined, not each time it is called. So a mutable default like def add(item, bucket=[]) shares one list across every call. It slowly collects data from calls you thought were separate. Use None as the default and build the real object in the body. A good function also returns a value instead of printing it. Printing decides how things look. Bury it inside the logic and you can no longer reuse that logic.",
   traps: [
     "A mutable default argument such as bucket=[] that persists between calls.",
     "Printing inside a function that should return, which makes it useless to a caller.",
@@ -1800,7 +1800,7 @@ const AUG = {
 },
 
 "web::Page skeleton": {
-  concept: "A browser does not display your file, it builds a model from it. The HTML is parsed into the DOM, a tree of nodes. The CSS is parsed into rules and matched against that tree to compute a style for every node. Layout then works out where each box goes, paint fills in pixels, and only then do you see anything. Understanding that order explains most of the surprises. A stylesheet in the head blocks rendering because painting without it would flash unstyled content. A script in the middle of the body pauses parsing, because it might write more HTML. An image without width and height makes the page jump, because layout ran before the browser knew how much space to reserve. The DOM is also what JavaScript changes. After the page loads, you never edit the file. You edit the tree the browser built from it.",
+  concept: "A browser does not display your file, it builds a model from it. The HTML is parsed into the DOM, a tree of nodes. The CSS is parsed into rules and matched against that tree to compute a style for every node. Layout then works out where each box goes, paint fills in pixels, and only then do you see anything. Understanding that order explains most of the surprises. A stylesheet in the head blocks rendering because painting without it would flash unstyled content. A script in the middle of the body pauses parsing, because it might write more HTML. An image without width and height makes the page jump. Layout ran before the browser knew how much space to reserve. The DOM is also what JavaScript changes. After the page loads, you never edit the file. You edit the tree the browser built from it.",
   figure: "  HTML --parse--> DOM tree  --+\n                              +--> render tree --> layout --> paint\n  CSS  --parse--> style rules-+\n\n  JS edits the DOM, which sends you back through layout and paint",
   traps: [
     "Leaving out the viewport meta tag and wondering why the phone renders a shrunken desktop page.",
@@ -1831,7 +1831,7 @@ const AUG = {
 },
 
 "web::The cascade and specificity": {
-  concept: "When two rules set the same property on the same element, three things decide the winner, in order. First importance: an !important declaration beats a normal one. Then specificity. It is scored as four numbers: inline styles, ids, classes and elements. A higher number in an earlier position wins outright, so a single id beats any number of classes. Only when specificity ties does source order decide, which is why the last rule wins in a stylesheet full of single-class selectors. Inheritance is a separate mechanism, often confused with the cascade. Some properties, mostly about text, pass down to children by themselves. An inherited value always loses to any rule that targets the element directly, however weak that rule is. The practical consequence is to keep specificity low and flat. If your stylesheet is a ladder of ids and !important, each fix has to beat the last one. In the end there is nothing stronger left.",
+  concept: "When two rules set the same property on the same element, three things decide the winner, in order. First importance: an !important declaration beats a normal one. Then specificity. It is scored as four numbers: inline styles, ids, classes and elements. A higher number in an earlier position wins outright, so a single id beats any number of classes. Only when specificity ties does source order decide. That is why the last rule wins in a stylesheet full of single-class selectors. Inheritance is a separate mechanism, often confused with the cascade. Some properties, mostly about text, pass down to children by themselves. An inherited value always loses to any rule that targets the element directly, however weak that rule is. The practical consequence is to keep specificity low and flat. If your stylesheet is a ladder of ids and !important, each fix has to beat the last one. In the end there is nothing stronger left.",
   figure: "  0,1,0,0   #main          id\n  0,0,1,0   .card          class\n  0,0,0,1   p              element\n\n  .card p   = 0,0,1,1   beats   p   = 0,0,0,1\n  #main p   = 0,1,0,1   beats both, whatever the order",
   traps: [
     "Reaching for !important instead of fixing the selector.",
@@ -1846,7 +1846,7 @@ const AUG = {
 },
 
 "web::The box model": {
-  concept: "Every element is a rectangle made of four nested layers: the content, then padding, then the border, then the margin. By default, width only sizes the content box. So a 300px box with 20px padding and a 1px border really takes up 342px. Your three-column layout breaks, and the CSS never says why. With box-sizing: border-box, width means the outer edge, padding and border included. That is what everyone expects, so almost every stylesheet sets it globally first. The margin layer works differently again. It sits outside the background and it can be negative. Vertical margins between siblings do not add up: they collapse into the larger of the two. That last rule catches everyone once. Modern layouts sidestep the whole thing by using gap on a flex or grid parent, where spacing is declared once and never collapses.",
+  concept: "Every element is a rectangle made of four nested layers: the content, then padding, then the border, then the margin. By default, width only sizes the content box. So a 300px box with 20px padding and a 1px border really takes up 342px. Your three-column layout breaks, and the CSS never says why. With box-sizing: border-box, width means the outer edge, padding and border included. That is what everyone expects, so almost every stylesheet sets it globally first. The margin layer works differently again. It sits outside the background and it can be negative. Vertical margins between siblings do not add up: they collapse into the larger of the two. That last rule catches everyone once. Modern layouts sidestep the whole thing with gap on a flex or grid parent. Spacing is declared once there and never collapses.",
   figure: "  +-------------------- margin ---------------------+\n  |  +----------------- border ------------------+  |\n  |  |  +-------------- padding ---------------+  |  |\n  |  |  |             content                  |  |  |\n  |  |  +--------------------------------------+  |  |\n  |  +--------------------------------------------+  |\n  +--------------------------------------------------+",
   traps: [
     "Forgetting box-sizing: border-box and fighting layouts that are mysteriously too wide.",
@@ -1861,7 +1861,7 @@ const AUG = {
 },
 
 "web::Flexbox": {
-  concept: "Flexbox lays out along one axis at a time and lets the browser do the arithmetic. You pick a direction, and everything else follows from it. justify-content spreads items along the main axis. align-items lines them up across the cross axis. Switch flex-direction from row to column and those two swap meaning, which is why the properties feel unreliable until the axis idea clicks. The other half is flexibility. A flex child is not a fixed size. flex-basis is the size it starts from. flex-grow lets it take up leftover space. flex-shrink lets it give space back when the container is too small. flex: 1 is the common shorthand for grow, shrink and a zero basis — take whatever is left. Use flex when you are arranging things in a line: a toolbar, a row of buttons, a sidebar next to content. Reach for grid the moment you care about rows and columns at once.",
+  concept: "Flexbox lays out along one axis at a time and lets the browser do the arithmetic. You pick a direction, and everything else follows from it. justify-content spreads items along the main axis. align-items lines them up across the cross axis. Switch flex-direction from row to column and those two swap meaning. That is why the properties feel unreliable until the axis idea clicks. The other half is flexibility. A flex child is not a fixed size. flex-basis is the size it starts from. flex-grow lets it take up leftover space. flex-shrink lets it give space back when the container is too small. flex: 1 is the common shorthand for grow, shrink and a zero basis — take whatever is left. Use flex when you are arranging things in a line: a toolbar, a row of buttons, a sidebar next to content. Reach for grid the moment you care about rows and columns at once.",
   traps: [
     "Reaching for justify-content to centre vertically in a row. That is align-items.",
     "Setting widths on flex children and then wondering why they will not shrink.",
@@ -1975,7 +1975,7 @@ const AUG = {
 },
 
 "js::Async and fetch": {
-  concept: "A network request takes hundreds of milliseconds, and the single thread cannot wait. So fetch returns immediately with a promise: an object that will hold either a result or an error later. await pauses only the async function it is written in. The rest of the page carries on. The function resumes when the promise settles. Two things about fetch trip everyone up. First, it only rejects on a network failure. To fetch, a 404 or a 500 is a successful round trip, so you must check res.ok yourself. Second, the body is a second promise, because it streams in after the headers, which is why res.json() also needs an await. Need several independent requests? Awaiting them one by one in a loop makes them wait in line. Promise.all starts them together and waits once. That is often the difference between a slow page and a fast one.",
+  concept: "A network request takes hundreds of milliseconds, and the single thread cannot wait. So fetch returns immediately with a promise: an object that will hold either a result or an error later. await pauses only the async function it is written in. The rest of the page carries on. The function resumes when the promise settles. Two things about fetch trip everyone up. First, it only rejects on a network failure. To fetch, a 404 or a 500 is a successful round trip, so you must check res.ok yourself. Second, the body is a second promise, because it streams in after the headers. That is why res.json() also needs an await. Need several independent requests? Awaiting them one by one in a loop makes them wait in line. Promise.all starts them together and waits once. That is often the difference between a slow page and a fast one.",
   figure: "  serial     await a   ---400ms--->\n             await b              ---400ms--->   total 800ms\n\n  parallel   Promise.all([a, b])\n             a ---400ms--->\n             b ---400ms--->                      total 400ms",
   traps: [
     "Treating a 404 as an error automatically. Check res.ok.",
@@ -2029,7 +2029,7 @@ const AUG = {
 },
 
 "php::Arrays": {
-  concept: "PHP has one array type doing two jobs. Give it no keys and it behaves like a list with integer indexes; give it string keys and it behaves like a dictionary. Underneath, both are the same ordered map. That is handy until it is not. Unset an item from the middle of a list, and the other keys keep their old numbers. A later json_encode then makes an object instead of an array, and your JavaScript quietly gets the wrong shape. array_values reindexes and fixes it. The second thing worth knowing is that arrays are assigned by value, unlike objects — copying an array really copies it, which is safe but costly for large data. foreach with a reference (&$value) is the one exception, and it leaves a dangling reference behind. Unset the variable after the loop. If you don't, the next loop over the same array overwrites its last element.",
+  concept: "PHP has one array type doing two jobs. Give it no keys and it behaves like a list with integer indexes. Give it string keys and it behaves like a dictionary. Underneath, both are the same ordered map. That is handy until it is not. Unset an item from the middle of a list, and the other keys keep their old numbers. A later json_encode then makes an object instead of an array, and your JavaScript quietly gets the wrong shape. array_values reindexes and fixes it. The second thing worth knowing is that arrays are assigned by value, unlike objects — copying an array really copies it, which is safe but costly for large data. foreach with a reference (&$value) is the one exception, and it leaves a dangling reference behind. Unset the variable after the loop. If you don't, the next loop over the same array overwrites its last element.",
   traps: [
     "Unsetting a middle element and then finding json_encode produces an object, not an array.",
     "Reading a missing key without isset or ??, which raises a warning and gives null.",
@@ -2051,7 +2051,7 @@ const AUG = {
 },
 
 "php::Forms and superglobals": {
-  concept: "Everything in $_POST, $_GET, $_COOKIE and the request headers was typed by a stranger. It arrives as whatever string they chose. The discipline has two halves, and confusing them is where vulnerabilities come from. Validation happens on the way in. It asks whether the value has the right shape. Is this an integer? Does it look like an email? Is this an id the current user may touch? Escaping happens on the way out and depends entirely on where the value is going. Text headed for HTML goes through htmlspecialchars, or a submitted script tag becomes a running script for every future visitor. A value headed for SQL goes through a prepared statement, so the database treats it as data and never as syntax. There is no single sanitize call that makes a value safe everywhere, because safety is a property of the destination, not of the value.",
+  concept: "Everything in $_POST, $_GET, $_COOKIE and the request headers was typed by a stranger. It arrives as whatever string they chose. The discipline has two halves, and confusing them is where vulnerabilities come from. Validation happens on the way in. It asks whether the value has the right shape. Is this an integer? Does it look like an email? Is this an id the current user may touch? Escaping happens on the way out and depends entirely on where the value is going. Text headed for HTML goes through htmlspecialchars, or a submitted script tag becomes a running script for every future visitor. A value headed for SQL goes through a prepared statement, so the database treats it as data and never as syntax. There is no single sanitize call that makes a value safe everywhere. Safety is a property of the destination, not of the value.",
   figure: "  user input\n      |\n   validate  (right shape? allowed?)\n      |\n   store / use\n      |\n   escape at the boundary:\n      HTML page  -> htmlspecialchars()\n      SQL query  -> prepared statement\n      shell cmd  -> escapeshellarg()",
   traps: [
     "Trusting a hidden field or a select value because the form only offered valid options.",
@@ -2857,5 +2857,6 @@ function applyHash(){
 window.addEventListener("hashchange", applyHash);
 applyHash();
 </script>
+<script>document.addEventListener("visibilitychange",()=>document.documentElement.classList.toggle("hid",document.hidden));</script>
 </body>
 </html>

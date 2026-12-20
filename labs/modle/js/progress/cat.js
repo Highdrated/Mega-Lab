@@ -224,6 +224,32 @@ export function onDrill(area, correct, kind) {
   }
 }
 
+const SHELF = {
+  variables: "a variable is a label on a box. the value sits in the box, the label can move.",
+  functions: "a function is a recipe with a name. call it and the kitchen does the work.",
+  operators: "read this one twice. * and / go first, then + and -. brackets beat them all.",
+  whitespace: "python reads the indent. four spaces say: this line belongs to the one above.",
+  modulo: "% is the clock arithmetic page. 17 % 5 is 2, the bit left over.",
+  cycles: "(i + 1) % n is how a carousel comes back to its first slide.",
+  rounding: "round(2.5) is 2. python rounds a half to the even side. it surprises everyone once.",
+  subnets: "2 to the host bits, minus 2. one for the network, one for broadcast.",
+  indexing: "the first item is 0. the last one is len - 1. i still count on my paws for -1.",
+  slicing: "a slice stops before its end. [0:3] gives three items, not four.",
+  ranges: "range(1, 5) is 1 to 4. the end is a fence, not a seat.",
+  binary: "each place doubles. 1, 2, 4, 8. 0b101 is 4 + 1.",
+  powers: "** binds tighter than a minus. -2 ** 2 is -4, (-2) ** 2 is 4.",
+  aggregates: "sum, max, min and len each squash a list into one number. len counts items, not their total.",
+  ceil: "ceil rounds up. 41 items at 10 a page is 5 pages, the last one half empty.",
+  scaling: "find the value's fraction of the old range first. then stretch that fraction over the new one."
+};
+let lastShelf = "";
+export function onLearn(slug) {
+  lastInput = Date.now();
+  if (!SHELF[slug] || lastShelf === slug) return;
+  lastShelf = slug;
+  setTimeout(() => { if (document.body.dataset.screen === "learn") feel("idle", SHELF[slug], 6500); }, 900);
+}
+
 export function wingClosed(label) {
   feel("sleep", label + ": " + one("wing"), 3800);
 }

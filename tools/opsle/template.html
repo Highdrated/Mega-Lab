@@ -126,6 +126,12 @@ pre.ex { margin: 0; background: var(--term-bg); color: var(--term-text); border-
 .amb .scan { flex: none; width: 34px; height: 3px; border-radius: 2px; background: var(--line); position: relative; overflow: hidden; }
 .amb .scan::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--accent); opacity: .7; border-radius: 2px; animation: scan 4.8s ease-in-out infinite; }
 @keyframes scan { 0%, 100% { transform: translateX(-100%); } 50% { transform: translateX(250%); } }
+.stage.fresh .dot { animation: dotpop .55s cubic-bezier(.2,1.4,.4,1); }
+.stage.fresh .line { transform-origin: 50% 0; animation: linefill .7s ease .2s both; }
+@keyframes dotpop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes linefill { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+.screen.on { animation: screenin .3s ease both; }
+@keyframes screenin { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
 html.hid * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -208,6 +214,14 @@ const JL = {
   passle: ["PHP stage. Prepared statements, always. Never glue user input into SQL.", "Trim and validate on the server. The browser's checks are only a courtesy."],
   "git-lab": ["Git stage. git status before every commit. It's free and it catches surprises.", "Commit on the branch, merge into main. Never work straight on main for a feature."]
 };
+const WHO = {
+  "ticket-triage": ["Bryndel: eight tickets this week. Quiet, but I want to know which site keeps calling.", "Bryndel: GENT again, I would bet. Prove it with a count, not a feeling."],
+  "site-status": ["Nyxa: one screen, four sites, green or not. If I have to read a log, it failed.", "Nyxa: the ANTW file server sits at 93 percent. Make that one pulse."],
+  "onboarding-intake": ["Bryndel: HR's list has a blank name in it again. Drop it, do not guess it.", "Bryndel: the new starters begin Monday. Clean data in, working accounts out."],
+  "ops-portal": ["Nyxa: in a container I can run it on the NOC box. Give me /health so my monitor can ask it.", "Nyxa: curl the health route after every deploy. The page looking fine is not proof."]
+};
+const who = id => { const a = WHO[id]; return a ? a[Math.floor(Math.random() * a.length)] : ""; };
+function client(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 5600); }
 const AMB = ["ops floor · quiet", "ticket queue · 3 open", "NOC board · 4 sites green", "BRUG-SW1 · disk 85%", "backup job · finished 02:14", "change window · Thursday 19:00", "Bryndel · on the phones", "Nyxa · watching the board", "coffee machine · refilled", "release-1 · waiting for review"];
 let jLast = "";
 const jl = k => { const a = JL[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === jLast); jLast = x; return x; };
@@ -291,7 +305,7 @@ function paintFirst(ready) {
 let CUR = null, OPEN = -1;
 function openMission(i) {
   CUR = i; const m = MISSIONS[i];
-  if (missionState(m) === "locked") setTimeout(() => junie(jl("locked")), 300); else if (missionState(m) === "ready") setTimeout(() => junie(jl("open")), 300);
+  if (missionState(m) === "locked") setTimeout(() => junie(jl("locked")), 300); else if (missionState(m) === "ready") setTimeout(() => { const w = who(m.id); if (w && Math.random() < 0.5) client(w); else junie(jl("open")); }, 300);
   const first = m.stages.findIndex((_, j) => stageState(m, j) !== "done");
   OPEN = first;
   show("mission"); paintMission();
@@ -314,7 +328,7 @@ function paintMission() {
       return '<a class="need ' + (needMet(n) ? "ok" : "") + '" href="' + esc(b ? b.href : "#") + '"><span>' + esc(labName(n.lab)) + " · " + esc(unitName(n.lab, n.unit)) + "</span><span>" + (needMet(n) ? "learned" : "not yet") + "</span></a>";
     }).join("");
     const all = s.steps.every((_, j) => ticks[j]);
-    return '<div class="stage ' + st + (i === OPEN ? " open" : "") + '" data-i="' + i + '"><div class="rail2"><div class="dot">' + (st === "done" ? "ok" : i + 1) + '</div>' + (i < m.stages.length - 1 ? '<div class="line"></div>' : "") + '</div>'
+    return '<div class="stage ' + st + (i === OPEN ? " open" : "") + (TICK.fresh === k ? " fresh" : "") + '" data-i="' + i + '"><div class="rail2"><div class="dot">' + (st === "done" ? "ok" : i + 1) + '</div>' + (i < m.stages.length - 1 ? '<div class="line"></div>' : "") + '</div>'
       + '<div class="sbox"><button class="shead"><strong>' + esc(s.title) + '</strong><span>' + esc(labName(s.lab)) + '</span></button><div class="sub">' + esc(s.where) + "</div>"
       + (st === "locked" ? '<div class="needs">' + needs + "</div>" + (i > 0 && !S.stages[skey(m, i - 1)] ? '<div class="sub" style="margin-top:6px">finish the stage above first</div>' : "") : "")
       + '<div class="body">' + (st !== "locked" ? '<div class="needs">' + needs + "</div>" : "")
@@ -339,7 +353,7 @@ function paintMission() {
     el.querySelectorAll(".mhint").forEach(h => h.querySelector("button").onclick = () => { h.innerHTML = inl(s.hints[+h.dataset.h]); if (!TICK.hinted) { TICK.hinted = true; junie(jl("hint")); } });
     const d = el.querySelector(".sdone");
     if (d) d.onclick = () => {
-      S.stages[k] = true; S.xp += 60;
+      S.stages[k] = true; S.xp += 60; TICK.fresh = k; setTimeout(() => { if (TICK.fresh === k) TICK.fresh = null; }, 1500);
       let msg = "Stage done. +60 xp";
       if (missionState(m) === "done" && !S.done[m.id]) { S.done[m.id] = true; S.xp += 100; msg = "Mission complete. +160 xp"; }
       AMBI.stages++;

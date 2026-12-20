@@ -1664,6 +1664,8 @@ def("Format-Table", { module: "Microsoft.PowerShell.Utility", ver: "7.0.0.0", ct
 def("Format-List", { module: "Microsoft.PowerShell.Utility", ver: "7.0.0.0", ctype: "Cmdlet", pipe: true, params: { Property: P(0) }, run({ ctx, b, input, name }) { const src = b.Property === undefined ? input : CMDS["select-object"].run({ ctx, b: { Property: b.Property }, input, name }); return src.map((x) => fmtTag(x, "list")); } });
 function fmtTag(x, how) { if (!isObj(x)) return x; const c = obj(x[TYPE], Object.assign({}, x)); Object.defineProperty(c, "__fmt", { value: how }); return c; }
 def("Out-Null", { module: "Microsoft.PowerShell.Core", ver: "7.4.6", ctype: "Cmdlet", pipe: true, run() { return []; } });
+def("ConvertTo-SecureString", { module: "Microsoft.PowerShell.Security", ver: "7.0.0.0", ctype: "Cmdlet", pipe: true, params: { String: P(0), AsPlainText: S(), Force: S(), Key: P(null), SecureKey: P(null) }, run({ b, input }) { const v = b.String !== undefined ? toStr(b.String) : toStr(input[0]); if (!b.AsPlainText) throw new PSErr("Input string was not in a correct format.", { cmd: "ConvertTo-SecureString", term: true }); if (!v) throw new PSErr("Cannot bind argument to parameter 'String' because it is an empty string.", { cmd: "ConvertTo-SecureString", term: true, kind: "bind" }); return ["System.Security.SecureString"]; } });
+def("Read-Host", { module: "Microsoft.PowerShell.Utility", ver: "7.0.0.0", ctype: "Cmdlet", params: { Prompt: P(0), AsSecureString: S(), MaskInput: S() }, run({ ctx, b }) { const masked = !!(b.AsSecureString || b.MaskInput); ctx.host.push({ text: (b.Prompt !== undefined ? toStr(b.Prompt) + ": " : "") + (masked ? "************" : "veyra") }); ctx.host.push({ warn: "On a real Mac Read-Host waits for you to type. The lab typed " + (masked ? "a masked password" : "a value") + " for you." }); return [masked ? "System.Security.SecureString" : "veyra"]; } });
 def("Clear-Host", { module: "", ver: "", ctype: "Function", run({ ctx }) { ctx.host.push({ clear: true }); return []; } });
 
 function memberRows(x) {
@@ -2910,6 +2912,8 @@ const HELP = {
   "Connect-MgGraph": { syn: "Connects to Microsoft Graph with the permission scopes you ask for.", ex: [
     ["Read-only discovery", "Connect-MgGraph -Scopes 'User.Read.All','AuditLog.Read.All','Directory.Read.All'", "Ask only for the scopes you need. You can call it again later to add scopes."],
     ["Quiet sign-in", "Connect-MgGraph -Scopes 'User.Read.All' -NoWelcome", "-NoWelcome hides the welcome banner."]] },
+  "ConvertTo-SecureString": { syn: "Turns text into a SecureString.", ex: [["From a prompt, not from text", "$p = Read-Host \"Password\" -AsSecureString", "The password never appears in your history."], ["Plain text, only in a throwaway test", "ConvertTo-SecureString \"x\" -AsPlainText -Force", "A real password typed here lands in your history file."]] },
+  "Read-Host": { syn: "Reads one line from the keyboard.", ex: [["Ask for a password", "$p = Read-Host \"Password\" -AsSecureString", "Typing is masked and the result is a SecureString."]] },
   "Get-MgContext": { syn: "Gets details about the current Microsoft Graph session.", ex: [["Check your scopes", "(Get-MgContext).Scopes", "Shows which permissions this session has."]] },
   "Disconnect-MgGraph": { syn: "Signs out of Microsoft Graph.", ex: [["Sign out", "Disconnect-MgGraph", "Ends the session."]] },
   "Get-MgUser": { syn: "Returns users from Microsoft Entra ID through Microsoft Graph.", ex: [

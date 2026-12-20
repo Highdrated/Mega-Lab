@@ -665,9 +665,12 @@ let keeperSig = "", keeperSaid = "";
 function keeperLine(list) {
   const h = new Date().getHours(), runs = lsJson("workshop-runs")[dayKey(0, true)] || 0;
   const nameOf = (id) => (labs.find((l) => l.id === id) || {}).name || id;
-  const review = list.find((t) => t.kind === "review"), back = list.find((t) => t.kind === "back"), weekly = list.find((t) => t.kind === "weekly");
+  const review = list.find((t) => t.kind === "review"), back = list.find((t) => t.kind === "back"), weekly = list.find((t) => t.kind === "weekly"), fresh = list.find((t) => t.kind === "next");
+  const last = lsGet("workshop-last");
   const c = [];
   if (runs) c.push("Run logged today. Anything more is extra credit.");
+  if (!runs && last && labs.some((l) => l.id === last)) c.push(nameOf(last) + " still has your chair pulled out. Pick up where you left off.");
+  if (fresh) c.push(nameOf(fresh.lab) + " has a fresh room waiting. First visits are the easy ones.");
   if (!list.length) c.push("Nothing due. The docks are quiet; pick any room you like.");
   if (review) c.push(nameOf(review.lab) + " has reviews waiting. Those fade first, so start there.");
   if (back) c.push(nameOf(back.lab) + " has been dark a while. A short warm-up wakes it.");

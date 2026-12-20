@@ -620,6 +620,9 @@ body.v-focus .pbody { opacity: .22; }
   .vdlg { left: 12px; right: 12px; width: auto; bottom: 14px; }
   .vdlg .vbody { max-height: 46vh; }
 }
+#right.stamp .side { animation: stamp 1s ease-out; }
+@keyframes stamp { 0% { box-shadow: inset 0 0 0 3px var(--amber); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { #right.stamp .side { animation: none; } }
 </style>
 </head>
 <body class="v-stand">
@@ -2399,7 +2402,7 @@ function buildJob(j) {
   const link = () => { st.links = st.links || {}; st.links[P] = p.dev; };
   if (j.tpl === "site") Object.assign(T, {
     title: "NEW VLAN", pay: 30, setup: link,
-    intro: `${late}${p.line} The ${p.dev} is patched into ${P}. Create VLAN ${p.v} with tag ${p.vid}, make the port an access port in it, label it, and show me the VLAN list.`,
+    intro: `${late}${p.line} The ${p.dev} is patched into ${P}. Create VLAN ${p.v} with tag ${p.vid}. Make the port an access port in it and label it. Then show me the VLAN list.`,
     outro: `${p.place[0].toUpperCase() + p.place.slice(1)} has its own VLAN now. I watched the light on ${P} come on. Thank you, truly.`,
     done: `${P} is an access port in VLAN ${p.v} (${p.vid}) for the ${p.dev}.`,
     steps: [
@@ -2457,7 +2460,7 @@ function buildJob(j) {
     Object.assign(T, {
       title: "MOVED DEVICE", pay: 30,
       setup: () => { st.links = st.links || {}; delete st.links[F]; st.links[P] = p.dev; },
-      intro: `${late}We carried the ${p.dev} to another table. Its cable came out of ${F} and Thrain ran a new one to ${P}. Make the new port do what the old one did, then clean the old one so the ledger does not lie.`,
+      intro: `${late}We carried the ${p.dev} to another table. Its cable came out of ${F} and Thrain ran a new one to ${P}. Make the new port do what the old one did. Then clean up the old port, so the ledger does not lie.`,
       outro: `New port working, old port wiped. The ledger matches the room again. That is how I like it.`,
       done: `The ${p.dev} moved from ${F} to ${P}, and ${F} is clean.`,
       steps: [
@@ -2598,7 +2601,7 @@ function renderTicket0() {
   if (el.querySelector(".fm")) for (let f = 1; f > .55 && el.scrollHeight > el.clientHeight + 1; f -= .05) el.style.setProperty("--fm", f.toFixed(2));
   if (n !== lastDone) nocI = 0;
   renderNoc();
-  if (n > lastDone && lastDone >= 0) SFX.ok();
+  if (n > lastDone && lastDone >= 0) { SFX.ok(); stepStamp(); if (cur) stepSay(T); }
   if (!cur && lastDone >= 0 && lastDone < TASKS.length && !(st.met && st.met["outro" + T.id])) setTimeout(() => visit("outro"), 1600);
   lastDone = n;
 }
@@ -5086,6 +5089,80 @@ if (st.tk === 0 && st.met && st.met.outro001) st.tk = 1;
 syncTasks();
 lastDone = TASKS.filter((x) => taskDone(x.id)).length;
 applyWx();
+
+const STEPSAY = {
+  "001": { console: "Console in. A blank switch has no address, so that cable is the only door.", login: "Root with no password. The ledger notes it and the ledger does not like it. Fix that soon.", cli: "The percent sign was the shell. Now you are in Junos, where the ledger listens.", rootauth: "Root secured and committed. The first line in the ledger, with the time.", host: "The prompt says acc-sw-01 now. A name only arrives with the commit. Noted.", vlan: "VLAN staff, tag ten. People say staff, frames carry ten. Both written down." },
+  "002": { guest: "Guest on twenty. Visitors never share a broadcast domain with staff. Good.", trunk: "A trunk now. Every frame leaving on 47 wears a tag.", tmem: "Staff and guest tagged on the uplink. core-sw sees both now.", desc: "A label on the uplink. The next engineer thanks you in silence." },
+  "003": { see: "Terse told you. Port nine, link up, and nobody asked for it.", dis: "Dark. The cable can stay in. The port stops listening.", why: "A note on the door. Six months from now that saves someone an hour." },
+  "004": { acc: "Guest access on twelve. The reading room may browse, never wander.", lbl: "Labelled by device. People move, access points stay." },
+  "005": { cv: "Cameras on thirty. The eye gets its own VLAN, as it should.", cp: "Port twenty in cameras. Now the gate watches, and nothing watches back.", cd: "Labelled. In a year I will ask, and the port will answer for you." },
+  "006": { who: "There it is. A commit by intern, ninety seconds before the server went quiet." }
+};
+const saidSteps = {};
+const sayQueue = [];
+function stepSay(T) {
+  const L = STEPSAY[T.id];
+  if (!L || !CAST[T.giver]) return;
+  const done = TASKS.filter((x) => taskDone(x.id)).map((x) => x.id);
+  const seen = saidSteps[T.id] || (saidSteps[T.id] = new Set());
+  for (const id of done) if (L[id] && !seen.has(id)) { seen.add(id); sayQueue.push([T.giver, L[id]]); }
+  flushSay();
+}
+function flushSay() {
+  if (!sayQueue.length) return;
+  if ($("#say").classList.contains("on") || $("#vdlg").classList.contains("on") || document.hidden) { clearTimeout(flushSay.t); flushSay.t = setTimeout(flushSay, 1500); return; }
+  const [who, text] = sayQueue.shift();
+  sayAs(who);
+  $("#say-t").textContent = text;
+  $("#say").classList.remove("ask");
+  $("#say-x").innerHTML = "";
+  $("#say").classList.add("on");
+  clearTimeout(sayT);
+  sayT = setTimeout(() => { $("#say").classList.remove("on"); if (sayQueue.length) { clearTimeout(flushSay.t); flushSay.t = setTimeout(flushSay, 900); } }, sayQueue.length ? 5000 : 7000);
+}
+function stepStamp() {
+  const r = $("#right");
+  r.classList.remove("stamp");
+  void r.offsetWidth;
+  r.classList.add("stamp");
+  clearTimeout(stepStamp.t);
+  stepStamp.t = setTimeout(() => r.classList.remove("stamp"), 1000);
+}
+const CHATTER = [
+  ["pip", "Corvin let me ring the hour bell. The switch logged it as ntpd. Everything is logged here."],
+  ["pip", "I wrote commit on my hand. Set alone changes nothing, and I kept forgetting."],
+  ["ulric", "Inventory night. Your switch's serial is in my ledger, from show chassis hardware. Keep it that way."],
+  ["mira", "A song for the night shift. Short verses, like a good description: what it is, not who put it there."],
+  ["corvin", "The tower clock drifts a minute a month. Your switch asks ntpd and never drifts. I am jealous."],
+  ["sable", "Copper for short runs, glass for long ones. Fibre does not care about lightning. Copper does."],
+  ["morrow", "In my day a VLAN was a stone wall. Yours is a tag on a frame. Lighter, and it holds."],
+  ["ilse", "Guard change at the gate. If port nine lights up again, I want to hear about it."],
+  ["thrain", "I ran the camera cable along the inner wall. Sixty metres. Copper is good to a hundred."],
+  ["nyx", "A courier learns every door. A switch learns every address. Both forget what they do not use."],
+  ["grukk", "Grukk carried the switch up four flights. Grukk hopes you label the ports. Grukk does not do it twice."],
+  ["ossian", "The archive remembers fifty configurations. So does your switch: rollback 0 to 49."],
+  ["vael", "The night shift is mine. Commit confirmed keeps it quiet, even if you forget to come back."],
+  ["brann", "Round done. Every rack door locked. Yours was open, so I closed it. Lock it after you."],
+  ["maren", "If show | compare is empty, there is nothing to commit. Read it anyway. Empty is also an answer."],
+  ["odile", "Descriptions go in the ledger too. Name the device on the port, never the person."]
+];
+let chatterIx = Math.floor(Math.random() * CHATTER.length);
+function chatter() {
+  if (!quietNow() || mainMode === "brief" || $("#say").classList.contains("on") || $("#vdlg").classList.contains("on") || $("#tboard").classList.contains("on")) return false;
+  const c = CHATTER[chatterIx++ % CHATTER.length];
+  if (!CAST[c[0]]) return false;
+  sayAs(c[0]);
+  $("#say-t").textContent = c[1];
+  $("#say").classList.remove("ask");
+  $("#say-x").innerHTML = "";
+  $("#say").classList.add("on");
+  clearTimeout(sayT);
+  sayT = setTimeout(() => $("#say").classList.remove("on"), 8000);
+  return true;
+}
+const chatTick = () => { if (!document.hidden) chatter(); setTimeout(chatTick, 150000 + Math.random() * 90000); };
+setTimeout(chatTick, 90000 + Math.random() * 60000);
+window.chatter = chatter;
 const startHash = location.hash.slice(1);
 function routeHash(hh) {
   if (!hh) return false;

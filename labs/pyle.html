@@ -4623,8 +4623,8 @@ const SCENARIOS = [
       "An onboarding script emailed three people twice. The source list has duplicates and inconsistent casing.",
       "TASK: print the unique addresses, lowercased, sorted alphabetically, one per line."
     ],
-    "given": "emails = [\"A@ashvale.com\", \"b@ashvale.com\", \"a@ashvale.com\", \"B@CONTOSO.COM\"]",
-    "expect": ["a@ashvale.com", "b@ashvale.com"],
+    "given": "emails = [\"A@ashvale.com\", \"b@ashvale.com\", \"a@ashvale.com\", \"C@ASHVALE.COM\", \"B@Ashvale.com\", \"c@ashvale.com\"]",
+    "expect": ["a@ashvale.com", "b@ashvale.com", "c@ashvale.com"],
     "g2": "emails = [\"Solo@x.be\"]",
     "e2": ["solo@x.be"],
     "hints": [
@@ -6014,7 +6014,7 @@ const VARIANTS = {
     {
       "task": "Log lines need a sortable date. Print now formatted as year-month-day, using \"%Y-%m-%d\".",
       "answers": ["print(now.strftime(\"%Y-%m-%d\"))"],
-      "out": ["2026-09-30"]
+      "out": [(d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"))(new Date())]
     },
     { "task": "Print now formatted as hour:minute, using \"%H:%M\".", "answers": ["print(now.strftime(\"%H:%M\"))"], "out": ["21:04"] },
     { "task": "Print now formatted as day/month/year, using \"%d/%m/%Y\".", "answers": ["print(now.strftime(\"%d/%m/%Y\"))"], "out": ["30/09/2026"] }
@@ -8064,7 +8064,7 @@ const MODULES = [
         "answers": ["print(now.strftime(\"%Y-%m-%d\"))"],
         "chip": "STRFTIME",
         "note": "Year-month-day sorts correctly as plain text — which is why log files use it.",
-        "out": ["2026-09-30"]
+        "out": [(d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"))(new Date())]
       },
       {
         "teach": ["pathlib handles file paths as objects instead of strings — and gets Windows backslashes right for free."],
@@ -8348,9 +8348,9 @@ const BUGS = [
     "hint": "One = assigns. Two == compares. The if wants a comparison."
   },
   {
-    "code": ["if cpu_load > 90:", "print(\"alert\")"],
-    "bad": 1,
-    "err": "IndentationError: expected an indented block after 'if' statement (line 1)",
+    "code": ["cpu_load = 95", "if cpu_load > 90:", "print(\"alert\")"],
+    "bad": 2,
+    "err": "IndentationError: expected an indented block after 'if' statement (line 2)",
     "fix": "    print(\"alert\")",
     "hint": "The body of an if must step in — 4 spaces."
   },
@@ -8397,9 +8397,9 @@ const BUGS = [
     "hint": "except opens a block — same colon rule as try, if, def."
   },
   {
-    "code": ["try:", "    n = int(text)", "except valueerror:", "    print(\"bad\")"],
-    "bad": 2,
-    "err": "NameError: name 'valueerror' is not defined. Did you mean: 'ValueError'? (line 3)",
+    "code": ["text = \"12x\"", "try:", "    n = int(text)", "except valueerror:", "    print(\"bad\")"],
+    "bad": 3,
+    "err": "NameError: name 'valueerror' is not defined. Did you mean: 'ValueError'? (line 4)",
     "fix": "except ValueError:",
     "hint": "Error names are case-sensitive: ValueError, TypeError, IndexError."
   },
@@ -9555,7 +9555,7 @@ const AMBIENT = [
   "the clock in the corridor struck the hour"
 ];
 setInterval(() => {
-  if (Math.random() < 0.7) logEvent(AMBIENT[Math.floor(Math.random() * AMBIENT.length)]);
+  if (!document.hidden && Math.random() < 0.7) logEvent(AMBIENT[Math.floor(Math.random() * AMBIENT.length)]);
 }, 24000);
 logEvent("console online", "ok");
 MODULES.forEach(m => m.drills.forEach(d => d.group = m.name));
@@ -10304,7 +10304,7 @@ carRender();
   setInterval(()=>{
     const A=window.trainAudio;if(!A||!A.ac)return;const ac=A.ac;
     if(!rainGain){const src=ac.createBufferSource();src.buffer=noise(ac);src.loop=true;const bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1400;bp.Q.value=.5;rainGain=ac.createGain();rainGain.gain.value=0;src.connect(bp).connect(rainGain).connect(ac.destination);src.start()}
-    const r=WX[cur].rain||0;rainGain.gain.setTargetAtTime(A.on?(r===2?.1:r?.06:0):0,ac.currentTime,1.5);
+    const r=WX[cur].rain||0;rainGain.gain.setTargetAtTime(A.on&&!document.hidden?(r===2?.1:r?.06:0):0,ac.currentTime,1.5);
   },1000);
   function thunder(){
     const A=window.trainAudio;if(!A||!A.on||!A.ac)return;const ac=A.ac,t=ac.currentTime+.4+Math.random()*1.4;
@@ -10313,7 +10313,7 @@ carRender();
     src.connect(lp).connect(g).connect(ac.destination);src.start(t);src.stop(t+3.3);
   }
   (function flashLoop(){
-    setTimeout(()=>{if(WX[cur].flash){L.forEach(l=>{l.flash.classList.remove("go");void l.flash.offsetWidth;l.flash.classList.add("go")});thunder()}flashLoop()},9000+Math.random()*16000);
+    setTimeout(()=>{if(WX[cur].flash&&!document.hidden){L.forEach(l=>{l.flash.classList.remove("go");void l.flash.offsetWidth;l.flash.classList.add("go")});thunder()}flashLoop()},9000+Math.random()*16000);
   })();
 
   const CAST=[
@@ -10362,7 +10362,7 @@ carRender();
   const SONG=["A3","C4","E4","A4","E4","C4","G3","B3","D4","G4","D4","B3","F3","A3","C4","F4","C4","A3","E3","Gs3","B3","E4","B4","Gs3"];
   let step=0,playing=false;
   setInterval(()=>{
-    const A=window.trainAudio,want=A&&A.on&&A.ac&&CAR.owned.includes("gramophone")&&chi>=5;
+    const A=window.trainAudio,want=A&&A.on&&A.ac&&!document.hidden&&CAR.owned.includes("gramophone")&&chi>=5;
     if(want&&!playing){playing=true;try{logEvent("the gramophone starts to play","ok")}catch(e){}}
     if(!want){if(playing){playing=false;step=0}return}
     const ac=A.ac,t=ac.currentTime,f=N[SONG[step%SONG.length]];step++;
@@ -10466,13 +10466,47 @@ carRender();
   ];
   const MODDONE = ["<b>Nox</b> pins a ticket to the board: a whole line of the timetable, cleared. Review it in three days.", "<b>The porter</b>: that line is done. Come back to it next week, before it fades."];
   const seenMod = {};
+  const CHIP = {
+    "INPUT": "<b>Nox</b>: input() always hands back text. Convert with int() before you do any maths with it.",
+    "INT()": "<b>The porter</b>: int() refuses junk with a ValueError. That refusal is a feature. Catch it by name.",
+    "MAIN GUARD": "<b>Nox</b>: the guard keeps main() from running when another file imports yours. Every script wants one.",
+    "TRY": "<b>The waiter</b>: wrap only the risky line in try. A wide try hides bugs you wanted to see.",
+    "CATCH-ALL": "<b>Nox</b>: a bare except also catches Ctrl+C and typos. Name the error, or at least log it.",
+    "EXCEPT": "<b>The porter</b>: catching ValueError by name lets every other error still stop the job. Good.",
+    "FINALLY": "<b>The waiter</b>: finally runs whether it failed or not. Close files and connections there.",
+    "RAISE": "<b>Nox</b>: raising early with a clear message beats a wrong result at 3 a.m.",
+    "WITH": "<b>Nox</b>: with closes the file for you, even when the code inside fails. Never open() without it.",
+    "OPEN": "<b>The porter</b>: a file opened and not closed stays locked. with handles that for you.",
+    "RETURN": "<b>A passenger</b>: return gives the value back. print only shows it and keeps nothing.",
+    "DEFAULT": "<b>Nox</b>: a default argument saves the caller typing. Never use a list as one; it is shared.",
+    "F-STRING": "<b>The waiter</b>: f-strings read like the sentence they print. Use them instead of + and str().",
+    "DICT GET": "<b>The porter</b>: .get() with a default never crashes on a missing key. Use it on dirty data.",
+    "ENUMERATE": "<b>Nox</b>: enumerate gives the index and the item together. No more range(len(x)).",
+    "RANGE(A,B)": "<b>Nox</b>: range(1, 5) stops before 5. Off by one is the oldest bug on the railway.",
+    "WHILE": "<b>The porter</b>: every while needs a way out. Change the condition inside, or add a break.",
+    "SORT": "<b>The waiter</b>: .sort() changes the list in place and returns None. sorted() gives a new one.",
+    "FLOOR DIV": "<b>Nox</b>: // gives whole groups, % gives what is left. Trolleys and loose bags.",
+    "MODULO": "<b>The porter</b>: % is the remainder. x % 2 == 0 is how you spot an even number.",
+    "SLICE": "<b>A passenger</b>: a slice stops before the end index. [1:3] gives positions 1 and 2.",
+    "FROM IMPORT": "<b>Nox</b>: import the names you use. import * fills the room with strangers.",
+    "COMMENT": "<b>The waiter</b>: a comment says why, the code says what. Nobody needs one that repeats the line."
+  };
+  let chipSeen = {};
+  try { chipSeen = JSON.parse(localStorage.getItem("pyle-npc-chips") || "{}") || {}; } catch (e) {}
+  const chipSay = (ch) => {
+    if (!CHIP[ch] || chipSeen[ch] || ago() < 20000) return;
+    chipSeen[ch] = 1;
+    try { localStorage.setItem("pyle-npc-chips", JSON.stringify(chipSeen)); } catch (e) {}
+    setTimeout(() => T(CHIP[ch]), 600);
+  };
   const lg = logEvent;
   logEvent = function (msg, cls) {
     lg(msg, cls);
     try {
       const s = String(msg);
       if (/^form acquired/.test(s) && typeof curModule !== "undefined" && curModule && curModule.drills && !seenMod[curModule.id] && curModule.id !== "review") {
-        if (curModule.drills.every(d => baseOf(d).doneFlag)) { seenMod[curModule.id] = 1; setTimeout(() => T(pick("mod", MODDONE)), 900); }
+        if (curModule.drills.every(d => baseOf(d).doneFlag)) { seenMod[curModule.id] = 1; setTimeout(() => T(pick("mod", MODDONE)), 900); return; }
+        chipSay(s.slice(15));
         return;
       }
       for (const [re, L] of DONE) if (re.test(s)) { setTimeout(() => T(pick(re.source, L)), 700); return; }

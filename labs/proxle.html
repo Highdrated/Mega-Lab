@@ -247,6 +247,14 @@ svg text{font-family:var(--mono)}
 @keyframes mote{from{transform:translate(0,0);opacity:.35}to{transform:translate(14px,-46px);opacity:.9}}
 .scene.off .lant,.scene.off .mote,.hid .scene .lant,.hid .scene .mote{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.scene .lant{display:none}.scene .mote{animation:none}}
+.night .scene:after{background:linear-gradient(180deg,rgba(10,14,18,.08) 40%,rgba(10,14,18,.72))}
+.night .scene:before{background:radial-gradient(60% 70% at 30% 75%,rgba(255,170,80,.26),transparent 70%)}
+.obj li.fresh{animation:inkset .8s ease}
+.obj li.fresh i{animation:dotpop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes inkset{0%{box-shadow:inset 0 0 0 2px var(--acc)}100%{box-shadow:inset 0 0 0 0 transparent}}
+@keyframes dotpop{0%{transform:scale(.4)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.term .ok{animation:okin .7s ease}
+@keyframes okin{0%{background:var(--acc-soft)}100%{background:transparent}}
 #archd{display:none}
 .term .npc{color:var(--t-note);font-family:var(--body);font-style:italic;font-size:12px;white-space:normal;border-left:2px dotted var(--warn);padding-left:10px;margin:2px 0 8px}
 .term .npc b{font-style:normal;color:var(--warn);font-weight:600}
@@ -369,6 +377,8 @@ function habit(a,c,lap,line){
  if(!lap&&/^(reboot|shutdown|poweroff|halt)$/.test(c))return['A node is never rebooted on a whim.','Rebooting a node stops every VM on it. Move them first with <code>qm migrate &lt;id&gt; &lt;node&gt; --online</code>, check <code>pvecm status</code>, and do it in a planned window.','Move the VMs off first. The people upstairs should never notice a reboot.'];
  if(!lap&&/^(apt|apt-get)$/.test(c)&&a[1]==='upgrade')return['Proxmox is never updated with apt upgrade.','On Proxmox, <b>apt upgrade</b> can leave packages half updated. The Proxmox docs say to use <code>apt full-upgrade</code>, after a backup, in a maintenance window, one node at a time.','full-upgrade, one node at a time. The ledger is clear on that.'];
  if(c==='echo'&&/pass(word)?|secret|token|geheim/i.test(line)&&/>/.test(line))return['Passwords do not go in plain text files.','A password in a text file can be read by anyone who reaches the disk, and it lives on in every backup. Keep it in a password manager, or use ssh keys.','Secrets in plain files end up in backups. Then everyone has them.'];
+ if(c==='ssh'&&a.some(x=>/StrictHostKeyChecking=no|UserKnownHostsFile=\/dev\/null/i.test(x)))return['The host key check stays on.','<b>StrictHostKeyChecking=no</b> accepts any machine that answers on that address. A machine in between can then take your root password. Check the fingerprint once and keep it.','The fingerprint is how you know it is your own server. Never wave it through.'];
+ if(c==='sshpass')return['Passwords do not go on the command line.','<b>sshpass -p</b> puts the password in your shell history and in the process list, for everyone on the laptop. Type it at the prompt, or use an ssh key.','A password on the command line ends up in the history. Use a key.'];
  if(/^(curl|wget)$/.test(c)&&/\|\s*(sudo\s+)?(ba|z)?sh\b/.test(line))return['Never pipe a download into a shell.','Piping a download straight into bash runs code you have not read, as root. Download it, read it, then run it.','Read a script before you run it. The archive is full of people who did not.'];
  return null;
 }
@@ -722,6 +732,7 @@ function after(before){
  if(now<0&&!doneSet[cur.id]){doneSet[cur.id]=1;saveDone()}
  if(now!==before)hints=0;
  renderAll();
+ if(before>=0&&now!==before)document.querySelectorAll('.obj li').forEach((li,i)=>{if(i>=before&&(now<0||i<now))li.classList.add('fresh')});
 }
 function renderPick(){
  const groups=[...new Set(SC.map(s=>s.g))];
@@ -1441,14 +1452,16 @@ const ARCH=(()=>{
   [/invalid argument/,'A count of zero asks for nothing. Ask for at least one.'],
   [/does not have a value in the enumeration/,'Proxmox only knows the words in that list. Copy one exactly.']
  ];
- const CHAT=['A fan in the west rack spins up, then settles.','Somewhere below, a UPS clicks through its self-test.','Rain on the high windows. The rack does not mind.','A courier leaves a box of spare disks by the door.','The NAS lights blink slow and even. Backups are writing.','An old ledger says: cluster built, never patched. Maelis frowns at it.','Two crows argue on the roof about cable colours.','The candle by the console gutters, then steadies.','Maelis files a restore test report. It says: tested, worked, dated.','A note on the rack door reads: no reboots without a window. Signed, the old keepers.','The west node fans hum a half tone higher than the rest. Maelis writes it down.','Someone left a password on a scrap of parchment. Maelis burns it in the candle.'];
- const said=new Set();let keyAt=0;
+ const CHAT=['A fan in the west rack spins up, then settles.','Somewhere below, a UPS clicks through its self-test.','Rain on the high windows. The rack does not mind.','A courier leaves a box of spare disks by the door.','The NAS lights blink slow and even. Backups are writing.','An old ledger says: cluster built, never patched. Maelis frowns at it.','Two crows argue on the roof about cable colours.','The candle by the console gutters, then steadies.','Maelis files a restore test report. It says: tested, worked, dated.','A note on the rack door reads: no reboots without a window. Signed, the old keepers.','The west node fans hum a half tone higher than the rest. Maelis writes it down.','Someone left a password on a scrap of parchment. Maelis burns it in the candle.','The west node hums a half tone lower since the fan swap. Maelis has noted the date.','A restore test is on the calendar for Thursday. A backup nobody restored is a rumour.','Three nodes, three votes. Maelis mouths the arithmetic of quorum while she files.','The bell in the tower marks the hour. The cluster does not care, and that is good.','Two apprentices argue by the door about qm stop and qm shutdown. One of them is right.','Fresh ink on the register: every VM has an owner now, and a number nobody may reuse.'];
+ const STUCK=['Two misses on this step. Open Learn first. The command for this objective is in its table.','Read the error once more. Linux names the thing it could not find.','Type help. It lists the commands this scenario knows.','Check the prompt first. Are you on the laptop, or on the node that holds the VM?'];
+ const said=new Set();let keyAt=0,miss=0;
  document.addEventListener('keydown',()=>{keyAt=Date.now()},{passive:true});
- setInterval(()=>{if(document.hidden||Date.now()-keyAt<15000||Math.random()<.5)return;say(CHAT)},170000);
+ setInterval(()=>{if(document.hidden||Date.now()-keyAt<15000||Math.random()<.5)return;say(CHAT)},80000);
  function poke(){clearTimeout(idleT);idleT=setTimeout(()=>say(IDLE),100000)}
  ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,poke,{passive:true}));
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hid',document.hidden));
  const now=Date.now(),first=!ns.v,away=ns.last&&now-ns.last>20*3600e3,h=new Date().getHours();
+ document.documentElement.classList.toggle('night',h<7||h>=19);
  ns.v++;ns.last=now;try{localStorage.setItem(NK,JSON.stringify(ns))}catch(e){}
  setTimeout(()=>say(first?'Welcome to the scriptorium. I am Maelis, keeper of the archive. The settings are in the books. The building is yours.':away?['You are back. The stones kept humming while you were away.','Welcome back. Your laptop is where you left it.']:h<5?'The candles are low. Night work suits a quiet cluster.':h<12?'Morning light in the scriptorium. A good hour to build.':h<18?'Afternoon. The archive is quiet. The rack is not.':'Evening. Lamps lit, terminal open. Shall we?'),1500);
  poke();
@@ -1458,9 +1471,9 @@ const ARCH=(()=>{
   cmd(l,res){
    if(res.habit){errAt=Date.now();return say(res.habit,true)}
    if(/^qm (stop|shutdown) /.test(l)&&!res.err&&/^qm stop/.test(l))return say('qm stop pulls the plug, like a power cut. qm shutdown asks the guest first.',true);
-   if(!res.err){const g=GOOD.find(x=>x[0].test(l));if(g&&!said.has(g[1])){said.add(g[1]);say(g[1],true)}return}const t=Date.now();if(t-errAt<8000)return;
+   if(!res.err){miss=0;const g=GOOD.find(x=>x[0].test(l));if(g&&!said.has(g[1])){said.add(g[1]);say(g[1],true)}return}miss++;const t=Date.now();if(t-errAt<8000)return;
    const n=NOTE.find(x=>x[0].test(res.note||'')),e=ERR.find(x=>x[0].test(res.err))||MORE.find(x=>x[0].test(res.err));
-   if(n||e){errAt=t;say((n||e)[1],true)}
+   if(n||e){errAt=t;say((n||e)[1],true)}else if(miss>=2){errAt=t;miss=0;say(STUCK,true)}
   }
  };
 })();
