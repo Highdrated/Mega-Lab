@@ -2379,6 +2379,82 @@ const LESSONS_Q = [
   pass: 5
  }
 ];
+const LESSONS_R = [
+ {
+  id: "r0", title: "Analytics on top",
+  brief: "<p>Builds on Berths O to Q, the other Intune Suite tools. <strong>Advanced Analytics</strong> adds deeper reports to Endpoint analytics, so you see trouble before the crew reports it.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>What</td><td>Extra reports: <strong>anomalies</strong>, <strong>device timeline</strong>, <strong>battery health</strong>, <strong>resource performance</strong> and device query.</td></tr><tr><td>Licence</td><td>An <strong>additional subscription</strong> on top of Microsoft Intune Plan 1 or Plan 2. It can take up to <strong>48 hours</strong> to show after you buy it or start a trial.</td></tr><tr><td>Devices</td><td>Enrolled in Intune and <strong>onboarded to endpoint analytics</strong>.</td></tr></table>",
+  checks: [
+   {q: "You have Microsoft Intune Plan 1 only. What else do you need for Advanced Analytics?", o: ["Nothing more", "Microsoft Entra ID P2", "An additional subscription", "A Windows Enterprise licence"], a: 2, hint: "Look at the middle row.", why: "Advanced Analytics needs a subscription in addition to Microsoft Intune Plan 1 or Plan 2."},
+   {q: "A ship is enrolled in Intune but shows in no Advanced Analytics report. What is missing?", o: ["It is not onboarded to endpoint analytics", "It has no compliance policy", "It has no Autopilot profile", "It is not in Microsoft Tunnel"], a: 0, hint: "Look at the last row.", why: "Devices must be enrolled in Intune and onboarded to endpoint analytics."}
+  ],
+  drills: [
+   {p: "Type the menu where Advanced Analytics lives.", a: "Reports > Endpoint analytics", show: true, hint: "Reports, then Endpoint analytics."},
+   {p: "From memory: up to how many hours can the reports take to show after you buy? Type the number.", a: "48", show: false, hint: "Two days."}
+  ]
+ },
+ {
+  id: "r1", title: "Spotting an anomaly",
+  brief: "<p>Builds on the reports from the last lesson. The first one watches for things that suddenly get worse.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Path</td><td><code>Reports &gt; Endpoint analytics &gt; Overview</code>, then the <strong>Anomalies</strong> tab.</td></tr><tr><td>Watches</td><td>App <strong>hangs</strong>, app <strong>crashes</strong> and <strong>Stop Error Restarts</strong>.</td></tr><tr><td>Detail</td><td>Each anomaly shows its <strong>severity</strong>, the <strong>affected devices</strong>, when it was first detected and when it last happened.</td></tr></table>",
+  checks: [
+   {q: "Which problems does the anomalies report watch?", o: ["Expired certificates and lost phones", "App hangs, app crashes and Stop Error Restarts", "Failed logins and password resets", "Licence counts and costs"], a: 1, hint: "Look at the middle row.", why: "The anomalies report monitors application hangs, crashes and Stop Error Restarts."},
+   {q: "Where do you open the anomalies report?", o: ["Devices > Monitor", "Tenant administration > Connectors and tokens", "Apps > Monitor", "Reports > Endpoint analytics > Overview, then the Anomalies tab"], a: 3, hint: "Look at the first row.", why: "In the Intune admin center, select Reports > Endpoint analytics > Overview, then the Anomalies tab."}
+  ],
+  drills: [
+   {p: "Type the path to the anomalies report.", a: "Reports > Endpoint analytics > Overview", show: true, hint: "Reports, Endpoint analytics, Overview."},
+   {p: "From memory: the third thing it watches, after hangs and crashes. Three words.", a: "Stop Error Restarts", show: false, hint: "Stop, Error, then what the ship does next."}
+  ]
+ },
+ {
+  id: "r2", title: "Finding the cause",
+  brief: "<p>Builds on the anomaly detail from the last lesson. Now you find what the broken ships have in common.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Correlation groups</td><td><strong>Device correlation groups</strong> gather devices that share something: app version, driver update, OS version or device model.</td></tr><tr><td>Prevalence rate</td><td>The <strong>percentage of affected devices</strong> in a correlation group.</td></tr><tr><td>When</td><td>Only for <strong>medium and high</strong> severity anomalies. They also show <strong>at-risk</strong> devices that may be hit next.</td></tr></table>",
+  checks: [
+   {q: "A low severity anomaly shows no device correlation groups. Why?", o: ["They only appear for medium and high severity", "The ships are not enrolled", "The licence has run out", "Correlation groups only show for Android"], a: 0, hint: "Look at the last row.", why: "Device correlation groups are only identified for medium and high severity anomalies."},
+   {q: "What does the prevalence rate show?", o: ["How many tickets the helpdesk got", "How long the anomaly has lasted", "The percentage of affected devices in a correlation group", "The battery capacity of the group"], a: 2, hint: "Look at the middle row.", why: "The prevalence rate shows the percentage of affected devices in a correlation group."}
+  ],
+  drills: [
+   {p: "Type the name of the groups that point at a cause.", a: "device correlation groups", show: true, hint: "Device, correlation, groups."},
+   {p: "From memory: the percentage of affected devices in a group. Two words.", a: "prevalence rate", show: false, hint: "How widespread it is."}
+  ]
+ },
+ {
+  id: "r3", title: "Insights before tickets",
+  brief: "<p>Builds on the anomalies from lessons 2 and 3. Three more reports warn you early, before a ship breaks down.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Battery health</td><td><code>Reports &gt; Endpoint analytics &gt; Battery health</code>. A battery under <strong>60%</strong> of its design capacity is most impacted; <strong>60 to 80%</strong> is moderately impacted.</td></tr><tr><td>Resource performance</td><td>Finds <strong>CPU and RAM</strong> problems by device, model and manufacturer, to guide what you buy next.</td></tr><tr><td>Device timeline</td><td>Shows <strong>detailed device events</strong> with low delay, to troubleshoot problems quickly.</td></tr></table>",
+  checks: [
+   {q: "A laptop battery now holds 55% of its design capacity. How does the report see it?", o: ["Healthy", "Moderately impacted", "Not measured", "Most impacted"], a: 3, hint: "The line is 60%.", why: "Batteries below 60% of their capacity are most impacted. Between 60 and 80% is moderately impacted."},
+   {q: "The purser asks which laptop model to stop buying because it runs out of memory. Which report helps?", o: ["Battery health", "Resource performance", "Device timeline", "Anomalies"], a: 1, hint: "CPU and RAM.", why: "The resource performance report finds CPU and RAM problems by device, model and manufacturer, to guide purchasing."}
+  ],
+  drills: [
+   {p: "Type the path to battery health.", a: "Reports > Endpoint analytics > Battery health", show: true, hint: "Reports, Endpoint analytics, Battery health."},
+   {p: "From memory: the report for CPU and RAM problems. Two words.", a: "Resource performance", show: false, hint: "Not Battery health."}
+  ]
+ },
+ {
+  id: "r4", title: "Policy by risk",
+  brief: "<p>Builds on Berth F, where a compliance policy and Conditional Access block what is not compliant. Now the risk Defender sees decides it.</p><table class=\"sheet\"><tr><th>Fact</th><th>Meaning</th></tr><tr><td>Connect</td><td><code>Endpoint security &gt; Defender for Endpoint</code>: turn on <strong>Connect Windows devices to Defender for Endpoint</strong>.</td></tr><tr><td>Setting</td><td>In a compliance policy: <strong>Require the device to be at or under the machine risk score</strong>. Values: Clear (most secure), Low, Medium, High (least secure).</td></tr><tr><td>Recommended</td><td><strong>Low</strong> gives the best balance of security and work for most organisations. A riskier ship turns noncompliant.</td></tr></table>",
+  checks: [
+   {q: "Which machine risk score value does Microsoft recommend for most organisations?", o: ["Clear", "Low", "Medium", "High"], a: 1, hint: "Look at the last row.", why: "Low gives the best balance of security and user productivity for most organisations."},
+   {q: "The policy allows up to Low. Defender finds a medium threat on a ship. What happens?", o: ["The ship turns noncompliant", "Nothing, medium is allowed", "The ship is wiped", "The ship is retired"], a: 0, hint: "Medium is above Low.", why: "Anything above the score you allow makes the device noncompliant. Conditional Access can then block it."}
+  ],
+  drills: [
+   {p: "Type the compliance setting.", a: "Require the device to be at or under the machine risk score", show: true, hint: "Require the device to be at or under the machine risk score."},
+   {p: "From memory: the most secure value, where a ship may have no threats at all. One word.", a: "Clear", show: false, hint: "Not Low."}
+  ]
+ },
+ {
+  id: "r5", title: "Berth inspection",
+  brief: "<p>Six questions on Advanced Analytics: the licence, anomalies, their causes, early insights and policy by risk.</p><p>Get <strong>five of six right on the first try</strong> and the ship is complete. Anything you miss goes to the Repair bay.</p>",
+  checks: [
+   {q: "What must a ship be, besides enrolled, to show in Advanced Analytics?", o: ["Hybrid joined", "Supervised", "In a dynamic group", "Onboarded to endpoint analytics"], a: 3, hint: "Endpoint analytics.", why: "Devices must be enrolled in Intune and onboarded to endpoint analytics."},
+   {q: "Which tab holds the anomalies report?", o: ["The Anomalies tab under Endpoint analytics > Overview", "Devices > Monitor > Anomalies", "Endpoint security > Anomalies", "Tenant administration > Anomalies"], a: 0, hint: "Reports first.", why: "Select Reports > Endpoint analytics > Overview, then the Anomalies tab."},
+   {q: "Which of these does the anomalies report watch?", o: ["Expired passwords", "Stop Error Restarts", "Low disk space", "Missed check-ins"], a: 1, hint: "Hangs, crashes and one more.", why: "It monitors app hangs, app crashes and Stop Error Restarts."},
+   {q: "Ships with the same driver update all crash. What shows that link?", o: ["The battery health report", "The compliance report", "A device correlation group", "The device query"], a: 2, hint: "Grouped by what they share.", why: "Device correlation groups gather devices that share attributes such as app version, driver update, OS version or device model."},
+   {q: "A battery holds 70% of its design capacity. How is it rated?", o: ["Most impacted", "Healthy", "Not rated", "Moderately impacted"], a: 3, hint: "Between 60 and 80.", why: "60 to 80% of design capacity is moderately impacted; under 60% is most impacted."},
+   {q: "Which machine risk score value is the least secure, useful for reporting only?", o: ["High", "Clear", "Low", "Medium"], a: 0, hint: "It allows every threat level.", why: "High allows all threat levels, so it is the least secure. It may be useful for reporting only."}
+  ],
+  drills: [],
+  pass: 5
+ }
+];
 const BERTHS = [
   {id:"A", name:"Add devices to Entra ID", ship:"Cutter HY-01", lessons:LESSONS_A, outro:"You can pick a join type, check it with dsregcmd and write a dynamic device rule."},
   {id:"B", name:"Enroll Windows devices", ship:"Tender HY-02", lessons:LESSONS_B, outro:"You can switch on automatic enrolment, set the MDM user scope and tell the two device limits apart."},
@@ -2397,6 +2473,7 @@ const BERTHS = [
   {id:"O", dock:1, name:"Intune Suite tools", ship:"Xebec HY-15", lessons:LESSONS_O, outro:"You can let standard users elevate only what you allow, add a ready-made Windows app from the catalogue, and switch on Remote Help for the helpdesk."},
   {id:"P", dock:1, name:"Cloud PKI", ship:"Felucca HY-16", lessons:LESSONS_P, outro:"You can build a root and an issuing CA in the cloud, send certificates to the ships with a SCEP profile, and revoke one when a ship is lost."},
   {id:"Q", dock:1, name:"Tunnel for MAM", ship:"Dhow HY-17", lessons:LESSONS_Q, outro:"You can build a Tunnel Gateway, let phones that are not enrolled use it through Defender and Edge, and check that the server stays healthy."},
+  {id:"R", dock:1, name:"Advanced Analytics", ship:"Cog HY-18", lessons:LESSONS_R, outro:"You can read the anomalies report, find what broken ships share, spot tired batteries early and let Defender's risk score decide who is compliant."},
 ];
 const LESSONS = [];
 BERTHS.forEach(b => b.lessons.forEach(l => { l.berth = b; LESSONS.push(l); }));
@@ -2522,6 +2599,7 @@ function prizeLine(body, p, quiet){
 
 function say(text){ $("helperText").textContent = text; }
 const STORY = [
+  [/anomal|Stop Error|correlation|driver update/i, "Last spring one driver update made forty ships crash at sea. Nobody saw the pattern until the helpdesk drowned in tickets."],
   [/three days to fix|noncompliant run|Mark device noncompliant/i, "Last winter a policy with no grace period marked the owner's phone at once. He lost his mail mid-voyage."],
   [/touch nobody on day one|Report-only/i, "A policy once went straight to On and locked out the whole night shift. Report-only first, always."],
   [/LAPS|local admin/i, "Before LAPS, one shared admin password opened every ship in the yard. One leak, every hull."],
