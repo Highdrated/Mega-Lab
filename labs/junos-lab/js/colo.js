@@ -618,8 +618,8 @@ const COLO_SCENARIOS = [
     ],
     hints: [
       "Click the UPS in Rack M1 and open its status: it compares its capacity with the hall's real load. The gap is the size of the problem.",
-      "No single UPS model is big enough for this hall, so it takes more than one. Add > UPS, place units inside the Colo hall until the capacity is above the load, then open the status again and check the sum.",
-      "Run the drill: click grid on the Colo hall header. If you skipped the sizing, everything in the hall goes dark at once, which is exactly what the drill is meant to reveal.",
+      "No single UPS model is big enough for this hall, so it takes more than one. Add > UPS. Place units inside the Colo hall until the capacity is above the load. Then open the status again and check the sum.",
+      "Run the drill: click grid on the Colo hall header. If you skipped the sizing, everything in the hall goes dark at once. That is exactly what the drill is meant to show.",
       "While the grid is out, ping 8.8.8.8 from all three customer servers. Click the outage button again to restore the grid.",
     ],
   },

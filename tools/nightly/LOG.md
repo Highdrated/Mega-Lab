@@ -9,38 +9,38 @@ Top three are next. Tonight's three move to the bottom. Pockle is not in the lis
 1. pyle (9 Dec, daytime cycle 11; without the CDN: the 16 bug hunts, the 5 mission predicts, the 5 mission solutions with both test inputs and 6 ghost files run in Python 3; one message fixed. The 209 drills build on each other and were not run)
 2. rebble (9 Dec, daytime cycle 11; without the CDN: the 17 reference stages written to disk, 34 PHP files through php -l and 14 scripts through node --check: no syntax error)
 3. passle (9 Dec, daytime cycles 10 and 12; without the CDN: 48 target solutions and all 32 "what happens when this runs" drills in PHP 8.3; two drills fixed)
-4. junos-lab (14 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; 6477 tests passed; the field guide's model answers read: 21 long ones split)
-5. hexle (14 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; every lesson sentence of 23 words or more read: two rewritten; assist suite ALL OK)
-6. webble (14 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; every sentence of 23 words or more read: they are lists and read fine)
-7. syncle (15 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; the start screen and Drill screen looked at; every sentence of 23 words or more read: five task lines split; all suites FAIL 0)
-8. git-lab (15 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; every sentence of 19 words or more read: two lesson lines split; 27 of its Pockle card explanations rewritten)
-9. meridian (15 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; every sentence of 19 words or more read: they are tables, lists and timelines and read fine)
-10. seqle (16 Dec; 58 random clicks at both sizes, no errors, no sideways scroll; School and lesson screen looked at; every sentence of 21 words or more read: four rewritten)
-11. proxle (16 Dec; 56 and 41 random clicks at both sizes, no errors, no sideways scroll; start screen and a phone scenario looked at; every note of 19 words or more read: two rewritten; test.py ALL OK)
-12. sleeple (16 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; School screen looked at; every sentence of 21 words or more read: eight rewritten)
-13. enrolle (17 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; Berth M read in full; the two longest outros split; test.py ALL OK)
-14. sprint (17 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; start screen looked at; the new enrollment time grouping card's explanation split)
-15. modle (17 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; home looked at; every learn, bug-hunt and syntax sentence of 19 words or more read: four split)
-16. opsle (18 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; its mission text read: three steps and results rewritten)
-17. vigil (18 Dec; 60 random clicks at both sizes, no errors; Tonight screen looked at; seven learner lines of 22 words or more read: two split, the rest are lists of roles)
-18. codex (18 Dec; 60 random clicks at both sizes, no errors; every explainer sentence of 20 words or more read: 15 split, about 15 more left for a later run)
-19. controle (19 Dec; 60 random clicks per size, no errors, no sideways scroll; start screen looked at; every Wick and lesson line of 15 words or more read: six rewritten; test.py clean apart from the fonts the sandbox cannot reach)
-20. pyle-car (19 Dec; 60 random clicks per size, no errors, no sideways scroll; start screen looked at; every line of 14 words or more read: one hint split)
-21. mscodex (19 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; Entra users volume looked at; every explainer sentence of 17 words or more read: six split)
-22. junle (20 Dec; 20 and 60 random clicks at both sizes in the room, no errors, no sideways scroll; desk screen looked at; the two ticket intros of 21 words or more split)
-23. spelle (20 Dec; 60 random clicks over both sizes, no errors, no sideways scroll; start screen, Lesson 0 brief and Map Forge looked at; the first three lessons checked against their maps; 15 brief sentences rewritten)
-24. shelle (20 Dec; 60 and 45 random clicks at both sizes, no errors, no sideways scroll; all 85 scenario steps and their accepted forms read; two lines rewritten)
+4. syncle (15 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; the start screen and Drill screen looked at; every sentence of 23 words or more read: five task lines split; all suites FAIL 0)
+5. git-lab (15 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; every sentence of 19 words or more read: two lesson lines split; 27 of its Pockle card explanations rewritten)
+6. meridian (15 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; every sentence of 19 words or more read: they are tables, lists and timelines and read fine)
+7. seqle (16 Dec; 58 random clicks at both sizes, no errors, no sideways scroll; School and lesson screen looked at; every sentence of 21 words or more read: four rewritten)
+8. proxle (16 Dec; 56 and 41 random clicks at both sizes, no errors, no sideways scroll; start screen and a phone scenario looked at; every note of 19 words or more read: two rewritten; test.py ALL OK)
+9. sleeple (16 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; School screen looked at; every sentence of 21 words or more read: eight rewritten)
+10. enrolle (17 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; Berth M read in full; the two longest outros split; test.py ALL OK)
+11. sprint (17 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; start screen looked at; the new enrollment time grouping card's explanation split)
+12. modle (17 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; home looked at; every learn, bug-hunt and syntax sentence of 19 words or more read: four split)
+13. opsle (18 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; its mission text read: three steps and results rewritten)
+14. vigil (18 Dec; 60 random clicks at both sizes, no errors; Tonight screen looked at; seven learner lines of 22 words or more read: two split, the rest are lists of roles)
+15. codex (18 Dec; 60 random clicks at both sizes, no errors; every explainer sentence of 20 words or more read: 15 split, about 15 more left for a later run)
+16. controle (19 Dec; 60 random clicks per size, no errors, no sideways scroll; start screen looked at; every Wick and lesson line of 15 words or more read: six rewritten; test.py clean apart from the fonts the sandbox cannot reach)
+17. pyle-car (19 Dec; 60 random clicks per size, no errors, no sideways scroll; start screen looked at; every line of 14 words or more read: one hint split)
+18. mscodex (19 Dec; 60 random clicks at both sizes, no errors, no sideways scroll; Entra users volume looked at; every explainer sentence of 17 words or more read: six split)
+19. junle (20 Dec; 20 and 60 random clicks at both sizes in the room, no errors, no sideways scroll; desk screen looked at; the two ticket intros of 21 words or more split)
+20. spelle (20 Dec; 60 random clicks over both sizes, no errors, no sideways scroll; start screen, Lesson 0 brief and Map Forge looked at; the first three lessons checked against their maps; 15 brief sentences rewritten)
+21. shelle (20 Dec; 60 and 45 random clicks at both sizes, no errors, no sideways scroll; all 85 scenario steps and their accepted forms read; two lines rewritten)
+22. junos-lab (21 Dec; 22 and 4 random clicks at both sizes, no errors, no sideways scroll; start screen looked at; every hint of 22 words or more read: five rewritten; 6477 tests passed)
+23. hexle (21 Dec; 22 and 24 random clicks at both sizes, no errors, no sideways scroll; School lesson screen looked at; every sentence of 20 words or more read: 14 rewritten; assist suite ALL OK)
+24. webble (21 Dec; 16 random clicks at 1440 and a load at 390, no errors, no sideways scroll; Home looked at; every sentence of 17 words or more read: five rewritten)
 Note, 9 Dec: Seqle's SQL can be checked without the CDN (Node 22 has SQLite built in: `node:sqlite`), and PHP 8.3 and Python 3 are installed, so the code on Pockle cards for Passle, Pyle, Sleeple and Modle can be run for real. The lab pages themselves still cannot run their code here.
 Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Google Fonts (checked again 7 Dec: still blocked, no connection). Pyle and Sleeple (pyodide), Passle and Rebble (php-wasm) and Seqle (sql.js) cannot run their code here, so a deep pass on them is limited to reading, layout and whatever works without the runtime. Those labs are skipped until a run can reach the CDN (checked again on 23 Nov, fourth run: still blocked, 403); the next labs that can run are taken instead.
 
-## Pockle numbers (20 Dec, 390x844, touch)
+## Pockle numbers (21 Dec, 390x844, touch)
 
 | Group | Cards | First visit can reach | With sample progress |
 |---|---|---|---|
 | Juniper Oopsies | 95 (+ live mistakes; 19 added 13 Dec) | 95 | 95 |
 | Vigil | 147 | 0 | 6 |
 | Controle | 67 (17 added 9 Dec, daytime) | 0 | 23 |
-| Enrolle | 303 (21 added 20 Dec) | 0 | 16 |
+| Enrolle | 325 (22 added 21 Dec) | 0 | 16 |
 | Junle | 112 | 112 | 112 |
 | Junos Lab | 155 | 155 | 155 |
 | Proxle | 112 (9 added 29 Nov) | 0 | 37 |
@@ -53,7 +53,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Passle | 155 | 0 | 40 |
 | Seqle | 119 (9 added 2 Dec) | 0 | 38 |
 | Hexle | 124 | 0 | 10 |
-| Webble | 128 (10 explanations rewritten 19 Dec) | 0 | 22 |
+| Webble | 128 (1 explanation rewritten 21 Dec) | 0 | 22 |
 | Spelle | 113 (4 added 26 Nov) | 0 | 24 |
 | Rebble | 116 | 0 | 26 |
 | Git Lab | 115 (27 explanations rewritten 15 Dec) | 0 | 39 |
@@ -61,6 +61,7 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 | Syncle | 126 | 0 | 24 |
 | Modle | 106 | 0 | 33 |
 
+- 21 Dec: total 3473 cards in 23 groups. Enrolle got Berth Q on 20 Dec (Microsoft Tunnel for MAM) but no Pockle cards for it; it now has two new units with 22 cards. The gateway and how to build it (12): what Microsoft Tunnel is, a container on a Linux server, what a Site is, a Site needs a Server configuration, port 443 for TCP and UDP, Tenant administration > Microsoft Tunnel Gateway, the Server configuration comes first, mstunnel-setup, Intune Administrator rights and a licence, Health status, Unhealthy after five minutes, Healthy up to 4,990 connections. Phones without enrolment (10): what Tunnel for MAM adds, the gateway must exist first, Intune Plan 2 or an add-on, Defender gives the VPN on Android, Company Portal installed but no sign-in, the SDK on iOS, three Android policies, Use Microsoft Tunnel VPN, Start Microsoft Tunnel connection on app-launch, any order but the same groups. They open when q1 and q3 are done in Enrolle. Every card comes from the Berth Q lesson (written from Microsoft Learn by the daytime session on 20 Dec). A first visit still reaches 362 (all Juniper); seeded with Berth Q and Controle progress 451 are open (362 + 22 + 67), so the new units unlock. Today's reviews 0/3 on a first visit, 0/5 seeded. A 10-card mix took 31 taps to the result screen. Home and all three tabs: no errors, no typing fields, no sideways scroll. Fewest cards: the Lounge car 26 (covers both orders already), Controle 67 (mirrors its days), Juniper Oopsies 95. Still no set: Sprint and Opsle (they reuse other labs' cards) and the two Codex references. `tools/pockle/test.py` now also checks that Berth Q progress opens both new units.
 - 20 Dec: total 3451 cards in 23 groups. Enrolle got Berth P on 19 Dec (Microsoft Cloud PKI) but no Pockle cards for it; it now has two new units with 21 cards. Cloud PKI and its two CAs (10): what Cloud PKI is, no on-premises CA, NDES or connector, an extra subscription on top of Intune Plan 1 or 2, two tiers, only the issuing CA issues, Tenant administration > Cloud PKI, a root CA first, root validity 5 to 25 years, issuing 2 to 10 years, 20 years is root only. Profiles and keeping watch (11): trusted profiles plus a SCEP profile, the public key from Properties, SCEP issues the device certificate, link the root's trusted profile, only the issuing CA has a SCEP URI, leave {{CloudPKIFQDN}} as it is, active, expired and revoked on the dashboard, reports every 24 hours, revoke a stolen laptop's certificate, Intune hosts the CRL, the CRL is valid seven days. They open when p1 and p3 are done in Enrolle. Every card comes from the Berth P lesson (written from Microsoft Learn by the daytime session on 19 Dec). A first visit still reaches 362 (all Juniper); with sample progress 1134 are open (the sample has no Berth P progress). Today's reviews 0/3 on a first visit. A 10-card mix took 31 taps to the result screen. Home and all three tabs tapped: no errors, no typing fields, no sideways scroll. Fewest cards: the Lounge car 26 (covers both orders already), Controle 67 (mirrors its days), Juniper Oopsies 95. Still no set: Sprint and Opsle (they reuse other labs' cards) and the two Codex references. `tools/pockle/test.py` now also checks that Berth P progress opens both new units.
 - 2 to 8 Dec (folded): Enrolle got its first set (3 Dec) and Berths E, F and G; Controle grew to 50, the Lounge car to 26, Meridian and Seqle got 12 and 9.
 - 19 Dec: total 3430 cards in 23 groups. Enrolle got Berth O on 18 Dec (Intune Suite tools) but no Pockle cards for it; it now has two new units with 24 cards. Endpoint Privilege Management (12): what EPM lets a standard user do, the settings policy turns it on, the rules policy names the files, rules without a settings policy do nothing, where to create it, Automatic, User confirmed, Support approved, Run with elevated access, Not Configured works like Deny all requests, the Managed elevations report, report data once every 24 hours. App Catalog and Remote Help (12): what the catalogue holds, the Enterprise App Catalog app type, Apps > All Apps > Create, Microsoft prefills install and detection, managed 64-bit Windows only, part of the Intune Suite, required apps can auto-update, Tenant administration > Remote Help, off by default, unenrolled devices need their own switch, Disable chat is No by default, the user must allow the session. They open when o2 and o4 are done in Enrolle. Every card comes from the Berth O lesson (checked on Microsoft Learn by the daytime session on 18 Dec). A first visit still reaches 362 (all Juniper); with sample progress 1134 are open (the sample has no Berth O progress). Today's reviews 0/3 on a first visit, 0/23 with sample progress. A 10-card mix took about 21 taps to the result screen on both visits. No errors, no typing fields, no sideways scroll. Fewest cards: the Lounge car 26 (covers both orders already), Controle 67 (mirrors its days), Juniper Oopsies 95. Still no set: Sprint and Opsle (they reuse other labs' cards) and the two Codex references. `tools/pockle/test.py` now also checks that Berth O progress opens both new units.
@@ -173,6 +174,34 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-21
+
+Checked
+- Setup: push access works (dry run accepted). LOG first line not HOLD. Main had three daytime commits since the last run (Vigil exam gate, Enrolle Berth Q). The CDN and Google Fonts are still blocked (403), so pyle, rebble and passle stay at the top; tonight's three: junos-lab, hexle, webble.
+- Pockle: first visit and a seeded visit at 390x844 with touch, home and all three tabs, a 10-card mix to the result screen. Numbers above.
+- Quick pass: 34 pages at 1440x900 and 390x844 (launcher, every lab in the config, every other page in labs/ including the three Modle network pages and juniper-lab.html), and the touched pages again after the changes. No page errors, no console errors, no failed local requests. Junle room and classic report a wider scroll width (105 px at 1440, 579 at 390), but the page cannot actually scroll (overflow hidden and clip, scrollX stays 0): the known cover-cropped stage. Service worker lists match the files (13 root, 29 Junos Lab).
+- Deep pass: random clicks per lab at both sizes, the Junos Lab start screen, the Hexle School lesson and the Webble Home looked at. Names: nothing new. No lab bug found.
+- Suites after the changes: proxle, pockle, enrolle, sprint, hexle assist ALL OK; opsle and pockle sync NO ERRORS; junos-lab 6477 passed, no-emoji and soak 8000 clean. Before the changes: syncle test.js to test5, t_teams, t_clock, t_ab650 FAIL 0; vigil one timing failure with parallel lanes (known, untouched); controle not finished in time (untouched tonight).
+
+Fixed
+- Pockle: 22 Enrolle cards for Berth Q (see Pockle numbers). Opsle rebuilt (it carries a copy of the Webble bank).
+- CACHE now workshop-v225. Junos Lab APP_VERSION 3.30.15, CACHE junoslab-v67. No root js/ or css/ change, so the ?v= numbers stay.
+
+Readability: 25 rewrites
+- Hexle 14 (lesson explanations and hints: images on small screens, state with const, adding up prices, querySelector, unique ids, the header rule, form action and method, border-radius 50%, loose variables, the state pattern, Date methods, the submit listener, the focus ring, several class names).
+- Webble 5 (the studio skills line, and four target briefs: the hiding top bar, the scroll wheel, the parallax orb, the half-screen box).
+- Junos Lab 5 (two colo hints, two BGP lines, the first bridges step). Pockle 1 (the Webble IntersectionObserver card).
+- Hexle, before: "Two spells can have the same name, so to delete the right one each item needs an id that is guaranteed unique." After: "Two spells can have the same name. To delete the right one, each item needs an id that is always unique."
+- Webble, before: "The wheel turns as you scroll: a quarter down the page = a quarter turn, the bottom = a full turn." After: "The wheel turns as you scroll. A quarter of the way down is a quarter turn. The bottom is a full turn."
+- Junos Lab, before: "Now look around: show version tells you the model and software, show interfaces terse lists every port and whether it is up." After: "Now look around. show version tells you the model and software. show interfaces terse lists every port and whether it is up."
+- No test or check matches any of these texts (grepped in tools/ and labs/junos-lab/tests). The 22 new Pockle cards were written to this style.
+
+Listed
+- Visuals: one new ComfyUI item, a painted study-desk header for the Hexle School lesson (needs a small code change, so her yes first). 13 open.
+- Pyle Pocket: one card reads "The inner f runs first (prints in, gives 2), then the outer f runs (prints in, gives 4)." Its bank is generated from tools/pyle-pocket, so it waits for a run that rebuilds that bank.
+- Vigil: tools/vigil/test.py still fails its one timing check with parallel lanes (untouched tonight, see 19 Dec).
+- Everything the LOG already lists as her call stayed as it is.
 
 ### 2026-12-20
 
@@ -534,19 +563,9 @@ Not reached today
 
 The daytime loop ends here. Fourteen cycles, 13 pushes with lab changes. The normal nightly check runs at 02:20.
 
-### 2026-12-09, daytime loop, cycle 13
-
-Checked (no lab bug found this cycle)
-- Rebased on main (nothing new).
-- Looked for drill sets that earlier harnesses missed. Passle keeps 329 more drills in a list called MORE; the 169 that show code and ask what it prints or what happens were run in PHP 8.3. All right. (Where PHP 8.3 adds a deprecation notice before the output, as for a float array key, the printed value is still the drill's answer.)
-- Opsle's embedded card set is the Pyle Pocket set, already run in cycle 9. Hexle's "out" and "err" drills ask about colours, timing and what an error means, in words: nothing to run.
-
-Added (her rule: a clean cycle gets content)
-- Pockle: 15 Subnle Pocket cards for its three thinnest units, five each. Bits and octets: 224 and 192 in binary, 10101010 in decimal, the value of the 3rd bit, 256 values per octet. Block size: .130 on a /26, a /25, the 3rd octet of a /20, 10.0.0.45/29, the block after .96 on a /27. Splitting: a /24 into /27s, a /26 into /28s, a /23 into /25s, subnet #3 of 172.16.0.0/22 in /24s, subnet #6 of 10.0.0.0/24 in /28s. Every right answer was computed with Python's ipaddress, not typed by hand. Subnle Pocket goes from 112 to 127 cards.
-- CACHE now workshop-v189.
-
 ### Older (folded)
 
+- 2026-12-09, daytime cycle 13: Passle's MORE list (169 output drills) run in PHP 8.3, all right; 15 Subnle Pocket cards for its three thinnest units. CACHE workshop-v189.
 - 2026-12-09, daytime cycle 12: 91 error texts read against the real tools; Passle's 32 "what happens" drills run in PHP 8.3, two wrong TypeError answers fixed (no strict_types); three Pockle answers now use Python's own words. CACHE workshop-v188.
 - 2026-12-09, daytime cycle 11: Pyle's 16 bug hunts, 5 predicts, 5 solutions and 6 ghosts run in Python 3; the "Maybe you meant '==' or ':='" message now matches Python 3.10 and later. Rebble's 34 PHP files pass php -l. CACHE workshop-v187.
 - 2026-12-19, evening (routine "Effeciency and accuracy lab"): every lab played at both sizes, 11 bugs fixed (Pyle sc5 data, Meridian semicolons, Junos Odrin lockout, Git Lab rm -rf ., Shelle --privileged order, Syncle SecureString/Read-Host, Subnle wording, Modle 2.0, Controle and Sprint reduced-motion), new refusals in Junos Lab, Proxle, Git Lab, Passle and Rebble, second-miss teaching lines and world chatter in every lab, hidden-tab timers stopped. CACHE workshop-v221, junoslab-v66.

@@ -36,10 +36,12 @@ POCKET.register({
     {"id":"o1","title":"Berth O · Endpoint Privilege Management"},
     {"id":"o2","title":"Berth O · App Catalog and Remote Help"},
     {"id":"p1","title":"Berth P · Cloud PKI and its two CAs"},
-    {"id":"p2","title":"Berth P · Profiles and keeping watch"}
+    {"id":"p2","title":"Berth P · Profiles and keeping watch"},
+    {"id":"q1","title":"Berth Q · The gateway and how to build it"},
+    {"id":"q2","title":"Berth Q · Phones without enrolment"}
   ],
   done: function (get) {
-try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5", g1:"g2", g2:"g5", h1:"h1", h2:"h4", i1:"i2", i2:"i4", j1:"j2", j2:"j4", k1:"k2", k2:"k5", l1:"l9", l2:"l11", m1:"m1", m2:"m3", n1:"n1", n2:"n3", o1:"o2", o2:"o4", p1:"p1", p2:"p3"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
+try { var s = get("enrolle.v1"); if (!s || typeof s !== "object" || !s.done || typeof s.done !== "object") return []; var need = {a1:"l4", a2:"l6", b1:"b4", b2:"b6", c1:"c1", c2:"c4", d1:"d1", d2:"d4", e1:"e2", e2:"e5", f1:"f2", f2:"f5", g1:"g2", g2:"g5", h1:"h1", h2:"h4", i1:"i2", i2:"i4", j1:"j2", j2:"j4", k1:"k2", k2:"k5", l1:"l9", l2:"l11", m1:"m1", m2:"m3", n1:"n1", n2:"n3", o1:"o2", o2:"o4", p1:"p1", p2:"p3", q1:"q1", q2:"q3"}; return Object.keys(need).filter(function (u) { return !!s.done[need[u]]; }); } catch (e) { return []; }
 },
   live: function (get) {
 try { var s = get("enrolle.v1"), R = this.repair; if (!s || !Array.isArray(s.mistakes) || !R) return []; var out = [], seen = {}; s.mistakes.forEach(function (k) { var c = R[k]; if (!c || seen[k]) return; seen[k] = 1; out.push({ key: "enrolle:" + k, q: c[0], o: c[1].slice(), a: c[2], why: c[3] + " It is waiting in the Repair bay of Enrolle.", u: "oops", ut: "Repair bay", at: 1 }); }); return out; } catch (e) { return []; }
@@ -352,6 +354,28 @@ try { var s = get("enrolle.v1"), R = this.repair; if (!s || !Array.isArray(s.mis
     {"u":"p2","q":"How often do the Cloud PKI reports update?","o":["Every 24 hours","Every hour","Once a week"],"a":0,"why":"Every 24 hours. A change you made an hour ago may not show yet."},
     {"u":"p2","q":"A laptop was stolen. How do you stop its certificate working?","o":["Delete the root CA","Wait until it expires","Revoke the certificate"],"a":2,"why":"An admin with the right permission can revoke a leaf certificate that an issuing CA issued."},
     {"u":"p2","q":"Who hosts the CRL for each Cloud PKI CA?","o":["You, on a web server","Intune","The device itself"],"a":1,"why":"Intune hosts the certificate revocation list (CRL) for each CA."},
-    {"u":"p2","q":"How long is a Cloud PKI CRL valid?","o":["One day","Seven days","One year"],"a":1,"why":"Seven days. It is also updated every time you revoke a certificate."}
+    {"u":"p2","q":"How long is a Cloud PKI CRL valid?","o":["One day","Seven days","One year"],"a":1,"why":"Seven days. It is also updated every time you revoke a certificate."},
+    {"u":"q1","q":"What is Microsoft Tunnel?","o":["A VPN gateway that Intune manages","A firewall inside Windows","A way to enrol phones"],"a":0,"why":"Microsoft Tunnel is a VPN gateway. Intune manages it, and devices use it to reach your own servers."},
+    {"u":"q1","q":"Where does Microsoft Tunnel Gateway run?","o":["On a Windows server with IIS","In a container on a Linux server","Inside Intune, with no server"],"a":1,"why":"It runs in a container on a Linux server. The container runs on Podman or Docker CE."},
+    {"u":"q1","q":"What is a Site in Microsoft Tunnel?","o":["A group of users","The connection point that devices use","A SharePoint site for the logs"],"a":1,"why":"A Site is where devices connect. It has a public IP address or FQDN."},
+    {"u":"q1","q":"How many Server configurations does a Site need?","o":["None","At least one","One for every device"],"a":1,"why":"Every Site needs a Server configuration. It holds the IP range, DNS servers, split tunneling rules and the port."},
+    {"u":"q1","q":"Which port does the gateway use by default?","o":["80, TCP only","443, for TCP and UDP","3389, TCP only"],"a":1,"why":"Port 443, for both TCP and UDP. You can change it in the Server configuration."},
+    {"u":"q1","q":"Where do you build the tunnel in the Intune admin center?","o":["Devices > Configuration","Tenant administration > Microsoft Tunnel Gateway","Apps > App protection policies"],"a":1,"why":"Tenant administration > Microsoft Tunnel Gateway. It has the tabs Server configurations and Sites."},
+    {"u":"q1","q":"What do you create first on a new tenant?","o":["The Site","A Server configuration","The Linux server install"],"a":1,"why":"First the Server configuration, then the Site. You install the server after both exist."},
+    {"u":"q1","q":"Which script installs the gateway on the Linux server?","o":["mstunnel-setup","install-tunnel.ps1","podman setup"],"a":0,"why":"Run sudo ./mstunnel-setup as root. It asks which Site the server joins."},
+    {"u":"q1","q":"The install script asks you to sign in. What does that account need?","o":["Only the Global Reader role","Intune Administrator rights and an Intune licence","Nothing, root is enough"],"a":1,"why":"The account needs Intune Administrator rights and an Intune licence. The script does not save its password."},
+    {"u":"q1","q":"Where do you check a tunnel server's health?","o":["Devices > Monitor","Microsoft Tunnel Gateway > Health status","Reports > Endpoint analytics"],"a":1,"why":"Go to Health status, pick the server and open its Health check tab."},
+    {"u":"q1","q":"A server last checked in twelve minutes ago. What does Last check-in show?","o":["Healthy","Unhealthy","Unknown"],"a":1,"why":"Healthy means a check-in within the last five minutes. Anything older is Unhealthy."},
+    {"u":"q1","q":"Up to how many current connections is a server still Healthy?","o":["500","4,990","No limit"],"a":1,"why":"Current connections is Healthy up to 4,990. It counts the unique connections at the last check-in."},
+    {"u":"q2","q":"What does Tunnel for MAM add?","o":["Phones that are not enrolled can use the tunnel","Windows laptops get a VPN","The gateway no longer needs a server"],"a":0,"why":"Tunnel for MAM lets Android and iOS phones that are not enrolled in Intune use the same gateway."},
+    {"u":"q2","q":"What must already exist before Tunnel for MAM works?","o":["A deployed Tunnel Gateway","A Cloud PC","An Autopilot profile"],"a":0,"why":"Tunnel for MAM uses the gateway you already built. Deploy that first."},
+    {"u":"q2","q":"Which licence covers Tunnel for MAM?","o":["Intune Plan 1 alone","Microsoft Intune Plan 2 or an additional subscription","Microsoft Entra ID P2"],"a":1,"why":"It needs Microsoft Intune Plan 2 or an additional subscription on top of Plan 1."},
+    {"u":"q2","q":"On an Android phone that is not enrolled, which app gives the VPN?","o":["Microsoft Defender","Microsoft Authenticator","Microsoft Teams"],"a":0,"why":"On Android the Microsoft Defender app gives the VPN."},
+    {"u":"q2","q":"Does Company Portal matter on Android for Tunnel for MAM?","o":["No, it is not needed","Yes, installed, but nobody signs in","Yes, and the user must enrol"],"a":1,"why":"Company Portal must be installed. Nobody signs in to it and the phone is not enrolled."},
+    {"u":"q2","q":"What does an iPhone need for Tunnel for MAM?","o":["Company Portal, signed in","The Microsoft Defender app","An app with the Tunnel for MAM SDK"],"a":2,"why":"iOS needs no Company Portal or Defender. The app itself has the Tunnel for MAM SDK."},
+    {"u":"q2","q":"How many policies does Android need for Tunnel for MAM?","o":["One","Two","Three"],"a":2,"why":"Three: an app configuration policy for Defender, one for Edge, and an app protection policy for Edge."},
+    {"u":"q2","q":"Which Defender setting do you set to Yes?","o":["Use Microsoft Tunnel VPN","Per-App VPN","Always on VPN"],"a":0,"why":"Use Microsoft Tunnel VPN, in the app configuration policy for Microsoft Defender."},
+    {"u":"q2","q":"Which Edge setting starts the tunnel when Edge opens?","o":["Select a site","Start Microsoft Tunnel connection on app-launch","Use Microsoft Tunnel VPN"],"a":1,"why":"Start Microsoft Tunnel connection on app-launch. It sits in the app protection policy for Edge."},
+    {"u":"q2","q":"In which order do you create the three Android policies?","o":["Defender first","Edge first","Any order, assigned to the same groups"],"a":2,"why":"Any order works. Assign all three to the same groups, and Edge starts the tunnel by itself."}
   ]
 });
