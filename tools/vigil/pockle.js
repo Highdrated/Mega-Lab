@@ -2,7 +2,7 @@ const fs = require("fs"), path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "data.js"), "utf8").replace(/^const (\w+) =/gm, "D.$1 =");
 const D = {};
 new Function("D", src)(D);
-const { GROUPS, LADDER, LESSONS, TYPED, PORTALS, ERRANDS, CAST, CASEX, TRIAL } = D;
+const { GROUPS, LADDER, LESSONS, TYPED, PORTALS, ERRANDS, CAST, CASEX, TRIAL, EDAY } = D;
 const PORT = Object.fromEntries(PORTALS.map(p => [p.id, p]));
 const G = id => GROUPS.find(g => g.id === id);
 const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
@@ -71,6 +71,7 @@ const OOPS = {
   web: mc("oops", "Copilot must stop using the public web. Where does the real web search policy live?", "The Cloud Policy service, policy Allow web search in Copilot", ["A switch on Copilot > Settings", "Settings > Search & intelligence", "An Edge configuration policy"], "The entry on the Copilot settings page is only a shortcut. The real control is one policy in the Cloud Policy service at config.office.com."),
   trial: TRIAL.map(q => mc("oops", q.q, q.o[q.a], q.o.filter((_, i) => i !== q.a), q.why)),
   errand: {},
+  eday: EDAY.drill.map(d => mc("oops", d.q.replace(/\s*(Type the number|Type yes or no|Type the answer|Two words)\.$/, ""), d.show, d.o, d.why)),
   case: {
     rcd: mc("oops", "Which per-site setting hides a site from Copilot and search, without changing who can open it?", "Restricted Content Discovery", ["Site lock: Read-only", "Remove the Copilot licence", "Turn off web search"], "Locks and licences do not hide a file. Restricted Content Discovery stops discovery and leaves the permissions alone."),
     wrongSite: mc("oops", "In the salary ledger case, which site held the wages ledger?", "Treasury", ["Halcyon Home", "Library Archive", "Council Chamber"], "Change only the site that causes the problem."),
@@ -98,9 +99,9 @@ const PSK = { noconn: "connect", connect: "connect", tconn: "connect", site: "si
 
 const sample = { "vigil.v1": JSON.stringify({ lit: [], seen: [], sl: 40, read: ["tenant0", "tenant1"], miss: [{ id: "typed:{\"g\":\"tenant\",\"l\":2}", kind: "typed", g: "tenant", t: TYPED.tenant[2].q, ref: { g: "tenant", l: 2 }, at: 1, st: 0, due: 1 }], skin: "paper" }) };
 const NOU = (k, v) => v && typeof v === "object" && !Array.isArray(v) && "q" in v && "why" in v && (!v.u || v.u === "oops") && Object.keys(v).every(x => ["u", "q", "o", "a", "why"].includes(x)) ? [v.q, v.o, v.a, v.why] : k === "u" && v === "oops" ? undefined : v;
-const PK = j => { if (j.includes("~")) throw new Error("~ is reserved in the Pockle bank"); return j.replace(/Microsoft 365 admin center/g, "~M").replace(/Microsoft Entra/g, "~E").replace(/Entra ID/g, "~I").replace(/SharePoint/g, "~H").replace(/policy/g, "~Y").replace(/Microsoft Purview/g, "~P").replace(/Conditional Access/g, "~C").replace(/Microsoft 365/g, "~O").replace(/admin center/g, "~A").replace(/Copilot/g, "~K").replace(/Microsoft/g, "~S").replace(/Administrator/g, "~R").replace(/Settings/g, "~T"); };
+const PK = j => { if (j.includes("~")) throw new Error("~ is reserved in the Pockle bank"); return j.replace(/Microsoft 365 admin center/g, "~M").replace(/Microsoft Entra/g, "~E").replace(/Entra ID/g, "~I").replace(/SharePoint/g, "~H").replace(/policy/g, "~Y").replace(/Microsoft Purview/g, "~P").replace(/Conditional Access/g, "~C").replace(/Microsoft 365/g, "~O").replace(/admin center/g, "~A").replace(/Copilot/g, "~K").replace(/Microsoft/g, "~S").replace(/Administrator/g, "~R").replace(/Settings/g, "~T").replace(/access(?![^"]*":)/g, "~X").replace(/settings(?![^"]*":)/g, "~N").replace(/simulation(?![^"]*":)/g, "~L").replace(/licence(?![^"]*":)/g, "~V").replace(/portal(?![^"]*":)/g, "~Q"); };
 const bank = `(() => {
-const W = { M: "Microsoft 365 admin center", E: "Microsoft Entra", P: "Microsoft Purview", C: "Conditional Access", O: "Microsoft 365", A: "admin center", K: "Copilot", S: "Microsoft", R: "Administrator", T: "Settings", I: "Entra ID", H: "SharePoint", Y: "policy" }, T = v => typeof v === "string" ? v.replace(/~([MEPCOAKSRTIHY])/g, (_, k) => W[k]) : Array.isArray(v) ? v.map(T) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, T(x)])) : v;
+const W = { M: "Microsoft 365 admin center", E: "Microsoft Entra", P: "Microsoft Purview", C: "Conditional Access", O: "Microsoft 365", A: "admin center", K: "Copilot", S: "Microsoft", R: "Administrator", T: "Settings", I: "Entra ID", H: "SharePoint", Y: "policy", X: "access", N: "settings", L: "simulation", V: "licence", Q: "portal" }, T = v => typeof v === "string" ? v.replace(/~([MEPCOAKSRTIHYXNLVQ])/g, (_, k) => W[k]) : Array.isArray(v) ? v.map(T) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, T(x)])) : v;
 const O = T(${PK(JSON.stringify(OOPS, NOU))}), K = ${JSON.stringify(PSK)}, X = T(${PK(JSON.stringify(CASEC, NOU))}), CARDS = T(${PK(JSON.stringify(cards.map(c => { if (Object.keys(c).join() !== "u,q,o,a,why") throw new Error("card keys"); return [c.u, c.q, c.o, c.a, c.why]; })))}).map(c => ({ u: c[0], q: c[1], o: c[2], a: c[3], why: c[4] }));
 const card = v => typeof v === "number" ? CARDS[v] : v;
 POCKET.register({
@@ -119,7 +120,7 @@ POCKET.register({
   live(get) {
     const s = get("vigil.v1");
     if (!s || !Array.isArray(s.miss)) return [];
-    const out = [], seen = new Set(), src = { typed: "a School check", where: "a School check", trial: "the Trial", "case": "the salary ledger case", ps: "the PowerShell window", errand: "an errand" };
+    const out = [], seen = new Set(), src = { typed: "a School check", where: "a School check", trial: "the Trial", "case": "the salary ledger case", ps: "the PowerShell window", errand: "an errand", eday: "the exam-day drill" };
     s.miss.forEach(m => {
       const r = m && m.ref; if (!r) return;
       let c = null;
@@ -129,6 +130,7 @@ POCKET.register({
       if (m.kind === "case") c = r.c ? X[r.c] && X[r.c].c[r.id] : O["case"][r.id];
       if (m.kind === "ps") c = O.ps[K[r.e]];
       if (m.kind === "errand") c = card(O.errand[r.id]);
+      if (m.kind === "eday") c = O.eday && O.eday[r.i];
       if (Array.isArray(c)) c = { q: c[0], o: c[1], a: c[2], why: c[3] };
       if (!c || seen.has("q:" + c.q) || seen.has("m:" + m.id)) return;
       seen.add("q:" + c.q); seen.add("m:" + m.id);

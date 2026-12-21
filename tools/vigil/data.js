@@ -691,3 +691,39 @@ const TRIAL = [
   { g: "agentgov", f: 5, s: "s53", q: "You used Apply template on forty agents. Will an agent made next week get the template by itself?", o: ["Yes, it runs every night", "Yes, through the blueprint", "No, it is a one-time bulk action", "Only if the agent is published"], a: 2, why: "Apply template is a one-time bulk action. It works on agent instances that have an agent identity, not on blueprints.", ty: ["no", "no, it is a one-time bulk action", "a one-time bulk action", "one-time bulk action"] },
   { g: "monitor", f: 6, s: "s58", q: "Keeper Mirethil wants an email when Microsoft 365 Copilot has an incident. Is that possible?", o: ["No, Copilot is not in Service health", "Only through Message center", "Only for advisories", "Yes, it is its own service in Service health"], a: 3, why: "Service health lists Microsoft 365 Copilot as its own service. You can get email about its incidents.", ty: ["yes, it is its own service in service health", "yes", "yes, through service health", "service health", "yes, in service health"] }
 ];
+
+const EDAY = {
+  checked: "21 Dec 2026",
+  url: "https://learn.microsoft.com/en-us/credentials/certifications/online-exams",
+  groups: [
+    { t: "Before the day", items: [
+      { id: "name", t: "Your ID name matches", d: "The name on your government ID must match your Microsoft Certification profile exactly." },
+      { id: "sys", t: "System test passed", d: "Run the Pearson VUE system test on the computer and network you will use." },
+      { id: "room", t: "Room ready", d: "A walled room with a closed door. Clear the desk of books, notes and pens." }
+    ] },
+    { t: "On the day", items: [
+      { id: "again", t: "System test again", d: "Run it once more on exam day, and unplug any extra monitors." },
+      { id: "in", t: "Check in on time", d: "Check in from 30 minutes before up to 15 minutes after your start time." },
+      { id: "phone", t: "ID and phone", d: "Your phone takes the headshot and ID photos. Then put it out of arm's reach." }
+    ] },
+    { t: "During the exam", items: [
+      { id: "brk", t: "A break eats the clock", d: "5 minutes for a break are built in, and the exam clock keeps running." },
+      { id: "back", t: "Review before a break", d: "After a break you cannot go back to the questions you already saw." },
+      { id: "blank", t: "Never leave a blank", d: "A wrong guess costs nothing, so answer every question." }
+    ] },
+    { t: "After the exam", items: [
+      { id: "score", t: "Score on your dashboard", d: "Your result reaches your certification dashboard within 24 hours." },
+      { id: "retake", t: "Retake rules", d: "Not a pass? Wait 24 hours for the first retake, then 14 days between later ones." },
+      { id: "five", t: "Five tries a year", d: "At most five attempts at one exam in 12 months from the first." }
+    ] }
+  ],
+  drill: [
+    { q: "How many minutes before your start time can you check in for an online exam? Type the number.", a: ["30", "30 minutes", "30 min", "thirty", "thirty minutes"], show: "30 minutes", o: ["15 minutes", "60 minutes", "5 minutes"], why: "You can check in from 30 minutes before up to 15 minutes after your start time." },
+    { q: "How many minutes for a break are built into the exam time? Type the number.", a: ["5", "5 minutes", "5 min", "five", "five minutes"], show: "5 minutes", o: ["10 minutes", "15 minutes", "None"], why: "Five minutes are built in for a break. The exam clock keeps running while you are away." },
+    { q: "After a break, can you go back to the questions you saw before it? Type yes or no.", a: ["no"], show: "No", o: ["Yes", "Only the flagged ones", "Only the blank ones"], why: "Questions you saw before the break are closed, even blank or flagged ones. Review first, then take the break." },
+    { q: "You did not pass. How many hours must you wait before the first retake? Type the number.", a: ["24", "24 hours", "24 h", "twenty-four", "twenty four", "twenty-four hours", "twenty four hours"], show: "24 hours", o: ["14 days", "48 hours", "7 days"], why: "The first retake comes after 24 hours. Later attempts need 14 days between them." },
+    { q: "After the first retake, how many days must pass between attempts? Type the number.", a: ["14", "14 days", "fourteen", "fourteen days"], show: "14 days", o: ["24 hours", "7 days", "30 days"], why: "A 14-day wait sits between all later attempts, up to five in 12 months." },
+    { q: "During an online exam, who else may be in the room with you? Type the answer.", a: ["nobody", "no one", "noone", "no-one", "none", "nobody else", "no one else", "no-one else"], show: "Nobody", o: ["One quiet helper", "Family, if they stay silent", "A colleague from work"], why: "No one else can be in or enter the room during your exam." },
+    { q: "The name on your ID must match the name on which profile? Two words.", a: ["certification profile", "microsoft certification profile", "microsoft certification", "my certification profile", "your certification profile"], show: "Your Microsoft Certification profile", o: ["Your Pearson VUE login", "Your Microsoft 365 work account", "Your email signature"], why: "The name on your government ID must exactly match the name on your Microsoft Certification profile." }
+  ]
+};

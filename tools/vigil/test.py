@@ -5986,6 +5986,127 @@ async def exam_gate(b):
     check(not errs, "no page errors on the demo gate")
     await pg.close()
 
+async def eday_card(b):
+    pg, errs = await fresh(b, LAB_F)
+    await pg.evaluate("go('trial')")
+    t = await pg.inner_text("#eday")
+    check("EXAM DAY · EXAM AB-650" in t.upper() and "0 of 12" in t and await pg.locator("#eday .edi").count() == 12 and await pg.locator("#eday .edi.on").count() == 0, "a fresh lab shows the Exam day card with 12 lines, none ticked")
+    check(await pg.evaluate("[...document.querySelectorAll('#eday .edg > .eyebrow')].map(e => e.textContent).join('|')") == "Before the day|On the day|During the exam|After the exam", "the four groups come in exam-day order")
+    check(await pg.evaluate("EDAY.groups.every(g => g.items.length <= 3)"), "no group holds more than three lines")
+    facts = await pg.evaluate("EDAY.groups.flatMap(g => g.items.map(x => x.d)).join(' ')")
+    for f in ["from 30 minutes before up to 15 minutes after", "5 minutes for a break are built in, and the exam clock keeps running", "you cannot go back to the questions you already saw", "Wait 24 hours for the first retake, then 14 days", "five attempts at one exam in 12 months", "match your Microsoft Certification profile exactly", "within 24 hours", "A wrong guess costs nothing"]:
+        check(f in facts, "the checked Learn fact is on the card: " + f)
+    check(await pg.locator("#eday a[href='https://learn.microsoft.com/en-us/credentials/certifications/online-exams'][target=_blank]").count() == 1, "the card links the real Learn page for online exams in a new tab")
+    check(await pg.locator("#eday [data-ed=clear]").count() == 0, "no Clear button while nothing is ticked")
+    await pg.click("[data-ed='tick:name']")
+    await pg.click("[data-ed='tick:retake']")
+    check(await pg.evaluate("S.eday.t.join()") == "name,retake" and "2 of 12" in await pg.inner_text("#eday .edc") and await pg.locator("#eday .edi.on[aria-checked=true]").count() == 2, "ticks are saved and counted")
+    check(await pg.evaluate("document.activeElement.dataset.ed") == "tick:retake", "focus stays on the line just ticked")
+    await pg.click("[data-ed='tick:name']")
+    check(await pg.evaluate("S.eday.t.join()") == "retake", "a second tap clears a tick")
+    await pg.reload(); await pg.wait_for_timeout(300); await pg.evaluate("go('trial')")
+    check(await pg.locator("#eday .edi.on").count() == 1 and "1 of 12" in await pg.inner_text("#eday .edc"), "ticks survive a reload")
+    await pg.evaluate("S.eday.t = ['retake', 'ghost']; save(); go('trial')")
+    check("1 of 12" in await pg.inner_text("#eday .edc"), "an unknown tick id in an old save is ignored")
+    for x in await pg.evaluate("EDAY.groups.flatMap(g => g.items.map(i => i.id)).filter(i => i !== 'retake')"):
+        await pg.click(f"[data-ed='tick:{x}']")
+    check("12 of 12" in await pg.inner_text("#eday .edc") and await pg.locator("#eday .eday.full").count() == 1 and "You are ready for exam day" in await pg.inner_text("#eday"), "all twelve ticked turns the card teal and says so")
+    await pg.click("[data-ed=clear]")
+    check(await pg.evaluate("S.eday.t.length") == 0 and await pg.locator("#eday .edi.on").count() == 0, "Clear the ticks clears them all")
+    D = await pg.evaluate("EDAY.drill")
+    check(len(D) >= 7 and all(d["a"] and d["show"] and len(d["o"]) == 3 and d["why"] for d in D), "every drill question has typed answers, a shown answer, three wrong options and a reason")
+    r = await pg.evaluate("EDAY.drill.map(d => [d.a.some(a => nrm(a) === nrm(d.show)) || d.show.startsWith('Your '), d.o.every(o => !d.a.some(a => nrm(a) === nrm(o))), !d.a.some(a => nrm(a) === nrm('xyz'))])")
+    check(all(all(x) for x in r), "each drill question takes its own answer and refuses every wrong option and nonsense: " + str(r))
+    await pg.click("[data-ed=drill]")
+    check(await pg.locator("#eday .edi").count() == 0 and await pg.locator("#edin").count() == 1 and await pg.evaluate("document.activeElement.id") == "edin", "the drill folds the list away and puts the cursor in the answer box")
+    check("1 of 3" in await pg.inner_text("#eday .edc") and "from memory" in await pg.inner_text("#eday h3"), "the drill counts its three questions")
+    shown = await pg.evaluate("document.querySelector('#exam').innerText")
+    qs = await pg.evaluate("ED.qs")
+    check(len(set(qs)) == 3, "three different questions")
+    check(not any(any(x["d"] in shown for x in g["items"]) for g in await pg.evaluate("EDAY.groups")), "no checklist line, which holds the answers, is on screen during the drill")
+    await pg.press("#edin", "Enter")
+    check(await pg.locator(".edres").count() == 0, "an empty answer does nothing")
+    q0 = qs[0]
+    await pg.fill("#edin", "banana")
+    await pg.press("#edin", "Enter")
+    t = await pg.inner_text("#eday")
+    check("Not quite" in t and D[q0]["show"] in t and "banana" in t, "a wrong answer shows what was typed and the right answer")
+    m = await pg.evaluate("S.miss[0]")
+    check(m["kind"] == "eday" and m["ref"]["i"] == q0 and m["due"] == await pg.evaluate("dayNo() + 1"), "a wrong drill answer becomes an oopsie due tomorrow")
+    R = await pg.evaluate("redoOf(S.miss[0])")
+    check(R and R["lab"] == "Exam day" and "AB-650" in R["src"] and await pg.evaluate(f"redoRight(redoOf(S.miss[0]), EDAY.drill[{q0}].a[0]) && !redoRight(redoOf(S.miss[0]), 'banana')"), "the oopsie has a typed redo that takes the right answer and refuses a wrong one")
+    await pg.click("[data-ed=next]")
+    for k in (1, 2):
+        await pg.fill("#edin", D[qs[k]]["a"][0].upper())
+        await pg.press("#edin", "Enter")
+        check("Right" in await pg.inner_text(".edres"), f"question {k + 1} accepts its answer in any case")
+        await pg.click("[data-ed=next]")
+    sl0 = await pg.evaluate("S.sl")
+    t = await pg.inner_text("#eday")
+    check("2 of 3 right" in t and "in your oopsies" in t, "the drill ends with a score and points at the oopsies")
+    check(await pg.evaluate("S.paid['eday:' + dayNo()]") == 1, "starlight for the drill is paid")
+    check(await pg.evaluate("S.miss.filter(m => m.kind === 'eday').length") == 1, "only the wrong answer became an oopsie")
+    last = await pg.evaluate("S.eday.d")
+    check(sorted(int(k) for k in last) == sorted(qs), "the drill remembers when each question was asked")
+    await pg.click("[data-ed=drill]")
+    qs2 = await pg.evaluate("ED.qs")
+    check(not set(qs2) & set(qs), "the next drill asks questions not asked yet first: " + str(qs) + " " + str(qs2))
+    for k in range(3):
+        await pg.fill("#edin", D[qs2[k]]["a"][0]); await pg.press("#edin", "Enter"); await pg.click("[data-ed=next]")
+    check(await pg.evaluate("S.sl") == sl0, "starlight for the drill is paid once a day")
+    check("3 of 3 right" in await pg.inner_text("#eday"), "all right says so")
+    await pg.click("[data-ed=quit]")
+    check(await pg.locator("#eday .edi").count() == 12, "Back to the list brings the checklist back")
+    await pg.click("[data-ed=drill]")
+    await pg.click("[data-ed=quit]")
+    check(await pg.locator("#eday .edi").count() == 12 and await pg.evaluate("S.miss.filter(m => m.kind === 'eday').length") == 1, "Stop the drill leaves without an oopsie")
+    await pg.evaluate("S.miss = S.miss.filter(m => m.kind === 'eday'); S.watch = null; SHIFT = 1; save(); go('tonight')")
+    check(await pg.evaluate("S.watch.items[0].k") == "oops" and "EXAM DAY" in (await pg.inner_text(".stn")).upper(), "the drill oopsie comes back on Tonight the next night as a typed redo")
+    await pg.fill("#wtin", D[q0]["a"][0]); await pg.press("#wtin", "Enter")
+    check("Right" in await pg.inner_text(".stn .why"), "the Tonight redo takes the right answer")
+    bank = open(os.path.join(ROOT, "tools", "pockle", "banks", "vigil.js")).read()
+    r = await pg.evaluate("""(src => { let reg = null; window.POCKET = { register: x => { reg = x; } }; (0, eval)(src); const miss = EDAY.drill.map((d, i) => ({ id: 'e' + i, kind: 'eday', ref: { i }, st: 0 })); const out = reg.live(k => ({ miss })); return [out.length, out.every((c, i) => c.o.length === 4 && c.o[c.a] === EDAY.drill[i].show && c.why.includes('the exam-day drill') && !/Type the number|Two words/.test(c.q))]; })""", bank)
+    check(r == [len(D), True], "every drill oopsie comes back in Pockle as a whole card: " + str(r))
+    check(not re.search(r'"[^"]*~[A-Z][^"]*":', bank), "no object key in the Pockle bank is packed")
+    r = await pg.evaluate("""(src => { let reg = null; window.POCKET = { register: x => { reg = x; } }; (0, eval)(src); const ids = Object.entries(CASEX).flatMap(([c, X]) => Object.keys(X.redo).map(id => ({ id: c + id, kind: 'case', ref: { c, id }, st: 0 }))); const out = reg.live(k => ({ miss: ids })); return [ids.length, out.length, out.every(c => !/~/.test(JSON.stringify(c)) && c.o.length === 4)]; })""", bank)
+    check(r[0] == r[1] and r[2], "every case oopsie, including ids with packed words like g_access, comes back whole from Pockle: " + str(r))
+    await pg.evaluate("(() => { const t = dayNo(); S.mocks = [0, 1, 2].map(k => ({ day: t - 2 + k, ok: 42, n: 50, sc: 840, d: [[9, 11], [17, 21], [16, 18]] })); save(); go('trial'); })()")
+    check("work through the Exam day card below" in await pg.inner_text(".gate"), "an open gate points at the Exam day card")
+    check(not errs, "no page errors on the Exam day card: " + "; ".join(errs[:3]))
+    await pg.close()
+
+async def eday_layout(b):
+    shots = os.environ.get("VIGIL_SHOTS")
+    for w, h in [(1280, 800), (1440, 900), (1920, 1080)]:
+        pg, errs = await fresh(b, LAB_F, w, h)
+        await pg.evaluate("S.read = LADDER.flatMap(g => LESSONS[g].map((_, i) => g + i)); S.watch = null; S.eday = { t: ['name', 'in', 'retake'] }; save(); go('trial')")
+        await pg.locator("#eday").scroll_into_view_if_needed()
+        bad = await pg.evaluate("""(() => { const out = []; const card = document.querySelector('#eday .eday').getBoundingClientRect();
+          document.querySelectorAll('#eday .edi, #eday .edg, #eday .act > *, #eday .edc, #eday h3').forEach(e => { const r = e.getBoundingClientRect(); if (r.right > card.right + 0.5 || r.left < card.left - 0.5) out.push('outside ' + e.className); if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push('clipped ' + e.className); });
+          const lh = e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || 20));
+          document.querySelectorAll('#eday .edi b').forEach(e => { if (e.getBoundingClientRect().height > 24) out.push('title wraps ' + e.textContent); });
+          if (document.querySelector('#eday h3').getBoundingClientRect().height > 26) out.push('heading wraps');
+          if (document.querySelector('#eday .edc b').getBoundingClientRect().height > 34) out.push('counter wraps');
+          const gs = [...document.querySelectorAll('#eday .edg')].map(e => e.getBoundingClientRect()); if (Math.abs(gs[0].top - gs[1].top) > 1 || Math.abs(gs[2].top - gs[3].top) > 1 || gs[2].top < gs[0].bottom - 1) out.push('groups not in a 2x2 grid');
+          for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) { const a = gs[i], c = gs[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push('groups overlap'); }
+          const btns = [...document.querySelectorAll('#eday .act > *')].map(e => e.getBoundingClientRect()); for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) { const a = btns[i], c = btns[j]; if (a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom) out.push('buttons overlap'); }
+          return out; })()""")
+        check(not bad, f"Exam day list fits at {w}x{h}: " + "; ".join(bad))
+        if shots:
+            await pg.locator("#eday").screenshot(path=os.path.join(shots, f"eday_list_{w}.png"))
+        await pg.click("[data-ed=drill]")
+        await pg.fill("#edin", "wrong on purpose")
+        await pg.press("#edin", "Enter")
+        bad = await pg.evaluate("""(() => { const out = [], card = document.querySelector('#eday .eday').getBoundingClientRect();
+          document.querySelectorAll('#eday .edq, #eday .edres, #eday .act > *').forEach(e => { const r = e.getBoundingClientRect(); if (r.right > card.right + 0.5) out.push('outside ' + e.className); });
+          const res = document.querySelector('#eday .edres').getBoundingClientRect(), nx = document.querySelector('#eday [data-ed=next]').getBoundingClientRect(); if (nx.top < res.bottom) out.push('Next overlaps the answer');
+          return out; })()""")
+        check(not bad, f"Exam day drill fits at {w}x{h}: " + "; ".join(bad))
+        if shots:
+            await pg.locator("#eday").screenshot(path=os.path.join(shots, f"eday_drill_{w}.png"))
+        check(not errs, f"no page errors on the Exam day card at {w}x{h}")
+        await pg.close()
+
 async def main():
     registry()
     async with async_playwright() as p:
@@ -6003,7 +6124,7 @@ async def main():
                 if os.environ.get("VIGIL_TIMES"):
                     print(f"  {fn.__name__} {time.time() - t0:.1f}s")
 
-        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank), ("tonight", bank_120), ("tonight", bank_150), ("tonight", mock_exam), ("tonight", exam_gate)]
+        jobs = [("demo", gap_lessons), ("tonight", hall_case), ("layout", hall_layout), ("tonight", minutes_case), ("layout", minutes_layout), ("tonight", bell_case), ("layout", bell_layout), ("tonight", mere_case), ("layout", mere_layout), ("tonight", seats_case), ("layout", seats_layout), ("tonight", post_case), ("layout", post_layout), ("tonight", review_fixes), ("tonight", casebook), ("tonight", casebook_layout), ("lab", suite, LAB_F, True), ("demo", suite, DEMO_F, False), ("tonight", habits_errands), ("tonight", syncle), ("tonight", tonight), ("tonight", fading), ("fixes", fix_tonight), ("fixes", fix_cases), ("fixes", fix_ledger), ("tonight", pockle), ("tonight", demo_tonight), ("tonight", reduced), ("fixes", fix_obs), ("layout", viewports), ("tonight", seal_case), ("layout", seal_layout), ("tonight", keep_case), ("layout", keep_layout), ("tonight", web_case), ("layout", web_layout), ("tonight", purse_case), ("layout", purse_layout), ("tonight", gate_case), ("tonight", owner_case), ("layout", gate_layout), ("layout", owner_layout), ("tonight", pin_case), ("layout", pin_layout), ("tonight", quill_case), ("tonight", quill_pockle), ("layout", quill_layout), ("tonight", almanac_case), ("layout", almanac_layout), ("tonight", lantern_case), ("layout", lantern_layout), ("tonight", recall_gap), ("tonight", place_fold), ("tonight", trial_bank), ("tonight", bank_120), ("tonight", bank_150), ("tonight", mock_exam), ("tonight", exam_gate), ("tonight", eday_card), ("layout", eday_layout)]
         only = os.environ.get("VIGIL_ONLY")
         if only:
             jobs = [j for j in jobs if j[1].__name__ in only.split(",")]

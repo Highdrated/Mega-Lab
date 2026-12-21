@@ -2,6 +2,16 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
+## 2026-12-21-1 · Vigil · Exam day seal (needs her yes first)
+- file: `labs/img/vigil/seal.webp`
+- why: the new Exam day card on the Trial page is the last step before the real exam, and it is all lines and ticks. A small engraved seal in its header would make it feel like the final rite of the observatory, not a form.
+- size: 240x240, transparent background (WEBP with alpha; shown about 56 px)
+- existing art to match: Vigil's look is a technical blueprint: thin dark ink lines (#232a31) on warm off-white paper, one orange accent (#e8772e) and one teal accent (#0f8fa8). Its two images (Mirethil and the lock screen) are fine ink engravings with light cross-hatching, not paintings.
+- positive: a round wax seal drawn as a fine ink line engraving, an eight-pointed star in the centre with thin constellation lines between its points, a narrow ring of small degree ticks around the edge, a slender quill crossing behind the seal at an angle, light cross-hatching on the wax, thin uniform dark lines, one small orange accent on the centre star, technical drawing style, calm and precise, isolated on a transparent background
+- negative: text, letters, numbers, logo, watermark, colour painting, red wax fill, heavy shading, photo, 3D render, cartoon, anime, glow, face, busy background, frame border
+- placing: in `tools/vigil/demo.template.html`, `edayHTML()`: inside `.edh`, put `<img class="edseal" src="img/vigil/seal.webp" alt="">` before the first `<div>`, with a rule `.eday .edseal{width:56px;height:56px;flex:none;margin-right:-4px;opacity:.9}` next to the `.eday` rules. Rebuild with `node tools/vigil/build.js`, check the Trial page at 1280, 1440 and 1920, keep `tools/vigil/test.py` ALL OK. Vigil's look is her own design, so ask before placing.
+- status: todo
+
 ## 2026-12-11-1 · Vigil · Tonight header, the observatory dome (needs her yes first)
 - file: `labs/img/vigil/dome.webp`
 - why: Tonight is the screen she opens every evening, and it is all text, lines and boxes. The only art on it is Mirethil's 30 px portrait. The right half of the greeting card (above the night track) is empty.
