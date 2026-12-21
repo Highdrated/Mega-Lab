@@ -2,7 +2,7 @@
 
 Prompts waiting for a session that can reach Kaatje's desktop and her local ComfyUI. Newest on top. Mark an item `status: done` once the image is placed and she has approved it. Never name an artist, a copyrighted character or a game asset in a prompt.
 
-## 2026-12-21-1 · Vigil · Exam day seal (needs her yes first)
+## 2026-12-21-2 · Vigil · Exam day seal (needs her yes first)
 - file: `labs/img/vigil/seal.webp`
 - why: the new Exam day card on the Trial page is the last step before the real exam, and it is all lines and ticks. A small engraved seal in its header would make it feel like the final rite of the observatory, not a form.
 - size: 240x240, transparent background (WEBP with alpha; shown about 56 px)
@@ -10,6 +10,16 @@ Prompts waiting for a session that can reach Kaatje's desktop and her local Comf
 - positive: a round wax seal drawn as a fine ink line engraving, an eight-pointed star in the centre with thin constellation lines between its points, a narrow ring of small degree ticks around the edge, a slender quill crossing behind the seal at an angle, light cross-hatching on the wax, thin uniform dark lines, one small orange accent on the centre star, technical drawing style, calm and precise, isolated on a transparent background
 - negative: text, letters, numbers, logo, watermark, colour painting, red wax fill, heavy shading, photo, 3D render, cartoon, anime, glow, face, busy background, frame border
 - placing: in `tools/vigil/demo.template.html`, `edayHTML()`: inside `.edh`, put `<img class="edseal" src="img/vigil/seal.webp" alt="">` before the first `<div>`, with a rule `.eday .edseal{width:56px;height:56px;flex:none;margin-right:-4px;opacity:.9}` next to the `.eday` rules. Rebuild with `node tools/vigil/build.js`, check the Trial page at 1280, 1440 and 1920, keep `tools/vigil/test.py` ALL OK. Vigil's look is her own design, so ask before placing.
+- status: todo
+
+## 2026-12-21-1 · Hexle · School lesson header, the witch's study desk (needs her yes first)
+- file: `labs/img/hexle/school-desk.webp`
+- why: the School lesson screen (Lesson 1 of 3, "Tags come in pairs") is the first screen a new learner sees, and it is all dark text panels. The Village, Grimoire and Grove screens next to it have full painted art.
+- size: 1600x260, no transparency (WEBP, shown about 130 px tall and cover-cropped, so keep the subject in the middle band)
+- existing art to match: Hexle's plots (`hut.webp`, `lighthouse.webp`, `project-1.webp`) are detailed painted fantasy illustrations: a mossy stone cottage with warm amber windows and a curl of smoke, ivy and moss everywhere, deep forest greens, warm candle gold, aged parchment tones, soft painterly shading on a near-black background. Cosy, slightly storybook, not cartoony.
+- positive: a long horizontal view across a witch's wooden study desk at night, an open old grimoire with blank parchment pages in the middle, two short beeswax candles with warm flames, a brass quill holder and a quill, a small potted moonwort plant, dried herbs hanging from a beam at the top edge, moss creeping over the desk corner, a small round window with a crescent moon on the far right, deep forest green and warm candle gold palette, aged parchment tones, soft painterly fantasy illustration, cosy and calm, warm low candle light from the centre, dark edges that fade to near-black, wide panoramic composition with quiet space on the left third
+- negative: text, letters, runes, writing on the pages, logo, watermark, people, faces, hands, cat, skull, blood, neon, glow effects, cartoon, anime, 3D render look, photo, harsh contrast, busy clutter, bright daylight
+- placing: needs a small code change. In `labs/hexle.html`, `renderLesson()` (about line 2635) fills `#dbox`; put `<img class="lhead" src="img/hexle/school-desk.webp" alt="">` first in that HTML, with a rule `.lhead{display:block;width:100%;height:130px;object-fit:cover;border-radius:4px;margin-bottom:14px;opacity:.95}` and `height:90px` under 760 px. Check the School screen at 1440 and 390 in every theme. Her design, so ask before placing.
 - status: todo
 
 ## 2026-12-11-1 · Vigil · Tonight header, the observatory dome (needs her yes first)

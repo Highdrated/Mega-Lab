@@ -1763,7 +1763,7 @@ const progress = Math.min(Math.max(-top / max, 0), 1);</pre>
   },
   {
     id:'hidebar', title:'Hide on scroll', act:{label:'scroll down, then up a bit', a:{type:'scroll',frac:.5,then:{type:'scroll',frac:.35,at:500}}},
-    brief:'The top bar slides away when you scroll <b>down</b> (more room to read) and comes back as soon as you scroll <b>up</b>.',
+    brief:'The top bar slides away when you scroll <b>down</b>, to give more room to read. It comes back as soon as you scroll <b>up</b>.',
     specs:[['scroll down','translateY(-100%), class hide'],['scroll up','back in place'],['transition','transform 0.35s ease'],['bar','fixed, given by the kit']],
     bp:[['header.topbar','text: Studio'],['div.long','(empty)']],
     html:`<header class="topbar">Studio</header>
@@ -1794,7 +1794,7 @@ window.addEventListener('scroll', () => {
   },
   {
     id:'parallax', title:'Parallax', act:{label:'scroll to 30%', a:{type:'scroll',frac:.3}},
-    brief:'When you scroll, the orange orb moves at half the speed of the page, so it feels deeper than the title.',
+    brief:'When you scroll, the orange orb moves at half the speed of the page. That makes it feel deeper than the title.',
     specs:[['orb','translateY = scrollY × 0.5'],['title','scrolls normally'],['trigger','scroll event']],
     bp:[['div.spacer','(empty)'],['div.scene','contains ↓'],['  div.orb','(empty)'],['  h1.title','text: Depth'],['div.long','(empty)']],
     html:`<div class="spacer"></div>
@@ -2008,7 +2008,7 @@ intro();`,
   },
   {
     id:'scrub', title:'Scroll scrub', act:{label:'scroll to 25%', a:{type:'scroll',frac:.25}},
-    brief:'The wheel turns as you scroll: a quarter down the page = a quarter turn, the bottom = a full turn. Scroll back up and it turns back.',
+    brief:'The wheel turns as you scroll. A quarter of the way down is a quarter turn. The bottom is a full turn. Scroll back up and it turns back.',
     specs:[['animation','rotate 0 → 360deg, 1000ms, paused'],['scroll','currentTime = progress × 1000'],['progress','scrollY ÷ max scroll'],['wheel','fixed, given by the kit']],
     bp:[['div.wheel','text: *'],['div.long','(empty)']],
     html:`<div class="wheel">*</div>
@@ -3968,7 +3968,7 @@ console.log(document.querySelector('.panel'));</pre>
   },
   {
     id:'units', title:'Screen units', act:{label:'static layout', a:{type:'load'}},
-    brief:'Make the black box exactly half the screen wide and 40% of the screen tall, so it scales with any window.',
+    brief:'Make the black box exactly half the screen wide and 40% of the screen tall. Then it scales with any window.',
     specs:[['width','50vw'],['height','40vh'],['why','vw / vh follow the screen, px doesn\'t']],
     bp:[['div.vbox','text: 50vw × 40vh']],
     html:`<div class="vbox">50vw × 40vh</div>`,
@@ -5600,7 +5600,7 @@ function renderGym(mode){
   const box = $('#gym'), td = gymStat('td'), eye = gymStat('eye'), fixed = Object.keys(S.gym.bugs || {}).length;
   const sealedN = allTargets().filter((x) => (S.seals[x.t.id] || {}).normal).length;
   if (mode === 'hub') {
-    box.innerHTML = `<div class="home"><section class="ghero"><div><div class="eyebrow">Mega Lab · Volume VI · Practice gym</div><h1 class="gh1"><span class="ln"><span>Train the eye,</span></span><span class="ln"><span>not just <em>the hands.</em></span></span></h1><p>Copying effects teaches syntax. Studio developers are fast because of the skills around the syntax: <b>seeing</b> what a motion is made of, <b>naming</b> the tools, <b>debugging</b> calmly and <b>rebuilding from nothing</b>.</p></div><img class="gymart" src="img/webble/gym-hero.webp" alt=""></section>
+    box.innerHTML = `<div class="home"><section class="ghero"><div><div class="eyebrow">Mega Lab · Volume VI · Practice gym</div><h1 class="gh1"><span class="ln"><span>Train the eye,</span></span><span class="ln"><span>not just <em>the hands.</em></span></span></h1><p>Copying effects teaches syntax. Studio developers are fast because of the skills around the syntax. They <b>see</b> what a motion is made of, <b>name</b> the tools, <b>debug</b> calmly and <b>rebuild from nothing</b>.</p></div><img class="gymart" src="img/webble/gym-hero.webp" alt=""></section>
     <div class="sechead"><h2>The pro loop</h2><span>how people who build sites like Moonwright's get good</span></div>
     <div class="loop">${[['Watch','Collect effects you love. Keep a "swipe file" of links and screen recordings.'],['Teardown','Slow it down and name every part: trigger, property, duration, easing, delay.'],['Rebuild','Copy it from scratch, then compare. That is what every Webble target is.'],['Remix','Change ONE value (easing, delay, direction). Predict the result first, then run it.'],['Ship','Put it in a real page that people visit. The Studio Build is that step.']].map(([a, b], i) => `<div class="lstep" style="--i:${i}"><span>${String(i + 1).padStart(2, '0')}</span><b>${a}</b><p>${b}</p></div>`).join('<i class="larr">→</i>')}</div>
     <button class="gymband" id="gReview"><span><b>Daily review</b>${dueItems().length} card${dueItems().length === 1 ? '' : 's'} due · streak ${S.revLast >= today() - 1 ? S.revStreak || 0 : 0}-day streak · spaced repetition of every drill you've done</span><span class="btn acc">Review now →</span></button>

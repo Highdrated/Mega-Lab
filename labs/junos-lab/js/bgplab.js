@@ -2,7 +2,7 @@ const BGP_L1 = "BGP step by step: Level 1, bring a session up";
 const BGP_L2 = "BGP step by step: Level 2, what a session gives you";
 const BGP_L3 = "BGP step by step: Level 3, two providers";
 const BGP_L4 = "BGP step by step: Level 4, announce your own network";
-const BGP_INTRO = "BGP in short: two routers that know each other's AS number open a session. Then they swap lists of the networks they can reach. Here edge-r1 is your edge router, in your own AS 65010. Provider A is AS 65001 and sits at 203.0.113.1 on the other end of ge-0/0/0. Once the session is Established, the provider tells you about the default route 0.0.0.0/0. Then office-pc (10.0.50.20, NAT already set up) gets internet without you typing a route. show bgp summary on edge-r1 is your main tool: Established is good, and for every other state the last column says why. ";
+const BGP_INTRO = "BGP in short: two routers that know each other's AS number open a session. Then they swap lists of the networks they can reach. Here edge-r1 is your edge router, in your own AS 65010. Provider A is AS 65001 and sits at 203.0.113.1 on the other end of ge-0/0/0. Once the session is Established, the provider tells you about the default route 0.0.0.0/0. Then office-pc (10.0.50.20, NAT already set up) gets internet without you typing a route. show bgp summary on edge-r1 is your main tool. Established is good. For every other state, the last column says why. ";
 const BGP_INTRO_2 = BGP_INTRO + "This site also has Provider B: AS 65002 at 198.51.100.1 on ge-0/0/2, with addresses and NAT already in place. ";
 const BGP_INTRO_PUB = "Your company also owns a block of public addresses, 192.0.2.0/24. It lives on edge-r1 ge-0/0/3, and web-server-1 has 192.0.2.10 with no NAT in front of it. A public address only works if the internet knows where it lives. The only way to tell the internet is to announce the network to your provider over BGP. By default Junos announces nothing of your own: you choose what to announce with an export policy. ";
 
@@ -251,7 +251,7 @@ const BGP_SCENARIOS = [
         why: "When a session drops, the routes it brought are withdrawn and the next best offer takes over. Without BGP you would have to notice the outage and retype the route yourself.",
         test: () => bgpDefaultVia() === "198.51.100.1" },
       { desc: "office-pc is still online",
-        why: "The users are the real test. Without a ping from the office, a clean routing table could still hide a NAT rule that only covered the first line.",
+        why: "The users are the real test. A clean routing table is not proof. Without a ping from the office, it could still hide a NAT rule that only covered the first line.",
         test: () => bgpOnline("office-pc") },
     ],
     hints: [
