@@ -175,6 +175,13 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
 
+### 2026-12-23, daytime session (shell labs rework, her request)
+
+- Syncle and Shelle: every picture replaced by code-drawn geometric art (`tools/syncle/animus.js`); `labs/img/syncle/` and the Shelle harbour picture are deleted. Look changes in these two labs were approved by her today. Junie is untouched.
+- Syncle: short brief, Today's run, day streak, ranks and corridor lights (`tools/syncle/run.js`). New suite `python3 tools/syncle/t_run.py` (ALL OK) joins the list.
+- Shelle: Today's run (eight steps) and a day streak.
+- Plan and backlog for these two labs: `tools/syncle/PLAN.md`.
+
 ### 2026-12-21
 
 Checked

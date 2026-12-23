@@ -173,6 +173,13 @@ function drFlowEnd() {
     '<div class="dres">' + DRL.res.map((r) => '<div class="' + r.out + '"><code>' + esc(r.c.cmd) + "</code><span>" + (r.out === "clean" ? "from memory" : r.out === "second" ? "second try" : "missed") + " · " + when(r) + "</span></div>").join("") + "</div>" +
     '<div class="drow"><button class="go" type="button" id="drAgain">ANOTHER ROUND</button><button class="go ghost" type="button" id="drBack">BACK</button><span class="mutetxt">Enter starts another round.</span></div></div>';
   $("drAgain").onclick = drStartFlow; $("drBack").onclick = drLobby; $("drAgain").focus();
+  drRunHook("warm");
+}
+function drRunHook(k) {
+  if (typeof runMark !== "function" || !runMark(k)) return;
+  const row = $("drill").querySelector(".drow"), b = document.createElement("button");
+  b.className = "go blue"; b.type = "button"; b.id = "drRun"; b.textContent = "CONTINUE RUN"; b.onclick = () => runNext();
+  row.prepend(b); row.querySelector(".mutetxt").textContent = "Enter continues the run."; b.focus();
 }
 function snd2(ok) { const l = $("drill").querySelector(".dline,.dblank"); if (!l) return; l.classList.remove("good", "bad"); void l.offsetWidth; l.classList.add(ok ? "good" : "bad"); }
 
@@ -243,6 +250,7 @@ function drRushOver(quit) {
     '<div class="dfoot"><span>LEVEL <b>' + U.lvl + '</b></span><span>COMMANDS <b>' + U.done + '</b></span><span>BEST COMBO <b>x' + U.best + '</b></span><span>ACCURACY <b>' + acc + "%</b></span></div>" +
     '<div class="drow"><button class="go" type="button" id="drAgain">RUN AGAIN</button><button class="go ghost" type="button" id="drBack">BACK</button><span class="mutetxt">Misses go back into Flow, due now.</span></div></div>';
   $("drAgain").onclick = drStartRush; $("drBack").onclick = drLobby; $("drAgain").focus();
+  drRunHook("rush");
 }
 function drHash() { if (location.hash.replace("#", "") === "drill") openDrill(); }
 $("drillbtn").onclick = () => (R.view === "drill" ? (drLeave(), renderCorridor()) : openDrill());

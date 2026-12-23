@@ -70,7 +70,7 @@ Prompts waiting for a session that can reach Kaatje's desktop and her local Comf
 - positive: head and shoulders portrait of a calm, sharp-eyed harbor watchkeeper woman in her thirties, weathered dark green oilskin coat with a high collar, a small brass spyglass on a strap over one shoulder, short windswept auburn hair, a faint smile, behind her a softly blurred fantasy harbor at dusk with warm lantern light and the masts of wooden ships, painterly fantasy illustration, soft brushwork, warm amber and deep teal palette, rim light from a lantern on the left, centered composition with space around the head for a round crop
 - negative: text, letters, logo, watermark, modern clothing, headset, laptop, office, phone, photo, 3D render, anime, cartoon, chibi, extra fingers, hands near the face, harsh contrast, cropped head, busy background
 - placing: in `labs/shelle.html`, the `#npc` strip (line 220, `<div class="npc" id="npc">`) gets a 40 px round `<img src="img/shelle/npc-wenna.webp" alt="">` before the `<b>` label, with `border-radius:50%` and the strip set to `display:flex; gap:10px; align-items:center` in the `.npc` rules (lines 159 to 165). Check the phone layout (max-width 520px) after placing.
-- status: todo
+- status: on hold (23 Dec: she chose code-drawn, geometric art for the shell labs; ask before making a painted portrait)
 
 ## 2026-12-06-1 · Codex Microsoft · Recipes hero
 - file: `labs/img/mscodex/vol-recipes.webp`
@@ -495,7 +495,7 @@ Kaatje approved all 35 to go live on 26 Nov 2026. Where the result differs from 
 - placing: `background-image` behind the title card (the first full-screen overlay in `labs/spelle.html`), under the existing parchment card.
 - status: done (placed 26 Nov 2026, approved by Kaatje to go live)
 
-## 2026-11-19-6 · Shelle · backdrop (needs her yes first)
+## 2026-11-19-6 · Shelle · backdrop (dropped 23 Dec: Shelle and Syncle scenery is drawn in code now, see tools/syncle/PLAN.md)
 - file: `labs/img/shelle/backdrop-harbor.webp`
 - why: Shelle is a white, office-style page with no art at all; she finds plain scenes dull. No element uses an image yet, so this is a look change and waits for her decision.
 - size: 1920x1080, no transparency
@@ -503,4 +503,4 @@ Kaatje approved all 35 to go live on 26 Nov 2026. Where the result differs from 
 - positive: a fantasy harbour at dusk seen from a harbourmaster's desk, wooden cranes lifting rune-marked cargo crates onto tall ships, lanterns along the quay, calm water, a large dark empty area in the centre for a terminal window, painterly fantasy illustration, soft brushwork, deep teal and amber palette, low contrast
 - negative: text, letters, logo, watermark, modern ships, real brand marks, people in the foreground, photo, harsh contrast
 - placing: would sit behind the terminal in night theme only; not wired.
-- status: done (placed 26 Nov 2026, approved by Kaatje to go live)
+- status: dropped

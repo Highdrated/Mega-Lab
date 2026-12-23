@@ -42,9 +42,10 @@ function gateFor(seq) { return GATES.find((g) => g.seq === seq) || null; }
 function curGate() { return R.gateObj || GATE; }
 function gateNeed(g) { return MEMORIES.filter(g.need); }
 function gateOpen(g) { return gateNeed(g || GATE).every((m) => synced(m.id)); }
-function heroImg(g) { if (!g) return ""; const f = g.type === "break" ? "desync" : ({ halvard: "gate-halvard", incident: "gate-voicemail", automate: "gate-handover", polder: "gate-polder", spring: "gate-handover" })[g.id] || "gate-halvard"; return "img/syncle/" + f + ".jpg"; }
+const GATE_ART = { halvard: [42, "gate"], incident: [4, "core"], automate: [160, "key"], polder: [28, "sun"], spring: [128, "key"] };
+function heroImg(g) { if (!g) return ""; if (g.type === "break") return ANIMUS.url("desync", { hue: 6, mood: "desync", shards: 6 }, 900, 500); const d = GATE_ART[g.id] || GATE_ART.halvard; return ANIMUS.url("gate-" + d[0] + d[1], { hue: d[0], glyph: d[1], gsize: .37, vy: .5, speed: 0, shards: 5 }, 1200, 340); }
 function gateHero(g) { return ' style="background-image:url(' + heroImg(g) + ')"'; }
-function setSeqBg(seq) { const src = "img/syncle/corridor.jpg"; const bgs = document.querySelectorAll("#corridor .bg"); const top = bgs[bgs.length - 1]; if (top.dataset.src === src) return; const n = top.cloneNode(); n.dataset.src = src; n.style.backgroundImage = "url(" + src + ")"; n.style.opacity = "0"; top.after(n); requestAnimationFrame(() => requestAnimationFrame(() => { n.style.opacity = "1"; })); setTimeout(() => { document.querySelectorAll("#corridor .bg").forEach((b) => { if (b !== n) b.remove(); }); }, 1300); }
+function setSeqBg(seq) { R.hue = lookHue(seq); document.documentElement.style.setProperty("--art-band", "url(" + ANIMUS.url("band" + R.hue, { hue: R.hue, vx: .82, vy: .5, shards: 4 }, 1600, 300) + ")"); }
 const JUNIE = '<svg class="jsvg" viewBox="0 0 200 200" aria-hidden="true"><ellipse class="jsh" cx="100" cy="188" rx="34" ry="4.5" fill="rgba(31,95,196,.12)"/><g class="jw"><g class="st s-success jsp"><path d="M40 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#1f5fc4" opacity=".55"/><path d="M162 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#1f5fc4" opacity=".45"/><path d="M168 132l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ef9f8e" opacity=".7"/><path d="M30 138l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ef9f8e" opacity=".6"/></g><g class="st s-desync jsd"><path d="M36 74l9-4-3 10z" fill="#c2412f" opacity=".7"/><path d="M164 70l8 6-10 2z" fill="#c2412f" opacity=".6"/><path d="M170 140l-6 8-2-9z" fill="#c2412f" opacity=".55"/><path d="M28 132l9 2-6 6z" fill="#c2412f" opacity=".5"/></g><path d="M124 150c22 6 40-2 48-22-12 10-30 14-46 10z" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="100" cy="144" rx="31" ry="32" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="100" cy="150" rx="18" ry="20" fill="#f7f1ec"/><ellipse cx="84" cy="174" rx="9" ry="6" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="116" cy="174" rx="9" ry="6" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="70" cy="142" rx="7" ry="12" transform="rotate(25 70 142)" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse class="st s-idle s-success s-desync" cx="130" cy="142" rx="7" ry="12" transform="rotate(-25 130 142)" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><g class="st s-hint"><path d="M124 140c10-6 20-14 28-24" stroke="#cfd9e8" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M124 140c10-6 20-14 28-24" stroke="#fbfcfe" stroke-width="12" stroke-linecap="round" fill="none"/><g class="jcr"><path d="M166 88l7 11-7 13-7-13z" fill="rgba(31,95,196,.18)" stroke="#1f5fc4" stroke-width="1.5"/><path d="M159 99h14" stroke="#1f5fc4" stroke-width="1" opacity=".6"/></g></g><g class="jgill jgl-l"><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#ef9f8e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 71l-1-8M41 65l-2-7M50 71l-8 2M41 65l-8 1M46 91l-1-7M34 91l-1-7M46 91l-1 7M34 90l-1 7M50 109l-7-3M40 115l-7-2M50 109l2 7M40 115l1 7" stroke="#f4b4a6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#fbd9d0" stroke-width="2" stroke-linecap="round" fill="none"/></g><g class="jgill jgl-r"><g transform="matrix(-1 0 0 1 200 0)"><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#ef9f8e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 71l-1-8M41 65l-2-7M50 71l-8 2M41 65l-8 1M46 91l-1-7M34 91l-1-7M46 91l-1 7M34 90l-1 7M50 109l-7-3M40 115l-7-2M50 109l2 7M40 115l1 7" stroke="#f4b4a6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#fbd9d0" stroke-width="2" stroke-linecap="round" fill="none"/></g></g><ellipse cx="100" cy="92" rx="47" ry="39" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><path d="M88 62l8-4 8 4v9l-8 4-8-4zM104 66l8-4 8 4v9l-8 4-8-4z" fill="none" stroke="rgba(31,95,196,.12)" stroke-width="1"/><ellipse cx="73" cy="104" rx="7" ry="4" fill="#f6b9ad" opacity=".55"/><ellipse cx="127" cy="104" rx="7" ry="4" fill="#f6b9ad" opacity=".55"/><g class="st s-idle s-hint s-desync jeyes"><circle cx="82" cy="92" r="6" fill="#1d232b"/><circle cx="118" cy="92" r="6" fill="#1d232b"/><circle cx="84.5" cy="89.5" r="2" fill="#fff"/><circle cx="120.5" cy="89.5" r="2" fill="#fff"/></g><g class="st s-success"><path d="M75 94q7-9 14 0M111 94q7-9 14 0" stroke="#1d232b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M90 103q10 13 20 0z" fill="#e98c7c" stroke="#1d232b" stroke-width="2" stroke-linejoin="round"/></g><path class="st s-idle s-hint" d="M93 104q7 6 14 0" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round" fill="none"/><g class="st s-desync"><path d="M75 85l12-5M125 85l-12-5" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round"/><path d="M93 107q3.5-4 7 0t7 0" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round" fill="none"/></g></g></svg>';
 function drillKey(m, i) { return m.id + ":" + i; }
 function drillsDone(m) { return (DRILLS[m.id] || []).filter((_, i) => S.drills[drillKey(m, i)]).length; }
@@ -55,7 +56,7 @@ function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("sh
 function earn(n, why) { if (n <= 0) return; S.credits += n; save(); hdr(); toast("+" + n + " fragments · " + why); }
 function hdr() {
   const p = syncPct();
-  $("syncbar").style.width = p + "%"; $("syncnum").textContent = p + "%"; $("credits").textContent = S.credits;
+  $("syncbar").style.width = p + "%"; $("syncnum").textContent = p + "%"; $("credits").textContent = S.credits; runHdr();
 }
 function journal(id, kind, detail) {
   S.journal.unshift({ id, kind, detail: String(detail).slice(0, 220), at: Date.now() });
@@ -171,8 +172,8 @@ function renderDetail(it, ms) {
   }
   const m = it.m, dn = S.done[m.id] || {};
   d.innerHTML = '<div class="l"><span class="eyebrow">' + esc(m.tag) + " · " + (synced(m.id) ? "SYNCED" : "NOT SYNCED") + (dueReview(m.id) ? " · REVIEW DUE" : "") + "</span><h3>" + esc(m.name) + "</h3><p>" + esc(m.summary) + '</p><div class="codebox">' + esc(m.cheat[0][0]) + "</div></div>" +
-    '<div class="r"><span class="mutetxt" style="letter-spacing:.24em;font-size:11px">ONE MEMORY · SIX PASSES · ' + (DRILLS[m.id] || []).length + ' PRACTICE TICKETS · ' + drillsDone(m) + ' DONE</span><div class="passes">' +
-    PHASES.map(([k, l], i) => '<div class="pass' + (dn[k] ? " done" : "") + '"><b>' + (i + 1) + " · " + l + "</b>" + PASS_TXT[k] + "</div>").join("") +
+    '<div class="r"><span class="mutetxt" style="letter-spacing:.24em;font-size:11px">SIX PASSES · ' + drillsDone(m) + " OF " + (DRILLS[m.id] || []).length + ' TICKETS DONE</span><div class="passes">' +
+    PHASES.map(([k, l], i) => '<div class="pass' + (dn[k] ? " done" : "") + '" title="' + esc(PASS_TXT[k]) + '"><b>' + (i + 1) + " · " + l + "</b></div>").join("") +
     '</div><div class="row"><button class="go" type="button" id="goMem">' + (synced(m.id) ? (dueReview(m.id) ? "REVIEW THIS MEMORY" : "REPLAY MEMORY") : "ENTER MEMORY") + '</button>' + (synced(m.id) ? '<button class="go ghost" type="button" id="goPrac">PRACTICE ONLY</button>' : '<span class="mutetxt">Double-click a crystal to enter it</span>') + "</div>" + mixPanel() + "</div>";
   $("goMem").onclick = () => enterSelected();
   if (synced(m.id)) $("goPrac").onclick = () => { openMemory(m); setPhase("practice"); };
@@ -180,16 +181,16 @@ function renderDetail(it, ms) {
 }
 
 function mixPool() { const out = []; MEMORIES.filter((m) => synced(m.id)).forEach((m) => (DRILLS[m.id] || []).forEach((d, i) => out.push({ m, d, i }))); return out; }
-function mixPanel() { const n = mixPool().length; return '<div class="minicard" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between"><div><h6>DAILY PRACTICE MIX</h6>' + (n ? "10 random tickets from every memory you have synced (" + n + " in the pool). Builds fluency, not just recognition." : "Sync your first memory to unlock the mix.") + '</div><button class="go blue" type="button" id="goMix"' + (n ? "" : " disabled") + ">START MIX</button></div>" + vigilPanel(); }
+function mixPanel() { return runCard() + vigilPanel(); }
 function vigilPanel() { const v = typeof vigilOops === "function" ? vigilOops() : []; if (!v.length) return ""; return '<div class="minicard" id="vigilCard" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;border-left:3px solid var(--blue)"><div><h6>FROM VIGIL · EXAM AB-650</h6>' + v.length + " PowerShell " + (v.length === 1 ? "mistake" : "mistakes") + " from the salary ledger case, to redo here on Halvard's SharePoint. Same commands, new tenant.</div><button class=\"go blue\" type=\"button\" id=\"goVigil\">REDO THEM</button></div>"; }
-function bindMix() { const b = $("goMix"); if (b && !b.disabled) b.onclick = () => startMix(); const v = $("goVigil"); if (v) v.onclick = () => startVigil(); }
+function bindMix() { const b = $("goMix"); if (b && !b.disabled) b.onclick = () => startMix(); const rb = $("goRun"); if (rb) rb.onclick = () => { if (R.run) runGo(R.run.steps[R.run.i]); else runStart(); }; const v = $("goVigil"); if (v) v.onclick = () => startVigil(); }
 function startVigil() { const pick = vigilOops(); if (!pick.length) return; R.mix = pick; R.mixLabel = "Vigil oopsies"; R.pidx = 0; R.mixScore = 0; openMemory(pick[0].m, true); setPhase("practice"); }
-function startMix() {
+function startMix(cnt) {
   const pool = mixPool(); if (!pool.length) return;
   const pick = []; const used = new Set();
   const undone = pool.filter((p) => !S.drills[drillKey(p.m, p.i)]);
-  const src = undone.length >= 10 ? undone : pool;
-  while (pick.length < Math.min(10, src.length)) { const k = Math.floor(Math.random() * src.length); if (!used.has(k)) { used.add(k); pick.push(src[k]); } }
+  const src = undone.length >= (cnt || 10) ? undone : pool;
+  while (pick.length < Math.min(cnt || 10, src.length)) { const k = Math.floor(Math.random() * src.length); if (!used.has(k)) { used.add(k); pick.push(src[k]); } }
   R.mix = pick; R.mixLabel = null; R.pidx = 0; R.mixScore = 0;
   openMemory(pick[0].m, true); setPhase("practice");
 }
@@ -302,13 +303,15 @@ function setPhase(p) {
 
 function renderBrief(m) {
   const b = m.brief;
-  $("pbody").innerHTML = "<h5>What it is</h5>" + b.what.map((x) => "<p>" + x + "</p>").join("") +
-    "<h5>You will use it</h5><ul>" + b.daily.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+  $("pbody").innerHTML = '<p class="lead">' + esc(m.summary) + "</p>" +
     '<h5>Read it like a sentence</h5><div class="chips">' + b.parts.map(([c, t]) => '<div class="chip"><code>' + esc(c) + "</code><span>" + esc(t) + "</span></div>").join("") + "</div>" +
-    '<h5>Traps in a real tenant</h5><div class="traps">' + b.traps.map(([t, x]) => '<div class="trapc"><b>' + esc(t) + "</b>" + esc(x) + "</div>").join("") + "</div>" +
-    '<div class="row" style="margin-top:6px"><button class="go" type="button" id="toWatch">I HAVE READ IT · WATCH IT RUN</button></div>';
+    '<div class="traps"><div class="trapc"><b>Trap: ' + esc(b.traps[0][0]) + "</b>" + esc(b.traps[0][1]) + "</div></div>" +
+    '<div class="row" style="margin-top:6px"><button class="go" type="button" id="toWatch">WATCH IT RUN</button></div>' +
+    '<details class="more"><summary>FULL NOTES · ' + (b.what.length + b.daily.length + b.traps.length - 1) + " MORE POINTS</summary><h5>What it is</h5>" + b.what.map((x) => "<p>" + x + "</p>").join("") +
+    "<h5>You will use it</h5><ul>" + b.daily.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+    (b.traps.length > 1 ? '<h5>More traps in a real tenant</h5><div class="traps">' + b.traps.slice(1).map(([t, x]) => '<div class="trapc"><b>' + esc(t) + "</b>" + esc(x) + "</div>").join("") + "</div>" : "") + "</details>";
   $("toWatch").onclick = () => { doneOf(m.id).brief = true; save(); setPhase("watch"); };
-  $("cmd").placeholder = "The console is live. Try anything while you read.";
+  $("cmd").placeholder = "The console is live. Try anything.";
 }
 
 function renderWatch(m) {
@@ -404,7 +407,7 @@ function checkRecall(res) {
     $("term").classList.remove("good"); void $("term").offsetWidth; $("term").classList.add("good");
     const nxt = nextMemory(m);
     if (first) { const c = CREW_SYNC[Math.floor(Math.random() * CREW_SYNC.length)]; setTimeout(() => crewSay(c[0], c[1], false), 900); }
-    synced_overlay("Synchronized", first ? "Memory " + m.name + " is yours. Now practice it: " + (DRILLS[m.id] || []).length + " different tickets, so it sticks." : "Review done. This one comes back later, spaced further apart.", () => setPhase("practice"), "PRACTICE", nxt ? () => openMemory(nxt) : null);
+    synced_overlay("Synchronized", first ? "Memory " + m.name + " is yours. Now practice it: " + (DRILLS[m.id] || []).length + " different tickets, so it sticks." : "Review done. This one comes back later, spaced further apart.", runMark("learn") ? () => runNext() : () => setPhase("practice"), R.run ? "CONTINUE RUN" : "PRACTICE", R.run ? null : nxt ? () => openMemory(nxt) : null);
   }
 }
 function nextMemory(m) { const i = MEMORIES.indexOf(m); return MEMORIES[i + 1] && MEMORIES[i + 1].seq === m.seq ? MEMORIES[i + 1] : null; }
@@ -450,7 +453,7 @@ function renderPractice() {
 function advanceDrill() {
   const n = R.mix ? R.mix.length : (DRILLS[R.mem.id] || []).length;
   if (R.pidx >= n - 1) {
-    if (R.mix) { const sc = R.mixScore, vg = R.mixLabel === "Vigil oopsies"; R.mix = null; R.mixLabel = null; synced_overlay(vg ? "Vigil oopsies redone" : "Mix complete", sc + " of " + n + " tickets solved." + (vg ? " The same mistakes still wait in Vigil's Tonight watch and in Pockle until you get them right there too." : " Mistakes went to the journal and come back tomorrow."), () => renderCorridor(), "BACK TO THE CORRIDOR"); }
+    if (R.mix) { const sc = R.mixScore, vg = R.mixLabel === "Vigil oopsies"; R.mix = null; R.mixLabel = null; synced_overlay(vg ? "Vigil oopsies redone" : "Mix complete", sc + " of " + n + " tickets solved." + (vg ? " The same mistakes still wait in Vigil's Tonight watch and in Pockle until you get them right there too." : " Mistakes went to the journal and come back tomorrow."), runMark("job") ? () => runNext() : () => renderCorridor(), R.run ? "CONTINUE RUN" : "BACK TO THE CORRIDOR"); }
     else renderCorridor();
     return;
   }
@@ -503,7 +506,7 @@ function junie() {
   let cls = "j-idle", step = "STANDING BY", line;
   const m = R.mem;
   if (R.gate) line = gtext().junie;
-  else line = { brief: "Read this first. Everything after it builds on these few ideas, and the traps box is where real tenants bite.", watch: R.watchStep >= (m ? m.watch.length : 0) ? "Seen it all. Ready to try with gaps?" : "Watch what changes between the steps, not just the result.", trace: "Fill the gaps and run. I am here if you get stuck.", recall: "Your turn, no gaps. Ask me if you need a nudge.", practice: "Different ticket, same skill. If you blank, one hint, then the answer.", real: "Lab and reality should match exactly. This is where you check." }[R.phase];
+  else line = { brief: "The short version. Press the button and watch it run. The full notes are folded away below.", watch: R.watchStep >= (m ? m.watch.length : 0) ? "Seen it all. Ready to try with gaps?" : "Watch what changes between the steps, not just the result.", trace: "Fill the gaps and run. I am here if you get stuck.", recall: "Your turn, no gaps. Ask me if you need a nudge.", practice: "Different ticket, same skill. If you blank, one hint, then the answer.", real: "Lab and reality should match exactly. This is where you check." }[R.phase];
   if (R.hint > 0) { cls = "j-hint"; step = "HINT " + R.hint + " OF " + max; line = hs[R.hint - 1]; }
   if (R.jlineOverride) { line = R.jlineOverride; cls = R.jstate === "desync" ? "j-desync" : R.jstate === "ok" ? "j-success" : R.jstate === "hint" ? "j-hint" : cls; step = R.jstate === "desync" ? "SOMETHING WENT WRONG" : R.jstate === "ok" ? "SYNCHRONIZED" : R.jstate === "hint" ? "NOT SYNCED YET" : step; R.jlineOverride = null; R.jstate = null; }
   if (!$("jimg").firstChild) $("jimg").innerHTML = JUNIE;
@@ -598,7 +601,7 @@ function checkGate(res) {
   if (ok && !S.gate[t.id]) {
     S.gate[t.id] = true; save(); earn(25, "closed " + t.title);
     const nx = g.tickets.findIndex((x) => !S.gate[x.id]);
-    if (nx < 0) { if (g.type === "break") { S.breaksDone = S.breaksDone || {}; S.breaksDone[g.id] = true; if (S.breakPending === g.id) S.breakPending = null; save(); } synced_overlay(gtext().done, g.doneMsg, () => renderCorridor(), "BACK TO THE CORRIDOR"); }
+    if (nx < 0) { if (g.type === "break") { S.breaksDone = S.breaksDone || {}; S.breaksDone[g.id] = true; if (S.breakPending === g.id) S.breakPending = null; save(); } synced_overlay(gtext().done, g.doneMsg, runMark("boss") ? () => runNext() : () => renderCorridor(), R.run ? "CONTINUE RUN" : "BACK TO THE CORRIDOR"); }
     else { R.gatePick = nx; R.hint = 0; toast("Ticket closed. Next: " + g.tickets[nx].title); }
     renderGate(); junie();
   }
@@ -809,6 +812,15 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("hid", document.hidden); if (!document.hidden) JW.key = Date.now(); });
 (function motes() { let h = ""; for (let i = 0; i < 12; i++) h += '<div class="mote" style="left:' + (8 + (i * 37) % 84) + "%;top:" + (40 + (i * 23) % 50) + "%;animation-delay:" + (i * 1.3).toFixed(1) + 's"></div>'; $("motes").innerHTML = h; })();
 window.SYNCLE = { S, R, openMemory, openGate, renderCorridor, setPhase, maybeBreak };
+(function art() {
+  const rs = document.documentElement.style;
+  rs.setProperty("--art-desync", "url(" + ANIMUS.url("desync", { hue: 6, mood: "desync", shards: 6 }, 900, 500) + ")");
+  rs.setProperty("--art-wall", "url(" + ANIMUS.url("wall", { hue: 205, vx: .5, vy: .46, shards: 7 }, 1600, 900) + ")");
+  ANIMUS.mount(document.querySelector("#corridor .bg"), () => ({ hue: R.hue === undefined ? 215 : R.hue, vx: .6, vy: .34 }));
+  const sp = $("splash"); if (sp) { const lay = document.createElement("div"); lay.className = "spart"; sp.prepend(lay); ANIMUS.mount(lay, () => ({ hue: 205, speed: .5, vy: .5 })); }
+  $("runbtn").onclick = () => { if (R.run) runGo(R.run.steps[R.run.i]); else runStart(); };
+  $("rankm").onclick = () => rankPanel();
+})();
 renderCorridor();
 jwGreet();
 
