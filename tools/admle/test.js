@@ -94,8 +94,8 @@ for (const mode of ["ps", "gui"]) {
 }
 
 for (const t of TICKETS) {
-  const words = (t.learn.replace(/<[^>]+>/g, "") + " " + t.ask).split(/\s+/).length;
-  ok(words <= 110, t.id + " keeps reading under 110 words (" + words + ")");
+  for (const sl of t.brief) { const words = sl.p.join(" ").replace(/<[^>]+>/g, "").split(/\s+/).length; ok(words <= 60, t.id + " briefing slide stays short (" + words + ")"); ok(sl.d.filter((x) => typeof x === "string").every((x) => x.length <= 12), t.id + " arrow labels fit"); }
+  ok(t.ask.split(/\s+/).length <= 45, t.id + " ask stays short");
   ok(t.hints.length === 3 && t.checks.length > 0 && t.solution.length > 0, t.id + " has three hints, checks and a solution");
 }
 const all = fs.readFileSync(path.join(here, "content.js"), "utf8") + fs.readFileSync(path.join(here, "app.js"), "utf8") + fs.readFileSync(path.join(here, "template.html"), "utf8") + fs.readFileSync(path.join(here, "intune.js"), "utf8");

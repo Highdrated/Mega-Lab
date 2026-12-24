@@ -17,6 +17,10 @@ const TICKETS = [
     id: "user", step: 0, from: "Cirra", role: "Postmaster", title: "A new courier starts Monday",
     ask: "Pip Featherwick joins the couriers on Monday. Please make the account so Pip can sign in.",
     facts: [["Display name", "Pip Featherwick"], ["Sign-in name", PIP], ["Department", "Couriers"], ["Job title", "Courier"], ["Usage location", "BE"]],
+    brief: [
+      { h: "People first, then devices", p: ["Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service.", "One account, one sign-in name. Set the usage location now: without it, no licence can be given later."], d: [["Pip", "a person"], "account in", ["Entra ID", "who are you", 1], "tells", ["Intune", "how is the device set up"]] },
+      { h: "The same loop for every change", p: ["Every ticket is graded on these habits. They are how you avoid surprises at work.", "Ask for the smallest scopes, look before you touch, rehearse with <b>-WhatIf</b>, then read it back."], d: [["Connect", "least scopes"], "", ["Get", "look first"], "", ["-WhatIf", "rehearse", 1], "", ["Run", "the change"], "", ["Get", "verify"], "", ["Disconnect", "and log it"]] }
+    ],
     learn: "Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service. One account, one sign-in name. The usage location matters later: without it, no licence can be given.",
     scopes: ["User.ReadWrite.All", "User.Read.All"], gui: "Intune admin center: Users > All users > New user > Create new user",
     checks: [
@@ -46,6 +50,9 @@ const TICKETS = [
     id: "licence", step: 0, from: "Cirra", role: "Postmaster", title: "Pip needs a licence",
     ask: "Pip needs the same licence as the other couriers: Microsoft 365 E3. It includes Intune.",
     facts: [["User", PIP], ["Licence", "Microsoft 365 E3 (SPE_E3)"]],
+    brief: [
+      { h: "A licence allows a service", p: ["Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol.", "In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory."], d: [["Usage location", "BE"], "needed for", ["Microsoft 365 E3", "one SkuId", 1], "allows", ["Intune", "and Entra ID P1"]] }
+    ],
     learn: "A licence is what <b>allows</b> a person to use a service. Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol. In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory.",
     scopes: ["User.ReadWrite.All", "User.Read.All", "Organization.Read.All", "LicenseAssignment.ReadWrite.All", "LicenseAssignment.Read.All"], gui: "Microsoft 365 admin center: Users > Active users > Pip > Licenses and apps",
     checks: [
@@ -72,6 +79,9 @@ const TICKETS = [
     id: "group", step: 0, from: "Mistral", role: "Workshop sprite", title: "A group for the new laptops",
     ask: "I want one group that says: these people get their Windows laptop managed. Start it with Pip.",
     facts: [["Group name", GROUP], ["Type", "Security, assigned membership"], ["First member", "Pip Featherwick"]],
+    brief: [
+      { h: "Intune talks to groups", p: ["Intune hands out everything to <b>groups</b>, never to one person at a time.", "A <b>security group</b> is a plain list of members with no mailbox. Build it once and every later setting points at it."], d: [["Pip", "a member"], "member of", ["SG-Intune-Windows", "security group", 1], "gets", ["Settings and apps", "from Intune"]] }
+    ],
     learn: "Intune hands out everything to <b>groups</b>, never to one person at a time. A <b>security group</b> is a plain list of members with no mailbox. Build the group once and every later setting points at it.",
     scopes: ["Group.ReadWrite.All", "Group.Read.All", "User.Read.All", "User.ReadWrite.All", "GroupMember.ReadWrite.All"], gui: "Intune admin center: Groups > All groups > New group",
     checks: [
@@ -100,6 +110,9 @@ const TICKETS = [
     id: "scope", step: 1, from: "Mistral", role: "Workshop sprite", title: "Switch on automatic enrolment", portalOnly: true,
     ask: "When someone in that group signs in on a new laptop, it should land in Intune on its own. Only that group, please, not the whole tower.",
     facts: [["Setting", "MDM user scope"], ["Value", "Some"], ["Group", GROUP]],
+    brief: [
+      { h: "Automatic enrolment", p: ["A person signs in on a new Windows laptop with their work account. The laptop joins Entra ID <b>and</b> enrols in Intune in one go.", "The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work."], d: [["New laptop", "first sign-in"], "joins", ["Entra ID", "always"], "if in scope", ["Intune", "enrolled", 1]] }
+    ],
     learn: "<b>Automatic enrolment</b> means: a person signs in on a new Windows laptop with their work account, and the laptop joins Entra ID <b>and</b> enrols in Intune in one go. The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work.",
     scopes: [], gui: "Intune admin center: Devices > Device onboarding > Enrollment > Windows > Automatic Enrollment",
     checks: [
@@ -119,6 +132,9 @@ const TICKETS = [
     id: "enrol", step: 1, from: "Pip", role: "Courier, first day", title: "Pip's laptop",
     ask: "Hello! I was told there is a laptop for me on the shelf, serial SKP-0014. Could you set it up with me and check that it is managed?",
     facts: [["Laptop", "Serial " + BOX + ", on the shelf"], ["Signs in as", PIP], ["Then", "Find it in Intune and sync it once"]],
+    brief: [
+      { h: "Four jobs make this one work", p: ["Take the laptop from the shelf and sign in as Pip. If the earlier jobs are right, it enrols on its own.", "Then prove it: find the device in Intune and ask it to <b>sync</b>, which means check in now. A new laptop names itself DESKTOP-something, so search by <b>serial number</b>."], d: [["Account", "ticket 1"], "", ["Licence", "ticket 2"], "", ["Group", "ticket 3"], "", ["Scope", "ticket 4"], "", ["Laptop enrols", "this ticket", 1]] }
+    ],
     learn: "Take the laptop from the shelf and sign in as Pip. If the account, the licence, the group and the scope are right, it enrols on its own. Then prove it: find the device in Intune and ask it to <b>sync</b>, which means check in now. A new Windows laptop names itself DESKTOP-something, so search by <b>serial number</b>.",
     scopes: ["DeviceManagementManagedDevices.Read.All", "DeviceManagementManagedDevices.PrivilegedOperations.All", "DeviceManagementManagedDevices.ReadWrite.All"], gui: "Intune admin center: Devices > All devices > the device > Sync",
     checks: [

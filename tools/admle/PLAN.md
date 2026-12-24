@@ -12,12 +12,25 @@ Microsoft admin lab. World: the Sky Post, a post tower in the clouds. Intune fir
 - Name Admle, world "something cute fantasy": she picked the Sky Post.
 - Intune first. Entra stays, straight after.
 
+## Her feedback on the first build (24 Dec 2026)
+
+- "keep my style in mind not loving the layout": the first build was three boxed panes side by side, a dashboard. Her style is the Junle castle room.
+- Rebuilt the same day: arrival card with the sender, briefing slides with a diagram, then one big screen with a slim job panel beside it.
+
+## Layout rules
+
+- Three stages per ticket: arrive (slim glass card, sender in gold caps, the job in roman numerals, Take the ticket), brief (one or two slides, text left, diagram right, space and arrow keys), desk.
+- At the desk one screen is the focus: Terminal, Browser or Both (F2, F3, F4). The job panel is a slim column on the right with the shelf under it.
+- Thin lines, glass panels, mono caps labels, one gold accent. No thick frames, no heavy shadows, no boxed dashboards.
+- A strip under the screen only appears when it has something to say (Junie's note, or the PowerShell twin of a portal action).
+- Art slots load by file name and hide when the file is missing: `labs/img/admle/room-day.webp`, `room-dusk.webp`, and one portrait per sender (`cirra.webp`, `mistral.webp`, `pip.webp`). Prompts are in `tools/nightly/COMFY-QUEUE.md`.
+
 ## House rules
 
 - If it does not work in real PowerShell or the real portals, it does not work here, error text included.
 - Portal pages use the real admin center names, menu paths and labels. A page that is not built says so and offers nothing made up.
 - Check every new portal page and cmdlet against Microsoft Learn before building it.
-- Small bites. At most about 110 words of reading before she can act (test.js counts this).
+- Small bites. A briefing slide holds at most 60 words and an arrow label at most 12 characters (test.js counts both).
 - Normal mode explains why. Exam mode hides the why, the portal path and the hints.
 - No emoji, no code comments, fantasy names only, never her own name. The operator is Veyra.
 - No mouse-follow, no parallax. Clouds drift slowly and stop for reduced motion.
@@ -51,7 +64,7 @@ Microsoft admin lab. World: the Sky Post, a post tower in the clouds. Intune fir
 ## Backlog (top one first)
 
 - [ ] Step 2 Find and inspect: rename, restart, hardware details, Get-MgDevice next to the Intune record.
-- [ ] Painted Sky Post room and sprite portraits. Ask her for the look first.
+- [ ] Painted Sky Post room and sprite portraits: five items wait in the ComfyUI queue. Show her each result before placing it.
 - [ ] Tab completion like Syncle's console (list of matches on a Mac).
 - [ ] Send hint use and slips (admle.v1 slips) to Pockle and Enrolle.
 - [ ] Today items in the launcher (next ticket waiting).

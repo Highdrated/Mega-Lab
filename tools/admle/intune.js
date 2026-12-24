@@ -181,6 +181,20 @@ if (typeof HELP !== "undefined") {
   HELP["Sync-MgDeviceManagementManagedDevice"] = { syn: "Asks one managed device to check in with Intune now.", ex: [
     ["Rehearse first", "Sync-MgDeviceManagementManagedDevice -ManagedDeviceId $d.Id -WhatIf", "Shows what would happen and changes nothing."],
     ["Sync", "Sync-MgDeviceManagementManagedDevice -ManagedDeviceId $d.Id", "Needs DeviceManagementManagedDevices.PrivilegedOperations.All. Read access is not enough."]] };
+  const more = {
+    "New-MgUser": { syn: "Creates a user in Microsoft Entra ID.", ex: [
+      ["Temporary password first", "$pw = @{ Password = 'Temp-Pass-2026!'; ForceChangePasswordNextSignIn = $true }", "The person must change it at first sign-in."],
+      ["Create the user", "New-MgUser -DisplayName 'Wren Alder' -UserPrincipalName 'wren.alder@skypost.onmicrosoft.com' -MailNickname 'wren.alder' -AccountEnabled -PasswordProfile $pw -UsageLocation 'BE'", "Five are required: DisplayName, UserPrincipalName, MailNickname, AccountEnabled, PasswordProfile. Needs User.ReadWrite.All."]] },
+    "Set-MgUserLicense": { syn: "Adds or removes licences for a user.", ex: [
+      ["Add one licence", "Set-MgUserLicense -UserId wren.alder@skypost.onmicrosoft.com -AddLicenses @{ SkuId = $sku.SkuId } -RemoveLicenses @()", "Both lists are required, even when one is empty. The user needs a usage location first."]] },
+    "New-MgGroupMember": { syn: "Adds a member to a group.", ex: [
+      ["Add a user", "New-MgGroupMember -GroupId $g.Id -DirectoryObjectId $u.Id", "Both are object Ids, not names. Needs Group.ReadWrite.All."]] },
+    "Get-MgGroup": { syn: "Gets groups from Microsoft Entra ID.", ex: [
+      ["Find a group by name", "Get-MgGroup -Filter \"displayName eq 'SG-VPN-Users'\"", "The filter runs in Graph. Needs Group.Read.All."]] },
+    "Get-MgGroupMember": { syn: "Gets the members of a group.", ex: [
+      ["Members with their names", "Get-MgGroupMember -GroupId $g.Id | Select-Object Id, @{ n = 'Name'; e = { $_.AdditionalProperties.displayName } }", "Members come back as directory objects. The name sits in AdditionalProperties."]] }
+  };
+  for (const k of Object.keys(more)) if (!HELP[k]) HELP[k] = more[k];
   HELP["New-MgGroup"] = { syn: "Creates a group in Microsoft Entra ID.", ex: [
     ["Security group", "New-MgGroup -DisplayName 'SG-Example' -MailEnabled:$false -MailNickname 'SG-Example' -SecurityEnabled", "All four are required. -MailEnabled:$false is how you pass false to a switch."]] };
 }

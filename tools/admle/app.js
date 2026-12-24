@@ -2,7 +2,7 @@ const KEY = "admle.v1";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const q1 = (s) => "'" + String(s).replace(/'/g, "''") + "'";
-const fresh = () => ({ v: 1, theme: "day", mode: "normal", credits: 0, cur: 0, done: {}, tk: null, journal: [], slips: [], hist: [], wide: "" });
+const fresh = () => ({ v: 1, theme: "day", mode: "normal", credits: 0, cur: 0, done: {}, tk: null, journal: [], slips: [], hist: [], view: "term" });
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -35,7 +35,7 @@ function bootTenant() {
 function log(j) { S.journal.push(j); }
 
 function ticket() { return TICKETS[S.cur] || null; }
-function newTk(id) { return { id, hints: 0, conn: false, extra: [], looked: false, whatif: false, whatifFirst: false, psChanged: false, changed: "", verified: false }; }
+function newTk(id) { return { id, stage: "arrive", slide: 0, hints: 0, conn: false, extra: [], looked: false, whatif: false, whatifFirst: false, psChanged: false, changed: "", verified: false }; }
 function ensureTk() { const t = ticket(); if (t && (!S.tk || S.tk.id !== t.id)) S.tk = newTk(t.id); if (!t) S.tk = null; }
 function sig() {
   return JSON.stringify([T.users.length, T.users.map((u) => [u.AccountEnabled, u.UsageLocation, u.Department, u.AssignedLicenses.length].join("|")).join(), T.groups.map((g) => g.members.length).join(), T.mdm, T.managed.length, T.managed.map((d) => d._syncs || 0).join(), Object.keys(T.shelf).map((k) => T.shelf[k].state).join()]);
@@ -46,47 +46,98 @@ function checksOk() { const t = ticket(); return !!t && t.checks.every((c) => { 
 function rank() { let r = RANKS[0][1]; for (const [n, name] of RANKS) if (S.credits >= n) r = name; return r; }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2600); }
 
+let hasRoom = false;
+function loadRoom() {
+  const sc = $("scene"), old = sc.querySelector("img");
+  if (old) old.remove();
+  hasRoom = false; document.body.classList.remove("has-room");
+  const im = new Image();
+  im.alt = "";
+  im.onload = () => { sc.prepend(im); hasRoom = true; document.body.classList.add("has-room"); };
+  im.src = "img/admle/room-" + S.theme + ".webp";
+}
 function renderBar() {
-  document.body.className = "t-" + S.theme + " m-" + S.mode;
-  $("rank").innerHTML = esc(rank()) + " · <b>" + S.credits + "</b> credits";
-  $("modeBtn").textContent = S.mode === "exam" ? "Exam mode" : "Normal mode";
+  document.body.className = "t-" + S.theme + " m-" + S.mode + (hasRoom ? " has-room" : "");
+  $("rank").innerHTML = esc(rank()) + " · <b>" + S.credits + "</b>";
+  $("modeBtn").textContent = S.mode === "exam" ? "Exam" : "Normal";
   $("themeBtn").textContent = S.theme === "day" ? "Day" : "Dusk";
   const t = ticket();
   $("steps").innerHTML = STEPS.map((s) => {
     const mine = TICKETS.filter((x) => x.step === s.n);
     const done = mine.length && mine.every((x) => S.done[x.id]);
     const cls = !s.open ? "later" : done ? "done" : t && t.step === s.n ? "on" : "";
-    return '<span class="step ' + cls + '" title="' + esc(s.open ? s.name : "Step " + s.n + ": " + s.name + ", a later build") + '">' + s.n + (s.open ? " " + esc(s.name) : "") + "</span>";
-  }).join("");
-  $("desk").className = "desk" + (S.wide ? " f-" + S.wide : "");
-  for (const b of document.querySelectorAll("[data-wide]")) { b.classList.toggle("on", S.wide === b.dataset.wide); b.textContent = S.wide === b.dataset.wide ? "Normal" : "Widen"; }
+    return '<i class="step ' + cls + '" title="' + esc("Step " + s.n + ": " + s.name + (s.open ? "" : ", a later build")) + '"></i>';
+  }).join("") + '<span class="now">' + (t ? "Step " + t.step + " · " + esc(STEPS[t.step].name) + " · ticket " + (S.cur + 1) + " of " + TICKETS.length : "Steps 0 and 1 done") + "</span>";
 }
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+function jobList(t, why) {
+  return '<ul class="jobs">' + t.checks.map((c, i) => { let ok = false; try { ok = c.test(T); } catch (e) {} return '<li class="' + (ok ? "ok" : "") + '"><i>' + ROMAN[i] + '</i><span><span class="t">' + esc(c.text) + "</span>" + (why ? '<span class="why">' + esc(c.why) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>";
+}
+function diagram(d) { return '<div class="dg">' + d.map((x) => typeof x === "string" ? '<div class="ar"><span>' + esc(x) + "</span></div>" : '<div class="nd' + (x[2] ? " hot" : "") + '"><b>' + esc(x[0]) + "</b><small>" + esc(x[1] || "") + "</small></div>").join("") + "</div>"; }
+function stage() { const t = ticket(); return !t ? "desk" : (S.tk && S.tk.stage) || "arrive"; }
+function setStage(st) { if (S.tk) { S.tk.stage = st; if (st === "brief") S.tk.slide = 0; } save(); renderStage(); }
+function renderStage() {
+  ensureTk();
+  const t = ticket(), st = stage();
+  $("room").dataset.stage = st;
+  $("arrive").innerHTML = ""; $("brief").innerHTML = "";
+  if (st === "arrive") {
+    $("arrive").innerHTML = '<img class="port" src="img/admle/' + esc(t.from.toLowerCase()) + '.webp" alt="" onerror="this.remove()"><div class="card glass"><p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + " · ticket " + (S.cur + 1) + " of " + TICKETS.length + "</p><h1>" + esc(t.title) + "</h1><p>" + esc(t.ask) + '</p><hr><p class="eb">The job</p>' + jobList(t, false) + '<div class="foot"><button class="go" id="takeBtn">Take the ticket</button></div></div>';
+    $("takeBtn").onclick = () => setStage(S.mode === "exam" ? "desk" : "brief");
+  } else if (st === "brief") {
+    const k = S.tk, i = Math.min(k.slide || 0, t.brief.length - 1), sl = t.brief[i], last = i === t.brief.length - 1;
+    $("brief").innerHTML = '<div class="screen glass"><div class="hd"><p class="eb">Briefing · ticket ' + (S.cur + 1) + " · " + (i + 1) + " / " + t.brief.length + '</p><p class="eb">space next · left back · esc skip</p></div><h1>' + esc(sl.h) + '</h1><div class="slide"><div>' + sl.p.map((x) => "<p>" + x + "</p>").join("") + "</div>" + diagram(sl.d) + '</div><div class="ft"><div class="dots">' + t.brief.map((x, j) => '<i class="' + (j === i ? "on" : "") + '"></i>').join("") + '</div><button class="go quiet" id="bBack"' + (i ? "" : " disabled") + '>Back</button><button class="go" id="bNext">' + (last ? "Sit down" : "Next") + "</button></div></div>";
+    $("bBack").onclick = () => slideBy(-1);
+    $("bNext").onclick = () => slideBy(1);
+  }
+  renderTicket();
+  if (st === "desk") applyView();
+}
+function slideBy(n) {
+  const t = ticket(), k = S.tk; if (!t || stage() !== "brief") return;
+  const i = (k.slide || 0) + n;
+  if (i >= t.brief.length) { setStage("desk"); return; }
+  k.slide = Math.max(0, i); save(); renderStage();
+}
+function narrow() { return !window.matchMedia("(min-width: 1100px)").matches; }
+function applyView() {
+  let v = S.view || "term";
+  if (narrow() && v === "split") v = "term";
+  if (!narrow() && v === "job") v = "term";
+  $("deskv").dataset.view = v;
+  $("panes").dataset.view = v === "job" ? "term" : v;
+  for (const b of document.querySelectorAll(".vt")) b.classList.toggle("on", b.dataset.view === v);
+  if ((v === "term" || v === "split") && !narrow() && $("modal").hidden && stage() === "desk") cmd.focus();
+  scrollTerm();
+}
+function setView(v) { S.view = v; save(); applyView(); }
 
 function renderTicket() {
   ensureTk();
   const t = ticket(), el = $("ticket");
   if (!t) {
     $("acts").innerHTML = "";
-    el.innerHTML = '<div class="tk"><h2>Steps 0 and 1 are done</h2><p class="ask">Pip has an account, a licence, a group and a managed laptop. Step 2, find and inspect, is the next build.</p><p class="ask">The tenant stays as you left it, so the terminal and the portal are free to practise in.</p></div>';
+    el.innerHTML = '<p class="eb">The Sky Post</p><h2>Steps 0 and 1 are done</h2><p>Pip has an account, a licence, a group and a managed laptop. Step 2, find and inspect, is the next build.</p><p class="why">The tenant stays as you left it, so the terminal and the browser are free to practise in.</p>';
     return;
   }
-  const k = S.tk, n = S.cur + 1;
-  const checks = t.checks.map((c) => { let ok = false; try { ok = c.test(T); } catch (e) {} return '<li class="' + (ok ? "ok" : "") + '"><span class="box"></span><span>' + esc(c.text) + '<span class="why">' + esc(c.why) + "</span></span></li>"; }).join("");
+  const k = S.tk;
   let hint = "";
   if (k.hints > 0) {
-    hint = '<div class="junie"><img src="img/junie/' + (k.hints >= 3 ? "junie-point" : "junie-peek") + '.webp" alt="" onerror="this.remove()"><div>';
+    hint = '<div class="junie"><img src="img/junie/' + (k.hints >= 3 ? "junie-point" : "junie-peek") + '.webp" alt="" onerror="this.parentNode.style.gridTemplateColumns=\'1fr\';this.remove()"><div>';
     for (let i = 0; i < k.hints; i++) hint += i === 2 ? '<pre class="' + (k.shown ? "" : "blur") + '" id="hintCmd" title="Click to show">' + esc(t.hints[2]) + "</pre>" : "<p>" + esc(t.hints[i]) + "</p>";
     hint += "</div></div>";
   }
-  el.innerHTML = '<div class="tk"><p class="lab">Ticket ' + n + " of " + TICKETS.length + " · step " + t.step + '</p><div class="from"><span class="ava">' + esc(t.from[0]) + "</span><span><b>" + esc(t.from) + "</b><small>" + esc(t.role) + "</small></span></div><h2>" + esc(t.title) + '</h2><p class="ask">' + esc(t.ask) + '</p><table class="facts">' + t.facts.map((f) => "<tr><td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + "</td></tr>").join("") + '</table><div class="learn">' + t.learn + '</div><p class="where">In the portal: <b>' + esc(t.gui) + "</b>" + (t.portalOnly ? "" : ". PowerShell earns more credits.") + '</p><p class="lab">Done when</p><ul class="checks">' + checks + "</ul>" + hint + "</div>";
-  $("acts").innerHTML = '<button class="btn" id="hintBtn"' + (k.hints >= 3 || S.mode === "exam" ? " disabled" : "") + ">" + (S.mode === "exam" ? "No hints in exam mode" : k.hints >= 3 ? "No more hints" : k.hints ? "Another hint" : "Ask Junie") + '</button><button class="btn main" id="closeBtn"' + (checksOk() ? "" : " disabled") + ">Close ticket</button>";
+  el.innerHTML = '<p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + "</p><h2>" + esc(t.title) + '</h2><table class="facts">' + t.facts.map((f) => "<tr><td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + "</td></tr>").join("") + '</table><hr><p class="eb">The job</p>' + jobList(t, true) + '<p class="where">In the portal: <b>' + esc(t.gui) + "</b>" + (t.portalOnly ? "" : ". PowerShell earns more credits.") + "</p>" + hint + '<button class="lnk" id="reBrief">Open the briefing again</button>';
+  $("acts").innerHTML = '<button class="go quiet" id="hintBtn"' + (k.hints >= 3 || S.mode === "exam" ? " disabled" : "") + ">" + (S.mode === "exam" ? "No hints" : k.hints >= 3 ? "No more hints" : k.hints ? "Another hint" : "Ask Junie") + '</button><button class="go" id="closeBtn"' + (checksOk() ? "" : " disabled") + ">Close ticket</button>";
   $("hintBtn").onclick = () => { k.hints++; save(); renderTicket(); const j = document.querySelector("#ticket .junie"); if (j) j.scrollIntoView({ block: "nearest" }); };
   $("closeBtn").onclick = openClose;
+  $("reBrief").onclick = () => setStage("brief");
   const hc = $("hintCmd"); if (hc) hc.onclick = () => { k.shown = true; save(); renderTicket(); };
 }
 
 function renderShelf() {
-  const names = { new: "New in the box", joined: "Joined to Entra ID, not managed", managed: "Managed by Intune", failed: "Sign-in failed" };
+  const names = { new: "New in the box", joined: "Joined, not managed", managed: "Managed by Intune", failed: "Sign-in failed" };
   $("shelf").innerHTML = ADM.SHELF.map((b) => { const s = T.shelf[b.serial]; return '<button class="lap s-' + s.state + '" data-box="' + b.serial + '"><svg viewBox="0 0 30 22"><rect x="5" y="2" width="20" height="13" rx="1.5"/><path d="M2 19h26l-2-3H4z"/></svg><b>' + b.serial + "</b><small>" + names[s.state] + "</small></button>"; }).join("");
   for (const b of document.querySelectorAll("[data-box]")) b.onclick = () => openBox(b.dataset.box);
 }
@@ -107,7 +158,7 @@ function openClose() {
   const t = ticket(), label = { y: "done", x: "missed", na: "n/a" };
   const render = () => {
     const h = habits();
-    $("sheet").innerHTML = "<h2>Close: " + esc(t.title) + '</h2><p>Good habits on this ticket. Missed ones can still be fixed before you close.</p><ul class="habits">' + h.map((x) => '<li class="' + x.state + '"><em>' + label[x.state] + "</em><span>" + esc(x.text) + (x.tip ? '<span class="why">' + esc(x.tip) + "</span>" : "") + "</span></li>").join("") + '</ul><p class="lab">Change log · one or two lines on what you did</p><textarea id="note" placeholder="What changed, for whom, and how you checked it."></textarea><div class="row" style="margin-top:12px"><button class="btn" id="backBtn">Back to the desk</button><button class="btn main" id="doClose">Close ticket</button></div>';
+    $("sheet").innerHTML = '<p class="eb">Close the ticket</p><h2>' + esc(t.title) + '</h2><p>Good habits on this ticket. Missed ones can still be fixed before you close.</p><ul class="habits">' + h.map((x) => '<li class="' + x.state + '"><em>' + label[x.state] + "</em><span>" + esc(x.text) + (x.tip ? '<span class="why">' + esc(x.tip) + "</span>" : "") + "</span></li>").join("") + '</ul><p class="eb">Change log · one or two lines on what you did</p><textarea id="note" placeholder="What changed, for whom, and how you checked it."></textarea><div class="foot"><button class="go quiet" id="backBtn">Back to the desk</button><button class="go" id="doClose">Close ticket</button></div>';
     $("backBtn").onclick = closeModal;
     $("doClose").onclick = () => {
       const note = $("note").value.trim();
@@ -125,21 +176,21 @@ function finish(note, h) {
   S.credits += earned;
   S.done[t.id] = { at: Date.now(), credits: earned, hints: k.hints, missed: h.filter((x) => x.state === "x").map((x) => x.text), note, by: k.changed };
   S.cur++; S.tk = null; ensureTk(); save();
-  $("sheet").innerHTML = '<p class="lab">Ticket closed · +' + earned + ' credits</p><div class="from"><span class="ava">' + esc(t.from[0]) + "</span><span><b>" + esc(t.from) + "</b><small>" + esc(t.role) + "</small></span></div><p>" + esc(t.reply) + "</p><p>" + esc(t.debrief) + '</p><p class="lab">' + (t.portalOnly ? "The path" : "The PowerShell way, start to finish") + "</p><pre>" + esc(t.solution.join("\n")) + '</pre><div class="row"><button class="btn main" id="nextBtn">' + (ticket() ? "Next ticket" : "Back to the desk") + "</button></div>";
+  $("sheet").innerHTML = '<p class="eb">Ticket closed · <b>+' + earned + ' credits</b></p><h2>' + esc(t.from) + "</h2><p>" + esc(t.reply) + "</p><p>" + esc(t.debrief) + '</p><p class="eb">' + (t.portalOnly ? "The path" : "The PowerShell way, start to finish") + "</p><pre>" + esc(t.solution.join("\n")) + '</pre><div class="foot"><button class="go" id="nextBtn">' + (ticket() ? "Next ticket" : "Back to the desk") + "</button></div>";
   $("nextBtn").onclick = closeModal;
   renderAll();
 }
-function closeModal() { $("modal").hidden = true; $("cmd").focus(); }
+function closeModal() { $("modal").hidden = true; if (stage() === "desk") applyView(); }
 
 function openBox(serial) {
   const b = ADM.SHELF.find((x) => x.serial === serial), s = T.shelf[serial];
-  let h = '<p class="lab">On the workbench · ' + esc(b.maker) + " " + esc(b.model) + " · serial " + serial + "</p>";
+  let h = '<p class="eb">On the workbench · ' + esc(b.maker) + " " + esc(b.model) + " · serial " + serial + "</p>";
   if (s.state === "new" || s.state === "failed") {
     h += '<form class="oobe" id="oobe"><h3>Let\'s set things up for your work or school</h3><p>' + (s.state === "failed" ? esc(s.err) : "You'll use this info to sign in to your devices.") + '</p><input id="oobeUpn" placeholder="someone@example.com" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(s.state === "failed" ? s.upn || "" : "") + '"><button type="submit">Next</button></form><p class="why">The person signs in with their own work account. They type their own password, you never do.</p>';
   } else {
     h += '<div class="oobe"><h3>' + (s.state === "managed" ? "This device is managed by The Sky Post" : "Connected to The Sky Post") + "</h3><p>Signed in as " + esc(s.upn) + ".\n" + (s.state === "managed" ? "Settings > Accounts > Access work or school shows the work account and a management connection." : "Settings > Accounts > Access work or school shows the work account, and no management connection. Intune does not know this laptop.") + '</p><button id="resetBox">Reset this PC</button></div><p class="why">Reset this PC wipes the laptop back to the first screen. The device records already made in Entra ID and Intune stay behind, as in real life.</p>';
   }
-  h += '<div class="row"><button class="btn" id="backBtn">Back to the desk</button></div>';
+  h += '<div class="foot"><button class="go quiet" id="backBtn">Back to the desk</button></div>';
   $("sheet").innerHTML = h; $("modal").hidden = false;
   $("backBtn").onclick = closeModal;
   const f = $("oobe");
@@ -150,9 +201,9 @@ function openBox(serial) {
 
 const out = $("out"), cmd = $("cmd");
 function tline(text, cls) { const d = document.createElement("div"); d.className = cls; d.textContent = text; out.appendChild(d); }
-function cols() { const probe = document.createElement("span"); probe.textContent = "MMMMMMMMMM"; probe.style.cssText = "visibility:hidden;position:absolute;white-space:pre"; out.appendChild(probe); const w = probe.getBoundingClientRect().width / 10 || 7.5; probe.remove(); return Math.max(60, Math.min(160, Math.floor((out.clientWidth - 24) / w))); }
+function cols() { if (!out.clientWidth) return 110; const probe = document.createElement("span"); probe.textContent = "MMMMMMMMMM"; probe.style.cssText = "visibility:hidden;position:absolute;white-space:pre"; out.appendChild(probe); const w = probe.getBoundingClientRect().width / 10 || 7.5; probe.remove(); return Math.max(60, Math.min(160, Math.floor((out.clientWidth - 24) / w))); }
 function scrollTerm() { const b = $("termBody"); b.scrollTop = b.scrollHeight; }
-function coach(html) { $("coach").innerHTML = html || '<span class="keys">Tab completes · Up and Down walk the history · Ctrl+L clears · Get-Help &lt;command&gt; -Examples</span>'; }
+function coach(html) { $("coach").innerHTML = html || ""; }
 function runLine(src) {
   const d = document.createElement("div"); d.className = "c"; d.innerHTML = "<i>PS /Users/veyra&gt;</i> " + esc(src); out.appendChild(d);
   if (!src.trim()) { scrollTerm(); return; }
@@ -230,7 +281,7 @@ let lookOk = false;
 function pLook() { if (lookOk) noteLook(); }
 function go(route) { P.route = route; P.msg = null; P.draft = null; lookOk = true; renderPortal(); }
 function fmtDate(d) { return d ? PS.dateShort(d) : ""; }
-function equiv(text) { $("equiv").innerHTML = text ? "PowerShell for what you just did:<pre>" + esc(text) + "</pre>" : '<span class="keys">Portal actions show their PowerShell twin here.</span>'; }
+function equiv(text) { $("equiv").innerHTML = text ? '<span class="keys">PowerShell for what you just did</span><pre>' + esc(text) + "</pre>" : ""; }
 function portalRun(cmds) {
   const before = sig();
   for (const c of cmds) { const res = PS.run(c, pctx); const e = res.error ? res.error.message : (res.host.find((h) => h.err) || {}).err; if (e) return String(e).split("\n\n")[0]; log({ k: "portal", s: c }); }
@@ -250,7 +301,7 @@ function pageIntune(r) {
     pLook();
     const f = (P.find || "").toLowerCase();
     const rows = T.managed.filter((d) => !f || [d.DeviceName, d.UserPrincipalName, d.SerialNumber, d.OperatingSystem].some((x) => String(x).toLowerCase().includes(f))).sort((a, b) => b.EnrolledDateTime - a.EnrolledDateTime);
-    return '<p class="crumb">Home &gt; Devices</p><h3>Devices | All devices</h3><div class="cmdbar"><button data-act="refresh">Refresh</button><button disabled>Export</button><button disabled>Columns</button><button disabled>Bulk device actions</button></div><p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Device name</th><th>Managed by</th><th>Ownership</th><th>Compliance</th><th>OS</th><th>OS version</th><th>Primary user UPN</th><th>Last check-in</th></tr>' + rows.map((d) => '<tr class="go" data-go="devices/d:' + d.Id + '"><td><a>' + esc(d.DeviceName) + "</a></td><td>Intune</td><td>" + (d.ManagedDeviceOwnerType === "company" ? "Corporate" : "Personal") + "</td><td>" + (d.ComplianceState === "compliant" ? "Compliant" : "Not compliant") + "</td><td>" + esc(d.OperatingSystem) + "</td><td>" + esc(d.OSVersion) + "</td><td>" + esc(d.UserPrincipalName) + "</td><td>" + esc(fmtDate(d.LastSyncDateTime)) + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " devices</p>";
+    return '<p class="crumb">Home &gt; Devices</p><h3>Devices | All devices</h3><div class="cmdbar"><button data-act="refresh">Refresh</button><button disabled>Export</button><button disabled>Columns</button><button disabled>Bulk device actions</button></div><p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Device name</th><th>Managed by</th><th>Ownership</th><th>Compliance</th><th>OS</th><th>OS version</th><th>Primary user UPN</th><th>Last check-in</th></tr>' + rows.map((d) => '<tr class="rg" data-go="devices/d:' + d.Id + '"><td><a>' + esc(d.DeviceName) + "</a></td><td>Intune</td><td>" + (d.ManagedDeviceOwnerType === "company" ? "Corporate" : "Personal") + "</td><td>" + (d.ComplianceState === "compliant" ? "Compliant" : "Not compliant") + "</td><td>" + esc(d.OperatingSystem) + "</td><td>" + esc(d.OSVersion) + "</td><td>" + esc(d.UserPrincipalName) + "</td><td>" + esc(fmtDate(d.LastSyncDateTime)) + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " devices</p>";
   }
   if (r.startsWith("devices/d:")) {
     const d = T.managed.find((x) => x.Id === r.slice(10)); if (!d) return later("Device");
@@ -269,7 +320,7 @@ function pageIntune(r) {
     pLook();
     const f = (P.find || "").toLowerCase();
     const rows = T.users.filter((u) => !f || (u.DisplayName + " " + u.UserPrincipalName).toLowerCase().includes(f)).sort((a, b) => a.DisplayName.localeCompare(b.DisplayName));
-    return '<p class="crumb">Home &gt; Users</p><h3>Users | All users</h3><div class="cmdbar"><button data-go="users/new">New user &gt; Create new user</button><button disabled>Invite external user</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>User principal name</th><th>User type</th><th>Account enabled</th><th>Department</th></tr>' + rows.map((u) => '<tr class="go" data-go="users/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + esc(u.UserType) + "</td><td>" + (u.AccountEnabled ? "Yes" : "No") + "</td><td>" + esc(u.Department || "") + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " users found</p>";
+    return '<p class="crumb">Home &gt; Users</p><h3>Users | All users</h3><div class="cmdbar"><button data-go="users/new">New user &gt; Create new user</button><button disabled>Invite external user</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>User principal name</th><th>User type</th><th>Account enabled</th><th>Department</th></tr>' + rows.map((u) => '<tr class="rg" data-go="users/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + esc(u.UserType) + "</td><td>" + (u.AccountEnabled ? "Yes" : "No") + "</td><td>" + esc(u.Department || "") + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " users found</p>";
   }
   if (r === "users/new") {
     if (!P.draft) P.draft = { tab: 0, upn: "", name: "", first: "", last: "", title: "", dept: "", loc: "", on: true };
@@ -289,7 +340,7 @@ function pageIntune(r) {
   }
   if (r === "groups") {
     pLook();
-    return '<p class="crumb">Home &gt; Groups</p><h3>Groups | All groups</h3><div class="cmdbar"><button data-go="groups/new">New group</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<div class="scroll"><table class="ptable"><tr><th>Name</th><th>Group type</th><th>Membership type</th><th>Members</th></tr>' + T.groups.map((g) => '<tr class="go" data-go="groups/g:' + g.g.Id + '"><td><a>' + esc(g.g.DisplayName) + "</a></td><td>" + (g.g.GroupTypes.includes("Unified") ? "Microsoft 365" : "Security") + "</td><td>Assigned</td><td>" + g.members.length + "</td></tr>").join("") + "</table></div>";
+    return '<p class="crumb">Home &gt; Groups</p><h3>Groups | All groups</h3><div class="cmdbar"><button data-go="groups/new">New group</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<div class="scroll"><table class="ptable"><tr><th>Name</th><th>Group type</th><th>Membership type</th><th>Members</th></tr>' + T.groups.map((g) => '<tr class="rg" data-go="groups/g:' + g.g.Id + '"><td><a>' + esc(g.g.DisplayName) + "</a></td><td>" + (g.g.GroupTypes.includes("Unified") ? "Microsoft 365" : "Security") + "</td><td>Assigned</td><td>" + g.members.length + "</td></tr>").join("") + "</table></div>";
   }
   if (r === "groups/new") {
     if (!P.draft) P.draft = { type: "Security", name: "", desc: "", members: [], find: "" };
@@ -312,7 +363,7 @@ function pageM365(r) {
     pLook();
     const f = (P.find || "").toLowerCase();
     const rows = T.users.filter((u) => u.UserType === "Member" && (!f || (u.DisplayName + " " + u.UserPrincipalName).toLowerCase().includes(f))).sort((a, b) => a.DisplayName.localeCompare(b.DisplayName));
-    return '<p class="crumb">Home &gt; Active users</p><h3>Active users</h3><div class="cmdbar"><button disabled>Add a user</button><button disabled>User templates</button><button data-act="refresh">Refresh</button></div><p><input class="pin" id="find" placeholder="Search active users list" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>Username</th><th>Licenses</th></tr>' + rows.map((u) => '<tr class="go" data-go="m/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + (licNames(u).map(esc).join(", ") || "Unlicensed") + "</td></tr>").join("") + "</table></div>";
+    return '<p class="crumb">Home &gt; Active users</p><h3>Active users</h3><div class="cmdbar"><button disabled>Add a user</button><button disabled>User templates</button><button data-act="refresh">Refresh</button></div><p><input class="pin" id="find" placeholder="Search active users list" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>Username</th><th>Licenses</th></tr>' + rows.map((u) => '<tr class="rg" data-go="m/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + (licNames(u).map(esc).join(", ") || "Unlicensed") + "</td></tr>").join("") + "</table></div>";
   }
   if (r.startsWith("m/u:")) {
     const u = T.users.find((x) => x.Id === r.slice(4)); if (!u) return later("User");
@@ -423,22 +474,30 @@ $("portal").addEventListener("click", (e) => {
 for (const b of document.querySelectorAll(".tabb")) b.onclick = () => { P.app = b.dataset.app; P.find = ""; go(P.app === "m365" ? "m/home" : "home"); };
 $("refresh").onclick = () => { P.msg = null; P.draft = null; lookOk = true; renderPortal(); toast("Reloaded"); };
 
-for (const b of document.querySelectorAll("[data-wide]")) b.onclick = () => { S.wide = S.wide === b.dataset.wide ? "" : b.dataset.wide; save(); renderBar(); };
-function showPane(p) { for (const s of document.querySelectorAll(".screen")) s.classList.toggle("show", s.dataset.pane === p); for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.pane === p); }
-for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => showPane(b.dataset.pane);
+for (const b of document.querySelectorAll(".vt")) b.onclick = () => setView(b.dataset.view);
 $("modeBtn").onclick = () => { S.mode = S.mode === "exam" ? "normal" : "exam"; save(); renderAll(); };
-$("themeBtn").onclick = () => { S.theme = S.theme === "day" ? "dusk" : "day"; save(); renderBar(); };
+$("themeBtn").onclick = () => { S.theme = S.theme === "day" ? "dusk" : "day"; save(); renderBar(); loadRoom(); };
 $("resetBtn").onclick = () => {
-  $("sheet").innerHTML = '<h2>Start over?</h2><p>This wipes the tenant back to the first morning and clears your tickets and credits in Admle. Other labs are not touched.</p><div class="row"><button class="btn" id="backBtn">Keep everything</button><button class="btn main" id="wipeBtn">Start over</button></div>';
+  $("sheet").innerHTML = '<h2>Start over?</h2><p>This wipes the tenant back to the first morning and clears your tickets and credits in Admle. Other labs are not touched.</p><div class="foot"><button class="go quiet" id="backBtn">Keep everything</button><button class="go" id="wipeBtn">Start over</button></div>';
   $("modal").hidden = false;
   $("backBtn").onclick = closeModal;
-  $("wipeBtn").onclick = () => { const keep = { theme: S.theme, mode: S.mode, wide: S.wide }; S = Object.assign(fresh(), keep); bootTenant(); out.innerHTML = ""; P.route = P.app === "m365" ? "m/home" : "home"; P.draft = null; P.msg = null; save(); renderAll(); welcome(); closeModal(); };
+  $("wipeBtn").onclick = () => { const keep = { theme: S.theme, mode: S.mode, view: S.view }; S = Object.assign(fresh(), keep); bootTenant(); out.innerHTML = ""; P.route = P.app === "m365" ? "m/home" : "home"; P.draft = null; P.msg = null; save(); renderAll(); welcome(); closeModal(); };
 };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (!$("modal").hidden) { if (e.key === "Escape") closeModal(); return; }
+  const st = stage();
+  if (st === "brief") {
+    if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); slideBy(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); slideBy(-1); }
+    else if (e.key === "Escape") setStage("desk");
+  } else if (st === "arrive") {
+    if (e.key === "Enter") { e.preventDefault(); const b = $("takeBtn"); if (b) b.click(); }
+  } else if (e.key === "F2" || e.key === "F3" || e.key === "F4") { e.preventDefault(); setView(e.key === "F2" ? "term" : e.key === "F3" ? "portal" : "split"); }
+});
+window.addEventListener("resize", () => { if (stage() === "desk") applyView(); });
 $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
 
 function welcome() { tline("PowerShell 7.4.6", "h"); tline("Microsoft.Graph modules are installed. Nothing is connected yet.\n", "n"); }
-function renderAll() { renderBar(); renderTicket(); renderShelf(); renderPortal(); }
+function renderAll() { renderBar(); renderStage(); renderShelf(); renderPortal(); }
 bootTenant(); ensureTk(); save();
-welcome(); coach(""); equiv(""); showPane("ticket"); renderAll();
-if (window.matchMedia("(min-width: 1100px)").matches) cmd.focus();
+welcome(); coach(""); equiv(""); loadRoom(); renderAll();

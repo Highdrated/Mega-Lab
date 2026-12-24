@@ -6,122 +6,133 @@
 <title>Admle</title>
 <style>
 :root { --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
-body.t-day { --sky1: #bfe0f4; --sky2: #f4ecdf; --cloud: rgba(255,255,255,0.85); --panel: #fbfcfd; --panel2: #f1f5f8; --ink: #17222d; --muted: #5a6a79; --line: #d2dbe4; --accent: #23698c; --accent2: #b9772a; --good: #1f7a4d; --bad: #b3372f; --desk: #d9c9b3; --bezel: #2a3440; }
-body.t-dusk { --sky1: #1a2242; --sky2: #5b4a68; --cloud: rgba(255,214,190,0.16); --panel: #121a25; --panel2: #18222f; --ink: #e3eaf1; --muted: #93a2b2; --line: #263445; --accent: #7cc2e2; --accent2: #e6ac62; --good: #62c796; --bad: #ee8279; --desk: #2a2433; --bezel: #05080c; }
+body.t-day { --sky1: #a9d3ee; --sky2: #e9eef2; --sky3: #f6ead9; --cloud: rgba(255,255,255,0.9); --glass: rgba(255,255,255,0.74); --glass2: rgba(255,255,255,0.5); --ink: #14212c; --muted: #536373; --faint: #8796a5; --line: rgba(20,45,70,0.16); --accent: #1f6388; --gold: #a9691c; --good: #1d7a4c; --bad: #b3372f; --term: #0e151e; }
+body.t-dusk { --sky1: #131a36; --sky2: #3a3560; --sky3: #a8665e; --cloud: rgba(255,205,180,0.14); --glass: rgba(12,18,30,0.72); --glass2: rgba(12,18,30,0.5); --ink: #e6ecf2; --muted: #9aa8b8; --faint: #6c7b8c; --line: rgba(190,210,235,0.16); --accent: #86c8e6; --gold: #e3ad63; --good: #66cb9a; --bad: #ef857c; --term: #080c13; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { font: 14px/1.5 var(--sans); color: var(--ink); background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 62%, var(--desk) 62%, var(--desk) 100%); overflow: hidden; display: flex; flex-direction: column; }
+body { font: 15px/1.55 var(--sans); color: var(--ink); background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 58%, var(--sky3) 100%); overflow: hidden; display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.sky { position: fixed; inset: 0 0 38% 0; pointer-events: none; overflow: hidden; z-index: 0; }
-.cloud { position: absolute; display: block; height: 46px; border-radius: 46px; background: var(--cloud); filter: blur(6px); animation: drift linear infinite; }
-.c1 { width: 240px; top: 22px; left: -260px; animation-duration: 190s; }
-.c2 { width: 150px; top: 70px; left: -180px; animation-duration: 250s; animation-delay: -90s; }
-.c3 { width: 320px; top: 118px; left: -340px; animation-duration: 310s; animation-delay: -200s; opacity: 0.7; }
-@keyframes drift { to { transform: translateX(calc(100vw + 380px)); } }
-@media (prefers-reduced-motion: reduce) { .cloud { animation: none; left: 12%; } .c2 { left: 48%; } .c3 { left: 70%; } }
+.scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cloud { position: absolute; display: block; border-radius: 80px; background: var(--cloud); filter: blur(10px); animation: drift linear infinite; }
+.c1 { width: 340px; height: 60px; top: 9%; left: -380px; animation-duration: 210s; }
+.c2 { width: 200px; height: 44px; top: 24%; left: -240px; animation-duration: 280s; animation-delay: -110s; }
+.c3 { width: 460px; height: 76px; top: 40%; left: -500px; animation-duration: 340s; animation-delay: -220s; opacity: 0.75; }
+.c4 { width: 260px; height: 50px; top: 68%; left: -300px; animation-duration: 300s; animation-delay: -40s; opacity: 0.6; }
+@keyframes drift { to { transform: translateX(calc(100vw + 560px)); } }
+@media (prefers-reduced-motion: reduce) { .cloud { animation: none; } .c1 { left: 8%; } .c2 { left: 52%; } .c3 { left: 66%; } .c4 { left: 22%; } }
+.has-room .cloud { display: none; }
 
-.bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 18px; padding: 10px 18px 8px; }
-.brand b { font-size: 17px; letter-spacing: -0.2px; }
-.brand span { display: block; font: 10px/1.2 var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
-.steps { display: flex; gap: 5px; align-items: center; flex: 1; min-width: 0; overflow: hidden; }
-.step { font: 10px/1 var(--mono); letter-spacing: 0.8px; padding: 6px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); white-space: nowrap; }
-.step.on { border-color: var(--accent); color: var(--accent); }
-.step.done { background: var(--accent); border-color: var(--accent); color: var(--panel); }
-.step.later { opacity: 0.55; padding: 6px 7px; }
-.tools { display: flex; gap: 8px; align-items: center; }
-.pill { font: 11px/1 var(--mono); letter-spacing: 0.6px; padding: 7px 10px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); white-space: nowrap; }
-button.pill:hover { border-color: var(--accent); }
-.pill b { color: var(--accent2); font-weight: 600; }
+.eb { font: 10.5px/1.3 var(--mono); letter-spacing: 2.4px; text-transform: uppercase; color: var(--faint); margin: 0; }
+.eb b { color: var(--gold); font-weight: 600; }
+.glass { background: var(--glass); border: 1px solid var(--line); border-radius: 10px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.tb { font: 10.5px/1 var(--mono); letter-spacing: 1.6px; text-transform: uppercase; background: var(--glass2); border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; color: var(--muted); white-space: nowrap; }
+.tb:hover { color: var(--ink); border-color: var(--accent); }
+.go { font: 11px/1 var(--mono); letter-spacing: 2.4px; text-transform: uppercase; background: none; border: 1px solid var(--gold); color: var(--gold); border-radius: 4px; padding: 11px 16px; white-space: nowrap; }
+.go:hover:not(:disabled) { background: var(--gold); color: var(--term); }
+.go:disabled { border-color: var(--line); color: var(--faint); cursor: default; }
+.go.quiet { border-color: var(--line); color: var(--muted); }
+.go.quiet:hover:not(:disabled) { background: none; border-color: var(--accent); color: var(--ink); }
 
-.tabs { display: none; position: relative; z-index: 2; gap: 6px; padding: 0 12px 8px; }
-.tabs button { flex: 1; padding: 9px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
-.tabs button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.top { position: relative; z-index: 2; display: flex; align-items: center; gap: 22px; padding: 14px 26px 10px; }
+.brand { font-size: 16px; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; }
+.brand small { font: 10.5px/1 var(--mono); letter-spacing: 2.4px; text-transform: uppercase; color: var(--faint); margin-left: 10px; font-weight: 400; }
+.steps { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; }
+.step { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--faint); flex: none; }
+.step.done { background: var(--accent); border-color: var(--accent); }
+.step.on { border-color: var(--gold); background: var(--gold); }
+.step.later { opacity: 0.4; }
+.steps span.now { font: 10.5px/1 var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools { display: flex; gap: 6px; align-items: center; }
+.tools .cr { font: 10.5px/1 var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-right: 8px; white-space: nowrap; }
+.tools .cr b { color: var(--gold); }
 
-.desk { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 0.7fr) minmax(380px, 1.12fr) minmax(440px, 1.48fr); gap: 14px; padding: 4px 18px 26px; }
-.desk.f-term { grid-template-columns: minmax(250px, 0.55fr) minmax(380px, 1.9fr) minmax(300px, 0.8fr); }
-.desk.f-portal { grid-template-columns: minmax(250px, 0.55fr) minmax(300px, 0.8fr) minmax(420px, 1.9fr); }
-.screen { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 5px solid var(--bezel); border-radius: 12px; box-shadow: 0 14px 0 -8px rgba(0,0,0,0.28), 0 18px 28px -18px rgba(0,0,0,0.5); overflow: hidden; }
-.cap { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font: 10px/1 var(--mono); letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel2); flex: none; }
-.cap span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cap button { font: 10px/1 var(--mono); letter-spacing: 1px; text-transform: uppercase; background: none; border: 1px solid var(--line); border-radius: 20px; padding: 4px 8px; color: var(--muted); }
-.cap button:hover, .cap button.on { color: var(--accent); border-color: var(--accent); }
-.body { flex: 1; min-height: 0; overflow: auto; }
+.room { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; padding: 6px 26px 26px; }
+.stage { flex: 1; min-width: 0; min-height: 0; display: none; }
+.room[data-stage="arrive"] #arrive, .room[data-stage="brief"] #brief { display: flex; align-items: center; justify-content: center; }
+.room[data-stage="desk"] #deskv { display: grid; }
 
-.tk { padding: 14px 14px 10px; }
-.from { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-.ava { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: grid; place-items: center; font: 600 13px/1 var(--mono); flex: none; background: var(--panel2); }
-.from b { display: block; line-height: 1.2; }
-.from small { color: var(--muted); font: 10px/1.2 var(--mono); letter-spacing: 1px; text-transform: uppercase; }
-.tk h2 { font-size: 17px; margin: 0 0 6px; letter-spacing: -0.2px; }
-.ask { margin: 0 0 10px; }
-.facts { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; }
-.facts td { padding: 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
-.facts td:first-child { color: var(--muted); width: 38%; padding-right: 8px; }
-.facts td:last-child { font-family: var(--mono); font-size: 11.5px; word-break: break-word; }
-.learn { border-left: 2px solid var(--accent); background: var(--panel2); padding: 9px 11px; margin: 0 0 12px; font-size: 13px; border-radius: 0 6px 6px 0; }
-.where { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
-.where b { color: var(--ink); font-weight: 600; }
-.lab { font: 10px/1 var(--mono); letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 0 0 7px; }
-.checks { list-style: none; margin: 0 0 12px; padding: 0; }
-.checks li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
-.box { width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 3px; margin-top: 3px; position: relative; }
-li.ok .box { border-color: var(--good); background: var(--good); }
-li.ok .box::after { content: ""; position: absolute; left: 3.5px; top: 0.5px; width: 3px; height: 7px; border: solid var(--panel); border-width: 0 1.6px 1.6px 0; transform: rotate(40deg); }
-.why { display: block; color: var(--muted); font-size: 12px; }
-body.m-exam .why, body.m-exam .where, body.m-exam .learn, body.m-exam .junie { display: none; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
-.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.btn.main { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
-.btn.main:hover:not(:disabled) { color: var(--panel); filter: brightness(1.08); }
-.btn:disabled { opacity: 0.45; cursor: default; }
-.junie { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: start; margin: 0 0 12px; padding: 9px; border: 1px dashed var(--line); border-radius: 8px; }
-.junie img { width: 46px; height: 46px; object-fit: contain; }
-.junie p { margin: 0 0 6px; font-size: 12.5px; }
-.junie pre { margin: 0 0 6px; font: 11.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--panel2); padding: 7px; border-radius: 6px; }
-.junie pre.blur { filter: blur(5px); cursor: pointer; user-select: none; }
-.acts { flex: none; display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--panel2); }
-.acts .btn { flex: 1; }
-.acts:empty { display: none; }
-.shelf { flex: none; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
-.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.lap { text-align: left; padding: 9px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
-.lap:hover { border-color: var(--accent); }
-.lap svg { width: 30px; height: 22px; display: block; margin-bottom: 5px; fill: none; stroke: var(--accent); stroke-width: 1.2; }
-.lap b { display: block; font: 600 11.5px/1.2 var(--mono); }
-.lap small { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; margin-top: 2px; }
-.lap.s-managed small { color: var(--good); } .lap.s-failed small { color: var(--bad); }
+.port { height: min(78vh, 640px); max-width: 34vw; object-fit: contain; object-position: bottom; align-self: flex-end; margin-right: -20px; }
+.card { width: min(600px, 100%); max-height: 100%; overflow: auto; padding: 26px 28px 24px; }
+.card h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.2px; margin: 10px 0 10px; }
+.card p { margin: 0 0 12px; }
+.card hr, #ticket hr { border: none; border-top: 1px solid var(--line); margin: 16px 0 14px; }
+.jobs { list-style: none; margin: 10px 0 0; padding: 0; }
+.jobs li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 5px 0; }
+.jobs i { font: 12px/1.9 "Iowan Old Style", Georgia, serif; font-style: normal; color: var(--gold); text-align: right; letter-spacing: 1px; }
+.jobs li.ok i { color: var(--good); }
+.jobs li.ok span.t { color: var(--muted); }
+.jobs li.ok i::after { content: ""; display: inline-block; width: 4px; height: 8px; margin-left: 5px; border: solid var(--good); border-width: 0 1.5px 1.5px 0; transform: rotate(40deg) translateY(-1px); }
+#ticket .jobs { font-size: 13.5px; }
+.why { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+body.m-exam .why, body.m-exam .where, body.m-exam .junie { display: none; }
+.foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 
-.s-term .body { background: #0d141d; color: #d5dfe9; display: flex; flex-direction: column; cursor: text; }
-#out { padding: 10px 12px 0; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.screen { width: min(1180px, 100%); padding: 34px 44px 28px; display: flex; flex-direction: column; min-height: min(560px, 100%); max-height: 100%; }
+.screen .hd { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.screen h1 { font-size: 26px; font-weight: 500; color: var(--gold); margin: 18px 0 0; letter-spacing: 0.1px; }
+.slide { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 44px; align-items: center; padding: 22px 0; overflow: auto; }
+.slide p { font-size: 16px; margin: 0 0 12px; }
+.dg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 0; }
+.nd { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; text-align: center; min-width: 108px; background: var(--glass2); }
+.nd.hot { border-color: var(--gold); }
+.nd b { display: block; font-weight: 500; font-size: 15px; }
+.nd.hot b { color: var(--gold); }
+.nd small { display: block; color: var(--muted); font-size: 12px; }
+.ar { position: relative; width: 74px; height: 34px; flex: none; }
+.ar::before { content: ""; position: absolute; left: 6px; right: 10px; top: 50%; border-top: 1px solid var(--gold); }
+.ar::after { content: ""; position: absolute; right: 6px; top: 50%; width: 7px; height: 7px; border: solid var(--gold); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
+.ar span { position: absolute; left: 0; right: 0; top: -4px; text-align: center; font: 9.5px/1.2 var(--mono); letter-spacing: 0.4px; color: var(--muted); }
+.screen .ft { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.dots { flex: 1; display: flex; gap: 9px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--faint); }
+.dots i.on { background: var(--gold); border-color: var(--gold); }
+
+#deskv { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); gap: 18px; max-width: 1560px; margin: 0 auto; width: 100%; }
+.main { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.mtop { display: flex; align-items: center; gap: 4px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex: none; }
+.vt { font: 10.5px/1 var(--mono); letter-spacing: 2.2px; text-transform: uppercase; background: none; border: none; border-bottom: 1px solid transparent; padding: 6px 2px; margin-right: 16px; color: var(--faint); }
+.vt:hover { color: var(--ink); }
+.vt.on { color: var(--gold); border-bottom-color: var(--gold); }
+.mtop .keys { margin-left: auto; }
+.keys { color: var(--faint); font: 10px/1.4 var(--mono); letter-spacing: 1px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
+.panes[data-view="split"] { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+.pane { min-width: 0; min-height: 0; display: none; flex-direction: column; }
+.panes[data-view="term"] .p-term, .panes[data-view="portal"] .p-web, .panes[data-view="split"] .pane { display: flex; }
+.panes[data-view="split"] .p-web { border-left: 1px solid var(--line); }
+
+#termBody { flex: 1; min-height: 0; overflow: auto; background: var(--term); color: #d5dfe9; display: flex; flex-direction: column; cursor: text; }
+#out { padding: 16px 20px 0; font: 13.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
 #out .c { color: #f1f5f9; } #out .c i { font-style: normal; color: #7fb6d6; }
 #out .e { color: #ff8b81; } #out .w { color: #f2cf7a; } #out .h { color: #c3d0dc; } #out .n { color: #7fb6d6; }
-#line { display: flex; gap: 0; padding: 0 12px 12px; font: 12.5px/1.5 var(--mono); }
+#line { display: flex; padding: 0 20px 18px; font: 13.5px/1.55 var(--mono); }
 #line span { color: #7fb6d6; white-space: pre; }
 #cmd { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #f1f5f9; font: inherit; padding: 0; caret-color: #f2cf7a; }
-#coach { flex: none; border-top: 1px solid var(--line); background: var(--panel2); padding: 8px 12px; font-size: 12.5px; color: var(--ink); min-height: 36px; }
-#coach b { color: var(--accent2); }
-.keys { color: var(--muted); font: 10.5px/1.4 var(--mono); }
+#coach { flex: none; border-top: 1px solid var(--line); padding: 9px 16px; font-size: 13px; }
+#coach:empty, #equiv:empty { display: none; }
+#coach b { color: var(--gold); font-weight: 600; }
 
-.url { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #d8dde3; background: #eef1f4; flex: none; color: #1b1f24; }
-.url .gap { flex: 1 0 100%; height: 0; }
-.url .pbtn { padding: 4px 12px; font-size: 12px; }
-.url .tabb { font-size: 11.5px; padding: 5px 9px; border-radius: 6px 6px 0 0; border: 1px solid transparent; background: none; color: #4a5560; white-space: nowrap; }
+.url { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-bottom: 1px solid #d8dde3; background: #eef1f4; flex: none; color: #1b1f24; }
+.url .tabb { font-size: 12px; padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; background: none; color: #4a5560; white-space: nowrap; }
 .url .tabb.on { background: #fff; border-color: #d8dde3; color: #1b1f24; font-weight: 600; }
-.url .addr { flex: 1; min-width: 0; font: 11px/1 var(--mono); color: #4a5560; background: #fff; border: 1px solid #d8dde3; border-radius: 14px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.s-portal .body { background: #fff; color: #1b1f24; font: 13px/1.45 "Segoe UI", var(--sans); display: flex; }
-.pnav { flex: none; width: 118px; border-right: 1px solid #e1e5ea; background: #f7f8fa; padding: 6px 0; overflow: auto; }
-.pnav button { display: block; width: 100%; text-align: left; background: none; border: none; border-left: 3px solid transparent; padding: 6px 8px; font-size: 12px; line-height: 1.3; color: #1b1f24; }
+.url .addr { flex: 1; min-width: 60px; font: 11px/1 var(--mono); color: #4a5560; background: #fff; border: 1px solid #d8dde3; border-radius: 14px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.url .pbtn { padding: 4px 12px; font-size: 12px; }
+#portal { flex: 1; min-height: 0; background: #fff; color: #1b1f24; font: 13px/1.45 "Segoe UI", var(--sans); display: flex; overflow: hidden; }
+.pnav { flex: none; width: 150px; border-right: 1px solid #e1e5ea; background: #f7f8fa; padding: 6px 0; overflow: auto; }
+.pnav button { display: block; width: 100%; text-align: left; background: none; border: none; border-left: 3px solid transparent; padding: 7px 10px; font-size: 12.5px; line-height: 1.3; color: #1b1f24; }
 .pnav button:hover { background: #eceff3; }
 .pnav button.on { border-left-color: #0f6cbd; background: #e8f1fa; font-weight: 600; }
-.pnav .grp { font-size: 10.5px; color: #5c6670; padding: 9px 8px 3px; font-weight: 600; }
-.pnav.sub { width: 128px; background: #fff; }
+.pnav .grp { font-size: 10.5px; color: #5c6670; padding: 9px 10px 3px; font-weight: 600; }
+.pnav.sub { width: 160px; background: #fff; }
 .pnav.sub button.off { color: #9aa3ad; cursor: default; }
-.pmain { flex: 1; min-width: 0; overflow: auto; padding: 12px 14px 18px; }
+.panes[data-view="split"] .pnav { width: 112px; } .panes[data-view="split"] .pnav.sub { width: 124px; }
+.panes[data-view="split"] .url .tabb { font-size: 11px; padding: 5px 6px; }
+.pmain { flex: 1; min-width: 0; overflow: auto; padding: 16px 22px 22px; }
 .crumb { font-size: 11.5px; color: #5c6670; margin: 0 0 4px; }
 .crumb a { color: #0f6cbd; cursor: pointer; }
-.pmain h3 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+.pmain h3 { font-size: 19px; font-weight: 600; margin: 0 0 10px; }
 .pmain h4 { font-size: 13.5px; font-weight: 600; margin: 14px 0 6px; }
 .cmdbar { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid #e1e5ea; padding-bottom: 6px; margin-bottom: 10px; }
 .cmdbar button { background: none; border: none; padding: 5px 8px; font-size: 12.5px; color: #1b1f24; border-radius: 4px; }
@@ -130,7 +141,7 @@ body.m-exam .why, body.m-exam .where, body.m-exam .learn, body.m-exam .junie { d
 .ptable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .ptable th { text-align: left; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid #c9d0d8; white-space: nowrap; color: #3b444d; }
 .ptable td { padding: 6px 8px; border-bottom: 1px solid #edf0f3; white-space: nowrap; }
-.ptable tr.go { cursor: pointer; } .ptable tr.go:hover td { background: #f3f7fb; }
+.ptable tr.rg { cursor: pointer; } .ptable tr.rg:hover td { background: #f3f7fb; }
 .ptable a, .plink { color: #0f6cbd; cursor: pointer; }
 .scroll { overflow: auto; max-width: 100%; }
 .pin { width: 100%; max-width: 340px; padding: 6px 8px; border: 1px solid #8a949e; border-radius: 3px; background: #fff; color: #1b1f24; font-size: 13px; }
@@ -144,78 +155,114 @@ body.m-exam .why, body.m-exam .where, body.m-exam .learn, body.m-exam .junie { d
 .perr { background: #fde7e9; border-left: 3px solid #c42b1c; padding: 8px 10px; margin: 0 0 10px; white-space: pre-wrap; font-size: 12.5px; }
 .pok { background: #dff6dd; border-left: 3px solid #107c10; padding: 8px 10px; margin: 0 0 10px; font-size: 12.5px; }
 .pinfo { background: #f0f6fc; border-left: 3px solid #0f6cbd; padding: 8px 10px; margin: 0 0 10px; font-size: 12.5px; }
-.kv { display: grid; grid-template-columns: minmax(110px, 36%) 1fr; gap: 4px 12px; font-size: 12.5px; margin: 0 0 12px; }
+.kv { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 4px 12px; font-size: 12.5px; margin: 0 0 12px; max-width: 640px; }
 .kv span:nth-child(odd) { color: #5c6670; } .kv span { word-break: break-word; }
 .plist { border: 1px solid #c9d0d8; border-radius: 3px; max-height: 170px; overflow: auto; max-width: 380px; }
 .plist label { display: flex; gap: 8px; padding: 5px 8px; font-size: 12.5px; border-bottom: 1px solid #edf0f3; font-weight: 400; margin: 0; }
-.radio { display: flex; gap: 0; margin-bottom: 6px; }
+.radio { display: flex; margin-bottom: 6px; }
 .radio button { padding: 5px 16px; border: 1px solid #8a949e; background: #fff; color: #1b1f24; font-size: 12.5px; margin-left: -1px; }
 .radio button.on { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
-#equiv { flex: none; border-top: 1px solid var(--line); background: var(--panel2); color: var(--ink); padding: 8px 12px; font-size: 12px; max-height: 96px; overflow: auto; }
-#equiv pre { margin: 4px 0 0; font: 11.5px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; color: var(--accent); }
+#equiv { flex: none; border-top: 1px solid var(--line); padding: 9px 16px; font-size: 12.5px; max-height: 92px; overflow: auto; }
+#equiv pre { margin: 4px 0 0; font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; color: var(--accent); }
+.panes[data-view="term"] ~ #equiv, .panes[data-view="portal"] ~ #coach { display: none; }
 
-.modal { position: fixed; inset: 0; z-index: 10; background: rgba(8,14,22,0.55); display: grid; place-items: center; padding: 18px; }
+.side { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+#ticket { flex: 1; min-height: 0; overflow: auto; padding: 18px 18px 10px; }
+#ticket h2 { font-size: 17px; font-weight: 600; margin: 8px 0 10px; letter-spacing: -0.1px; }
+.facts { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0; }
+.facts td { padding: 4px 0; vertical-align: top; }
+.facts td:first-child { color: var(--muted); width: 40%; padding-right: 8px; }
+.facts td:last-child { font-family: var(--mono); font-size: 11.5px; word-break: break-word; }
+.where { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
+.where b { color: var(--ink); font-weight: 500; }
+.lnk { background: none; border: none; padding: 0; color: var(--accent); font: 10.5px/1 var(--mono); letter-spacing: 1.6px; text-transform: uppercase; margin-top: 12px; }
+.junie { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; margin: 14px 0 0; }
+.junie img { width: 44px; height: 44px; object-fit: contain; }
+.junie p { margin: 0 0 6px; font-size: 13px; }
+.junie pre { margin: 0 0 6px; font: 11.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; border: 1px solid var(--line); padding: 8px; border-radius: 6px; }
+.junie pre.blur { filter: blur(5px); cursor: pointer; user-select: none; }
+.acts { flex: none; display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.acts .go { flex: 1; padding: 10px 6px; letter-spacing: 1.6px; }
+.acts:empty { display: none; }
+.shelf { flex: none; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+.lap { text-align: left; padding: 8px 8px 7px; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.lap:hover { border-color: var(--gold); }
+.lap svg { width: 26px; height: 19px; display: block; margin-bottom: 5px; fill: none; stroke: var(--muted); stroke-width: 1.1; }
+.lap b { display: block; font: 500 11px/1.2 var(--mono); letter-spacing: 0.4px; }
+.lap small { display: block; color: var(--muted); font-size: 10.5px; line-height: 1.3; margin-top: 2px; }
+.lap.s-managed small { color: var(--good); } .lap.s-failed small { color: var(--bad); }
+.lap.s-managed svg { stroke: var(--good); }
+
+.modal { position: fixed; inset: 0; z-index: 10; background: rgba(8,14,22,0.45); display: grid; place-items: center; padding: 18px; }
 .modal[hidden] { display: none; }
-.sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-.sheet h2 { margin: 0 0 6px; font-size: 19px; }
+.sheet { width: 100%; max-width: 580px; max-height: 92vh; overflow: auto; padding: 26px 28px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); color: var(--ink); }
+.sheet h2 { margin: 8px 0 8px; font-size: 20px; font-weight: 600; }
 .sheet p { margin: 0 0 10px; }
-.sheet pre { font: 11.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--panel2); padding: 9px; border-radius: 6px; margin: 0 0 12px; }
-.sheet textarea { width: 100%; min-height: 70px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); resize: vertical; }
-.habits { list-style: none; padding: 0; margin: 0 0 12px; }
-.habits li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
-.habits em { font: 10px/1.6 var(--mono); font-style: normal; letter-spacing: 1px; text-transform: uppercase; }
-.habits .y em { color: var(--good); } .habits .x em { color: var(--bad); } .habits .na em { color: var(--muted); }
-.oobe { background: #0b3a66; color: #fff; border-radius: 10px; padding: 26px 22px; margin: 0 0 12px; font-family: "Segoe UI", var(--sans); }
+.sheet pre { font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; border: 1px solid var(--line); padding: 10px; border-radius: 6px; margin: 8px 0 14px; }
+.sheet textarea { width: 100%; min-height: 70px; padding: 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--glass2); resize: vertical; margin-top: 8px; }
+.habits { list-style: none; padding: 0; margin: 6px 0 16px; }
+.habits li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.habits em { font: 10px/2 var(--mono); font-style: normal; letter-spacing: 1.6px; text-transform: uppercase; }
+.habits .y em { color: var(--good); } .habits .x em { color: var(--bad); } .habits .na em { color: var(--faint); }
+.oobe { background: #0b3a66; color: #fff; border-radius: 8px; padding: 28px 24px; margin: 12px 0; font-family: "Segoe UI", var(--sans); }
 .oobe h3 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
 .oobe p { margin: 0 0 12px; color: #dbe7f3; white-space: pre-wrap; }
 .oobe input { width: 100%; padding: 8px 2px; border: none; border-bottom: 2px solid #fff; background: none; color: #fff; outline: none; margin-bottom: 14px; }
 .oobe input::placeholder { color: #a9c3dc; }
 .oobe button { padding: 7px 26px; border: none; background: #fff; color: #0b3a66; font-weight: 600; border-radius: 3px; }
-#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; background: var(--bezel); color: #fff; padding: 9px 14px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity 0.25s; pointer-events: none; max-width: 90vw; }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; background: var(--term); color: #fff; padding: 9px 14px; border-radius: 4px; font: 11px/1 var(--mono); letter-spacing: 1.6px; text-transform: uppercase; opacity: 0; transition: opacity 0.25s; pointer-events: none; max-width: 90vw; }
 #toast.on { opacity: 1; }
 
+.vt.job { display: none; }
 @media (max-width: 1099px) {
-  body { overflow: hidden; }
-  .steps { display: none; }
-  .tabs { display: flex; }
-  .desk, .desk.f-term, .desk.f-portal { grid-template-columns: 1fr; padding: 0 10px 12px; }
-  .screen { display: none; }
-  .screen.show { display: flex; }
-  .cap button.wide { display: none; }
+  .top { padding: 10px 14px 8px; gap: 12px; }
+  .room { padding: 4px 12px 12px; }
+  .steps span.now { display: none; }
+  #deskv { grid-template-columns: 1fr; }
+  .vt.job { display: inline-block; } .vt.both { display: none; }
+  .side { display: none; }
+  #deskv[data-view="job"] .main .panes, #deskv[data-view="job"] #coach, #deskv[data-view="job"] #equiv { display: none; }
+  #deskv[data-view="job"] { grid-template-rows: auto minmax(0, 1fr); }
+  #deskv[data-view="job"] .side { display: flex; }
+  .mtop .keys { display: none; }
+  .slide { grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  .screen { padding: 22px 20px 18px; }
+  .port { display: none; }
 }
-@media (max-width: 560px) { .bar { padding: 8px 10px 6px; gap: 8px; } .tools .hide-s { display: none; } .pnav { width: 104px; } .pnav.sub { width: 112px; } .boxes { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .screen .hd .eb + .eb { display: none; } .dg { flex-direction: column; gap: 4px; } .ar { width: auto; height: auto; } .ar::before, .ar::after { display: none; } .ar span { position: static; font-size: 11px; white-space: nowrap; } .ar span::before { content: "\2193  "; color: var(--gold); } .brand small, .tb.hide-s { display: none; } .tools .cr { margin-right: 2px; } .pnav { width: 104px; } .pnav.sub { width: 112px; } .ar { width: 40px; } .nd { min-width: 88px; padding: 9px 8px; } .screen h1 { font-size: 21px; } .card { padding: 20px 18px; } #out, #line { font-size: 12.5px; } .vt { margin-right: 10px; letter-spacing: 1.4px; } }
 </style>
 </head>
 <body class="t-day">
-<div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
-<header class="bar">
-  <div class="brand"><b>Admle</b><span>The Sky Post</span></div>
+<div class="scene" id="scene" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="cloud c4"></i></div>
+<header class="top">
+  <div class="brand">Admle<small>The Sky Post</small></div>
   <div class="steps" id="steps"></div>
   <div class="tools">
-    <span class="pill" id="rank"></span>
-    <button class="pill hide-s" id="modeBtn" title="Exam mode hides the explanations and the hints"></button>
-    <button class="pill hide-s" id="themeBtn" title="Switch between day and dusk"></button>
-    <button class="pill hide-s" id="resetBtn" title="Start over with a fresh tenant">Start over</button>
+    <span class="cr" id="rank"></span>
+    <button class="tb" id="modeBtn" title="Exam mode hides the explanations and the hints"></button>
+    <button class="tb" id="themeBtn" title="Switch between day and dusk"></button>
+    <button class="tb hide-s" id="resetBtn" title="Start over with a fresh tenant">Start over</button>
   </div>
 </header>
-<nav class="tabs" id="tabs"><button data-pane="ticket">Ticket</button><button data-pane="term">Terminal</button><button data-pane="portal">Portal</button></nav>
-<main class="desk" id="desk">
-  <section class="screen s-ticket" data-pane="ticket">
-    <div class="cap"><span>Ticket board</span></div>
-    <div class="body"><div id="ticket"></div></div>
-    <div class="acts" id="acts"></div>
-    <div class="shelf"><p class="lab">Shelf · new laptops</p><div class="boxes" id="shelf"></div></div>
-  </section>
-  <section class="screen s-term" data-pane="term">
-    <div class="cap"><span>Terminal · pwsh</span><button class="wide" data-wide="term">Widen</button></div>
-    <div class="body" id="termBody"><div id="out"></div><form id="line" autocomplete="off"><span>PS /Users/veyra&gt; </span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="PowerShell command"></form></div>
-    <div id="coach"></div>
-  </section>
-  <section class="screen s-portal" data-pane="portal">
-    <div class="cap"><span>Browser</span><button class="wide" data-wide="portal">Widen</button></div>
-    <div class="url"><button class="tabb" data-app="intune">Intune admin center</button><button class="tabb" data-app="m365">Microsoft 365 admin center</button><span class="gap"></span><span class="addr" id="addr"></span><button class="pbtn" id="refresh" title="Reload the page">Refresh</button></div>
-    <div class="body" id="portal"></div>
-    <div id="equiv"></div>
+<main class="room" id="room" data-stage="arrive">
+  <section class="stage" id="arrive"></section>
+  <section class="stage" id="brief"></section>
+  <section class="stage" id="deskv" data-view="term">
+    <div class="main glass">
+      <div class="mtop"><button class="vt" data-view="term">Terminal</button><button class="vt" data-view="portal">Browser</button><button class="vt both" data-view="split">Both</button><button class="vt job" data-view="job">The job</button><span class="keys">Tab completes · Up and Down history · Ctrl+L clears · F2 F3 F4 switch</span></div>
+      <div class="panes" id="panes" data-view="term">
+        <div class="pane p-term"><div id="termBody"><div id="out"></div><form id="line" autocomplete="off"><span>PS /Users/veyra&gt; </span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="PowerShell command"></form></div></div>
+        <div class="pane p-web"><div class="url"><button class="tabb" data-app="intune">Intune admin center</button><button class="tabb" data-app="m365">Microsoft 365 admin center</button><span class="addr" id="addr"></span><button class="pbtn" id="refresh" title="Reload the page">Refresh</button></div><div id="portal"></div></div>
+      </div>
+      <div id="coach"></div>
+      <div id="equiv"></div>
+    </div>
+    <aside class="side glass">
+      <div id="ticket"></div>
+      <div class="acts" id="acts"></div>
+      <div class="shelf"><p class="eb">Shelf · new laptops</p><div class="boxes" id="shelf"></div></div>
+    </aside>
   </section>
 </main>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -3349,6 +3396,20 @@ if (typeof HELP !== "undefined") {
   HELP["Sync-MgDeviceManagementManagedDevice"] = { syn: "Asks one managed device to check in with Intune now.", ex: [
     ["Rehearse first", "Sync-MgDeviceManagementManagedDevice -ManagedDeviceId $d.Id -WhatIf", "Shows what would happen and changes nothing."],
     ["Sync", "Sync-MgDeviceManagementManagedDevice -ManagedDeviceId $d.Id", "Needs DeviceManagementManagedDevices.PrivilegedOperations.All. Read access is not enough."]] };
+  const more = {
+    "New-MgUser": { syn: "Creates a user in Microsoft Entra ID.", ex: [
+      ["Temporary password first", "$pw = @{ Password = 'Temp-Pass-2026!'; ForceChangePasswordNextSignIn = $true }", "The person must change it at first sign-in."],
+      ["Create the user", "New-MgUser -DisplayName 'Wren Alder' -UserPrincipalName 'wren.alder@skypost.onmicrosoft.com' -MailNickname 'wren.alder' -AccountEnabled -PasswordProfile $pw -UsageLocation 'BE'", "Five are required: DisplayName, UserPrincipalName, MailNickname, AccountEnabled, PasswordProfile. Needs User.ReadWrite.All."]] },
+    "Set-MgUserLicense": { syn: "Adds or removes licences for a user.", ex: [
+      ["Add one licence", "Set-MgUserLicense -UserId wren.alder@skypost.onmicrosoft.com -AddLicenses @{ SkuId = $sku.SkuId } -RemoveLicenses @()", "Both lists are required, even when one is empty. The user needs a usage location first."]] },
+    "New-MgGroupMember": { syn: "Adds a member to a group.", ex: [
+      ["Add a user", "New-MgGroupMember -GroupId $g.Id -DirectoryObjectId $u.Id", "Both are object Ids, not names. Needs Group.ReadWrite.All."]] },
+    "Get-MgGroup": { syn: "Gets groups from Microsoft Entra ID.", ex: [
+      ["Find a group by name", "Get-MgGroup -Filter \"displayName eq 'SG-VPN-Users'\"", "The filter runs in Graph. Needs Group.Read.All."]] },
+    "Get-MgGroupMember": { syn: "Gets the members of a group.", ex: [
+      ["Members with their names", "Get-MgGroupMember -GroupId $g.Id | Select-Object Id, @{ n = 'Name'; e = { $_.AdditionalProperties.displayName } }", "Members come back as directory objects. The name sits in AdditionalProperties."]] }
+  };
+  for (const k of Object.keys(more)) if (!HELP[k]) HELP[k] = more[k];
   HELP["New-MgGroup"] = { syn: "Creates a group in Microsoft Entra ID.", ex: [
     ["Security group", "New-MgGroup -DisplayName 'SG-Example' -MailEnabled:$false -MailNickname 'SG-Example' -SecurityEnabled", "All four are required. -MailEnabled:$false is how you pass false to a switch."]] };
 }
@@ -3375,6 +3436,10 @@ const TICKETS = [
     id: "user", step: 0, from: "Cirra", role: "Postmaster", title: "A new courier starts Monday",
     ask: "Pip Featherwick joins the couriers on Monday. Please make the account so Pip can sign in.",
     facts: [["Display name", "Pip Featherwick"], ["Sign-in name", PIP], ["Department", "Couriers"], ["Job title", "Courier"], ["Usage location", "BE"]],
+    brief: [
+      { h: "People first, then devices", p: ["Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service.", "One account, one sign-in name. Set the usage location now: without it, no licence can be given later."], d: [["Pip", "a person"], "account in", ["Entra ID", "who are you", 1], "tells", ["Intune", "how is the device set up"]] },
+      { h: "The same loop for every change", p: ["Every ticket is graded on these habits. They are how you avoid surprises at work.", "Ask for the smallest scopes, look before you touch, rehearse with <b>-WhatIf</b>, then read it back."], d: [["Connect", "least scopes"], "", ["Get", "look first"], "", ["-WhatIf", "rehearse", 1], "", ["Run", "the change"], "", ["Get", "verify"], "", ["Disconnect", "and log it"]] }
+    ],
     learn: "Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service. One account, one sign-in name. The usage location matters later: without it, no licence can be given.",
     scopes: ["User.ReadWrite.All", "User.Read.All"], gui: "Intune admin center: Users > All users > New user > Create new user",
     checks: [
@@ -3404,6 +3469,9 @@ const TICKETS = [
     id: "licence", step: 0, from: "Cirra", role: "Postmaster", title: "Pip needs a licence",
     ask: "Pip needs the same licence as the other couriers: Microsoft 365 E3. It includes Intune.",
     facts: [["User", PIP], ["Licence", "Microsoft 365 E3 (SPE_E3)"]],
+    brief: [
+      { h: "A licence allows a service", p: ["Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol.", "In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory."], d: [["Usage location", "BE"], "needed for", ["Microsoft 365 E3", "one SkuId", 1], "allows", ["Intune", "and Entra ID P1"]] }
+    ],
     learn: "A licence is what <b>allows</b> a person to use a service. Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol. In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory.",
     scopes: ["User.ReadWrite.All", "User.Read.All", "Organization.Read.All", "LicenseAssignment.ReadWrite.All", "LicenseAssignment.Read.All"], gui: "Microsoft 365 admin center: Users > Active users > Pip > Licenses and apps",
     checks: [
@@ -3430,6 +3498,9 @@ const TICKETS = [
     id: "group", step: 0, from: "Mistral", role: "Workshop sprite", title: "A group for the new laptops",
     ask: "I want one group that says: these people get their Windows laptop managed. Start it with Pip.",
     facts: [["Group name", GROUP], ["Type", "Security, assigned membership"], ["First member", "Pip Featherwick"]],
+    brief: [
+      { h: "Intune talks to groups", p: ["Intune hands out everything to <b>groups</b>, never to one person at a time.", "A <b>security group</b> is a plain list of members with no mailbox. Build it once and every later setting points at it."], d: [["Pip", "a member"], "member of", ["SG-Intune-Windows", "security group", 1], "gets", ["Settings and apps", "from Intune"]] }
+    ],
     learn: "Intune hands out everything to <b>groups</b>, never to one person at a time. A <b>security group</b> is a plain list of members with no mailbox. Build the group once and every later setting points at it.",
     scopes: ["Group.ReadWrite.All", "Group.Read.All", "User.Read.All", "User.ReadWrite.All", "GroupMember.ReadWrite.All"], gui: "Intune admin center: Groups > All groups > New group",
     checks: [
@@ -3458,6 +3529,9 @@ const TICKETS = [
     id: "scope", step: 1, from: "Mistral", role: "Workshop sprite", title: "Switch on automatic enrolment", portalOnly: true,
     ask: "When someone in that group signs in on a new laptop, it should land in Intune on its own. Only that group, please, not the whole tower.",
     facts: [["Setting", "MDM user scope"], ["Value", "Some"], ["Group", GROUP]],
+    brief: [
+      { h: "Automatic enrolment", p: ["A person signs in on a new Windows laptop with their work account. The laptop joins Entra ID <b>and</b> enrols in Intune in one go.", "The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work."], d: [["New laptop", "first sign-in"], "joins", ["Entra ID", "always"], "if in scope", ["Intune", "enrolled", 1]] }
+    ],
     learn: "<b>Automatic enrolment</b> means: a person signs in on a new Windows laptop with their work account, and the laptop joins Entra ID <b>and</b> enrols in Intune in one go. The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work.",
     scopes: [], gui: "Intune admin center: Devices > Device onboarding > Enrollment > Windows > Automatic Enrollment",
     checks: [
@@ -3477,6 +3551,9 @@ const TICKETS = [
     id: "enrol", step: 1, from: "Pip", role: "Courier, first day", title: "Pip's laptop",
     ask: "Hello! I was told there is a laptop for me on the shelf, serial SKP-0014. Could you set it up with me and check that it is managed?",
     facts: [["Laptop", "Serial " + BOX + ", on the shelf"], ["Signs in as", PIP], ["Then", "Find it in Intune and sync it once"]],
+    brief: [
+      { h: "Four jobs make this one work", p: ["Take the laptop from the shelf and sign in as Pip. If the earlier jobs are right, it enrols on its own.", "Then prove it: find the device in Intune and ask it to <b>sync</b>, which means check in now. A new laptop names itself DESKTOP-something, so search by <b>serial number</b>."], d: [["Account", "ticket 1"], "", ["Licence", "ticket 2"], "", ["Group", "ticket 3"], "", ["Scope", "ticket 4"], "", ["Laptop enrols", "this ticket", 1]] }
+    ],
     learn: "Take the laptop from the shelf and sign in as Pip. If the account, the licence, the group and the scope are right, it enrols on its own. Then prove it: find the device in Intune and ask it to <b>sync</b>, which means check in now. A new Windows laptop names itself DESKTOP-something, so search by <b>serial number</b>.",
     scopes: ["DeviceManagementManagedDevices.Read.All", "DeviceManagementManagedDevices.PrivilegedOperations.All", "DeviceManagementManagedDevices.ReadWrite.All"], gui: "Intune admin center: Devices > All devices > the device > Sync",
     checks: [
@@ -3521,7 +3598,7 @@ const KEY = "admle.v1";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const q1 = (s) => "'" + String(s).replace(/'/g, "''") + "'";
-const fresh = () => ({ v: 1, theme: "day", mode: "normal", credits: 0, cur: 0, done: {}, tk: null, journal: [], slips: [], hist: [], wide: "" });
+const fresh = () => ({ v: 1, theme: "day", mode: "normal", credits: 0, cur: 0, done: {}, tk: null, journal: [], slips: [], hist: [], view: "term" });
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -3554,7 +3631,7 @@ function bootTenant() {
 function log(j) { S.journal.push(j); }
 
 function ticket() { return TICKETS[S.cur] || null; }
-function newTk(id) { return { id, hints: 0, conn: false, extra: [], looked: false, whatif: false, whatifFirst: false, psChanged: false, changed: "", verified: false }; }
+function newTk(id) { return { id, stage: "arrive", slide: 0, hints: 0, conn: false, extra: [], looked: false, whatif: false, whatifFirst: false, psChanged: false, changed: "", verified: false }; }
 function ensureTk() { const t = ticket(); if (t && (!S.tk || S.tk.id !== t.id)) S.tk = newTk(t.id); if (!t) S.tk = null; }
 function sig() {
   return JSON.stringify([T.users.length, T.users.map((u) => [u.AccountEnabled, u.UsageLocation, u.Department, u.AssignedLicenses.length].join("|")).join(), T.groups.map((g) => g.members.length).join(), T.mdm, T.managed.length, T.managed.map((d) => d._syncs || 0).join(), Object.keys(T.shelf).map((k) => T.shelf[k].state).join()]);
@@ -3565,47 +3642,98 @@ function checksOk() { const t = ticket(); return !!t && t.checks.every((c) => { 
 function rank() { let r = RANKS[0][1]; for (const [n, name] of RANKS) if (S.credits >= n) r = name; return r; }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2600); }
 
+let hasRoom = false;
+function loadRoom() {
+  const sc = $("scene"), old = sc.querySelector("img");
+  if (old) old.remove();
+  hasRoom = false; document.body.classList.remove("has-room");
+  const im = new Image();
+  im.alt = "";
+  im.onload = () => { sc.prepend(im); hasRoom = true; document.body.classList.add("has-room"); };
+  im.src = "img/admle/room-" + S.theme + ".webp";
+}
 function renderBar() {
-  document.body.className = "t-" + S.theme + " m-" + S.mode;
-  $("rank").innerHTML = esc(rank()) + " · <b>" + S.credits + "</b> credits";
-  $("modeBtn").textContent = S.mode === "exam" ? "Exam mode" : "Normal mode";
+  document.body.className = "t-" + S.theme + " m-" + S.mode + (hasRoom ? " has-room" : "");
+  $("rank").innerHTML = esc(rank()) + " · <b>" + S.credits + "</b>";
+  $("modeBtn").textContent = S.mode === "exam" ? "Exam" : "Normal";
   $("themeBtn").textContent = S.theme === "day" ? "Day" : "Dusk";
   const t = ticket();
   $("steps").innerHTML = STEPS.map((s) => {
     const mine = TICKETS.filter((x) => x.step === s.n);
     const done = mine.length && mine.every((x) => S.done[x.id]);
     const cls = !s.open ? "later" : done ? "done" : t && t.step === s.n ? "on" : "";
-    return '<span class="step ' + cls + '" title="' + esc(s.open ? s.name : "Step " + s.n + ": " + s.name + ", a later build") + '">' + s.n + (s.open ? " " + esc(s.name) : "") + "</span>";
-  }).join("");
-  $("desk").className = "desk" + (S.wide ? " f-" + S.wide : "");
-  for (const b of document.querySelectorAll("[data-wide]")) { b.classList.toggle("on", S.wide === b.dataset.wide); b.textContent = S.wide === b.dataset.wide ? "Normal" : "Widen"; }
+    return '<i class="step ' + cls + '" title="' + esc("Step " + s.n + ": " + s.name + (s.open ? "" : ", a later build")) + '"></i>';
+  }).join("") + '<span class="now">' + (t ? "Step " + t.step + " · " + esc(STEPS[t.step].name) + " · ticket " + (S.cur + 1) + " of " + TICKETS.length : "Steps 0 and 1 done") + "</span>";
 }
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+function jobList(t, why) {
+  return '<ul class="jobs">' + t.checks.map((c, i) => { let ok = false; try { ok = c.test(T); } catch (e) {} return '<li class="' + (ok ? "ok" : "") + '"><i>' + ROMAN[i] + '</i><span><span class="t">' + esc(c.text) + "</span>" + (why ? '<span class="why">' + esc(c.why) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>";
+}
+function diagram(d) { return '<div class="dg">' + d.map((x) => typeof x === "string" ? '<div class="ar"><span>' + esc(x) + "</span></div>" : '<div class="nd' + (x[2] ? " hot" : "") + '"><b>' + esc(x[0]) + "</b><small>" + esc(x[1] || "") + "</small></div>").join("") + "</div>"; }
+function stage() { const t = ticket(); return !t ? "desk" : (S.tk && S.tk.stage) || "arrive"; }
+function setStage(st) { if (S.tk) { S.tk.stage = st; if (st === "brief") S.tk.slide = 0; } save(); renderStage(); }
+function renderStage() {
+  ensureTk();
+  const t = ticket(), st = stage();
+  $("room").dataset.stage = st;
+  $("arrive").innerHTML = ""; $("brief").innerHTML = "";
+  if (st === "arrive") {
+    $("arrive").innerHTML = '<img class="port" src="img/admle/' + esc(t.from.toLowerCase()) + '.webp" alt="" onerror="this.remove()"><div class="card glass"><p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + " · ticket " + (S.cur + 1) + " of " + TICKETS.length + "</p><h1>" + esc(t.title) + "</h1><p>" + esc(t.ask) + '</p><hr><p class="eb">The job</p>' + jobList(t, false) + '<div class="foot"><button class="go" id="takeBtn">Take the ticket</button></div></div>';
+    $("takeBtn").onclick = () => setStage(S.mode === "exam" ? "desk" : "brief");
+  } else if (st === "brief") {
+    const k = S.tk, i = Math.min(k.slide || 0, t.brief.length - 1), sl = t.brief[i], last = i === t.brief.length - 1;
+    $("brief").innerHTML = '<div class="screen glass"><div class="hd"><p class="eb">Briefing · ticket ' + (S.cur + 1) + " · " + (i + 1) + " / " + t.brief.length + '</p><p class="eb">space next · left back · esc skip</p></div><h1>' + esc(sl.h) + '</h1><div class="slide"><div>' + sl.p.map((x) => "<p>" + x + "</p>").join("") + "</div>" + diagram(sl.d) + '</div><div class="ft"><div class="dots">' + t.brief.map((x, j) => '<i class="' + (j === i ? "on" : "") + '"></i>').join("") + '</div><button class="go quiet" id="bBack"' + (i ? "" : " disabled") + '>Back</button><button class="go" id="bNext">' + (last ? "Sit down" : "Next") + "</button></div></div>";
+    $("bBack").onclick = () => slideBy(-1);
+    $("bNext").onclick = () => slideBy(1);
+  }
+  renderTicket();
+  if (st === "desk") applyView();
+}
+function slideBy(n) {
+  const t = ticket(), k = S.tk; if (!t || stage() !== "brief") return;
+  const i = (k.slide || 0) + n;
+  if (i >= t.brief.length) { setStage("desk"); return; }
+  k.slide = Math.max(0, i); save(); renderStage();
+}
+function narrow() { return !window.matchMedia("(min-width: 1100px)").matches; }
+function applyView() {
+  let v = S.view || "term";
+  if (narrow() && v === "split") v = "term";
+  if (!narrow() && v === "job") v = "term";
+  $("deskv").dataset.view = v;
+  $("panes").dataset.view = v === "job" ? "term" : v;
+  for (const b of document.querySelectorAll(".vt")) b.classList.toggle("on", b.dataset.view === v);
+  if ((v === "term" || v === "split") && !narrow() && $("modal").hidden && stage() === "desk") cmd.focus();
+  scrollTerm();
+}
+function setView(v) { S.view = v; save(); applyView(); }
 
 function renderTicket() {
   ensureTk();
   const t = ticket(), el = $("ticket");
   if (!t) {
     $("acts").innerHTML = "";
-    el.innerHTML = '<div class="tk"><h2>Steps 0 and 1 are done</h2><p class="ask">Pip has an account, a licence, a group and a managed laptop. Step 2, find and inspect, is the next build.</p><p class="ask">The tenant stays as you left it, so the terminal and the portal are free to practise in.</p></div>';
+    el.innerHTML = '<p class="eb">The Sky Post</p><h2>Steps 0 and 1 are done</h2><p>Pip has an account, a licence, a group and a managed laptop. Step 2, find and inspect, is the next build.</p><p class="why">The tenant stays as you left it, so the terminal and the browser are free to practise in.</p>';
     return;
   }
-  const k = S.tk, n = S.cur + 1;
-  const checks = t.checks.map((c) => { let ok = false; try { ok = c.test(T); } catch (e) {} return '<li class="' + (ok ? "ok" : "") + '"><span class="box"></span><span>' + esc(c.text) + '<span class="why">' + esc(c.why) + "</span></span></li>"; }).join("");
+  const k = S.tk;
   let hint = "";
   if (k.hints > 0) {
-    hint = '<div class="junie"><img src="img/junie/' + (k.hints >= 3 ? "junie-point" : "junie-peek") + '.webp" alt="" onerror="this.remove()"><div>';
+    hint = '<div class="junie"><img src="img/junie/' + (k.hints >= 3 ? "junie-point" : "junie-peek") + '.webp" alt="" onerror="this.parentNode.style.gridTemplateColumns=\'1fr\';this.remove()"><div>';
     for (let i = 0; i < k.hints; i++) hint += i === 2 ? '<pre class="' + (k.shown ? "" : "blur") + '" id="hintCmd" title="Click to show">' + esc(t.hints[2]) + "</pre>" : "<p>" + esc(t.hints[i]) + "</p>";
     hint += "</div></div>";
   }
-  el.innerHTML = '<div class="tk"><p class="lab">Ticket ' + n + " of " + TICKETS.length + " · step " + t.step + '</p><div class="from"><span class="ava">' + esc(t.from[0]) + "</span><span><b>" + esc(t.from) + "</b><small>" + esc(t.role) + "</small></span></div><h2>" + esc(t.title) + '</h2><p class="ask">' + esc(t.ask) + '</p><table class="facts">' + t.facts.map((f) => "<tr><td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + "</td></tr>").join("") + '</table><div class="learn">' + t.learn + '</div><p class="where">In the portal: <b>' + esc(t.gui) + "</b>" + (t.portalOnly ? "" : ". PowerShell earns more credits.") + '</p><p class="lab">Done when</p><ul class="checks">' + checks + "</ul>" + hint + "</div>";
-  $("acts").innerHTML = '<button class="btn" id="hintBtn"' + (k.hints >= 3 || S.mode === "exam" ? " disabled" : "") + ">" + (S.mode === "exam" ? "No hints in exam mode" : k.hints >= 3 ? "No more hints" : k.hints ? "Another hint" : "Ask Junie") + '</button><button class="btn main" id="closeBtn"' + (checksOk() ? "" : " disabled") + ">Close ticket</button>";
+  el.innerHTML = '<p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + "</p><h2>" + esc(t.title) + '</h2><table class="facts">' + t.facts.map((f) => "<tr><td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + "</td></tr>").join("") + '</table><hr><p class="eb">The job</p>' + jobList(t, true) + '<p class="where">In the portal: <b>' + esc(t.gui) + "</b>" + (t.portalOnly ? "" : ". PowerShell earns more credits.") + "</p>" + hint + '<button class="lnk" id="reBrief">Open the briefing again</button>';
+  $("acts").innerHTML = '<button class="go quiet" id="hintBtn"' + (k.hints >= 3 || S.mode === "exam" ? " disabled" : "") + ">" + (S.mode === "exam" ? "No hints" : k.hints >= 3 ? "No more hints" : k.hints ? "Another hint" : "Ask Junie") + '</button><button class="go" id="closeBtn"' + (checksOk() ? "" : " disabled") + ">Close ticket</button>";
   $("hintBtn").onclick = () => { k.hints++; save(); renderTicket(); const j = document.querySelector("#ticket .junie"); if (j) j.scrollIntoView({ block: "nearest" }); };
   $("closeBtn").onclick = openClose;
+  $("reBrief").onclick = () => setStage("brief");
   const hc = $("hintCmd"); if (hc) hc.onclick = () => { k.shown = true; save(); renderTicket(); };
 }
 
 function renderShelf() {
-  const names = { new: "New in the box", joined: "Joined to Entra ID, not managed", managed: "Managed by Intune", failed: "Sign-in failed" };
+  const names = { new: "New in the box", joined: "Joined, not managed", managed: "Managed by Intune", failed: "Sign-in failed" };
   $("shelf").innerHTML = ADM.SHELF.map((b) => { const s = T.shelf[b.serial]; return '<button class="lap s-' + s.state + '" data-box="' + b.serial + '"><svg viewBox="0 0 30 22"><rect x="5" y="2" width="20" height="13" rx="1.5"/><path d="M2 19h26l-2-3H4z"/></svg><b>' + b.serial + "</b><small>" + names[s.state] + "</small></button>"; }).join("");
   for (const b of document.querySelectorAll("[data-box]")) b.onclick = () => openBox(b.dataset.box);
 }
@@ -3626,7 +3754,7 @@ function openClose() {
   const t = ticket(), label = { y: "done", x: "missed", na: "n/a" };
   const render = () => {
     const h = habits();
-    $("sheet").innerHTML = "<h2>Close: " + esc(t.title) + '</h2><p>Good habits on this ticket. Missed ones can still be fixed before you close.</p><ul class="habits">' + h.map((x) => '<li class="' + x.state + '"><em>' + label[x.state] + "</em><span>" + esc(x.text) + (x.tip ? '<span class="why">' + esc(x.tip) + "</span>" : "") + "</span></li>").join("") + '</ul><p class="lab">Change log · one or two lines on what you did</p><textarea id="note" placeholder="What changed, for whom, and how you checked it."></textarea><div class="row" style="margin-top:12px"><button class="btn" id="backBtn">Back to the desk</button><button class="btn main" id="doClose">Close ticket</button></div>';
+    $("sheet").innerHTML = '<p class="eb">Close the ticket</p><h2>' + esc(t.title) + '</h2><p>Good habits on this ticket. Missed ones can still be fixed before you close.</p><ul class="habits">' + h.map((x) => '<li class="' + x.state + '"><em>' + label[x.state] + "</em><span>" + esc(x.text) + (x.tip ? '<span class="why">' + esc(x.tip) + "</span>" : "") + "</span></li>").join("") + '</ul><p class="eb">Change log · one or two lines on what you did</p><textarea id="note" placeholder="What changed, for whom, and how you checked it."></textarea><div class="foot"><button class="go quiet" id="backBtn">Back to the desk</button><button class="go" id="doClose">Close ticket</button></div>';
     $("backBtn").onclick = closeModal;
     $("doClose").onclick = () => {
       const note = $("note").value.trim();
@@ -3644,21 +3772,21 @@ function finish(note, h) {
   S.credits += earned;
   S.done[t.id] = { at: Date.now(), credits: earned, hints: k.hints, missed: h.filter((x) => x.state === "x").map((x) => x.text), note, by: k.changed };
   S.cur++; S.tk = null; ensureTk(); save();
-  $("sheet").innerHTML = '<p class="lab">Ticket closed · +' + earned + ' credits</p><div class="from"><span class="ava">' + esc(t.from[0]) + "</span><span><b>" + esc(t.from) + "</b><small>" + esc(t.role) + "</small></span></div><p>" + esc(t.reply) + "</p><p>" + esc(t.debrief) + '</p><p class="lab">' + (t.portalOnly ? "The path" : "The PowerShell way, start to finish") + "</p><pre>" + esc(t.solution.join("\n")) + '</pre><div class="row"><button class="btn main" id="nextBtn">' + (ticket() ? "Next ticket" : "Back to the desk") + "</button></div>";
+  $("sheet").innerHTML = '<p class="eb">Ticket closed · <b>+' + earned + ' credits</b></p><h2>' + esc(t.from) + "</h2><p>" + esc(t.reply) + "</p><p>" + esc(t.debrief) + '</p><p class="eb">' + (t.portalOnly ? "The path" : "The PowerShell way, start to finish") + "</p><pre>" + esc(t.solution.join("\n")) + '</pre><div class="foot"><button class="go" id="nextBtn">' + (ticket() ? "Next ticket" : "Back to the desk") + "</button></div>";
   $("nextBtn").onclick = closeModal;
   renderAll();
 }
-function closeModal() { $("modal").hidden = true; $("cmd").focus(); }
+function closeModal() { $("modal").hidden = true; if (stage() === "desk") applyView(); }
 
 function openBox(serial) {
   const b = ADM.SHELF.find((x) => x.serial === serial), s = T.shelf[serial];
-  let h = '<p class="lab">On the workbench · ' + esc(b.maker) + " " + esc(b.model) + " · serial " + serial + "</p>";
+  let h = '<p class="eb">On the workbench · ' + esc(b.maker) + " " + esc(b.model) + " · serial " + serial + "</p>";
   if (s.state === "new" || s.state === "failed") {
     h += '<form class="oobe" id="oobe"><h3>Let\'s set things up for your work or school</h3><p>' + (s.state === "failed" ? esc(s.err) : "You'll use this info to sign in to your devices.") + '</p><input id="oobeUpn" placeholder="someone@example.com" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(s.state === "failed" ? s.upn || "" : "") + '"><button type="submit">Next</button></form><p class="why">The person signs in with their own work account. They type their own password, you never do.</p>';
   } else {
     h += '<div class="oobe"><h3>' + (s.state === "managed" ? "This device is managed by The Sky Post" : "Connected to The Sky Post") + "</h3><p>Signed in as " + esc(s.upn) + ".\n" + (s.state === "managed" ? "Settings > Accounts > Access work or school shows the work account and a management connection." : "Settings > Accounts > Access work or school shows the work account, and no management connection. Intune does not know this laptop.") + '</p><button id="resetBox">Reset this PC</button></div><p class="why">Reset this PC wipes the laptop back to the first screen. The device records already made in Entra ID and Intune stay behind, as in real life.</p>';
   }
-  h += '<div class="row"><button class="btn" id="backBtn">Back to the desk</button></div>';
+  h += '<div class="foot"><button class="go quiet" id="backBtn">Back to the desk</button></div>';
   $("sheet").innerHTML = h; $("modal").hidden = false;
   $("backBtn").onclick = closeModal;
   const f = $("oobe");
@@ -3669,9 +3797,9 @@ function openBox(serial) {
 
 const out = $("out"), cmd = $("cmd");
 function tline(text, cls) { const d = document.createElement("div"); d.className = cls; d.textContent = text; out.appendChild(d); }
-function cols() { const probe = document.createElement("span"); probe.textContent = "MMMMMMMMMM"; probe.style.cssText = "visibility:hidden;position:absolute;white-space:pre"; out.appendChild(probe); const w = probe.getBoundingClientRect().width / 10 || 7.5; probe.remove(); return Math.max(60, Math.min(160, Math.floor((out.clientWidth - 24) / w))); }
+function cols() { if (!out.clientWidth) return 110; const probe = document.createElement("span"); probe.textContent = "MMMMMMMMMM"; probe.style.cssText = "visibility:hidden;position:absolute;white-space:pre"; out.appendChild(probe); const w = probe.getBoundingClientRect().width / 10 || 7.5; probe.remove(); return Math.max(60, Math.min(160, Math.floor((out.clientWidth - 24) / w))); }
 function scrollTerm() { const b = $("termBody"); b.scrollTop = b.scrollHeight; }
-function coach(html) { $("coach").innerHTML = html || '<span class="keys">Tab completes · Up and Down walk the history · Ctrl+L clears · Get-Help &lt;command&gt; -Examples</span>'; }
+function coach(html) { $("coach").innerHTML = html || ""; }
 function runLine(src) {
   const d = document.createElement("div"); d.className = "c"; d.innerHTML = "<i>PS /Users/veyra&gt;</i> " + esc(src); out.appendChild(d);
   if (!src.trim()) { scrollTerm(); return; }
@@ -3749,7 +3877,7 @@ let lookOk = false;
 function pLook() { if (lookOk) noteLook(); }
 function go(route) { P.route = route; P.msg = null; P.draft = null; lookOk = true; renderPortal(); }
 function fmtDate(d) { return d ? PS.dateShort(d) : ""; }
-function equiv(text) { $("equiv").innerHTML = text ? "PowerShell for what you just did:<pre>" + esc(text) + "</pre>" : '<span class="keys">Portal actions show their PowerShell twin here.</span>'; }
+function equiv(text) { $("equiv").innerHTML = text ? '<span class="keys">PowerShell for what you just did</span><pre>' + esc(text) + "</pre>" : ""; }
 function portalRun(cmds) {
   const before = sig();
   for (const c of cmds) { const res = PS.run(c, pctx); const e = res.error ? res.error.message : (res.host.find((h) => h.err) || {}).err; if (e) return String(e).split("\n\n")[0]; log({ k: "portal", s: c }); }
@@ -3769,7 +3897,7 @@ function pageIntune(r) {
     pLook();
     const f = (P.find || "").toLowerCase();
     const rows = T.managed.filter((d) => !f || [d.DeviceName, d.UserPrincipalName, d.SerialNumber, d.OperatingSystem].some((x) => String(x).toLowerCase().includes(f))).sort((a, b) => b.EnrolledDateTime - a.EnrolledDateTime);
-    return '<p class="crumb">Home &gt; Devices</p><h3>Devices | All devices</h3><div class="cmdbar"><button data-act="refresh">Refresh</button><button disabled>Export</button><button disabled>Columns</button><button disabled>Bulk device actions</button></div><p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Device name</th><th>Managed by</th><th>Ownership</th><th>Compliance</th><th>OS</th><th>OS version</th><th>Primary user UPN</th><th>Last check-in</th></tr>' + rows.map((d) => '<tr class="go" data-go="devices/d:' + d.Id + '"><td><a>' + esc(d.DeviceName) + "</a></td><td>Intune</td><td>" + (d.ManagedDeviceOwnerType === "company" ? "Corporate" : "Personal") + "</td><td>" + (d.ComplianceState === "compliant" ? "Compliant" : "Not compliant") + "</td><td>" + esc(d.OperatingSystem) + "</td><td>" + esc(d.OSVersion) + "</td><td>" + esc(d.UserPrincipalName) + "</td><td>" + esc(fmtDate(d.LastSyncDateTime)) + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " devices</p>";
+    return '<p class="crumb">Home &gt; Devices</p><h3>Devices | All devices</h3><div class="cmdbar"><button data-act="refresh">Refresh</button><button disabled>Export</button><button disabled>Columns</button><button disabled>Bulk device actions</button></div><p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Device name</th><th>Managed by</th><th>Ownership</th><th>Compliance</th><th>OS</th><th>OS version</th><th>Primary user UPN</th><th>Last check-in</th></tr>' + rows.map((d) => '<tr class="rg" data-go="devices/d:' + d.Id + '"><td><a>' + esc(d.DeviceName) + "</a></td><td>Intune</td><td>" + (d.ManagedDeviceOwnerType === "company" ? "Corporate" : "Personal") + "</td><td>" + (d.ComplianceState === "compliant" ? "Compliant" : "Not compliant") + "</td><td>" + esc(d.OperatingSystem) + "</td><td>" + esc(d.OSVersion) + "</td><td>" + esc(d.UserPrincipalName) + "</td><td>" + esc(fmtDate(d.LastSyncDateTime)) + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " devices</p>";
   }
   if (r.startsWith("devices/d:")) {
     const d = T.managed.find((x) => x.Id === r.slice(10)); if (!d) return later("Device");
@@ -3788,7 +3916,7 @@ function pageIntune(r) {
     pLook();
     const f = (P.find || "").toLowerCase();
     const rows = T.users.filter((u) => !f || (u.DisplayName + " " + u.UserPrincipalName).toLowerCase().includes(f)).sort((a, b) => a.DisplayName.localeCompare(b.DisplayName));
-    return '<p class="crumb">Home &gt; Users</p><h3>Users | All users</h3><div class="cmdbar"><button data-go="users/new">New user &gt; Create new user</button><button disabled>Invite external user</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>User principal name</th><th>User type</th><th>Account enabled</th><th>Department</th></tr>' + rows.map((u) => '<tr class="go" data-go="users/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + esc(u.UserType) + "</td><td>" + (u.AccountEnabled ? "Yes" : "No") + "</td><td>" + esc(u.Department || "") + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " users found</p>";
+    return '<p class="crumb">Home &gt; Users</p><h3>Users | All users</h3><div class="cmdbar"><button data-go="users/new">New user &gt; Create new user</button><button disabled>Invite external user</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<p><input class="pin" id="find" placeholder="Search" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>User principal name</th><th>User type</th><th>Account enabled</th><th>Department</th></tr>' + rows.map((u) => '<tr class="rg" data-go="users/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + esc(u.UserType) + "</td><td>" + (u.AccountEnabled ? "Yes" : "No") + "</td><td>" + esc(u.Department || "") + "</td></tr>").join("") + "</table></div><p class=\"crumb\">" + rows.length + " users found</p>";
   }
   if (r === "users/new") {
     if (!P.draft) P.draft = { tab: 0, upn: "", name: "", first: "", last: "", title: "", dept: "", loc: "", on: true };
@@ -3808,7 +3936,7 @@ function pageIntune(r) {
   }
   if (r === "groups") {
     pLook();
-    return '<p class="crumb">Home &gt; Groups</p><h3>Groups | All groups</h3><div class="cmdbar"><button data-go="groups/new">New group</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<div class="scroll"><table class="ptable"><tr><th>Name</th><th>Group type</th><th>Membership type</th><th>Members</th></tr>' + T.groups.map((g) => '<tr class="go" data-go="groups/g:' + g.g.Id + '"><td><a>' + esc(g.g.DisplayName) + "</a></td><td>" + (g.g.GroupTypes.includes("Unified") ? "Microsoft 365" : "Security") + "</td><td>Assigned</td><td>" + g.members.length + "</td></tr>").join("") + "</table></div>";
+    return '<p class="crumb">Home &gt; Groups</p><h3>Groups | All groups</h3><div class="cmdbar"><button data-go="groups/new">New group</button><button data-act="refresh">Refresh</button><button disabled>Delete</button></div>' + msgHtml() + '<div class="scroll"><table class="ptable"><tr><th>Name</th><th>Group type</th><th>Membership type</th><th>Members</th></tr>' + T.groups.map((g) => '<tr class="rg" data-go="groups/g:' + g.g.Id + '"><td><a>' + esc(g.g.DisplayName) + "</a></td><td>" + (g.g.GroupTypes.includes("Unified") ? "Microsoft 365" : "Security") + "</td><td>Assigned</td><td>" + g.members.length + "</td></tr>").join("") + "</table></div>";
   }
   if (r === "groups/new") {
     if (!P.draft) P.draft = { type: "Security", name: "", desc: "", members: [], find: "" };
@@ -3831,7 +3959,7 @@ function pageM365(r) {
     pLook();
     const f = (P.find || "").toLowerCase();
     const rows = T.users.filter((u) => u.UserType === "Member" && (!f || (u.DisplayName + " " + u.UserPrincipalName).toLowerCase().includes(f))).sort((a, b) => a.DisplayName.localeCompare(b.DisplayName));
-    return '<p class="crumb">Home &gt; Active users</p><h3>Active users</h3><div class="cmdbar"><button disabled>Add a user</button><button disabled>User templates</button><button data-act="refresh">Refresh</button></div><p><input class="pin" id="find" placeholder="Search active users list" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>Username</th><th>Licenses</th></tr>' + rows.map((u) => '<tr class="go" data-go="m/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + (licNames(u).map(esc).join(", ") || "Unlicensed") + "</td></tr>").join("") + "</table></div>";
+    return '<p class="crumb">Home &gt; Active users</p><h3>Active users</h3><div class="cmdbar"><button disabled>Add a user</button><button disabled>User templates</button><button data-act="refresh">Refresh</button></div><p><input class="pin" id="find" placeholder="Search active users list" value="' + esc(P.find || "") + '"></p><div class="scroll"><table class="ptable"><tr><th>Display name</th><th>Username</th><th>Licenses</th></tr>' + rows.map((u) => '<tr class="rg" data-go="m/u:' + u.Id + '"><td><a>' + esc(u.DisplayName) + "</a></td><td>" + esc(u.UserPrincipalName) + "</td><td>" + (licNames(u).map(esc).join(", ") || "Unlicensed") + "</td></tr>").join("") + "</table></div>";
   }
   if (r.startsWith("m/u:")) {
     const u = T.users.find((x) => x.Id === r.slice(4)); if (!u) return later("User");
@@ -3942,25 +4070,33 @@ $("portal").addEventListener("click", (e) => {
 for (const b of document.querySelectorAll(".tabb")) b.onclick = () => { P.app = b.dataset.app; P.find = ""; go(P.app === "m365" ? "m/home" : "home"); };
 $("refresh").onclick = () => { P.msg = null; P.draft = null; lookOk = true; renderPortal(); toast("Reloaded"); };
 
-for (const b of document.querySelectorAll("[data-wide]")) b.onclick = () => { S.wide = S.wide === b.dataset.wide ? "" : b.dataset.wide; save(); renderBar(); };
-function showPane(p) { for (const s of document.querySelectorAll(".screen")) s.classList.toggle("show", s.dataset.pane === p); for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.pane === p); }
-for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => showPane(b.dataset.pane);
+for (const b of document.querySelectorAll(".vt")) b.onclick = () => setView(b.dataset.view);
 $("modeBtn").onclick = () => { S.mode = S.mode === "exam" ? "normal" : "exam"; save(); renderAll(); };
-$("themeBtn").onclick = () => { S.theme = S.theme === "day" ? "dusk" : "day"; save(); renderBar(); };
+$("themeBtn").onclick = () => { S.theme = S.theme === "day" ? "dusk" : "day"; save(); renderBar(); loadRoom(); };
 $("resetBtn").onclick = () => {
-  $("sheet").innerHTML = '<h2>Start over?</h2><p>This wipes the tenant back to the first morning and clears your tickets and credits in Admle. Other labs are not touched.</p><div class="row"><button class="btn" id="backBtn">Keep everything</button><button class="btn main" id="wipeBtn">Start over</button></div>';
+  $("sheet").innerHTML = '<h2>Start over?</h2><p>This wipes the tenant back to the first morning and clears your tickets and credits in Admle. Other labs are not touched.</p><div class="foot"><button class="go quiet" id="backBtn">Keep everything</button><button class="go" id="wipeBtn">Start over</button></div>';
   $("modal").hidden = false;
   $("backBtn").onclick = closeModal;
-  $("wipeBtn").onclick = () => { const keep = { theme: S.theme, mode: S.mode, wide: S.wide }; S = Object.assign(fresh(), keep); bootTenant(); out.innerHTML = ""; P.route = P.app === "m365" ? "m/home" : "home"; P.draft = null; P.msg = null; save(); renderAll(); welcome(); closeModal(); };
+  $("wipeBtn").onclick = () => { const keep = { theme: S.theme, mode: S.mode, view: S.view }; S = Object.assign(fresh(), keep); bootTenant(); out.innerHTML = ""; P.route = P.app === "m365" ? "m/home" : "home"; P.draft = null; P.msg = null; save(); renderAll(); welcome(); closeModal(); };
 };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (!$("modal").hidden) { if (e.key === "Escape") closeModal(); return; }
+  const st = stage();
+  if (st === "brief") {
+    if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); slideBy(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); slideBy(-1); }
+    else if (e.key === "Escape") setStage("desk");
+  } else if (st === "arrive") {
+    if (e.key === "Enter") { e.preventDefault(); const b = $("takeBtn"); if (b) b.click(); }
+  } else if (e.key === "F2" || e.key === "F3" || e.key === "F4") { e.preventDefault(); setView(e.key === "F2" ? "term" : e.key === "F3" ? "portal" : "split"); }
+});
+window.addEventListener("resize", () => { if (stage() === "desk") applyView(); });
 $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
 
 function welcome() { tline("PowerShell 7.4.6", "h"); tline("Microsoft.Graph modules are installed. Nothing is connected yet.\n", "n"); }
-function renderAll() { renderBar(); renderTicket(); renderShelf(); renderPortal(); }
+function renderAll() { renderBar(); renderStage(); renderShelf(); renderPortal(); }
 bootTenant(); ensureTk(); save();
-welcome(); coach(""); equiv(""); showPane("ticket"); renderAll();
-if (window.matchMedia("(min-width: 1100px)").matches) cmd.focus();
+welcome(); coach(""); equiv(""); loadRoom(); renderAll();
 
 </script>
 </body>
