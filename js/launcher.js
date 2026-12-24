@@ -23,7 +23,8 @@ const labs = LABS_CONFIG.map((lab, i) => {
   return { ...lab, ring, index: i, angle, x: CX + Math.cos(a) * r, y: CY + Math.sin(a) * r, sector: (lab.tag || "general").trim() };
 });
 
-const SECTOR_ORDER = ["exam prep", "python", "networking", "web", "php & sql", "shell", "practice", "reference"];
+const SECTOR_ORDER = ["microsoft", "network", "infrastructure", "code", "library"];
+const shownLabs = labs.filter((l) => !l.inside);
 const sectors = [];
 for (const lab of labs) {
   const key = lab.sector.toLowerCase();
@@ -39,11 +40,11 @@ function bearing(lab) { return String(Math.round((lab.angle + 90) % 360)).padSta
 const chipsEl = $("sectorChips");
 let activeSector = lsGet("workshop-sector") || "all";
 if (activeSector !== "all" && activeSector !== "today" && !sectors.some((s) => s.key === activeSector)) activeSector = "all";
-for (const s of [{ key: "all", name: "All", labs }, ...sectors]) {
+for (const s of [{ key: "all", name: "All", labs: shownLabs }, ...sectors]) {
   const chip = document.createElement("button");
   chip.className = "chip";
   chip.dataset.sector = s.key;
-  chip.innerHTML = `${esc(s.name)}<span>${s.labs.length}</span>`;
+  chip.innerHTML = `${esc(s.name)}<span>${s.labs.filter((l) => !l.inside).length}</span>`;
   chip.addEventListener("click", () => { activeSector = s.key; lsSet("workshop-sector", s.key); applyFilter(); });
   chipsEl.appendChild(chip);
 }
@@ -56,7 +57,7 @@ for (const s of sectors) {
   const head = document.createElement("div");
   head.className = "sector";
   head.style.setProperty("--i", order++);
-  head.innerHTML = `<span>${esc(s.name)}</span><span class="count">${s.labs.length}</span>`;
+  head.innerHTML = `<span>${esc(s.name)}</span><span class="count">${s.labs.filter((l) => !l.inside).length}</span>`;
   const grid = document.createElement("div");
   grid.className = "room-grid";
   group.append(head, grid);
@@ -74,7 +75,7 @@ for (const s of sectors) {
         <span class="name">${esc(lab.name)}<span class="last">last</span><span class="open-dot">open</span></span>
         <span class="tag">${esc(lab.sub || lab.sector)}</span>
       </span>
-      <span class="idx">${String(lab.index + 1).padStart(2, "0")}</span>`;
+      <span class="idx">${lab.inside ? "··" : String(shownLabs.indexOf(lab) + 1).padStart(2, "0")}</span>`;
     grid.appendChild(btn);
   }
 }
@@ -96,6 +97,7 @@ labs.forEach((lab, i) => {
   g.setAttribute("role", "button");
   g.setAttribute("aria-label", `Open ${lab.name}`);
   g.dataset.id = lab.id;
+  if (lab.inside) g.style.display = "none";
   g.style.setProperty("--i", i);
   g.innerHTML = `
     <circle class="hit" cx="${x}" cy="${y}" r="20"/>
@@ -134,7 +136,7 @@ labs.forEach((lab, i) => {
   }
 })();
 
-$("nodeCount").textContent = labs.length;
+$("nodeCount").textContent = shownLabs.length;
 $("sectorCount").textContent = sectors.length;
 
 (function buildRingLabels() {
@@ -437,7 +439,7 @@ function applyFilter() {
   for (const chip of chipsEl.querySelectorAll(".chip")) chip.classList.toggle("on", chip.dataset.sector === activeSector);
   for (const lab of labs) {
     const inSector = activeSector === "all" || lab.sector.toLowerCase() === activeSector;
-    const hit = !isToday && inSector && (!q || lab.name.toLowerCase().includes(q) || lab.sector.toLowerCase().includes(q) || (lab.sub || "").toLowerCase().includes(q) || lab.id.includes(q));
+    const hit = !isToday && inSector && (q || !lab.inside) && (!q || lab.name.toLowerCase().includes(q) || lab.sector.toLowerCase().includes(q) || (lab.sub || "").toLowerCase().includes(q) || lab.id.includes(q));
     const row = document.querySelector(`.sector-group .room[data-id="${CSS.escape(lab.id)}"]`);
     row.hidden = !hit;
     const lit = isToday ? todayList.some((t) => t.lab === lab.id) : hit;
@@ -643,7 +645,7 @@ function todayItems() {
   if (hx && typeof hx.t === "number" && !(hx.done && hx.done[hx.t])) add("hexle", "Target " + (hx.t + 1) + " waiting", "next", "", 2);
 
   const docked = lsJson("workshop-docked"), DAY = 864e5, have = new Set(out.map((o) => o.lab));
-  labs.filter((l) => l.tag !== "Reference" && docked[l.id] && !have.has(l.id) && Date.now() - docked[l.id] >= 4 * DAY)
+  labs.filter((l) => !l.ref && docked[l.id] && !have.has(l.id) && Date.now() - docked[l.id] >= 4 * DAY)
     .sort((a, b) => docked[a.id] - docked[b.id]).slice(0, 2)
     .forEach((l) => { const d = Math.floor((Date.now() - docked[l.id]) / DAY); add(l.id, "Warm-up · back after " + d + " days", "back", "", 4.5); });
 

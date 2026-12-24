@@ -27,6 +27,7 @@ const ST_TRACK = [
   ["controle", /^controle\.v1$/],
   ["enrolle", /^enrolle\.v1$/],
   ["sprint", /^sprint\.v1$/],
+  ["admle", /^admle\.v1$/],
 ];
 const ST_RANKS = [[0, "Cadet"], [50, "Deckhand"], [150, "Technician"], [350, "Engineer"], [700, "Specialist"], [1200, "Officer"], [2000, "Commander"], [3200, "Station Chief"]];
 const ST_FEED = 5, ST_CAP = 80, ST_COOLDOWN = 20000;
