@@ -205,6 +205,17 @@ html.hid .watch i,html.hid .tbar::after,html.hid .ferry{animation-play-state:pau
   #railBtn{display:grid}
 }
 @media (min-width:761px){ #railBtn{display:none} }
+.rail,.keys{background:color-mix(in srgb,var(--panel) 52%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15)}
+.rail.open,.keys.open{background:color-mix(in srgb,var(--panel) 95%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.brief,.term{width:100%;max-width:780px;margin-inline:auto}
+.term{max-height:720px;background:rgba(30,30,30,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(0,0,0,.55);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent),0 18px 50px rgba(0,0,0,.24),0 0 46px color-mix(in srgb,var(--accent) 14%,transparent)}
+.tbar{background:#2c2c2c}
+@media (min-width:1181px){
+  .shell{padding:14px;column-gap:14px}
+  .rail,.keys{border:1px solid var(--line);border-radius:8px}
+  .stage{padding:6px 12px 10px;gap:16px}
+}
+@media (min-width:761px) and (max-width:1180px){.stage{padding:20px 24px 24px}}
 </style>
 </head>
 <body>
@@ -2088,6 +2099,7 @@ npcGreet();
 NPC.ready = true;
 stats();
 ANIMUS.mount($("art"), () => ({ hue: 162, dark: document.documentElement.dataset.theme === "night", vx: .5, vy: .45, speed: .07, shards: 12 }));
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { screenEl.scrollTop = screenEl.scrollHeight; }).observe(screenEl);
 </script>
 <script src="data/links.js" data-lab="shelle"></script>
 </body>

@@ -54,6 +54,41 @@ try:
         ok(pg.evaluate("R.hue") == 172, 'picking Aurora changes the corridor hue')
         pg.set_viewport_size({'width': 390, 'height': 844}); pg.evaluate("closeOverlay();runStart()"); pg.wait_for_timeout(300)
         ok(pg.evaluate("document.documentElement.scrollWidth<=390"), 'run bar fits at 390 wide')
+        pg.evaluate("runEnd();openMemory(MEMORIES[0])"); pg.wait_for_timeout(500)
+        ok(pg.evaluate("(()=>{const m=document.getElementById('memory');return m.scrollWidth<=m.clientWidth+1&&[...m.querySelectorAll('.panel,.term,.flowband')].every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=391})})()"), 'memory view is not cut off at 390 wide')
+        ok(pg.evaluate("[...document.querySelectorAll('#tabs .tab')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=390})"), 'memory tabs stay on screen at 390 wide')
+        ok(pg.evaluate("(()=>{const e=document.getElementById('pbody');return e.scrollWidth<=e.clientWidth+1})()"), 'brief text does not scroll sideways at 390 wide')
+        SH = """(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),t=q('#term'),b=q('#brief'),r=q('#rail'),k=q('#keys');return {side:document.documentElement.scrollWidth<=innerWidth,tl:t.left,tr:t.right,tb:t.bottom,th:t.height,tw:t.width,bl:b.left,br:b.right,bb:b.bottom,tt:t.top,rr:r.right,kl:k.left,kw:k.width,ih:innerHeight,iw:innerWidth,bg:getComputedStyle(document.querySelector('#term')).backgroundColor,cw:document.querySelector('#art canvas')?1:0}})()"""
+        for (w, h) in ((1440, 900), (1920, 1080), (1024, 768), (390, 844)):
+            sp = b.new_page(viewport={'width': w, 'height': h}); sp.on('pageerror', lambda e: errs.append(str(e)))
+            sp.goto('http://localhost:8766/labs/shelle.html'); sp.wait_for_timeout(900)
+            for th in ('day', 'night'):
+                m = sp.evaluate(SH); n = 'shelle %dx%d %s: ' % (w, h, th)
+                ok(m['side'] and m['tl'] >= 0 and m['tr'] <= m['iw'] and m['tb'] <= m['ih'], n + 'terminal sits inside the page, no sideways scroll')
+                ok(m['tw'] <= 781 and abs(m['bl'] - m['tl']) < 1 and abs(m['br'] - m['tr']) < 1 and m['bb'] <= m['tt'], n + 'brief and terminal share one narrow column and do not overlap')
+                ok(m['th'] >= 280 and m['tw'] >= min(m['iw'] - 24, 700), n + 'terminal stays big enough to read')
+                ok(m['cw'] == 1, n + 'backdrop is one live canvas')
+                if w >= 1181: ok(m['tl'] - m['rr'] >= 24 and m['kl'] - m['tr'] >= 24, n + 'tunnel shows on both sides of the terminal')
+                a = m['bg'].replace(' ', '').rstrip(')').split(',')
+                ok(len(a) < 4 or float(a[3]) >= .9, n + 'terminal background stays at least 90 percent solid')
+                sp.click('#themeBtn'); sp.wait_for_timeout(150)
+            if w == 1024:
+                sp.click('#keysBtn'); sp.wait_for_timeout(200)
+                c = sp.evaluate("getComputedStyle(document.getElementById('keys')).backgroundColor").replace(' ', '').rstrip(')').split(',')
+                ok(len(c) < 4 or float(c[3]) >= .9, 'shortcut drawer is solid when it covers the terminal')
+            if w == 390:
+                sp.click('#railBtn'); sp.wait_for_timeout(200); sp.click('.sc.today'); sp.wait_for_timeout(300); sp.click('#screen')
+                sp.keyboard.type('pwdd'); sp.keyboard.press('Enter'); sp.wait_for_timeout(200)
+                ok(sp.evaluate("document.getElementById('scroll').innerText.indexOf('zsh: command not found: pwdd')") >= 0, 'a wrong command gets the real zsh error')
+                for _ in range(12):
+                    if sp.evaluate("S.idx>=S.list.length"): break
+                    for line in sp.evaluate("S.list[S.idx].cmd").split('\n'):
+                        sp.keyboard.type(line, delay=1); sp.keyboard.press('Enter'); sp.wait_for_timeout(120)
+                    sp.wait_for_timeout(250)
+                ok(sp.evaluate("S.idx>=S.list.length && store.day.streak===1 && store.day.last===dayKey()"), 'shelle daily run can be finished at 390 wide and counts the day')
+                m = sp.evaluate(SH); ok(m['side'] and m['tb'] <= m['ih'], 'shelle still fits after the run')
+                ok(sp.evaluate("(()=>{const s=document.getElementById('screen');return s.scrollTop+s.clientHeight>=s.scrollHeight-2})()"), 'prompt line is in view after the run')
+            sp.close()
         b.close()
 finally:
     srv.terminate()

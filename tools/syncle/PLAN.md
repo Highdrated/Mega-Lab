@@ -36,7 +36,7 @@ GO
 
 ## Backlog (top one first, one per run)
 
-- [ ] Shelle: give the backdrop room. Today it only shows through the side panels. Try a calmer, narrower terminal frame with the tunnel visible around it, in both themes. Keep the terminal fully readable.
+- [x] 2026-12-24. Shelle: give the backdrop room. Today it only shows through the side panels. Try a calmer, narrower terminal frame with the tunnel visible around it, in both themes. Keep the terminal fully readable.
 - [ ] Syncle Watch pass: one "play all" button so a memory plays itself start to finish; keep step-by-step as the second button.
 - [ ] Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
 - [ ] Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
@@ -52,6 +52,14 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-24, scheduled run
+- Shelle: the task card and the terminal now share one narrow column (780 wide at most) in the middle, so the tunnel shows left and right of it. On wide screens the scenario list and the shortcut list are floating glass cards with a gap around them. The terminal has a flat title bar and a soft green edge, and is 94 percent solid with a blur behind it.
+- Shelle: the two slide-in drawers (scenarios on a phone, shortcuts on a small laptop) are now solid, because they cover the terminal. The prompt line stays in view when the terminal changes height, for example when a detective case opens.
+- Syncle fix found while looking: on a phone the memory view was shifted sideways and cut off on the left. The one-column layout let wide content push the page out; it is now held to the screen width.
+- What she will notice: Shelle feels like a terminal floating in the tunnel instead of a grey page, in day and night.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 72 checks (new: Shelle layout at 1440, 1920, 1024 and 390 in both themes, a full Shelle daily run on a phone with a wrong command first, Syncle memory view at 390). Screenshots looked at for both labs at 1440 and 390, Shelle also at 1920 and 1024.
+- Still rough: at 1440 wide the gap beside the terminal is only about 30 pixels, the real room starts at wider screens. On a phone the terminal keeps the full width, so the tunnel only shows between the cards. Long `ls -la` lines still wrap on a phone. In Syncle on a phone, the grey hint after the prompt is cut at the right edge.
 
 ### 2026-12-23, daytime session
 - Syncle: all seven pictures replaced by live, code-drawn hexagon tunnels; each sequence has its own colour; gates, desync, desktop wall, flow band and splash use the same art. Short brief (full notes folded away). Today's run (warm up, new memory, three tickets, rush or pending break), day streak, ranks from fragments, corridor lights unlocked by rank.
