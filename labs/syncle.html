@@ -176,6 +176,9 @@ main{flex:1;min-height:0;position:relative}
 .steps{display:flex;gap:6px}
 .steps i{flex:1;height:3px;background:#dde2e9}
 .steps i.on{background:var(--blue)}
+.wpause{height:3px;background:#dde2e9;overflow:hidden}
+.wpause i{display:block;height:100%;width:0;background:var(--blue);animation:wfill linear forwards}
+@keyframes wfill{from{width:0}to{width:100%}}
 .realsteps{margin:0;padding-left:20px;font-family:var(--mono);font-size:12.5px;line-height:1.9}
 .badge{display:inline-block;font-size:10px;letter-spacing:.2em;padding:3px 8px;border:1px solid var(--line);color:var(--mute)}
 .badge.ok{border-color:var(--blue);color:var(--blue)}
@@ -7539,7 +7542,7 @@ function lastRun(res, src) {
 function errHelp(text) { for (const [re, msg] of ERR_HELP) if (re.test(text)) return msg; return null; }
 
 function openMemory(m, keepMix) {
-  closeOverlay();
+  closeOverlay(); watchStop();
   if (!keepMix) R.mix = null;
   R.view = "memory"; R.gate = false; R.mem = m; R.hint = 0; R.watchStep = 0; R.pidx = keepMix ? R.pidx : firstOpenDrill(m);
   $("corridor").classList.add("hide"); $("memory").classList.remove("hide"); $("desktop").classList.add("hide"); $("drill").classList.add("hide"); if (typeof drStopRush === "function") drStopRush();
@@ -7566,6 +7569,7 @@ function flowband(flow, label) {
 }
 
 function setPhase(p) {
+  watchStop();
   R.phase = p; R.hint = 0;
   const m = R.mem, dn = doneOf(m.id);
   $("tabs").innerHTML = PHASES.map(([k, l]) => '<button class="tab' + (k === p ? " on" : "") + (dn[k] ? " done" : "") + '" role="tab" type="button" data-p="' + k + '" aria-selected="' + (k === p) + '">' + l + "</button>").join("");
@@ -7595,31 +7599,44 @@ function renderBrief(m) {
   $("cmd").placeholder = "The console is live. Try anything.";
 }
 
+function watchLive(m) { return R.view === "memory" && !R.gate && R.mem === m && R.phase === "watch"; }
+function watchStop() { clearTimeout(R.autoT); R.autoT = null; R.auto = false; R.autoWait = 0; }
+function watchRead(st) { return Math.max(3000, Math.min(10000, 1800 + 300 * st.say.split(/\s+/).length)); }
 function renderWatch(m) {
   const i = R.watchStep, steps = m.watch, st = steps[Math.min(i, steps.length - 1)];
-  const fin = i >= steps.length;
+  const fin = i >= steps.length, auto = !!R.auto && !fin;
   $("pbody").innerHTML = '<div class="steps">' + steps.map((_, k) => "<i" + (k < i ? ' class="on"' : "") + "></i>").join("") + "</div>" +
-    '<h5>Step ' + Math.min(i + 1, steps.length) + " of " + steps.length + "</h5>" +
+    '<h5>Step ' + Math.min(i + 1, steps.length) + " of " + steps.length + (auto ? " · PLAYING ALL" : "") + "</h5>" +
     '<div class="codebox">' + esc(st.code) + '</div><p class="say">' + esc(fin ? "That is the whole memory in motion. Next, you fill in the gaps yourself." : st.say) + "</p>" +
-    '<div class="row">' + (fin ? '<button class="go blue" type="button" id="toTrace">GO TO TRACE</button><button class="go ghost" type="button" id="replay">REPLAY</button>' : '<button class="go" type="button" id="play">' + (i === 0 ? "PLAY STEP 1" : "PLAY NEXT STEP") + "</button>") + "</div>" +
-    '<p class="mutetxt">You set the pace. Each step types itself into the console and runs for real, errors included.</p>';
+    (auto ? '<div class="wpause" aria-hidden="true">' + (R.autoWait ? '<i style="animation-duration:' + R.autoWait + 'ms"></i>' : "") + "</div>" : "") +
+    '<div class="row">' + (fin ? '<button class="go blue" type="button" id="toTrace">GO TO TRACE</button><button class="go ghost" type="button" id="replay">REPLAY</button>' : auto ? '<button class="go" type="button" id="pauseAll">PAUSE</button>' + (R.autoWait ? '<button class="go ghost" type="button" id="nextNow">NEXT NOW</button>' : "") : '<button class="go" type="button" id="playAll">' + (i === 0 ? "PLAY ALL" : "PLAY THE REST") + '</button><button class="go ghost" type="button" id="play">' + (i === 0 ? "STEP BY STEP" : "NEXT STEP") + "</button>") + "</div>" +
+    '<p class="mutetxt">' + (fin ? "Replay starts again from a fresh console." : auto ? "It pauses after each step so you can read. Pause any time." : "Play all runs every step, with a pause to read each one. Every command runs for real, errors included.") + "</p>";
   if (fin) { $("toTrace").onclick = () => setPhase("trace"); $("replay").onclick = () => { R.watchStep = 0; resetConsole(m.setup); renderWatch(m); }; }
-  else $("play").onclick = () => playStep(m);
+  else if (auto) { $("pauseAll").onclick = () => { watchStop(); renderWatch(m); }; if ($("nextNow")) $("nextNow").onclick = () => { clearTimeout(R.autoT); R.autoT = null; R.autoWait = 0; renderWatch(m); playStep(m); }; }
+  else { $("play").onclick = () => playStep(m); $("playAll").onclick = () => { if (R.busy) return; R.auto = true; R.autoWait = 0; renderWatch(m); playStep(m); }; }
   $("cmd").placeholder = "Watching. You can still type here.";
 }
 function playStep(m) {
   if (R.busy) return;
+  const inp = $("cmd");
+  if (R.auto && inp.value) { watchStop(); renderWatch(m); return; }
   const st = m.watch[R.watchStep]; R.busy = true;
-  const inp = $("cmd"); $("tin").classList.add("busy");
+  $("tin").classList.add("busy");
   let k = 0;
+  const drop = () => { inp.value = ""; $("tin").classList.remove("busy"); R.busy = false; watchStop(); };
   const tick = () => {
+    if (!watchLive(m)) return drop();
     inp.value = st.code.slice(0, ++k);
     if (k < st.code.length) setTimeout(tick, 18);
     else setTimeout(() => {
+      if (!watchLive(m)) return drop();
       inp.value = ""; $("tin").classList.remove("busy"); R.busy = false;
       exec(st.code);
       R.watchStep++;
-      if (R.watchStep >= m.watch.length && !doneOf(m.id).watch) { doneOf(m.id).watch = true; save(); earn(EARN.watch, "watched " + m.name); }
+      const fin = R.watchStep >= m.watch.length;
+      if (fin && !doneOf(m.id).watch) { doneOf(m.id).watch = true; save(); earn(EARN.watch, "watched " + m.name); }
+      if (fin) watchStop();
+      else if (R.auto) { R.autoWait = watchRead(m.watch[R.watchStep]); R.autoT = setTimeout(() => { R.autoT = null; R.autoWait = 0; if (!R.auto || !watchLive(m)) return watchStop(); renderWatch(m); playStep(m); }, R.autoWait); }
       renderWatch(m); junie();
     }, 260);
   };

@@ -37,7 +37,7 @@ GO
 ## Backlog (top one first, one per run)
 
 - [x] 2026-12-24. Shelle: give the backdrop room. Today it only shows through the side panels. Try a calmer, narrower terminal frame with the tunnel visible around it, in both themes. Keep the terminal fully readable.
-- [ ] Syncle Watch pass: one "play all" button so a memory plays itself start to finish; keep step-by-step as the second button.
+- [x] 2026-12-25. Syncle Watch pass: one "play all" button so a memory plays itself start to finish; keep step-by-step as the second button.
 - [ ] Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
 - [ ] Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
 - [ ] Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
@@ -52,6 +52,14 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-25, scheduled run
+- Syncle Watch pass: PLAY ALL is now the first button. It types and runs every step on its own, with a 3 to 10 second pause to read each one (longer text, longer pause) and a thin bar that shows the pause running. STEP BY STEP is the second button and works as before.
+- While it plays there are two buttons: PAUSE (keeps your place, the button becomes PLAY THE REST) and NEXT NOW (skip the pause). If she is typing in the console when the next step is due, it pauses itself instead of overwriting her line.
+- Fix found on the way: leaving the Watch pass while a step was still typing could run that command in the next pass and leave the console locked for a moment. A step now checks it is still on the Watch pass and lets go if not.
+- What she will notice: one click and the memory plays like a short film, then GO TO TRACE. Less clicking before she gets to type.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 86 checks (new: button order, auto advance without a click, pause, next now, step by step, typing in the console, leaving mid-play, opening another memory, fit at 390, desktop window bars unchanged). Screenshots looked at for both labs at 1440 and 390, the Watch pass in every state at both sizes, also inside a daily run.
+- Still rough: on a phone the console sits under the Watch panel, so with a long output you scroll a little to see all of it. Coming back to the Watch tab mid-way gives a fresh console but keeps the step number (old behaviour, REPLAY fixes it). Yesterday's rough list still stands: narrow gap beside the Shelle terminal at 1440, long `ls -la` lines wrap on a phone, the grey hint after the Syncle prompt is cut on a phone.
 
 ### 2026-12-24, scheduled run
 - Shelle: the task card and the terminal now share one narrow column (780 wide at most) in the middle, so the tunnel shows left and right of it. On wide screens the scenario list and the shortcut list are floating glass cards with a gap around them. The terminal has a flat title bar and a soft green edge, and is 94 percent solid with a blur behind it.
