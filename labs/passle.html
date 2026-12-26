@@ -11731,7 +11731,8 @@ const LINES={
  step:['Oui, chef.','That is it. Next.','Clean. Keep going.','Mm. Smells correct.','Roux approves, with one whisker.','Yes! Next ticket.','Good knife work.'],
  done:['Service! Plate it up.','Ring the bell.','Perfect. Send it out.','That one goes on the board.'],
  burn:['Something is burning. Read the red box.','Smoke! The error names the line.','Pan on fire. Look at the first line of the error.','Parse error? Look one line above the one PHP names. The missing ; hides there.','A TypeError is strict_types doing its job. Check what type went in.'],
- stuck:['Hold on, Roux has a hint.','Breathe. Read the step again.','Every chef gets stuck. Here.']
+ stuck:['Hold on, Roux has a hint.','Breathe. Read the step again.','Every chef gets stuck. Here.'],
+ saved:['Fire out. Good nose.','From smoke to clean in one run. Bien.','Pan saved. You read the error like a chef.','Clean again. The line above the error, every time.']
 };
 const pickLine=k=>LINES[k][Math.floor(Math.random()*LINES[k].length)];
 function servedCount(){return BASE().filter(t=>S.done[t.id]).length}
@@ -13034,7 +13035,7 @@ async function check(tg,files){
 function reqText(tg){
   return reqList(tg.request).map((q,i)=>{const g=q.get&&Object.keys(q.get).length?'?'+new URLSearchParams(q.get):'';let s=(i+1)+'. '+(q.method||'GET')+' '+(q.path||'/')+g;if(q.post&&Object.keys(q.post).length)s+='\n   body: '+Object.entries(q.post).map(([k,v])=>k+'='+(/^\{\{\w+\}\}$/.test(v)?'(token from the page)':v)).join('&');if(q.session)s+='\n   Cookie: PHPSESSID='+q.session;if(q.headers)s+=Object.entries(q.headers).map(([k,v])=>'\n   '+k+': '+v).join('');if(q.cookies)s+='\n   Cookie: '+Object.entries(q.cookies).map(([k,v])=>k+'='+(v.length>24?v.slice(0,14)+'…':v)).join('; ');return s}).join('\n');
 }
-let lastBad=false,curSteps=[],file=IDX,lastPass=null,lv=0,curStep=-2,runSeq=0,runT,lastRes=null;
+let lastBad=false,curSteps=[],file=IDX,lastPass=null,lv=0,curStep=-2,runSeq=0,runT,lastRes=null,tabSaid=false;
 function renderTarget(){
   const tg=T();$('tree').classList.remove('on');
   $('tname').textContent=tg.name;renderSlip(tg);$('tcount').textContent=isMaster(tg)?'Master plate':(isSpecial(tg)?'Special ':'Plate ')+ROM[plateNo(tg)]+' / '+ROM[BASE().length-1];
@@ -13087,7 +13088,10 @@ function habits(files){
     const outside=s.replace(/<\?(php|=)[\s\S]*?(\?>|$)/g,'');
     if(/\?>\s*$/.test(s)&&!outside.trim())out.push(p+': pure PHP file, drop the closing ?>');
     if(/->\s*(?:query|exec|prepare)\s*\(\s*(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\s*\.|"(?:\\.|[^"\\])*\$[A-Za-z_{])/.test(c))out.push(p+': SQL glued to a variable invites SQL injection, use prepare() with :placeholders');
-    c.replace(/->\s*(?:query|exec|prepare)\s*\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g,(m,q,sql)=>{if(sql.split(';').some(x=>/^\s*(UPDATE|DELETE)\b/i.test(x)&&!/\bWHERE\b/i.test(x)))out.push(p+': UPDATE or DELETE without WHERE changes every row');return m});
+    const sqlV=new Set(),glued=new Set();c.replace(/\$(\w+)\s*(=|\.=)\s*('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")(\s*\.\s*\$)?/g,(m,v,op,str,dot)=>{if(/\b(SELECT|INSERT|UPDATE|DELETE|WHERE|FROM|VALUES|AND|OR|SET|LIKE|ORDER BY)\b/i.test(str))sqlV.add(v);if(dot||(str[0]==='"'&&/\$[A-Za-z_{]/.test(str)))glued.add(v);return m});
+    if([...glued].filter(v=>sqlV.has(v)).some(v=>new RegExp('(?:->\\s*(?:query|exec|prepare)|\\bmysqli_(?:query|real_query|multi_query|prepare))\\s*\\((?:\\s*\\$\\w+\\s*,)?\\s*\\$'+v+'\\b').test(c)))out.push(p+': the SQL in that variable was glued from a value, SQL injection, use prepare() with :placeholders');
+    if(/\bmysqli_(?:query|real_query|multi_query)\s*\(\s*\$\w+\s*,\s*(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\s*\.\s*\$|"(?:\\.|[^"\\])*\$[A-Za-z_{])/.test(c))out.push(p+': mysqli with a value glued into the SQL is SQL injection, use prepare() and bind_param()');
+    c.replace(/(?:->\s*(?:query|exec|prepare)\s*\(|\bmysqli_(?:query|real_query|prepare)\s*\(\s*\$\w+\s*,)\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g,(m,q,sql)=>{if(sql.split(';').some(x=>/^\s*(UPDATE|DELETE)\b/i.test(x)&&!/\bWHERE\b/i.test(x)))out.push(p+': UPDATE or DELETE without WHERE changes every row');return m});
     if(/(<\?=|\becho\b|\bprint\b)\s*\$_(GET|POST|REQUEST|COOKIE)\b/.test(c))out.push(p+': a request value printed raw is XSS, wrap it in htmlspecialchars()');
     if(/\b(md5|sha1)\s*\(\s*\$\w*pass/i.test(c))out.push(p+': md5 or sha1 on a password cracks in seconds, use password_hash()');
     if(/\bextract\s*\(\s*\$_(GET|POST|REQUEST|COOKIE)/.test(c))out.push(p+': extract() on request data lets a guest name your variables, read each field by name');
@@ -13104,6 +13108,7 @@ let lastSqlHabit='',heldFor='';
 function evaluate(k,files){
   const tg=T(),r=k.r,res=k.res,steps=k.st;
   const newPass=lastPass&&res.some((x,i)=>x&&!lastPass[i]);if(newPass){const nn=res.filter((x,i)=>x&&!lastPass[i]).length;earn(nn);questEvent('step',nn);pay(2*nn*cashMult(),'step',$('meter'))}if(newPass){sfx.ok();pose($('hroux'),'happy',1300);pose($('rmini'),'happy',1300)}
+  if(!r.bad&&lastBad)rouxSay(pickLine('saved'));
   if(r.bad&&!lastBad){rouxSay(pickLine('burn'));pose($('hroux'),'stern',2200);pose($('rmini'),'stern',2200);beep(196,.16,'triangle',.03);beep(147,.22,'triangle',.025,.12)}else if(newPass&&res.indexOf(false)!==-1)rouxSay(pickLine('step'));lastBad=r.bad;
   const prevPass=lastPass;lastPass=res;
   const n=res.filter(Boolean).length,pct=Math.round(n/res.length*100);
@@ -13297,7 +13302,7 @@ ed.addEventListener('input',()=>{curFiles()[file]=ed.value;save();paint();sfx.ke
 ed.addEventListener('scroll',syncScroll);
 ed.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();checkNow();return}
-  if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('    ',s,ed.selectionEnd,'end');ed.dispatchEvent(new Event('input'));return}
+  if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('    ',s,ed.selectionEnd,'end');ed.dispatchEvent(new Event('input'));if(!tabSaid){tabSaid=true;rouxSay('Tab. Four spaces, every time. Tidy code is kind to tired eyes.')}return}
   if(e.key==='Enter'){const s=ed.selectionStart,ls=ed.value.lastIndexOf('\n',s-1)+1,ind=(ed.value.slice(ls,s).match(/^[ \t]*/)||[''])[0];e.preventDefault();ed.setRangeText('\n'+ind,s,ed.selectionEnd,'end');ed.dispatchEvent(new Event('input'))}
 });
 $('check').onclick=checkNow;

@@ -132,7 +132,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--acc-soft);padding:
 .lcol{display:flex;flex-direction:column;gap:12px;min-height:0}
 .lcol .lensbox{flex:1}
 .lumenc{padding:12px 14px}
-.lm{display:flex;align-items:center;gap:8px;margin-bottom:8px}.lm b{font-size:13px}.lm span{font-size:11.5px;color:var(--mute)}
+.lm{display:flex;align-items:center;gap:8px;margin-bottom:8px}.lm svg{animation:lmhover 4.2s ease-in-out infinite}@keyframes lmhover{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-3deg)}}.lm b{font-size:13px}.lm span{font-size:11.5px;color:var(--mute)}
 .lumenc .gl{display:flex;flex-wrap:wrap;gap:6px}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .ldots{display:flex;gap:5px}
@@ -804,6 +804,7 @@ const LINES = {
   mright: ["Good. The household can sleep on that one.", "Well answered. I will mark it in the watch log.", "That is right. The orrery turns a little brighter.", "Correct. You answered like someone who has done it for real.", "Yes. Quillon would trust you with that."],
   mwrong: ["A slip. Better here than on a live tenant at midnight.", "Not this time. In a real tenant that change would have reached the wrong people.", "Wrong this time. We will see it again, and you will know it then.", "No matter. Every keeper keeps a log of misses. Yours is the oopsies."],
   first: ["Welcome to the Vigil. I keep the orrery. You keep the tenant."],
+  away: ["{n} nights away. The orrery kept your place. Oopsies first, they are the quickest wins.", "{n} nights since your last watch. Nothing is lost. Every star you lit is still lit.", "{n} nights without a keeper. Lumen counted them. Start with one station and the rest will follow."],
   back: ["Welcome back. Your notes are where you left them.", "Back at the dome. Oopsies first, while the answers are still within reach.", "Welcome back. The orrery kept turning while you were away.", "There you are. The dome is open and the watch is ready."],
   late: ["It is late. One station is enough if you are tired.", "Past midnight. Short and steady tonight, keeper."],
   morning: ["A morning watch. The sky is pale, but the stars are still here.", "Early start. The orrery hums best before the household wakes."]
@@ -1019,7 +1020,8 @@ function say(t) { school.say = t; const G = GROUPS.find(g => g.id === school.g);
 function react(ok) { NPC.at = Date.now(); if (ok) { snd("tick"); school.streak = (school.streak || 0) + 1; if (school.streak % 3 === 0) say(pick(LINES.streak)); else if (Math.random() < .5) say(pick(LINES.right)); } else { snd("thud"); school.streak = 0; say(pick(Math.random() < .5 ? LINES.wrong : LINES.wrong2)); } if (cur === "tonight") W.say = pick(ok ? LINES.mright : LINES.mwrong); }
 const NPC = { at: Date.now(), idle: 0 };
 function npcIdle() { if (document.hidden || cur !== "school" || Date.now() - NPC.at < 120000 || Date.now() - NPC.idle < 600000) return; NPC.idle = NPC.at = Date.now(); say(pick(LINES.idle)); }
-function npcGreet() { let last = 0; try { last = +localStorage.getItem(KEY + ".npc") || 0; localStorage.setItem(KEY + ".npc", String(Date.now())); } catch (e) {} const h = new Date().getHours(); if (!last) return pick(LINES.first); if (Date.now() - last > 6 * 3600000) return pick(h < 5 ? LINES.late : h < 11 ? LINES.morning : LINES.back); return ""; }
+const nword = n => ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] || String(n);
+function npcGreet() { let last = 0; try { last = +localStorage.getItem(KEY + ".npc") || 0; localStorage.setItem(KEY + ".npc", String(Date.now())); } catch (e) {} const h = new Date().getHours(); if (!last) return pick(LINES.first); const days = Math.floor((Date.now() - last) / 86400000); if (days >= 2) return pick(LINES.away).replace("{n}", nword(days)); if (Date.now() - last > 6 * 3600000) return pick(h < 5 ? LINES.late : h < 11 ? LINES.morning : LINES.back); return ""; }
 function renderLumen(G) {
   $("#lumen").innerHTML = `<div class="lm"><svg width="22" height="16" viewBox="0 0 18 14" fill="none"><path d="M9 7C6 1 1 1 1.5 5S6 9 9 7zM9 7c3-6 8-6 7.5-2S12 9 9 7z" fill="#fdf3e4" stroke="#e0701a" stroke-width=".9"/><path d="M9 7c-2 2-3.5 4-3 6M9 7c2 2 3.5 4 3 6" stroke="#e0701a" stroke-width=".7"/></svg><b>Lumen</b><span>New words in this step. Tap one.</span></div><div class="gl">${G.gloss.map((w, i) => `<button class="gw${school.gw === i ? " on" : ""}" data-gw="${i}">${esc(w[0])}</button>`).join("")}</div>${school.gw != null && G.gloss[school.gw] ? `<div class="gdef"><b>${esc(G.gloss[school.gw][0])}</b>${esc(G.gloss[school.gw][1])}</div>` : ""}${school.say ? `<div class="lsay"><b>Lumen:</b> ${esc(school.say)}</div>` : ""}`;
 }

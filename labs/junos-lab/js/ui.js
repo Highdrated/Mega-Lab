@@ -2099,7 +2099,8 @@ function promptStr(dev){
   if(st === "shell") return "root@% ";
   if(st === "newpass") return "New password: ";
   if(st === "retype") return "Retype new password: ";
-  const u = dev.user || "kaatje";
+  if(st === "exitq") return "";
+  const u = dev.user || "veyra";
   const named = cfgGet(dev.config, ["system", "host-name"]);
   const base = (u === "root" && !named) ? "root" : u + "@" + hostnameOf(dev);
   return base + (dev.cli.mode === "cfg" ? "# " : "> ");
@@ -2111,7 +2112,7 @@ function bannerFor(dev){
   if((dev.type === "switch" || dev.type === "router") && dev.cli.stage)
     return "";
   if(dev.type === "switch" || dev.type === "router")
-    return `login: ${dev.user || "kaatje"}\nPassword:\n--- JUNOS 23.4R1.10 (lab) ---\n` +
+    return `login: ${dev.user || "veyra"}\nPassword:\n--- JUNOS 23.4R1.10 (lab) ---\n` +
       `(every real session authenticates first — the lab auto-logs you in on racked gear; brand-new boxes make you do it for real)\n` +
       `Tip: type ? at any point — it lists what can come next, exactly like the real CLI.`;
   if(dev.type === "isp") return `--- upstream provider link: ${dev.name} (read-only) ---`;
@@ -2278,7 +2279,7 @@ cliInput.addEventListener("keydown", (e) => {
     cliInput.value = "";
     const masked = dev.cli.stage === "newpass" || dev.cli.stage === "retype";
     if(typeof nocHear === "function") nocHear(dev, raw, masked);
-    dev.cli.log.push({ cls: "cmd", text: promptStr(dev) + (masked ? "" : raw) });
+    if(!masked) dev.cli.log.push({ cls: "cmd", text: promptStr(dev) + raw });
     if(dev.cli.mode === "cfg" && raw.trim() && dev.cli.editKeys.length && !dev.cli.stage)
       dev.cli.log.push({ cls: "sys", text: cfgBanner(dev) });
     if(typeof predictIntercept === "function" && predictIntercept(dev, raw, masked)) return;
@@ -2990,8 +2991,8 @@ const REF_EXAMPLES = [
       "set system host-name acc-new-1",
       "set interfaces me0 unit 0 family inet address 10.99.0.21/24",
       "set system services ssh",
-      "set system login user kaatje class super-user",
-      "set system login user kaatje authentication plain-text-password Adm1n!here",
+      "set system login user veyra class super-user",
+      "set system login user veyra authentication plain-text-password Adm1n!here",
       "set system ntp server 10.99.0.1",
       "set system name-server 1.1.1.1",
     ],

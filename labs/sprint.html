@@ -207,7 +207,8 @@ const CALLS = {
   rush: [["Official", "That was faster than reading. A guess costs the same as a wrong answer."], ["Official", "Too quick to have read it all. Slow down by one breath."]],
   gaveup: [["Official", "Giving up is honest. Read the answer, then type it once in your head."], ["Official", "No shame in passing. The card comes back first next run."]],
   t30: [["Official", "Thirty seconds."], ["Official", "Thirty on the board. Keep it clean."]],
-  t10: [["Stands", "Ten seconds. The crowd counts it down."]]
+  t10: [["Stands", "Ten seconds. The crowd counts it down."]],
+  cleared: [["Stands", "The miss pile is empty. The stands notice."], ["Official", "Miss pile cleared. Nothing waits at the front of the queue now."]]
 };
 const FINISH = {
   md: ["Brindle", "Read the ones you missed like a build sheet. Each line is a step you skipped.", "Not one plate out of place. The inspector would sign this hull."],
@@ -256,6 +257,8 @@ function homeCall(){
   const h = new Date().getHours();
   if (!S.runs) return "First time on the track. The official waves you to the line.";
   const y = new Date(); y.setDate(y.getDate() - 1);
+  const away = S.lastDay ? Math.round((new Date().setHours(0, 0, 0, 0) - new Date(...S.lastDay.split("-").map((v, i) => +v - (i === 1 ? 1 : 0))).getTime()) / 86400000) : 0;
+  if (away >= 2) return away + " days off the track. The lane is still yours. Miss pile first, it comes back at the front.";
   if (S.streak >= 3 && S.lastDay === dayKey(new Date())) return "Day " + S.streak + " in a row. The regulars know your lane now.";
   if (S.streak >= 2 && S.lastDay === dayKey(y)) return "Run today and it is day " + (S.streak + 1) + " in a row. The regulars saved your seat.";
   if (h < 5 || h >= 23) return "Late session. One short run, then sleep.";
@@ -396,7 +399,9 @@ function resolve(card, ok, note, text){
   }
   save();
   const fast = Date.now() - (G.shownAt || 0) < 900 && card.q.length > 60;
-  const ck = ok ? ({3: "c3", 5: "c5", 8: "c8", 12: "c12"}[G.combo] || (G.total === 1 ? "first" : G.fromBack && !G.fixSaid ? "fixed" : card.t === "type" && !G.typedSaid ? "typed" : card.t === "order" && !G.orderSaid ? "ordered" : ""))
+  const cleared = ok && G.fromBack && !G.clearedSaid && !S.miss.some(id => IDS.has(id));
+  if (cleared) G.clearedSaid = true;
+  const ck = ok ? (cleared ? "cleared" : {3: "c3", 5: "c5", 8: "c8", 12: "c12"}[G.combo] || (G.total === 1 ? "first" : G.fromBack && !G.fixSaid ? "fixed" : card.t === "type" && !G.typedSaid ? "typed" : card.t === "order" && !G.orderSaid ? "ordered" : ""))
     : was >= 3 ? "broke" : card.t === "mc" && fast && !G.rushSaid ? "rush" : text.startsWith("It is:") && !G.gaveSaid ? "gaveup" : !G.missSaid ? "miss" : "coach";
   if (ONCE[ck]) G[ONCE[ck]] = true;
   if (ck === "coach") coach(card); else if (ck) call(ck);

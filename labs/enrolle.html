@@ -2641,6 +2641,8 @@ const BR = {
   eve:["Evening shift. Lamps are on along the quay. One lesson, then rest.","Evening. The yard is winding down. A good hour for a short lesson."],
   late:["Late one. One short lesson, then sleep. Sleep is when it sticks.","The night watch waves from the gatehouse. Keep it short tonight."],
   keep:n => "Finish one section today and the streak reaches " + n + " days.",
+  away:n => n + " days since your last shift. The ships waited and nothing rusted. One short lesson starts the streak again.",
+  clean:["From memory, no hints, no red letters. That is exam speed.","Not one red letter and no nudge from me. The inspector would not know you were new."],
   row3:["Three clean in a row. You are reading the questions to the end.","Three on the first try. Your hands are steadier than last week."],
   row5:["Five clean. The inspector will like this hull.","Five first-try answers. The welders are taking notes."],
   again:["Two down. Read the question's last words once more, slowly.","Two struck off. The words that decide it are usually at the end."],
@@ -2857,7 +2859,7 @@ function renderStage(){
     const input = el("input", "type");
     input.id = "typeIn"; input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("autocapitalize", "off");
     const note = el("div", "note");
-    let reveals = 0;
+    let reveals = 0, red = false;
     const paint = () => {
       if (!d.show && reveals < 2){ target.textContent = "Hidden. Type it from memory."; return; }
       target.classList.remove("hidden");
@@ -2871,13 +2873,14 @@ function renderStage(){
     };
     input.oninput = () => {
       paint();
+      if (input.value.trim() && !norm(d.a).startsWith(norm(input.value))) red = true;
       if (!run.redSaid && (d.show || reveals > 1) && input.value.trim() && !norm(d.a).startsWith(norm(input.value))){ run.redSaid = true; say(BR.red); }
       if (norm(input.value) === norm(d.a)){
         input.disabled = true; input.value = d.a;
         note.className = "note ok"; note.textContent = d.show ? "Exactly right." : "From memory. That one is yours now.";
         S.plates += d.show ? 10 : 15; save(); renderChrome(); snd("ok");
         next.disabled = false; next.focus();
-        say("Your hands will remember that longer than your eyes would.");
+        say(!d.show && !reveals && !red ? pickOne(BR.clean) : "Your hands will remember that longer than your eyes would.");
       }
     };
     body.appendChild(target); body.appendChild(input); body.appendChild(note);
@@ -3040,7 +3043,8 @@ if (S.mistakes.length && S.firstFix !== dayKey(new Date())) say("Welcome back. "
 else if (!Object.keys(S.done).length && !S.lastDay) say(BR.first);
 else {
   const h = new Date().getHours(), y = new Date(); y.setDate(y.getDate() - 1);
-  say(S.lastDay === dayKey(y) && S.streak ? BR.keep(S.streak + 1) : pickOne(h < 5 || h >= 23 ? BR.late : h < 12 ? BR.am : h < 18 ? BR.pm : BR.eve));
+  const away = S.lastDay ? Math.round((new Date().setHours(0, 0, 0, 0) - new Date(...S.lastDay.split("-").map((v, i) => +v - (i === 1 ? 1 : 0))).getTime()) / 86400000) : 0;
+  say(S.lastDay === dayKey(y) && S.streak ? BR.keep(S.streak + 1) : away >= 2 ? BR.away(away) : pickOne(h < 5 || h >= 23 ? BR.late : h < 12 ? BR.am : h < 18 ? BR.pm : BR.eve));
 }
 </script>
 </body>

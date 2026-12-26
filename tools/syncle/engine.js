@@ -1583,7 +1583,7 @@ function parentOf(p) { const i = p.lastIndexOf("/"); return i <= 0 ? "/" : p.sli
 function fileObj(ctx, p) { return obj("FileInfo", { UnixMode: "-rw-r--r--", User: "veyra", Group: "staff", LastWriteTime: ctx.fs[p].at, Size: ctx.fs[p].text.length, Length: ctx.fs[p].text.length, Name: p.split("/").pop(), FullName: p, PSIsContainer: false }); }
 function dirObj2(ctx, p) { return obj("FileInfo", { UnixMode: "drwxr-xr-x", User: "veyra", Group: "staff", LastWriteTime: new Date(NOW.getTime() - 86400000 * 3), Size: 96, Name: p.split("/").pop(), FullName: p, PSIsContainer: true }); }
 function notFoundPath(p) { return "Cannot find path '" + p + "' because it does not exist."; }
-def("Get-ChildItem", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0", ctype: "Cmdlet", params: { Path: P(0), Filter: P(null), File: S(), Directory: S(), Name: S() },
+def("Get-ChildItem", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0", ctype: "Cmdlet", params: { Path: P(0), Filter: P(null), File: S(), Directory: S(), Name: S(), Recurse: S() },
   run({ ctx, b, name }) {
     let dir = b.Path !== undefined ? ctx.path(b.Path) : ctx.cwd;
     let pat = b.Filter ? String(b.Filter) : null;
@@ -1594,8 +1594,9 @@ def("Get-ChildItem", { module: "Microsoft.PowerShell.Management", ver: "7.0.0.0"
       else throw new PSErr(notFoundPath(dir), { cmd: name, term: true, kind: "nopath" });
     }
     const re = pat ? wildRe(pat) : null;
-    const ds = b.File ? [] : Array.from(ctx.dirs).filter((d) => d !== dir && parentOf(d) === dir && (!re || re.test(d.split("/").pop()))).sort();
-    const fs = b.Directory ? [] : Object.keys(ctx.fs).filter((p) => parentOf(p) === dir && (!re || re.test(p.split("/").pop()))).sort();
+    const under = (p) => b.Recurse ? p !== dir && (p + "/").startsWith(dir === "/" ? "/" : dir + "/") : parentOf(p) === dir;
+    const ds = b.File ? [] : Array.from(ctx.dirs).filter((d) => d !== dir && under(d) && (!re || re.test(d.split("/").pop()))).sort();
+    const fs = b.Directory ? [] : Object.keys(ctx.fs).filter((p) => under(p) && (!re || re.test(p.split("/").pop()))).sort();
     if (b.Name) return ds.concat(fs).map((p) => p.split("/").pop());
     if (ds.length + fs.length) ctx.host.push({ text: "\n    Directory: " + dir + "\n" });
     return ds.map((p) => dirObj2(ctx, p)).concat(fs.map((p) => fileObj(ctx, p)));
@@ -2205,6 +2206,12 @@ def("ls", { module: null, ver: "", ctype: "Application", native: true, params: {
   } });
 def("cat", { module: null, ver: "", ctype: "Application", native: true, params: {},
   run({ ctx, rawArgs }) { const out = []; for (const a of rawArgs.filter((x) => !/^-/.test(x))) { const p = ctx.path(a); if (ctx.fs[p]) out.push(...ctx.fs[p].text.split("\n")); else ctx.host.push({ err: "cat: " + a + ": " + (ctx.dirs.has(p) ? "Is a directory" : "No such file or directory") }); } return out; } });
+def("whoami", { module: null, ver: "", ctype: "Application", native: true, params: {},
+  run() { return ["veyra"]; } });
+def("rm", { module: null, ver: "", ctype: "Application", native: true, params: {},
+  run({ ctx, rawArgs }) { ctx.host.push({ text: "(lab) rm is the macOS /bin/rm program. On a real Mac it deletes at once, with no bin and no -WhatIf. Not simulated here: use Remove-Item, and try -WhatIf first." }); return []; } });
+def("sudo", { module: null, ver: "", ctype: "Application", native: true, params: {},
+  run({ ctx, rawArgs }) { ctx.host.push({ text: "(lab) sudo is the macOS /usr/bin/sudo program. It would ask for your Mac password and run the rest as root. Not simulated here: nothing in these labs needs root." }); return []; } });
 def("man", { module: null, ver: "", ctype: "Application", native: true, params: {},
   run({ ctx, rawArgs }) { ctx.host.push({ err: "No manual entry for " + (rawArgs[0] || "") }); return []; } });
 def("sort", { module: null, ver: "", ctype: "Application", native: true, params: {},
@@ -2212,7 +2219,7 @@ def("sort", { module: null, ver: "", ctype: "Application", native: true, params:
 def("code", { module: null, ver: "", ctype: "Application", native: true, params: {},
   run({ ctx, rawArgs }) { const f = rawArgs.filter((x) => !/^-/.test(x))[0]; ctx.ui = { open: f ? ctx.path(f) : null }; return []; } });
 CMDS["code"].src = "/usr/local/bin/code";
-CMDS["ls"].src = "/bin/ls"; CMDS["cat"].src = "/bin/cat"; CMDS["man"].src = "/usr/bin/man"; CMDS["sort"].src = "/usr/bin/sort"; CMDS["sort"].pipe = true;
+CMDS["ls"].src = "/bin/ls"; CMDS["cat"].src = "/bin/cat"; CMDS["whoami"].src = "/usr/bin/whoami"; CMDS["rm"].src = "/bin/rm"; CMDS["sudo"].src = "/usr/bin/sudo"; CMDS["man"].src = "/usr/bin/man"; CMDS["sort"].src = "/usr/bin/sort"; CMDS["sort"].pipe = true;
 ["Get-Mailbox", "Set-Mailbox", "Get-MailboxPermission", "Add-MailboxPermission", "Remove-MailboxPermission", "Get-RecipientPermission", "Add-RecipientPermission", "Get-MailboxAutoReplyConfiguration", "Set-MailboxAutoReplyConfiguration", "Get-DistributionGroup", "Get-DistributionGroupMember", "Add-DistributionGroupMember", "Remove-DistributionGroupMember", "New-DistributionGroup"].forEach((n) => { CMDS[n.toLowerCase()].session = true; CMDS[n.toLowerCase()].module = "tmpEXO_" + "ycy3rmxz.0wi"; CMDS[n.toLowerCase()].ver = "1.0"; });
 function run(src, ctx) {
   ctx.host = [];

@@ -1321,9 +1321,8 @@ function showCommitHistCmd(dev){
   const log = dev.commitLog || [];
   if(!log.length) return "(no commits yet on this device)";
   return log.map((c, i) =>
-    pad(String(i), 4) + new Date(c.when).toISOString().replace("T", " ").slice(0, 19) + " UTC  by cli" +
-    (i === 0 ? "   (current — rollback " + (i + 1) + " returns to the one below)" : "") +
-    (c.comment ? "\n      " + c.comment : "")).join("\n") +
+    pad(String(i), 4) + new Date(c.when).toISOString().replace("T", " ").slice(0, 19) + " UTC by " + (c.by || "root") + " via cli" +
+    (c.comment ? "\n    " + c.comment : "")).join("\n") +
     "\n\n" + log.length + " commits kept (max 49) — rollback <n> loads any of them into the candidate";
 }
 function showIfStatsCmd(dev){
@@ -2374,7 +2373,7 @@ function showSystemUptimeCmd(dev){
   out.push("Current time: " + iso(now.getTime()));
   out.push("System booted: " + iso(dev.bootedAt) + " (" + ago + " ago)");
   out.push("Protocols started: " + iso(dev.bootedAt + 137000) + " (" + ago + " ago)");
-  out.push("Last configured: " + (last ? iso(last) + " by " + (dev.user || "kaatje") : "(never committed)"));
+  out.push("Last configured: " + (last ? iso(last) + " by " + (dev.user || "veyra") : "(never committed)"));
   if(cfgGet(dev.config, ["system", "ntp", "server"])) out.push("Time Source: NTP CLOCK");
   out.push(new Date(now).toISOString().slice(11, 16) + "  up " +
     (days ? days + " day" + (days === 1 ? "" : "s") + ", " : "") + String(hrs).padStart(2, "0") + ":" +
@@ -2493,7 +2492,7 @@ function showSystemUsersCmd(dev){
   const days = Math.floor(secs / 86400), hrs = Math.floor((secs % 86400) / 3600), mins = Math.floor((secs % 3600) / 60);
   const hm = t => String(new Date(t).getUTCHours() % 12 || 12) + ":" +
     String(new Date(t).getUTCMinutes()).padStart(2, "0") + (new Date(t).getUTCHours() < 12 ? "AM" : "PM");
-  const who = dev.user || "kaatje";
+  const who = dev.user || "veyra";
   const extra = Object.keys(cfgGet(dev.config, ["system", "login", "user"]) || {}).filter(u => u !== who);
   const rows = [[who, "u0", "-", hm(dev.cli.since || dev.bootedAt), "-", "cli"]];
   const head = hm(Date.now()) + "  up " +
@@ -2713,7 +2712,7 @@ const OP_SPECS = {
       const port = keys[3];
       if(!dev.errDisabled[port]) return { text: port + " is not error-disabled", err: true };
       delete dev.errDisabled[port];
-      devLog(dev, `L2ALD: ${port} recovered from error-disable by kaatje`);
+      devLog(dev, `L2ALD: ${port} recovered from error-disable by veyra`);
       rebuildAllDerived(); touchState();
       return port + " recovered";
     } }],

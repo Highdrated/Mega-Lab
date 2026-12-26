@@ -545,7 +545,7 @@ ok(/no power/.test(cli(sw, "show version")), "T29 dead console while off");
 powerOn(devices[sw]);
 for(let i = 0; i < 30; i++) __fireTimers();
 ok(devices[sw].cli.stage === "login", "T29 boot lands on login:");
-ok(/Login incorrect/.test(cli(sw, "kaatje")), "T29 only root exists at the factory");
+ok(/Login incorrect/.test(cli(sw, "veyra")), "T29 only root exists at the factory");
 ok(/root@/.test(cli(sw, "root")), "T29 root logs in with no password");
 cli(sw, "cli");
 ok(devices[sw].cli.stage === null && devices[sw].cli.mode === "op", "T29 cli enters operational mode");
@@ -753,8 +753,8 @@ cfgDo(sw, [
   "set system services ssh",
   "set system ntp server 10.0.0.9",
   "set system name-server 1.1.1.1",
-  "set system login user kaatje class super-user",
-  "set system login user kaatje authentication plain-text-password Adm1n!pass",
+  "set system login user veyra class super-user",
+  "set system login user veyra authentication plain-text-password Adm1n!pass",
 ]);
 {
   const out = cli(sw, "show configuration | display set");
@@ -1426,7 +1426,7 @@ PROTO_GUIDES.filter(g => g.ready && !g.conceptual && !g.noTopology).forEach(g =>
   deviceExec(sw, "commit");
   deviceExec(sw, "exit");
   const cl = deviceExec(sw, "show system commit").map(l => l.text).join("\n");
-  ok(/0 +\d{4}-\d{2}-\d{2}/.test(cl) && /by cli/.test(cl), "timeline: show system commit lists commits");
+  ok(/0 +\d{4}-\d{2}-\d{2}/.test(cl) && /by \S+ via cli/.test(cl), "timeline: show system commit lists commits");
   deviceExec(h, "ip addr add 10.0.10.5/24 dev eth0");
   const p = pingRun(h, "10.0.10.1");
   ok(p.ok, "counters: setup ping works");
@@ -2854,7 +2854,16 @@ PROTO_GUIDES.filter(g => g.ready && !g.conceptual && !g.noTopology).forEach(g =>
   cli(s, "set system host-name committed-name");
   cli(s, "commit");
   cli(s, "set system host-name only-in-the-candidate");
+  ok(/changed but not committed[\s\S]*Exit with uncommitted changes\? \[yes,no\] \(yes\)/.test(cli(s, "exit")), "T64 exit with a dirty candidate asks first, like the real box");
+  ok(devices[s].cli.mode === "cfg", "T64 the question keeps you in configuration mode");
+  cli(s, "no");
+  ok(devices[s].cli.mode === "cfg", "T64 answering no stays in configuration mode");
   cli(s, "exit");
+  ok(/Exiting configuration mode/.test(cli(s, "")) && devices[s].cli.mode === "op", "T64 Enter takes the default yes and leaves");
+  cli(s, "configure");
+  ok(/error: value 50 is not within range \(0\.\.49\)/.test(cli(s, "rollback 50")), "T64 rollback above 49 is refused with the real range error");
+  cli(s, "exit");
+  cli(s, "yes");
 
   ok(/Reboot the system \? \[yes,no\] \(no\)/.test(cli(s, "request system reboot")),
      "T64 request system reboot asks first, the way a real box does");
@@ -2862,6 +2871,7 @@ PROTO_GUIDES.filter(g => g.ready && !g.conceptual && !g.noTopology).forEach(g =>
   ok(/only-in-the-candidate/.test(cli(s, "show configuration | display set") + cli(s, "configure") + cli(s, "show | compare")),
      "T64 and the candidate is still there after a cancelled reboot");
   cli(s, "exit");
+  cli(s, "yes");
 
   cli(s, "request system reboot");
   const boot = cli(s, "yes");

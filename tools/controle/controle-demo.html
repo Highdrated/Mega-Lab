@@ -748,7 +748,7 @@ const WL={right:['Good. That one holds.','Right. Now you could find it in the po
  morning:['Morning, warden. The forge is lit.','Early light over Duskhold. Good time to learn something.']};
 const wl=k=>{const a=WL[k];let x;do x=a[Math.floor(Math.random()*a.length)];while(a.length>1&&x===wl.last);wl.last=x;return '<b>Wick:</b> '+x};
 const NPC={at:Date.now(),idle:0,run:0};
-function npcGreet(){let last=0;try{last=+localStorage.getItem(KEY+'.npc')||0;localStorage.setItem(KEY+'.npc',String(Date.now()))}catch(e){}if(!last||Date.now()-last<6*3600000)return '';const h=new Date().getHours();return wl(h<5?'late':h<11?'morning':h>=18&&Math.random()<.5?'evening':'back')}
+function npcGreet(){let last=0;try{last=+localStorage.getItem(KEY+'.npc')||0;localStorage.setItem(KEY+'.npc',String(Date.now()))}catch(e){}if(!last||Date.now()-last<6*3600000)return '';const d=Math.floor((Date.now()-last)/86400000);if(d>=2)return `<b>Wick:</b> ${d} days since your last watch. The lanterns kept burning. Oopsies first, they're the quickest wins.`;const h=new Date().getHours();return wl(h<5?'late':h<11?'morning':h>=18&&Math.random()<.5?'evening':'back')}
 const GREET=npcGreet();
 setInterval(()=>{if(document.hidden||S.stage!=='lesson'||Date.now()-NPC.at<90000||Date.now()-NPC.idle<600000)return;NPC.idle=NPC.at=Date.now();wick(wl('idle'))},15000);
 ['keydown','pointerdown'].forEach(t=>document.addEventListener(t,()=>{NPC.at=Date.now()},true));
@@ -891,7 +891,9 @@ function renderEditor(p){
     const err=!e.name.trim()?'Name is required.':e.inc==='groups'&&!e.incG.length?'Select at least one group to include, or choose another option.':e.ca&&!e.apps.length?'Select at least one client app, or set Configure to No.':e.grant==='grant'&&!e.ctrl.length?'Select at least one control, or choose Block access.':'';
     if(err){$('perr').textContent=err;return}
     if(!e.id){e.id='p'+Date.now();S.pol.push(e)}else S.pol=S.pol.map(x=>x.id===e.id?e:x);
-    S.edit=null;save();render();wick('<b>Wick:</b> Saved. Read the summary line back. Does it say what you meant?');};
+    S.edit=null;save();render();
+    const ea=e.excG.includes('ea'),wide=e.inc==='all';
+    wick(wide&&!ea&&e.state==='on'?'<b>Wick:</b> That rule covers the emergency keys too. If it ever breaks, nobody gets in. Exclude them.':e.state==='report'?'<b>Wick:</b> Report-only first. Read the sign-in log, then set it On. That is how the gate is tested.':wide&&ea?'<b>Wick:</b> Saved, and the emergency keys stay outside the rule. That is the habit.':'<b>Wick:</b> Saved. Read the summary line back. Does it say what you meant?');};
   $('cancel').onclick=()=>{S.edit=null;render()};
   if($('del'))$('del').onclick=()=>{S.pol=S.pol.filter(x=>x.id!==e.id);S.edit=null;save();render()};
   wick(e.id?'<b>Wick:</b> Read it top to bottom. Who, what, which client apps, then what happens, then the state.':'<b>Wick:</b> A new policy starts empty. Every field is a choice you have to make.');

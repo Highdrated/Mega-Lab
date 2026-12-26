@@ -2740,11 +2740,11 @@ function svgIcon(kind){
   return svg;
 }
 
-function toast(msg){
+function toast(msg, ms){
   toastEl.textContent = msg;
   toastEl.classList.add("show");
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => toastEl.classList.remove("show"), 1400);
+  toast.t = setTimeout(() => toastEl.classList.remove("show"), ms || 1400);
 }
 
 function copy(text){
@@ -2959,6 +2959,15 @@ function renderVolume(vol){
   }
 
   vol.groups.forEach((g, gi) => pageEl.appendChild(buildSection(vol, g, gi, vol.groups.length)));
+  if (p.total && p.done === p.total) {
+    const seal = el("div", "resume");
+    const s = document.createElement("span");
+    s.appendChild(document.createTextNode("Every section of "));
+    s.appendChild(el("b", null, vol.name));
+    s.appendChild(document.createTextNode(" is marked read. The lamp stays lit over this shelf."));
+    seal.appendChild(s);
+    pageEl.appendChild(seal);
+  }
 }
 
 function renderPins(){
@@ -3181,10 +3190,32 @@ if (!Array.isArray(pins)) pins = [];
 reads = store(KEY_READ, []);
 if (!Array.isArray(reads)) reads = [];
 resume = store(KEY_RESUME, null);
+(function(){
+  const KEY_SEEN = "mscodex.seen";
+  const last = Number(store(KEY_SEEN, 0)) || 0;
+  save(KEY_SEEN, Date.now());
+  if (!last) return;
+  const days = Math.floor((Date.now() - last) / 864e5);
+  if (days < 3) return;
+  const rv = resume && volById(resume.vol);
+  setTimeout(() => toast(rv
+    ? "Back after " + days + " days. You stopped in " + rv.name + ", section " + (resume.gi + 1) + "."
+    : "Back after " + days + " days. The shelves are as you left them.", 4200), 600);
+})();
 pinCountEl.textContent = pins.length;
 setTheme(store(KEY_THEME, "day"));
 state.vol = store(KEY_VOL, "connect");
 render();
+function applyHash(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h || !(volById(h) || ["recipes", "glossary", "pins"].indexOf(h) !== -1)) return;
+  state.vol = h; state.q = ""; searchEl.value = "";
+  save(KEY_VOL, h);
+  render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", applyHash);
+applyHash();
 </script>
 <script>document.addEventListener("visibilitychange",()=>document.documentElement.classList.toggle("hid",document.hidden));</script>
 </body>

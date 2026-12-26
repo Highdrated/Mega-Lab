@@ -14,6 +14,7 @@ export function start(onFinish) {
     if (over) return;
     over = true;
     if (timer) { clearInterval(timer); timer = null; }
+    document.removeEventListener("visibilitychange", onVis);
     if (score > P.bestSprint) P.bestSprint = score;
     markPlayedToday();
     save();
@@ -21,11 +22,18 @@ export function start(onFinish) {
     onFinish(score, P.bestSprint);
   };
 
-  timer = setInterval(() => {
+  const tick = () => {
     left--;
     refreshChrome();
     if (left <= 0) finish();
-  }, 1000);
+  };
+  const onVis = () => {
+    if (over) return;
+    if (document.hidden) { if (timer) { clearInterval(timer); timer = null; } }
+    else if (!timer) timer = setInterval(tick, 1000);
+  };
+  timer = setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", onVis);
 
   startSession({
     kind: "sprint",
@@ -40,6 +48,6 @@ export function start(onFinish) {
     },
     onResult: (correct) => { if (correct) score++; },
     finish: finish,
-    cleanup: () => { if (timer) { clearInterval(timer); timer = null; } over = true; }
+    cleanup: () => { if (timer) { clearInterval(timer); timer = null; } document.removeEventListener("visibilitychange", onVis); over = true; }
   });
 }

@@ -128,7 +128,7 @@ function tabComplete() {
   const i = inp(), v = i.value, pos = i.selectionStart;
   const c = completions(v, pos);
   if (!c.list.length) { flashNo(); return; }
-  if (c.list.length === 1) { const t = c.list[0]; setVal(v.slice(0, c.start) + t + v.slice(pos), c.start + t.length); CON.tabState = null; return; }
+  if (c.list.length === 1) { const t = c.list[0]; setVal(v.slice(0, c.start) + t + v.slice(pos), c.start + t.length); CON.tabState = null; if (typeof crewTab === "function" && t.length > c.word.length + 2) crewTab(t); return; }
   const p = lcp(c.list);
   if (p.length > c.word.length && !/[*?]/.test(c.word)) { const t = c.list.find((x) => x.toLowerCase().startsWith(p.toLowerCase())).slice(0, p.length); setVal(v.slice(0, c.start) + t + v.slice(pos), c.start + t.length); CON.tabState = { v: inp().value }; return; }
   if (CON.tabState && CON.tabState.v === v) { printList(c.list); CON.tabState = null; return; }

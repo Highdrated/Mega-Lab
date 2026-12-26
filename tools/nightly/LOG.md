@@ -122,7 +122,6 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Junos Lab: 90 of 92 field-guide quiz answers are the middle option and the options are not shuffled (the prep quiz does shuffle), so guessing pays XP. Design choice.
 - Junos Lab accuracy, needs a Juniper check before changing: `show spanning-tree interface` never shows a ROOT port (every forwarding port is DESG); `show vlans` uses its own Name/ID layout instead of the ELS Routing instance / VLAN name / Tag / Interfaces layout; `set vlans guest interface ge-0/0/3.0` is refused; the RSTP guide says both "do not assume RSTP is on" and "runs RSTP out of the box"; `vlan-id 4095` gives no range hint.
 - Junos Lab: after Resume the tablet shows scenario 1 instead of the one being worked on; at 390 px the tablet covers half the CLI and the toolbar's second row; new hosts spawn on top of each other. `js/course.js` `renderResume` is overridden by the one in `js/prep.js` (dead code).
-- Codex Microsoft: search takes the spelling literally: "licence" finds 16 entries, "license" 8. Matching both spellings would be a small search change; her call.
 - Proxle: the Create scenario says `pvecm create` makes the cluster's certificate authority. On a real node `pve-root-ca` already exists from the install, and a joining node takes over the cluster's CA. Not verified against pve.proxmox.com yet, so not changed and no Pockle card written for it.
 - Junle classic (`junle.html?classic=1`) has no phone layout: at 390 px the terminal text is cut off on the left and the drill panel squeezes it. The launcher opens the room instead. Layout decision.
 - Junle: the first wrong answer only says "rejected. retry."; the hint starts at the second miss. Design choice.
@@ -134,7 +133,6 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Modle networking: Terminal and Exam open a page that says "Not built yet ... next session's work", while the hub says "5 topics, 1 mastered" and the footer "MASTERED 01 / 05" on a first visit (both are fixed text, not progress). Building them is a feature; changing the fake numbers changes her mock-up. Her call.
 - Modle: the "4 due" badge on a first visit counts up to four new puzzles as due (`hud.js`, due + min(4, fresh)). Reads as reviews waiting when nothing was practised; wording choice.
 - Opsle: on a first visit all four missions are locked and there is nothing to do on the page.
-- Shelle: the prompt always reads `user@mbp ~ %`, also after `cd ~/Projects` and `cd station-site`. A real zsh prompt shows the folder. Fixing it means tracking the folder across steps: engine change, needs her yes.
 - Spelle: 22 of 25 example boxes in the brief are wider than the 290 px brief column and scroll sideways, so the first lesson's "name, argument" diagram is cut off. Widening the brief column changes the layout: her decision.
 - Webble: 69 emoji of 27 kinds (header buttons, console hints, brief, path cards, easing lab, gym, four lesson texts). She hates emoji; replacing them changes the look, so it waits for her yes.
 - Hexle: two drills show the answer as placeholder text (`function tick() {}`, `function render() {}`). Tourney (flexbox and grid) is open on a first visit, before any CSS is taught. Design choices, her call (she did not pick these on 23 Nov).
@@ -174,6 +172,56 @@ Note for the rotation: the nightly sandbox cannot reach cdn.jsdelivr.net or Goog
 - Controle: `tools/controle/test.py` looks for `controle-demo.html` in the folder it runs from; run it from `tools/controle`. (The RBAC line listed here earlier is fixed in the lab: it now names Role Based Access Control Administrator too.)
 - Code comments: yesterday's immersion pass added 26 comment lines in 15 labs; removed tonight (her rule). Older comments from before the rule are still in Codex (2), Junos Lab (1), the Lounge car (5) and Spelle (7); left for now.
 ## Entries
+
+### 2026-12-26, evening (routine "Effeciency and accuracy lab")
+
+Checked
+- Every page (33 pages, launcher and traffic included) at 1440x900 and 390x844 with touch, before and after: no page errors, no console errors, no failed local requests, no sideways scroll. The CDN is still blocked here, so Pyle, Sleeple, Passle, Seqle and Rebble code was run in real Python 3.13, PHP 8.3 and SQLite instead of in the browser.
+- Every lab played by a reviewer: a first visit, a lesson or ticket start to finish, wrong answers on purpose, deep links, 45 or more random clicks per size. Teaching content read against the real tool in every lab. Numbers that were run for real: 20,940 Modle puzzles, 8,400 Subnle drills (against Python's ipaddress), 1,142 runnable Pockle cards, all 120 Seqle drills and 12 orders, all 48 Passle plates in three modes with 144 planted bugs, Rebble's 17 stages and 51 planted bugs, every Pyle and Sleeple drill, solution and workbook set, 160 Lounge car snippets against python3, 694 Pyle Pocket questions regenerated.
+- Suites after the changes: Syncle test.js to test5, t_teams, t_clock, t_ab650 FAIL 0, t_drill ALL OK, t_run ALL OK (106 checks, five new); proxle, pockle, sprint, enrolle (112 lessons), vigil, controle (demo and lab), hexle assist, opsle and pockle sync ALL OK; junos-lab 6482 passed, no-emoji clean. Pockle typed suite cannot start here (Playwright's own Chromium revision is missing), unchanged.
+
+Fixed (bugs)
+- Pyle: `hint` counted as one of the two attempts, so hint plus one slip revealed the answer; hint and skip are free now. Classes drill 3 now creates `self.checks` so drill 5's `+= 1` runs in real Python. The first-visit flight panel is readable on a phone (stacked layout).
+- Lounge car: whole numbers beyond the safe range stop with the honest limit line instead of printing a wrong digit; `0 ** -1` gives Python 3.13's message. The editor highlights only when the text changes, not on every scroll and click.
+- Spelle: a loop with no spell call froze the tab; it now fizzles at 600 steps as the lesson says. The cast animation pauses when hidden.
+- Webble: custom cursor and Check-button magnet are off under reduced motion.
+- Rebble: stage 8 filtered GOTHAM after the data became Gothryn (could never pass); stage 16's CSV check reloads before checking the label.
+- Meridian: `-WhatIf` works as a real dry run on every write cmdlet (it was "parameter cannot be found"); Get-VIEvent dates match the ticket story; `ping` prints the real Windows form.
+- Proxle: real-but-unsimulated `qm` and `pvecm` subcommands say so instead of "unknown command".
+- Subnle Pocket: the Sprint and Cheat Row clocks pause while the tab is hidden.
+- Junle room: on a phone the work-order slate covered the faceplate so ticket 001 could not start (folded by default on narrow screens); speech boxes and the hint no longer overlap visitors. Junle classic: the phone desktop grid was cut off at the top; a valid command for the wrong task is no longer called a syntax error. Junos Lab: password prompts echoed twice.
+- Git Lab: Tab after `git ` completes subcommands (it offered file names). Syncle: `Get-ChildItem -Recurse` works; `whoami`, `rm`, `sudo` answer like a Mac.
+- Codex Microsoft: deep links work for every volume, #recipes, #glossary and #pins. Modle: phone tag no longer runs under the card buttons; sqrt, average, percent and discount answers show the float Python prints; sprint timer, pocket repaint and three CSS animations pause when hidden.
+- Shelle: `ssh-copy-id` prints the three real lines.
+
+Fixed (habits, as in real life)
+- Passle holds SQL glued from a value into a variable and then queried (PDO and mysqli) and mysqli DELETE or UPDATE without WHERE. Seqle explains that `= NULL` never matches and Bix nudges LIMIT without ORDER BY.
+- Proxle refuses any `rm` under /etc/pve (cluster filesystem, `cp -a` first), warns under /var/lib/vz and /mnt/pve, and `qm stop` prints the `qm shutdown` habit.
+- Junle room drops the SSH session when a remote commit removes SSH, me0 or the default route; commit confirmed rolls back, a plain commit locks her out until Marrowen's rescue rollback two minutes later. Junos Lab asks "Exit with uncommitted changes? [yes,no]", rollback above 49 gives the real range error, `show system commit` prints real lines.
+- Git Lab force push to main prints the real GH006 protected-branch set. Syncle warns through Lorcan on `rm -rf` and `Remove-Item -Recurse` without `-WhatIf`.
+- Hexle accepts boolean attributes in any position and CSS declarations in any order; Webble accepts `:nth-of-type(3)`, `calc(0.08s * var(--i))` and `documentElement.dataset.theme`. Wrong forms still refuse. Pyle's Box shell: `cat` of an empty file prints nothing, `mkdir a/b` without a parent and `cp dir` give the real errors, `cp -r` and `mv` move whole trees.
+
+Immersion (every lab reacts to what she does, in its own voice)
+- Launcher: the Today tab now also lists Vigil's lessons to check tonight, Pockle cards due, Enrolle's daily berth or open mistakes and Controle oopsies, so the exam labs join the Quick run.
+- Return-after-days greetings with the day count: Pyle and Sleeple (Nox), Lounge car (Corvane), Pyle Pocket and Spelle (Junie), Codex and Codex Microsoft (resume toast), Vigil (Mirethil), Controle (Wick), Enrolle (Brindle).
+- Habit praise, once each: Tab completion in Pyle, Sleeple (indent), Meridian (Tamsin), Proxle (Maelis), Syncle (Elowen), Shelle (Wenna), Git Lab (Varro), Passle (Roux), Junle classic (Odrin, also for `?`); `-WhatIf` in Meridian (Seraphine); Ctrl+S before run in the Lounge car; look-first in Webble; Report-only first and emergency accounts excluded in Controle (Wick).
+- Clean-work lines: Proxle zero-error scenario, Hexle spotless build, Spelle hint-free Delve, Git Lab six-command case, Rebble first-check green, Enrolle no-hints typed drill, Pyle Pocket perfect round, Pockle result screen in the dragon's own world, Modle streak of three and retry won, Sprint miss pile emptied, Shelle day-streak lines.
+- Modle's cat now reads the slip (sign of a negative modulo, `//` towards zero, `int()` as floor, rounding a half, precedence, usable hosts, off-by-one) instead of a generic line.
+- Syncle Today's run, step 3, is a ticket queue: numbers, a Halvard sender and a route via Elowen (PLAN.md backlog item done). Junle room: Junie's three lockout voices, Marrowen's rescue toast, two chatter lines. Vigil: Lumen hovers slowly beside the School notes (off under reduced motion). Subnle: Vessa on the first right answer of the four hardest kinds. Junos Lab: Odrin on a confirmed commit and on leaving config with changes.
+
+Names
+- Her first name was the operator login in Meridian, Proxle, Subnle Pocket, Codex, Hexle, Spelle, Junle room and classic, Junos Lab and three Pockle banks (the item raised 9 Dec). It is now the fantasy operator the Enrolle and Syncle plans already name, Veyra (`veyra` as login, home folder and commit user). Junle room migrates saved account statements and the stored password; Vigil already renamed on load. Pyle still uses her name as the login routine (prompt, home folder, `whoami`): changing it needs a migration of the saved Box paths, so it waits for her yes. Pyle's content examples use Maren Vell.
+
+Listed (left, her call or unverified)
+- Pyle login name (above). Lounge car is landscape-only on a phone (Corvane now says so).
+- Seqle rule 04: the `"dessert"` option is marked wrong, which SQLite alone would accept. Webble teaches mouse-follow on purpose; its Toggle grow target uses a clickable div; the Firefox scroll-driven claim is unverified.
+- Enrolle: ADMX lesson names Firefox (Microsoft Learn's own example); g3 LAPS "Cloud" wording; g1 PIN history default. Vigil copilot F0, F1 and agents F4 facts unverified.
+- Meridian School at 390 shows the ship art as a grey band; `Set-VMHost -State Maintenance` error text is lab-written. Proxle `pvecm add` accepts any password before the fingerprint.
+- Syncle `$?` not parsed; Shelle `curl -I` lacks Date, Connection and X-Powered-By. Junle room `show configuration | compare rollback n` not simulated; Junos Lab Predict modal does not block typing.
+- Pockle: infra and Microsoft banks default to the Night dragon (a fifth dragon would be new art). Modle cat bubble covers the top bar for a few seconds on a phone.
+- The two open findings about Shelle's prompt and Codex Microsoft licence/license were already fixed and are removed from the list.
+- CACHE now workshop-v232, js/launcher.js?v=26, Junos Lab APP_VERSION 3.30.16 and junoslab-v68.
+
 
 ### 2026-12-23, daytime session (shell labs rework, her request)
 

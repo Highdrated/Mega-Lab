@@ -642,6 +642,29 @@ function todayItems() {
   } else add("seqle", "Your first SQL order", "next", "school", 2);
   if (hx && typeof hx.t === "number" && !(hx.done && hx.done[hx.t])) add("hexle", "Target " + (hx.t + 1) + " waiting", "next", "", 2);
 
+  const vgl = lsParse("vigil.v1");
+  if (vgl && Array.isArray(vgl.lit)) {
+    const d0 = new Date(), t = Math.round(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 864e5);
+    const rv = Object.values(vgl.rev || {}).filter((r) => r && !r.fade && r.due <= t).length;
+    const ms = (Array.isArray(vgl.miss) ? vgl.miss : []).filter((m) => m && m.due <= t).length;
+    const n = rv + ms;
+    if (n) add("vigil", n + (n === 1 ? " lesson to check tonight" : " lessons to check tonight"), "review", "tonight", 8);
+    else if (!vgl.lit.length && !vgl.seen.length) add("vigil", "First night at the observatory", "next", "school", 2);
+  }
+  const en = lsParse("enrolle.v1");
+  if (en && en.done && Object.keys(en.done).length) {
+    if (en.lastDay !== dayKey(0, false)) add("enrolle", "Daily berth" + (en.streak ? " · streak " + en.streak : ""), "daily", "", 5);
+    else if (Array.isArray(en.mistakes) && en.mistakes.length) add("enrolle", en.mistakes.length + (en.mistakes.length === 1 ? " mistake to fix" : " mistakes to fix"), "review", "", 6);
+  }
+  const ct = lsParse("controle.v1");
+  if (ct && Array.isArray(ct.oops) && ct.oops.length) add("controle", ct.oops.length + (ct.oops.length === 1 ? " oopsie on the morning report" : " oopsies on the morning report"), "review", "", 6);
+  const pk = lsParse("pockle.v1");
+  if (pk && pk.cards) {
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    const n = Object.values(pk.cards).filter((c) => c && c.b > 0 && c.due <= day).length;
+    if (n) add("pockle", n + (n === 1 ? " pocket card due" : " pocket cards due"), "review", "", 7);
+  }
+
   const docked = lsJson("workshop-docked"), DAY = 864e5, have = new Set(out.map((o) => o.lab));
   labs.filter((l) => l.tag !== "Reference" && docked[l.id] && !have.has(l.id) && Date.now() - docked[l.id] >= 4 * DAY)
     .sort((a, b) => docked[a.id] - docked[b.id]).slice(0, 2)

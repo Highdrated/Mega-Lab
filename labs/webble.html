@@ -922,7 +922,7 @@ animation: rise  0.8s      ease-out 0.2s  1      both;</pre>
     {q:'Which property waits before an animation starts?', a:['animation-delay'], hint:'animation-____'},
     {q:'Which fill-mode keeps the first frame during the delay AND the last frame after?', a:['both'], hint:'backwards + forwards'},
     {q:'Which timing function gives a constant speed (perfect for spinners)?', a:['linear']},
-    {q:'Selector for the 3rd <code>.bar</code> inside its parent?', a:[/^\.bar:nth-child\(\s*3\s*\)$/], kind:'css', show:'.bar:nth-child(3)'}
+    {q:'Selector for the 3rd <code>.bar</code> inside its parent?', a:[/^\.bar:nth-(child|of-type)\(\s*3\s*\)$/], kind:'css', show:'.bar:nth-child(3)'}
   ],
   targets:[
   {
@@ -1245,7 +1245,7 @@ moveTo(tabs[0]);`,
     {q:'Which CSS function lets you write your own easing curve?', a:['cubic-bezier','cubic-bezier()'], hint:'cubic-…'},
     {q:'Write the declaration so scaling grows from the <b>left</b> edge.', a:[/^transform-origin\s*:\s*(left|left center|0%? 50%|left 50%)$/], kind:'css', show:'transform-origin: left;'},
     {q:'In a cubic-bezier, a y value above 1 makes the motion go past the end. What is that called?', a:['overshoot','bounce','overshooting'], hint:'over…'},
-    {q:'Write: transition-delay equal to <code>--i</code> times 0.08s.', a:[/^transition-delay\s*:\s*calc\(\s*var\(\s*--i\s*\)\s*\*\s*0?\.08s\s*\)$/], kind:'css', show:'transition-delay: calc(var(--i) * 0.08s);'},
+    {q:'Write: transition-delay equal to <code>--i</code> times 0.08s.', a:[/^transition-delay\s*:\s*calc\(\s*(var\(\s*--i\s*\)\s*\*\s*0?\.08s|0?\.08s\s*\*\s*var\(\s*--i\s*\))\s*\)$/], kind:'css', show:'transition-delay: calc(var(--i) * 0.08s);'},
     {q:'Besides <code>opacity</code>, which property is cheapest to animate?', a:['transform']},
     {q:'A <code>span</code> ignores your transform. Which <code>display</code> value fixes that?', a:['inline-block','display: inline-block','display:inline-block']},
     {q:'Which media feature detects people who want less motion?', a:[/prefers-reduced-motion/], kind:'css', show:'prefers-reduced-motion'}
@@ -2431,7 +2431,7 @@ setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);</pre>
 <p>A <b>Blob</b> is a file that lives in memory. The object URL points at it, <code>download</code> says "save, don't open", and revoking later frees the memory.</p>`,
   drills:[
     {q:'Which event fires when the HTML is fully read? (event name)', a:[/^DOMContentLoaded$/], kind:'js', show:'DOMContentLoaded', hint:'DOM + Content + Loaded.'},
-    {q:'Switch the page to dark: one line that sets <code>data-theme</code> on &lt;html&gt;.', a:[/^document\.documentElement\.setAttribute\(\s*(['"])data-theme\1\s*,\s*(['"])dark\2\s*\);?$/], kind:'js', show:"document.documentElement.setAttribute('data-theme', 'dark')"},
+    {q:'Switch the page to dark: one line that sets <code>data-theme</code> on &lt;html&gt;.', a:[/^document\.documentElement\.setAttribute\(\s*(['"])data-theme\1\s*,\s*(['"])dark\2\s*\);?$/, /^document\.documentElement\.dataset\.theme\s*=\s*(['"])dark\1;?$/], kind:'js', show:"document.documentElement.setAttribute('data-theme', 'dark')"},
     {q:'CSS selector for the dark token block.', a:[/^\[data-theme=(['"])dark\1\]$/, /^\[data-theme=dark\]$/], kind:'css', show:'[data-theme="dark"]'},
     {q:'In the overlay click listener: the comparison that means "clicked the backdrop itself".', a:[/^e\.target\s*===?\s*e\.currentTarget$/], kind:'js', show:'e.target === e.currentTarget'},
     {q:'Which <code>e.key</code> value is the Esc key?', a:[/^(['"])?Escape\1$/], kind:'js', show:"'Escape'"},
@@ -2499,7 +2499,7 @@ setTheme('light');`,
     tests:[
       {k:'motion',label:'Starts in the light theme',a:{type:'load'},track:[{sel:'.panel',m:['bg']}],dur:300,mode:'endAbs'},
       {k:'motion',label:'Dark fades in when clicked',a:{type:'click',sel:'.theme-btn[data-theme="dark"]'},track:[{sel:'.panel',m:['bg']}],dur:700},
-      {k:'code',label:'Switches the attribute on &lt;html&gt;',file:'js',re:/document\.documentElement\.setAttribute\(\s*['"]data-theme['"]/,why:'Set it with <code>document.documentElement.setAttribute(\'data-theme\', t)</code>.'},
+      {k:'code',label:'Switches the attribute on &lt;html&gt;',file:'js',re:/document\.documentElement\.(setAttribute\(\s*['"]data-theme['"]|dataset\.theme\s*=)/,why:'Set it with <code>document.documentElement.setAttribute(\'data-theme\', t)</code>.'},
       {k:'code',label:'Colours live in two token blocks',file:'css',re:/\[data-theme=["']dark["']\]\s*\{[^}]*--bg/,why:'Add a <code>[data-theme="dark"]</code> block that redefines <code>--bg</code>.'}
     ],
     hints:['Both token blocks use the same three names. body and .panel only ever say <code>var(--…)</code>.','The last line of the JS sets the starting theme: <code>setTheme(\'light\');</code>']
@@ -4438,6 +4438,7 @@ function showTarget(play){
   $('#frT').srcdoc = buildTarget(spec, newFid());
 }
 function playBoth(){
+  jnLooked = true;
   const t = tgt();
   const spec = {a: t.act.a, track: [], dur: 10};
   $('#frT').srcdoc = buildTarget(spec, newFid());
@@ -4832,6 +4833,7 @@ const JN_LINES = {
   start:['Watch the target first, then rebuild the motion in your files.','Play the target twice. Once for the shape of the motion, once for the timing.','Start with the end state. Then add the transition that gets you there.','Look at the spec first. It names the duration and the easing.','Name the trigger first: load, hover, click or scroll. The trigger decides where the code lives.','Find the end state in the target. Build that with no motion, then add the transition.'],
   sealN:['Sealed! Try it in Hard mode later to make it stick.','Sealed on the first check. Clean.','Sealed. Hard mode will ask for the HTML too, when you are ready.'],
   sealH:['Sealed. That one is yours now.','Sealed without the HTML handed to you. That is how real projects start.','Sealed. You could ship that on a real site today.','Sealed. You wrote the markup and the motion. That is the whole front-end job in small.'],
+  sealLooked:['Sealed first try, and you watched the target before you typed. That is how the studio reviews motion.','You played both before the check. Look first, then change: the oldest studio habit.','First-try seal after a replay. Watching twice saved you a check.'],
   sealRetry:['Sealed. The failed checks before it were the lesson.','There it is. Check, read the red line, fix one thing: that is the whole job.','Sealed after a retry. Every studio dev checks twice.'],
   streak:['Three first-try seals in a row. The water is getting warm.','Another one on the first check. You are reading motion well now.','On a roll. Junie is doing loops in the tank.'],
   stuck:['Two misses. Pick one red check. Say what it wants in words, change only that line, then check again.','Two checks down. Play both, pause at the first moment they differ, and name the property. Change only that.','The Solution button is open now. Read it once, close it, then write it yourself from memory.','Second miss. Open the target in Overlay. The gap you see is the property you still need.'],
@@ -4843,7 +4845,7 @@ const JN_LINES = {
   bugWin:['Squashed! That is exactly how bugs hide in real projects.','Fixed. You read code like a detective now.','Squashed. Real bug reports look just like that one.']
 };
 const jnSeen = {}, jnKeep = {};
-let jnRun = 0, jnFirst = false;
+let jnRun = 0, jnFirst = false, jnLooked = false;
 function jnPick(key, pool){
   const k = key + '|' + pool; if (jnKeep[k]) return jnKeep[k];
   const L = JN_LINES[pool], seen = jnSeen[pool] = jnSeen[pool] || [];
@@ -4967,7 +4969,7 @@ function renderBrief(result){
   if (nxs !== undefined) h += nxs ? `<button class="btn acc big nextbig" id="nextBtn">Next step · ${esc(nxs.kind === 'school' ? CH[nxs.ci].name + ' School' : CH[nxs.ci].targets[nxs.ti].title)} →</button>` : `<button class="btn acc big nextbig" id="nextBtn">Path complete ✦ Back home</button>`;
   h += `<h4>Help</h4><div class="hints" id="hints"></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="hintBtn">Hint</button>${chap().nokit ? '' : '<button class="btn ghost sm" id="skelBtn">Skeleton</button>'}<button class="btn ghost sm" id="solBtn"${failCount >= 2 || sl[S.mode] ? '' : ' disabled title="Unlocks after 2 checks"'}>Solution</button></div>${noteHtml(t)}`;
   const jk = t.id + '|' + S.mode + '|' + (bug ? 'b' : '') + (result ? (result.ok ? 'ok' : 'no' + failCount) : 'new');
-  const jnl = bug ? (result && result.ok ? junie('cheer', jnPick(jk, 'bugWin')) : junie('confused', jnPick(jk, 'bugHunt'), 'jnB')) : result && result.ok ? junie('cheer', jnFirst && jnRun >= 3 ? jnPick(jk, 'streak') : jnFirst ? jnPick(jk, S.mode === 'normal' ? 'sealN' : 'sealH') : jnPick(jk, 'sealRetry'), 'jnB') : result ? junie('think', jnPick(jk, jnMiss(result)), 'jnB') : junie('point', jnPick(jk, 'start'), 'jnB');
+  const jnl = bug ? (result && result.ok ? junie('cheer', jnPick(jk, 'bugWin')) : junie('confused', jnPick(jk, 'bugHunt'), 'jnB')) : result && result.ok ? junie('cheer', jnFirst && jnRun >= 3 ? jnPick(jk, 'streak') : jnFirst ? jnPick(jk, jnLooked ? 'sealLooked' : S.mode === 'normal' ? 'sealN' : 'sealH') : jnPick(jk, 'sealRetry'), 'jnB') : result ? junie('think', jnPick(jk, jnMiss(result)), 'jnB') : junie('point', jnPick(jk, 'start'), 'jnB');
   const hab = result && !bug ? jnHabit(result.ok) : null;
   const jn2 = hab ? junie(hab.warn ? 'worry' : 'cheer', (result.ok && hab.warn ? 'Sealed, but one real-world thing. ' : '') + hab.line, 'jnB') : jnl;
   h = /<\/h1>[\s\S]*?<\/p>/.test(h) ? h.replace(/(<\/h1>[\s\S]*?<\/p>)/, (m) => m + jn2) : jn2 + h;
@@ -4998,7 +5000,7 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') clos
 function goTarget(i, keepBug){
   if (!keepBug) S.bug = null;
   if (chap().project) S.mode = 'expert';
-  S.view = 'work'; S.ti = i; save(); failCount = 0; renderChap();
+  S.view = 'work'; S.ti = i; save(); failCount = 0; jnLooked = false; renderChap();
   showView('work'); $('#stages').classList.toggle('overlay', !!S.overlay); $('#ovBtn').classList.toggle('on', !!S.overlay);
   renderPills(); renderModes(); renderBrief();
   openFile(fileOrder().find((p) => !RO[S.mode].includes(p)));
@@ -5242,14 +5244,16 @@ function goHome(){
   bindPath($('#home'));
 }
 const hcur = $('#hcur');
+const CALM_MQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 window.addEventListener('mousemove', (e) => {
-  if (S.view !== 'home') return;
+  if (S.view !== 'home' || (CALM_MQ && CALM_MQ.matches)) return;
   hcur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
   hcur.classList.add('on');
   hcur.classList.toggle('big', !!e.target.closest('.ccard[data-c], .btn'));
 });
 const cBtn = $('#checkBtn');
 cBtn.addEventListener('mousemove', (e) => {
+  if (CALM_MQ && CALM_MQ.matches) return;
   const r = cBtn.getBoundingClientRect();
   cBtn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`;
 });
@@ -5854,7 +5858,7 @@ $('#modes').querySelectorAll('button').forEach((b) => b.onclick = () => setMode(
 $('#checkBtn').onclick = () => { if (S.view === 'school') goTarget(S.ti); else check(); };
 $('#playBoth').onclick = playBoth;
 $('#runBtn').onclick = showUser;
-$('#replayT').onclick = () => showTarget(true);
+$('#replayT').onclick = () => { jnLooked = true; showTarget(true); };
 $('#clearCons').onclick = resetCons;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeCheat(); } if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && document.activeElement !== ta && S.view === 'work') { e.preventDefault(); check(); } });
 window.addEventListener('resize', renderModes);

@@ -1479,7 +1479,7 @@ W.none = (el, o, emit) => { el.innerHTML = ""; emit({}); return { set() {} }; };
 const LESSONS = [
   { t: "Bits & octets", sub: "what's inside 192.168.10.37", ch: "basics", steps: [
     { t: "An address is 4 numbers", p: "Every device gets an address like this: <b>4 numbers</b>, separated by <b>3 dots</b>. Each of those 4 numbers is called an <b>octet</b>.", w: "ipintro", o: { ip: "192.168.10.37" }, task: "Tap an octet to look inside", ok: (s) => s.sel >= 0, solve: { sel: 0 },
-      work: `<span class="dim">kaatje@ex4300&gt;</span> show interfaces terse irb\nirb.140   up   up   inet   <b>192.168.10.1/24</b>` },
+      work: `<span class="dim">veyra@ex4300&gt;</span> show interfaces terse irb\nirb.140   up   up   inet   <b>192.168.10.1/24</b>` },
     { t: "8 switches per octet", p: "Computers only know <b>on (1)</b> and <b>off (0)</b>. Each switch has a fixed value, doubling from right to left. The octet is the <b>sum of the switches that are on</b>.", w: "bits", o: { n: 0 }, task: "Make 192", hint: "Which two biggest values add to 192?", ok: (s) => s.n === 192, solve: { n: 192 } },
     { t: "Small numbers live on the right", p: "Same rule. Small values sit on the right side.", w: "bits", o: { n: 0 }, task: "Make 10", hint: "8 + 2", ok: (s) => s.n === 10, solve: { n: 10 } },
     { t: "Why 255 is the maximum", p: "Turn everything on: 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1. There's no switch left — so an octet <b>can never go above 255</b>.", w: "bits", o: { n: 0 }, task: "Turn all 8 on", ok: (s) => s.n === 255, solve: { n: 255 } },
@@ -1890,6 +1890,17 @@ function bcOver() {
 }
 function bcQuit() { BC.live = false; cancelAnimationFrame(BC.raf); goHome(); }
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (G.mode === "sprint" && G.timer && $("drill").classList.contains("on")) { G.pausedAt = Date.now(); clearInterval(G.timer); G.timer = null; }
+    if (CR.timer && CR.phase === "fill" && $("crgame").classList.contains("on")) { CR.pausedAt = Date.now(); clearInterval(CR.timer); CR.timer = null; }
+  } else {
+    if (G.pausedAt && G.mode === "sprint" && $("drill").classList.contains("on")) { G.end += Date.now() - G.pausedAt; G.timer = setInterval(tick, 200); }
+    G.pausedAt = 0;
+    if (CR.pausedAt && CR.phase === "fill" && $("crgame").classList.contains("on")) { CR.t0 += Date.now() - CR.pausedAt; CR.timer = setInterval(crTick, 200); }
+    CR.pausedAt = 0;
+  }
+});
+document.addEventListener("visibilitychange", () => {
   if (!BC.live) return;
   if (document.hidden) { BC.paused = performance.now(); cancelAnimationFrame(BC.raf); }
   else if (BC.paused) { BC.t0 += performance.now() - BC.paused; BC.paused = 0; BC.raf = requestAnimationFrame(bcFrame); }
@@ -1970,6 +1981,7 @@ const NPC = (() => {
   let fastAt = 0;
   const FAST = ["That was fast. On a live router a guess is an outage. Work it out first.", "Quick, and wrong. Slow down. Nobody pages you for taking ten seconds.", "Too fast. Write the numbers down before you answer."];
   const TWICE = ["Same kind twice now. Tap Not sure once and read the how. It is short.", "That type again. Do it on paper with me, one step at a time."];
+  const FIRST = { summ: "A summary route, right first time. Most people need the whiteboard for that one.", nth: "Subnet number n, first try. That question catches people in interviews.", wild: "A wildcard mask, first try. The firewall team would adopt you.", same: "Same subnet or not. Half of every call we get is that question." };
   const FIXED = ["That one bit you earlier. Not this time.", "Fixed it. That is the one that tripped you before.", "Good. You learned that one the honest way."];
   const CHAT = ["OOST1 paged again. Someone plugged a printer into the trunk port.", "The core switch fans just spun up. Somebody is backing up the file server.", "The pager is quiet. That is the best sound in a NOC.", "Ticket from the warehouse: they want a /30 for a camera. I said use the plan.", "Night crew left a note: the IP register is up to date. Keep it that way.", "Brask from facilities asked for a /24 for six sensors. I sent back a /29 and a smile.", "The DHCP scope on floor two is at ninety percent. Someone will need a bigger block soon.", "Rain on the roof again. The uplinks do not care, the bike shed does.", "Somebody wrote an address on a sticky note and stuck it to a rack. Use the register.", "A contractor asked for the admin password over the phone. I said no and wrote it up.", "The night bus just went past. That means it is quarter past. The pager agrees.", "Somebody put a /16 mask on a /24 VLAN. Half the floor could ping, half could not.", "The register had 172.32.0.0 marked private. It is not. Private stops at 172.31.", "Transit link got a /31. Two addresses, both usable, RFC 3021. Saves half the block.", "A new tech typed .255 as a gateway. The broadcast address. We had a chat."];
   const IDLE = ["Still there? The next ticket is waiting.", "Quiet moment. Write the cheat row on paper if it helps.", "Take your time. Slow and right beats fast and wrong.", "Stuck? Tap Not sure. That is what it is for.", "No rush. The queue is patient tonight.", "Try saying the block size out loud. It helps more than it should.", "If the mask feels foggy, the cheat row is one tap away on the home screen."];
@@ -1999,6 +2011,7 @@ const NPC = (() => {
         return say(Math.random() < 0.8 && WHY[cat] ? WHY[cat] : WRONG, true);
       }
       if (missed[cat]) { delete missed[cat]; return say(FIXED, true); }
+      if (FIRST[cat] && S.stats[cat] && S.stats[cat].c === 1) return say(FIRST[cat], true);
       if (run === 3 || run === 5 || run === 10 || (run > 10 && run % 5 === 0)) return say(run === 3 ? "Three in a row. The queue is getting shorter." : run === 5 ? "Five clean tickets. I am moving you off the easy queue." : run === 10 ? "Ten in a row. I would let you near the core switch." : run + " in a row. Keep that rhythm.", true);
       if (Date.now() - chatAt > 15000 && Math.random() < 0.35) { chatAt = Date.now(); say(GOOD, true); }
     },

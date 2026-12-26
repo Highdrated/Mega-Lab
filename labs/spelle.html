@@ -469,7 +469,7 @@
     <div class="sub">the grimoire · a JavaScript lab of moving things</div>
     <div class="meta">
       <b>COMMISSION</b> .. MEGA LAB / VOLUME IV<br>
-      <b>APPRENTICE</b> .. KAATJE<br>
+      <b>APPRENTICE</b> .. YOU, QUILL IN HAND<br>
       <b>FAMILIAR</b> .... JUNIE (SCOUTING AHEAD)<br>
       <b>METHOD</b> ...... WRITE A SPELL · CAST IT · WATCH THE HERO OBEY<br>
       <b>SISTER</b> ...... HEXLE, VOL. V (HTML · CSS · JS)
@@ -547,6 +547,42 @@
 <script>
 const R = (label, re) => ({ label, test: (code, res) => re.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")) });
 const G = (label, fn) => ({ label, test: (code, res) => fn(res, code) });
+
+function guardLoops(code) {
+  let out = "", i = 0, n = code.length;
+  const skipString = q => { let j = i + 1; while (j < n && code[j] !== q) { if (code[j] === "\\") j++; if (q === "`" && code[j] === "$" && code[j + 1] === "{") { let d = 1; j += 2; while (j < n && d) { if (code[j] === "{") d++; else if (code[j] === "}") d--; j++; } continue; } j++; } return j + 1; };
+  while (i < n) {
+    const c = code[i];
+    if (c === '"' || c === "'" || c === "`") { const j = skipString(c); out += code.slice(i, j); i = j; continue; }
+    if (c === "/" && code[i + 1] === "/") { const j = code.indexOf("\n", i); const e = j < 0 ? n : j; out += code.slice(i, e); i = e; continue; }
+    if (c === "/" && code[i + 1] === "*") { const j = code.indexOf("*/", i + 2); const e = j < 0 ? n : j + 2; out += code.slice(i, e); i = e; continue; }
+    const m = /^(while|for)\b/.exec(code.slice(i, i + 6));
+    const prev = i ? code[i - 1] : " ";
+    if (m && !/[\w$.]/.test(prev)) {
+      let j = i + m[1].length;
+      while (j < n && /\s/.test(code[j])) j++;
+      if (code[j] !== "(") { out += code.slice(i, j); i = j; continue; }
+      let d = 0, k = j, semi = -1, q = null;
+      for (; k < n; k++) {
+        const ch = code[k];
+        if (q) { if (ch === "\\") k++; else if (ch === q) q = null; continue; }
+        if (ch === '"' || ch === "'" || ch === "`") { q = ch; continue; }
+        if (ch === "(" || ch === "[" || ch === "{") d++;
+        else if (ch === ")" || ch === "]" || ch === "}") { d--; if (!d) break; }
+        else if (ch === ";" && d === 1 && semi < 0) semi = k;
+      }
+      if (k >= n) { out += code.slice(i); break; }
+      const head = code.slice(i, j + 1), inner = code.slice(j + 1, k);
+      let guarded;
+      if (m[1] === "while") guarded = head + "__tick(), " + inner + ")";
+      else if (semi < 0) guarded = head + inner + ")";
+      else { const cut = semi - (j + 1) + 1, rest = inner.slice(cut), cond = rest.slice(0, rest.indexOf(";") < 0 ? rest.length : rest.indexOf(";")); guarded = head + inner.slice(0, cut) + " __tick()," + (cond.trim() ? "" : " true") + rest + ")"; }
+      out += guarded; i = k + 1; continue;
+    }
+    out += c; i++;
+  }
+  return out;
+}
 
 function simulate(levelRows, code) {
   const grid = levelRows.map(r => r.split(""));
@@ -627,8 +663,8 @@ function simulate(levelRows, code) {
     return { actions, held, reachedExit, error: "RefusedSpell: the grimoire will not run text as code (eval, new Function, or a timer given a string). Write the spell itself.", refused: true, endX: hx, endY: hy, ops };
   }
   try {
-    const fn = new Function("move", "look", "grab", "say", "here", '"use strict";\n' + code);
-    fn(api.move, api.look, api.grab, api.say, api.here);
+    const fn = new Function("move", "look", "grab", "say", "here", "__tick", '"use strict";\n' + guardLoops(code));
+    fn(api.move, api.look, api.grab, api.say, api.here, tick);
   } catch (e) {
     error = e && e.name && e.name !== "Error" ? e.name + ": " + e.message : (e && e.message) || String(e);
     const frames = [...(e.stack || "").matchAll(/<anonymous>:(\d+):\d+/g)].map(m => parseInt(m[1])).filter(n => n > 3);
@@ -1027,20 +1063,20 @@ path.push("down");</div>
     {
       brief: `<h2>BUNDLED FACTS</h2>
 <div class="teach">An <b>object</b> groups named values — facts about one thing, in one jar. Curly braces, <code>name: value</code> pairs:</div>
-<div class="ex">let hero = { name: "kaatje", hp: 10 };
+<div class="ex">let hero = { name: "veyra", hp: 10 };
 
-hero.name   ← "kaatje"   (the dot reaches inside)
+hero.name   ← "veyra"   (the dot reaches inside)
 hero.hp     ← 10</div>
 <div class="teach">Arrays answer "which position?". Objects answer "which name?". Together they model everything. Every JSON file your automations shuffle at work is built from these two.</div>
 <p><em>Quest:</em> create that hero object, make them <code>say(hero.name)</code>, then step right to the stairs.</p>`,
       starter: "",
       level: ["#####", "#@E.#", "#####"],
       reqs: [
-        R("object with name and hp", /(let|const)\s+hero\s*=\s*\{(?=[^}]*\bname\s*:\s*["'`]kaatje["'`])(?=[^}]*\bhp\s*:\s*10\b)[^}]*\}/),
-        G('the hero says their name', res => res.actions.some(a => a.type === "say" && a.text === "kaatje")),
+        R("object with name and hp", /(let|const)\s+hero\s*=\s*\{(?=[^}]*\bname\s*:\s*["'`]veyra["'`])(?=[^}]*\bhp\s*:\s*10\b)[^}]*\}/),
+        G('the hero says their name', res => res.actions.some(a => a.type === "say" && a.text === "veyra")),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
-      hint: 'let hero = { name: "kaatje", hp: 10 };\nsay(hero.name);\nmove("right");'
+      hint: 'let hero = { name: "veyra", hp: 10 };\nsay(hero.name);\nmove("right");'
     },
     {
       brief: `<h2>CHANGING PROPERTIES</h2>
@@ -1055,7 +1091,7 @@ hero.hp     ← 10</div>
         G("announces 7", res => res.actions.some(a => a.type === "say" && a.text === "7")),
         G("the hero reaches the stairs", res => res.reachedExit)
       ],
-      hint: 'let hero = { name: "kaatje", hp: 10 };\nhero.hp = hero.hp - 3;\nsay(hero.hp);\nmove("right");'
+      hint: 'let hero = { name: "veyra", hp: 10 };\nhero.hp = hero.hp - 3;\nsay(hero.hp);\nmove("right");'
     },
     {
       brief: `<h2>OBJECTS AS PLANS</h2>
@@ -1542,6 +1578,7 @@ function castSpell() {
   $("satchel").textContent = "";
   renderDungeon(drill.level, ctx.pos, ctx.removed, ctx.opened, ctx.visited);
   animTimer = setInterval(() => {
+    if (document.hidden) return;
     if (ctx.i >= ctx.res.actions.length) {
       clearInterval(animTimer);
       HERO.pose = ctx.res.error ? "down" : "idle";
@@ -1666,7 +1703,7 @@ function resetDrill() {
 
 function openGrimoire() {
   $("cover").style.display = "none";
-  log(`<em>THE GRIMOIRE OPENS</em> — apprentice kaatje takes the quill. Write a spell, cast it, watch the hero obey.`);
+  log(`<em>THE GRIMOIRE OPENS</em> — the apprentice takes the quill. Write a spell, cast it, watch the hero obey.`);
   JUNIE.greet();
   editor.focus();
 }
@@ -1734,6 +1771,14 @@ const JUNIE = (() => {
       "Back again. The stairs have not moved, I checked.",
       "You are back. Warm up: read your last sealed spell before writing a new one.",
       "Welcome back. The ink pot is full and the torches are trimmed."
+    ],
+    away: [
+      "N days away. The torches went out twice. Recast one sealed spell before a new one.",
+      "N days. The hero kept watch at the stairs the whole time. Warm up with an easy quest."
+    ],
+    dark: [
+      "Dark room, no hint. You lit it with your own spells.",
+      "No hint in the dark. That is how real bugs get found too."
     ],
     morning: ["Morning. The dungeon is cold, but the ink is fresh."],
     day: ["Afternoon. Even down here you can hear the market above."],
@@ -1895,7 +1940,8 @@ const JUNIE = (() => {
   function greet() {
     const h = new Date().getHours();
     const tod = h < 5 ? "night" : h < 12 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night";
-    const line = !mem.visits ? pick("first") : Math.random() < 0.5 ? pick(tod) : pick("back");
+    const away = mem.last ? Math.floor((Date.now() - mem.last) / 86400000) : 0;
+    const line = !mem.visits ? pick("first") : away >= 3 ? pick("away").replace("N", away) : Math.random() < 0.5 ? pick(tod) : pick("back");
     mem.visits = (mem.visits || 0) + 1;
     mem.last = Date.now();
     keep();
@@ -1932,6 +1978,7 @@ const JUNIE = (() => {
     delve: "Scout with short spells. Light the map first, then write the real one."
   };
   let stuckSaid = false;
+  let hinted = false;
   let lastMod = null;
   const HAB = [
     { k: "fe", fail: true, t: c => /\.forEach\(\s*move\s*\)/.test(c), line: "forEach(move) also hands move the index. The first call becomes move(\"right\", 0). Wrap it: dir => move(dir)." },
@@ -1957,6 +2004,7 @@ const JUNIE = (() => {
   function drillStart() {
     fails = 0;
     stuckSaid = false;
+    hinted = false;
     if (state.custom || state.mod === lastMod) return;
     const first = lastMod === null;
     lastMod = state.mod;
@@ -1971,6 +2019,7 @@ const JUNIE = (() => {
     const hl = allPass || !err || /second argument/.test(err) ? habit(code, allPass) : null;
     if (hl) { if (allPass) { if (fails === 0) streak++; else streak = 0; } else { fails++; streak = 0; } say(hl, true); return; }
     if (allPass) {
+      if (!state.custom && MODULES[state.mod].id === "delve" && !hinted) { streak = fails === 0 ? streak + 1 : 0; say(pick("dark"), true); return; }
       if (fails === 0) { streak++; say(streak >= 3 && streak % 3 === 0 ? pick("streak") : pick("pass"), true); }
       else { streak = 0; say(pick("after"), true); }
       return;
@@ -1993,7 +2042,7 @@ const JUNIE = (() => {
     else if (!err && res.actions.some(a => a.type === "bump" && !a.locked)) kind = "bump";
     say(pick(kind), true);
   }
-  return { greet, cast, drillStart, say, poke: idle, chapterDone, note: k => say(pick(k), true) };
+  return { greet, cast, drillStart, say, poke: idle, chapterDone, note: k => { if (k === "hint") hinted = true; say(pick(k), true); } };
 })();
 document.addEventListener("visibilitychange", () => document.body.classList.toggle("tab-hidden", document.hidden));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("mapforge").classList.contains("open")) closeMapForge(); });

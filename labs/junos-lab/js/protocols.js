@@ -886,8 +886,8 @@ var PROTO_GUIDES = [
       ["request system storage cleanup", "The pre-upgrade ritual — watch what it removes"]
     ],
     cfg: [
-      ["set system login user kaatje class super-user", "An admin account — class decides ALL its permissions"],
-      ["set system login user kaatje authentication plain-text-password Nets4Days!", "Junos stores it hashed, never plaintext"],
+      ["set system login user veyra class super-user", "An admin account — class decides ALL its permissions"],
+      ["set system login user veyra authentication plain-text-password Nets4Days!", "Junos stores it hashed, never plaintext"],
       ["set system root-authentication plain-text-password RootPw9!", "Root's password — commit refuses on a factory box until this is set"],
       ["commit", "Then save the parachute: run request system configuration rescue save"]
     ],

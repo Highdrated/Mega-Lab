@@ -39,7 +39,7 @@ GO
 - [x] 2026-12-24. Shelle: give the backdrop room. Today it only shows through the side panels. Try a calmer, narrower terminal frame with the tunnel visible around it, in both themes. Keep the terminal fully readable.
 - [x] 2026-12-25. Syncle Watch pass: one "play all" button so a memory plays itself start to finish; keep step-by-step as the second button.
 - [x] 2026-12-26. Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
-- [ ] Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
+- [x] 2026-12-26 (evening). Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
 - [ ] Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
 - [ ] Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
@@ -53,6 +53,14 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-26, evening run (shell labs group)
+- Syncle real jobs: step 3 of the run is now a ticket queue. Each ticket has a number (same for the whole day, three in a row), a sender from Halvard (Maelis Grey, Operations; Ysolde Marrow, Finance; and seven more) with a time, "via Elowen (IT)". Elowen announces the range in team chat. The end card reads "Queue cleared". The free practice mix is unchanged.
+- Syncle crew: Lorcan warns on `Remove-Item -Recurse` without `-WhatIf` and on `rm -rf`; Elowen says one line the first time Tab finishes a long name. Engine: `Get-ChildItem -Recurse` works (it said the parameter did not exist); `whoami`, `rm` and `sudo` are the Mac programs now (`whoami` answers veyra, the other two say plainly that they are not simulated, instead of "not recognized", which a Mac would never say).
+- Shelle: `ssh-copy-id` prints the three real INFO lines. Wenna greets the day streak when the run ends (first day, three, seven, any other) and says one line the first time Tab finishes a word in a step that did not demand it.
+- Git Lab: Tab after `git ` completes real subcommands (`git checko` gives checkout, `git sta` lists stash and status); before, it offered file names. A force push to main shows GitHub's second line, "Cannot force-push to this protected branch", and the `To <url>` line. Varro has a line for a case closed without hints, and one for the Tab habit.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 106 checks (new: ticket numbers and senders, header fits at 390, Elowen's announcement, the engine additions, Wenna's streak line). t_run.py falls back to the system Chrome when Playwright's own browser is missing. Own play script: a Git Lab case start to finish (wrong option too), force push, Shelle "Find your way" with a wrong path first, seven risky lines all refused, Syncle memory watch to recall with the three warnings. Random-click sweeps on all three labs at 1440 and 390: no errors, no sideways scroll. Screenshots looked at: Syncle queue at 390 and 1440, Git Lab case at both, Shelle free terminal.
+- Still rough: Syncle does not parse `$?`. Shelle's `curl -I` on the PHP dev server omits the Date and X-Powered-By headers. Older list still stands.
 
 ### 2026-12-26, scheduled run
 - Syncle reading pass: 25 sentences over 20 words are now two or three short ones. Recall tickets (5), drill tickets (6), gate and break tickets and stories (3), "for real" tasks (4), memory summaries (2) and sequence blurbs (5). Meaning, names and graders are untouched. The Watch `say` lines were already short, nothing to change there.

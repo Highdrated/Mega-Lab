@@ -185,14 +185,23 @@ function mixPanel() { return runCard() + vigilPanel(); }
 function vigilPanel() { const v = typeof vigilOops === "function" ? vigilOops() : []; if (!v.length) return ""; return '<div class="minicard" id="vigilCard" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;border-left:3px solid var(--blue)"><div><h6>FROM VIGIL · EXAM AB-650</h6>' + v.length + " PowerShell " + (v.length === 1 ? "mistake" : "mistakes") + " from the salary ledger case, to redo here on Halvard's SharePoint. Same commands, new tenant.</div><button class=\"go blue\" type=\"button\" id=\"goVigil\">REDO THEM</button></div>"; }
 function bindMix() { const b = $("goMix"); if (b && !b.disabled) b.onclick = () => startMix(); const rb = $("goRun"); if (rb) rb.onclick = () => { if (R.run) runGo(R.run.steps[R.run.i]); else runStart(); }; const v = $("goVigil"); if (v) v.onclick = () => startVigil(); }
 function startVigil() { const pick = vigilOops(); if (!pick.length) return; R.mix = pick; R.mixLabel = "Vigil oopsies"; R.pidx = 0; R.mixScore = 0; openMemory(pick[0].m, true); setPhase("practice"); }
+const TICKET_FROM = [["Garrion Penhale", "Sales"], ["Ysolde Marrow", "Finance"], ["Maelis Grey", "Operations"], ["Isolde Fenn", "Legal"], ["Orrin Hallowmere", "Operations"], ["Hesper Reedmire", "Finance"], ["Caius Merrowind", "Operations"], ["Juniper Oakes", "Marketing"], ["Brannoc Vale", "Sales"]];
+function ticketBase() { return 5100 + ((Math.floor(Date.now() / 864e5) * 7) % 700); }
+function runTickets(pick) {
+  const base = ticketBase(), day = Math.floor(Date.now() / 864e5);
+  return pick.map((p, i) => { const f = TICKET_FROM[(day + i * 4 + p.m.name.length) % TICKET_FROM.length]; return Object.assign({}, p, { no: base + i, from: f[0], dept: f[1], at: String(8 + i).padStart(2, "0") + ":" + String((17 * (day + i)) % 60).padStart(2, "0") }); });
+}
 function startMix(cnt) {
   const pool = mixPool(); if (!pool.length) return;
-  const pick = []; const used = new Set();
+  let pick = []; const used = new Set();
   const undone = pool.filter((p) => !S.drills[drillKey(p.m, p.i)]);
   const src = undone.length >= (cnt || 10) ? undone : pool;
   while (pick.length < Math.min(cnt || 10, src.length)) { const k = Math.floor(Math.random() * src.length); if (!used.has(k)) { used.add(k); pick.push(src[k]); } }
-  R.mix = pick; R.mixLabel = null; R.pidx = 0; R.mixScore = 0;
+  const job = !!R.run && runIs("job");
+  if (job) pick = runTickets(pick);
+  R.mix = pick; R.mixLabel = job ? "Ticket queue" : null; R.pidx = 0; R.mixScore = 0;
   openMemory(pick[0].m, true); setPhase("practice");
+  if (job) setTimeout(() => crewSay("Elowen", pick.length === 1 ? "One ticket in the queue, number " + pick[0].no + ". It is yours." : pick.length + " tickets in the queue, " + pick[0].no + " to " + pick[pick.length - 1].no + ". Take them in order."), 900);
 }
 function enterSelected() {
   const ms = memsOf(S.seqSel);
@@ -440,7 +449,7 @@ function renderReal(m) {
 }
 
 function curDrill() {
-  if (R.mix) { const p = R.mix[R.pidx]; return p ? { m: p.m, d: p.d, i: p.i } : null; }
+  if (R.mix) { const p = R.mix[R.pidx]; return p ? { m: p.m, d: p.d, i: p.i, no: p.no, from: p.from, dept: p.dept, at: p.at } : null; }
   const ds = DRILLS[R.mem.id] || []; return ds[R.pidx] ? { m: R.mem, d: ds[R.pidx], i: R.pidx } : null;
 }
 function renderPractice() {
@@ -454,7 +463,8 @@ function renderPractice() {
   const list = R.mix ? R.mix.map((p) => ({ done: !!S.drills[drillKey(p.m, p.i)], label: p.m.name })) : (DRILLS[m.id] || []).map((_, k) => ({ done: !!S.drills[drillKey(m, k)], label: "#" + (k + 1) }));
   const done = !!S.drills[drillKey(m, i)];
   $("pbody").innerHTML = '<div class="steps">' + list.map((x, k) => "<i" + (x.done ? ' class="on"' : "") + (k === R.pidx ? ' style="outline:1px solid var(--ink);outline-offset:2px"' : "") + "></i>").join("") + "</div>" +
-    "<h5>" + (R.mix ? esc(R.mixLabel || "Practice mix") + " · " + (R.pidx + 1) + " of " + R.mix.length + " · " + esc(m.name) : "Practice ticket " + (R.pidx + 1) + " of " + list.length) + (done ? ' · <span style="color:var(--blue)">DONE BEFORE</span>' : "") + "</h5>" +
+    "<h5>" + (R.mix ? (cd.no ? "Ticket " + cd.no : esc(R.mixLabel || "Practice mix")) + " · " + (R.pidx + 1) + " of " + R.mix.length + " · " + esc(m.name) : "Practice ticket " + (R.pidx + 1) + " of " + list.length) + (done ? ' · <span style="color:var(--blue)">DONE BEFORE</span>' : "") + "</h5>" +
+    (cd.no ? '<p class="mutetxt tkfrom">From ' + esc(cd.from) + ", " + esc(cd.dept) + " · " + esc(cd.at) + " · via Elowen (IT)</p>" : "") +
     '<p class="ask">' + esc(d.q) + "</p>" + (R.mixLabel === "Vigil oopsies" && R.mix[R.pidx] ? '<p class="mutetxt">You got this one wrong in Vigil\'s PowerShell window (Exam AB-650). Same idea, Halvard\'s tenant.</p>' : "") +
     '<div class="minicard" style="border-style:dashed"><h6>STARTING STATE</h6>' + esc(GRADER.describe(setup)) + (d.pre ? " Something already happened in this tenant today (see the ticket)." : "") + "</div>" +
     '<div class="row"><button class="go ghost" type="button" id="pPrev"' + (R.pidx === 0 ? " disabled" : "") + '>PREVIOUS</button><button class="go ghost" type="button" id="pNext">' + (R.pidx >= list.length - 1 ? (R.mix ? "FINISH MIX" : "BACK TO CORRIDOR") : "SKIP / NEXT") + "</button></div>" +
@@ -467,7 +477,7 @@ function renderPractice() {
 function advanceDrill() {
   const n = R.mix ? R.mix.length : (DRILLS[R.mem.id] || []).length;
   if (R.pidx >= n - 1) {
-    if (R.mix) { const sc = R.mixScore, vg = R.mixLabel === "Vigil oopsies"; R.mix = null; R.mixLabel = null; synced_overlay(vg ? "Vigil oopsies redone" : "Mix complete", sc + " of " + n + " tickets solved." + (vg ? " The same mistakes still wait in Vigil's Tonight watch and in Pockle until you get them right there too." : " Mistakes went to the journal and come back tomorrow."), runMark("job") ? () => runNext() : () => renderCorridor(), R.run ? "CONTINUE RUN" : "BACK TO THE CORRIDOR"); }
+    if (R.mix) { const sc = R.mixScore, vg = R.mixLabel === "Vigil oopsies", q = R.mixLabel === "Ticket queue"; R.mix = null; R.mixLabel = null; synced_overlay(vg ? "Vigil oopsies redone" : q ? "Queue cleared" : "Mix complete", sc + " of " + n + " tickets solved." + (vg ? " The same mistakes still wait in Vigil's Tonight watch and in Pockle until you get them right there too." : " Mistakes went to the journal and come back tomorrow."), runMark("job") ? () => runNext() : () => renderCorridor(), R.run ? "CONTINUE RUN" : "BACK TO THE CORRIDOR"); }
     else renderCorridor();
     return;
   }
@@ -740,6 +750,8 @@ const CREW_HABITS = [
   [/Set-ExecutionPolicy\b.*\b(Unrestricted|Bypass)\b/i, "Lorcan", "Unrestricted runs any script, signed or not. On a Windows box, RemoteSigned is the sane choice. On a Mac pwsh refuses to change it.", true],
   [/ConvertTo-SecureString\b.*-AsPlainText/i, "Lorcan", "That password now sits in your history file in plain text. Use Read-Host -AsSecureString.", true],
   [/^Remove-MgUser\b(?!.*-WhatIf)/i, "Elowen", "Deleted users wait 30 days in the recycle bin. Still, check the name twice. The angry call comes to me.", true],
+  [/^Remove-Item\b(?!.*-WhatIf).*-Recurse\b/i, "Lorcan", "Remove-Item -Recurse without -WhatIf. The Mac has no bin for that. Dry run first, then the real one.", true],
+  [/^(sudo\s+)?rm\s+-\w*[rf]/i, "Lorcan", "rm -rf on a Mac asks nothing and keeps nothing. In pwsh, Remove-Item -WhatIf shows the damage before it happens.", true],
   [/-WhatIf\b/i, "Lorcan", "-WhatIf first. That dry run is why my phone stays quiet at night.", false],
   [/Connect-MgGraph\b(?!.*ReadWrite).*-Scopes\b/i, "Lorcan", "Read-only scopes for looking. Least privilege, and the auditors smile.", false],
   [/^Revoke-MgUserSignInSession\b/i, "Lorcan", "Block, then revoke. Without the revoke, open sessions keep working for a while.", false],
@@ -801,6 +813,12 @@ function crewSay(who, line, warn) {
   msg.classList.add("fade");
   const ty = $("crewTyping"); if (ty) { ty.classList.add("on"); clearTimeout(CREW.ty); CREW.ty = setTimeout(() => ty.classList.remove("on"), 900); }
   setTimeout(() => { msg.innerHTML = "<b>" + esc(who) + "</b>" + esc(line); box.classList.toggle("warn", !!warn); msg.classList.remove("fade"); }, 260);
+}
+function crewTab(word) {
+  if (CREW.tab || !word || word.length < 6 || R.view !== "memory") return;
+  CREW.tab = true;
+  const line = /^-/.test(word) ? "Tab finished that parameter. No guessing at the spelling, no 'parameter cannot be found'." : "Tab did the spelling for you. Fewer typos, fewer wrong objects. That is how the fast admins type.";
+  setTimeout(() => crewSay("Elowen", line, false), 500);
 }
 function crewHabit(src, res) {
   const t = String(src || "").trim(); if (!t) return;

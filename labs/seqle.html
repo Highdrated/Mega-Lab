@@ -949,6 +949,8 @@ const NPC=(()=>{
   noWhere(v,live){const tale=v==='DELETE'?['The bistro on Deck 2 ran DELETE with no WHERE. They took orders on paper for a week.','A DELETE with no WHERE empties the whole table. The backup was six hours old that night.']:['An UPDATE with no WHERE once set every price on Deck 2 to 4.50. Busy evening, short-lived joy.','UPDATE with no WHERE rewrites every row. Nobody can tell which values were right before.'];say((live?v+' with no WHERE: every row in the table changed. Here the larder resets each run. ':v+' with no WHERE hits every row. ')+pick(tale),'stern',true)},
   habit(code){const q=stripSql(code).replace(/'(?:[^']|'')*'/g,"''"),parts=q.split(';').map(x=>x.trim()).filter(Boolean);
    if(!H.b&&/^\s*(begin|begin transaction)\b/i.test(parts[0]||'')&&parts.some(x=>/^(update|delete)\b/i.test(x))){H.b=1;say('BEGIN first. If the change looks wrong, ROLLBACK and nobody ever knows.','happy',true);return}
+   if(!H.n&&parts.some(x=>/\b(where|having|on)\b[\s\S]*(=|<>|!=)\s*null\b/i.test(x))){H.n=1;say('= NULL never matches a row. NULL is unknown, so the test is unknown too. Write IS NULL or IS NOT NULL.','stern',true);return}
+   if(!H.l&&parts.some(x=>/^select\b/i.test(x)&&/\blimit\b/i.test(x)&&!/\border\s+by\b/i.test(x))){H.l=1;say('LIMIT without ORDER BY is a lucky dip. Samwyn says so every night. Sort first, then cut.','think',true);return}
    if(H.s)return;const w=x=>(x.match(/\bwhere\b([\s\S]*)$/i)||['',''])[1].replace(/\s+/g,' ').trim().toLowerCase();
    for(let i=1;i<parts.length;i++){if(/^(update|delete)\b/i.test(parts[i])&&w(parts[i])&&parts.slice(0,i).some(x=>/^select\b/i.test(x)&&w(x)===w(parts[i]))){H.s=1;say('You ran the WHERE as a SELECT first. That habit has saved more tables than any backup.','happy',true);return}}},
   ambient(){
@@ -1195,6 +1197,7 @@ function drillUI(box,con,stat,d,done,onRight){
   const r=runTo(con,stat,v,'answer.sql');
   if(r.offline){if(normCode(v)===normCode(d.ans))right();else wrong();return}
   if(r.err){wrong('The database stopped with an error.');return}
+  if(r.res&&!r.res.rows.length&&/\b(where|having|on)\b[\s\S]*(=|<>|!=)\s*null\b/i.test(stripSql(v).replace(/'(?:[^']|'')*'/g,"''"))){wrong('No rows: = NULL never matches. NULL is unknown. Use IS NULL or IS NOT NULL.');return}
   const nw=noWhere(v);if(nw&&!noWhere(d.ans)){wrong(nw+' without WHERE changes every row in the table. Add a WHERE that picks only the rows you mean.',true);NPC.noWhere(nw);return}
   const dt=dropsKitchen(v);if(dt&&!dropsKitchen(d.ans)){wrong('DROP TABLE '+dt+' deletes the table and every row in it. Answer the question without it.',true);NPC.line('drop','stern');return}
   if(d.test&&!d.test.test(stripSql(v))){wrong('Close, but write it the way the question asks.');return}

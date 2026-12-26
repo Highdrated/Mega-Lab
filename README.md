@@ -62,7 +62,7 @@ After that it opens full-screen like a native app and works offline.
 ## Today tab
 
 The launcher's **Today** tab reads each lab's saved progress and lists what is due:
-reviews (Junle, Pyle, Hexle, Sleeple, Seqle and Shelle weak spots), dailies (Modle, Junle mix, Pyle kata, Sleeple telegrams, Seqle specials),
+reviews (Junle, Pyle, Hexle, Sleeple, Seqle, Shelle weak spots, Vigil's Tonight, Pockle cards, Enrolle mistakes, Controle oopsies), dailies (Modle, Junle mix, Pyle kata, Sleeple telegrams, Seqle specials, Enrolle berth),
 a weekly Detective case (Git Lab or Shelle), and where you left off. Each row opens
 the lab at the right spot through a link like `shelle.html#case:port`.
 

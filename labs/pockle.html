@@ -1224,10 +1224,10 @@ POCKET.register({
     { u: "basics", q: "A commit fails and you suspect a full /var. Which command checks it?", o: ["show chassis hardware", "show system storage", "show system users", "show route"], a: 1, why: "show system storage shows free disk per filesystem." },
     { u: "basics", q: "Before committing, you want to know if anyone else is logged in. Which command?", o: ["show lldp neighbors", "show system users", "show system commit", "show interfaces terse"], a: 1, why: "show system users lists who is logged in right now." },
     { u: "basics", q: "A fresh problem started an hour ago. Which command shows if the switch rebooted?", o: ["show system uptime", "show version", "show route", "show vlans"], a: 0, why: "A recent reboot in show system uptime often explains a fresh problem." },
-    { u: "dayzero", q: "A factory-default switch waits at the console. Which user do you log in as?", o: ["admin", "kaatje", "juniper", "root"], a: 3, why: "A factory box only has root, with no password yet." },
+    { u: "dayzero", q: "A factory-default switch waits at the console. Which user do you log in as?", o: ["admin", "veyra", "juniper", "root"], a: 3, why: "A factory box only has root, with no password yet." },
     { u: "dayzero", q: "After logging in as root you see a % prompt. What do you type?", code: "root@:RE:0%", o: ["configure", "start shell", "cli", "exit"], a: 2, why: "Root lands in the FreeBSD shell; cli starts the Junos CLI." },
     { u: "dayzero", q: "Fill the blank to set the root password.", code: "set system ___ plain-text-password", o: ["root-password", "login root", "root-authentication", "authentication root"], a: 2, why: "root-authentication holds root's password; the switch prompts for it." },
-    { u: "dayzero", q: "Fill the blank to give user kaatje full admin rights.", code: "set system login user kaatje\n  class ___", o: ["admin", "super-user", "operator", "root"], a: 1, why: "super-user is the built-in class with every permission." },
+    { u: "dayzero", q: "Fill the blank to give user veyra full admin rights.", code: "set system login user veyra\n  class ___", o: ["admin", "super-user", "operator", "root"], a: 1, why: "super-user is the built-in class with every permission." },
     { u: "dayzero", q: "Which line sets the hostname to accs4?", o: ["set system host-name accs4", "set hostname accs4", "hostname accs4", "set system name accs4"], a: 0, why: "The hostname lives under system host-name." },
     { u: "dayzero", q: "irb.0 has 10.0.0.5/24 but stays down. Which line is missing?", code: "set interfaces irb unit 0\n  family inet address 10.0.0.5/24", o: ["set routing-options irb.0", "set interfaces irb.0 enable", "set vlans default vlan-id irb.0", "set vlans default l3-interface irb.0"], a: 3, why: "An irb address does nothing until a VLAN binds it as its l3-interface." },
     { u: "dayzero", q: "Which line sets the default route via 10.0.0.1?", o: ["set route 0.0.0.0/0 10.0.0.1", "set routing-options default 10.0.0.1", "ip route 0.0.0.0 0.0.0.0 10.0.0.1", "set routing-options static route 0.0.0.0/0 next-hop 10.0.0.1"], a: 3, why: "Static routes live under routing-options static." },
@@ -1862,7 +1862,7 @@ try { var s = get("meridian.v1"); if (!s || typeof s !== "object" || !s.les || t
     {"u": "l1-move", "q": "HA restarts the VMs of a dead host. How long does that take?", "o": ["no time, nobody notices", "about one ping", "minutes: the OS boots again", "a full day"], "a": 2, "why": "HA is a restart, like pulling the plug and powering on. Plan for minutes."},
     {"u": "l1-move", "q": "Three hosts, keep N+1. Average use must stay below about...", "o": ["33%", "50%", "66%", "90%"], "a": 2, "why": "Rule of thumb: under (n-1)/n. Three hosts: 2/3. Two hosts: 50%."},
     {"u": "l1-snap", "q": "You revert to a snapshot. What happens to the delta?", "o": ["it is merged into the base", "it is thrown away", "it becomes a backup", "it is copied to another host"], "a": 1, "why": "Revert: back to the frozen moment. Delete: the delta merges into the base."},
-    {"u": "l1-snap", "q": "Which snapshot name follows the rule?", "o": ["test-snapshot-1", "snap1 2026-11", "pre-patch 2026-11 kaatje", "new pre-patch"], "a": 2, "why": "Who, why and when. Then nobody has to guess in three months."},
+    {"u": "l1-snap", "q": "Which snapshot name follows the rule?", "o": ["test-snapshot-1", "snap1 2026-11", "pre-patch 2026-11 veyra", "new pre-patch"], "a": 2, "why": "Who, why and when. Then nobody has to guess in three months."},
     {"u": "l1-snap", "q": "A thick 500 GB disk holds 120 GB of data. How much does it take?", "o": ["120 GB", "500 GB", "620 GB", "0 GB"], "a": 1, "why": "Thick claims everything on day one. Thin grows with the data."},
     {"u": "l1-snap", "q": "Which command shows the datastores, right on an ESXi host?", "o": ["show datastores", "esxcli storage filesystem list", "Get-Datastore -Host", "vim-cmd storage list"], "a": 1, "why": "esxcli works on the host itself, also when vCenter is down."},
     {"u":"l2-logs","q":"Which event ID is a normal service start or stop?","o":["7034","1074","7036","4740"],"a":2,"why":"7036 is a service changing state. 7034 is a crash."},
@@ -1883,7 +1883,7 @@ try { var s = get("meridian.v1"); if (!s || typeof s !== "object" || !s.les || t
     {"u": "l1-snap", "q": "You revert a VM to its snapshot. What happens to the delta file?", "o": ["it is merged into the base disk", "it is thrown away", "it becomes a backup", "it moves to another datastore"], "a": 1, "why": "Revert means back to the frozen moment. Everything written since is gone."},
     {"u": "l1-snap", "q": "Rule of thumb: how long should a snapshot live?", "o": ["about 72 hours at most", "a month", "until the next patch day", "forever, as a safety net"], "a": 0, "why": "Snapshots are for hours or days. Older ones grow and slow the VM down."},
     {"u": "l1-snap", "q": "How many snapshots should sit in one chain?", "o": ["as many as you like", "exactly one per week", "no more than two or three", "at least five"], "a": 2, "why": "Every disk read walks the chain. A long chain makes the VM slow."},
-    {"u": "l1-snap", "q": "Which snapshot name is the good one?", "o": ["test-snapshot-1", "new pre-patch", "snap1 2026-11", "pre-patch 2026-11 kaatje"], "a": 3, "why": "A good name says why, when and who. Then nobody has to guess if it can go."},
+    {"u": "l1-snap", "q": "Which snapshot name is the good one?", "o": ["test-snapshot-1", "new pre-patch", "snap1 2026-11", "pre-patch 2026-11 veyra"], "a": 3, "why": "A good name says why, when and who. Then nobody has to guess if it can go."},
     {"u": "l1-snap", "q": "Which line lists every snapshot with its size?", "o": ["Get-Snapshot -All", "Get-VM | Get-Snapshot | Select-Object VM,Name,Created,SizeGB", "Get-Datastore | Get-Snapshot", "Show-Snapshot *"], "a": 1, "why": "Get-VM hands every VM to Get-Snapshot. Select-Object picks the columns you want to read."},
     {"u": "l1-snap", "q": "Why is removing a big old snapshot a change of its own?", "o": ["it reboots the VM", "it needs a new licence", "the merge takes time and extra disk I/O", "it deletes the base disk"], "a": 2, "why": "The delta is written back into the base disk. Do it outside peak hours, with room on the datastore."},
     {"u": "l1-snap", "q": "A thick 500 GB disk holds 120 GB of data. How much does it take on the datastore?", "o": ["120 GB", "500 GB", "380 GB", "nothing until it fills"], "a": 1, "why": "Thick claims all its space on day one. Thin grows with the data."},
@@ -3265,11 +3265,11 @@ POCKET.register({
     {"u":"arrays","q":"Fill the blank to walk the whole array.","code":"let n = path.length;\nfor (let i = 0; i < n; i++) {\n  move(path[___]);\n}","o":["0","length","path","i"],"a":3,"why":"The loop counter is the index."},
     {"u":"arrays","q":"What is path after these lines?","code":"let path = [];\npath.push(\"right\");\npath.push(\"down\");","o":["[\"down\", \"right\"]","[\"right\", \"down\"]","[]","\"rightdown\""],"a":1,"why":"push appends to the end, in order."},
     {"u":"arrays","q":"Spot the bug.","code":"let n = path.length;\nfor (let i = 0; i <= n; i++) {\n  move(path[i]);\n}","o":["<= runs one past the end; use <","i should start at 1","length needs ()","Nothing is wrong"],"a":0,"why":"The last index is length - 1; path[length] is undefined."},
-    {"u":"objects","q":"What does hero.name give?","code":"let hero = { name: \"kaatje\", hp: 10 };","o":["10","\"name\"","\"kaatje\"","undefined"],"a":2,"why":"The dot reaches inside the object by name."},
+    {"u":"objects","q":"What does hero.name give?","code":"let hero = { name: \"veyra\", hp: 10 };","o":["10","\"name\"","\"veyra\"","undefined"],"a":2,"why":"The dot reaches inside the object by name."},
     {"u":"objects","q":"What does the hero say?","code":"let hero = { hp: 10 };\nhero.hp = hero.hp - 3;\nsay(hero.hp);","o":["10","7","-3","13"],"a":1,"why":"Read the old value, subtract, store the new one."},
     {"u":"objects","q":"Arrays answer \"which position?\". Objects answer…","o":["\"how many?\"","\"which order?\"","\"which name?\"","\"true or false?\""],"a":2,"why":"Objects keep values under names, like hero.name."},
     {"u":"objects","q":"How far does this go?","code":"let plan = { dir: \"right\", steps: 4 };\nmove(plan.dir, plan.steps);","o":["1 step right","Error: objects cannot feed move","4 steps right","4 steps down"],"a":2,"why":"plan.dir is \"right\" and plan.steps is 4. Each property fills one argument."},
-    {"u":"objects","q":"Spot the bug.","code":"let hero = { name: \"kaatje\" hp: 10 };","o":["Objects use square brackets","hp needs quotes","Nothing is wrong","A comma is missing between the pairs"],"a":3,"why":"Pairs are separated by commas."},
+    {"u":"objects","q":"Spot the bug.","code":"let hero = { name: \"veyra\" hp: 10 };","o":["Objects use square brackets","hp needs quotes","Nothing is wrong","A comma is missing between the pairs"],"a":3,"why":"Pairs are separated by commas."},
     {"u":"objects","q":"Which line makes an object?","o":["let h = [hp: 10];","let h = { hp: 10 };","let h = (hp = 10);","let h = { hp = 10 };"],"a":1,"why":"Curly braces with name: value pairs."},
     {"u":"modern","q":"What happens?","code":"const steps = 3;\nsteps = 4;","o":["steps becomes 4","steps stays 3, silently","steps becomes 7","An error: a const cannot be re-filled"],"a":3,"why":"JS throws on purpose to catch the mistake."},
     {"u":"modern","q":"The modern rule of thumb is…","o":["let everywhere","const only for numbers","never use const","const by default, let only when it must change"],"a":3,"why":"Fewer values that can change means fewer surprises."},
@@ -4172,6 +4172,12 @@ const MISS_LINES = {
   ember: ["Two misses. On a real database, this is when you test on a copy.", "Slow down. A rushed query in production has no undo."],
   pearl: ["Two misses. Read it the way the browser does, top to bottom.", "Easy. In real work you would check it in the browser first."]
 };
+const CLEAN_LINES = {
+  night: ["Clean. On a switch, that is a commit with nothing to roll back.", "A clean run. That one goes in the lair's book."],
+  jade: ["Clean. You ran it in your head and Python agreed.", "A clean run. Come back tomorrow and do it faster."],
+  ember: ["Clean. Nothing to roll back on the database tonight.", "A clean run. The kitchen can open."],
+  pearl: ["Clean. The browser would paint that right the first time.", "A clean run. Not a pixel out of place."]
+};
 const sayHtml = (d, line) => line ? "<b>" + DNAME[d] + "</b> " + esc(line) : "";
 let homeSaid = null;
 function homeLine() {
@@ -4592,7 +4598,8 @@ function finish() {
   if (R.mode !== "sprint" && answered) {
     const acc = R.ok / answered, hr = new Date().getHours();
     R.line = acc >= .7 && (hr >= 23 || hr < 5) ? "Good. Now sleep; that is what makes the cards stick."
-      : acc >= .9 ? pick(["Clean. Come back tomorrow and do it faster.", "A clean run. That one goes in the lair's book."])
+      : acc >= .9 && R.miss.length === 0 && answered >= 8 && !R.guesses ? "Not one miss in " + answered + ". " + pick(CLEAN_LINES[topD])
+      : acc >= .9 ? pick(CLEAN_LINES[topD])
       : acc >= .7 ? "Solid. The misses come back first, so they will not stay misses."
       : "A rough run is still useful. Now we know what to reread.";
   }

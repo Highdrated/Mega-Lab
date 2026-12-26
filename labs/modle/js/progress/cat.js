@@ -123,6 +123,8 @@ const NUDGE = {
   correct: ["nice one.", "that's it.", "yep, exactly.", "clean.", "you had that one.", "purr. that's the one.", "right, and quick too."],
   wrong: ["happens. read the working below.", "worth a second look.", "that one's sneaky.", "no shame, it comes back later.", "in real code that bug would run without a word. good you caught it here."],
   streak: ["five in a row.", "you're on a run.", "don't stop now.", "five clean. my tail approves."],
+  three: ["three clean. keep going.", "three in a row. the lamp burns a little brighter."],
+  retrywon: ["second go, and it stuck. that is the one you remember.", "got it on the retry. the first miss did its job."],
   idle: ["still here. no rush.", "take a breath. the puzzle waits.", "*yawn*. tap me if you want your stats."],
   back: ["you're back. i kept your seat warm.", "welcome back. the lamp is still lit."],
   first: ["hi. i'm the cat. i watch, i purr, i give hints."],
@@ -181,13 +183,36 @@ const BUG = {
 let lastLine = "", lastIdle = 0, lastInput = Date.now();
 const one = (k) => { const a = NUDGE[k]; let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === lastLine); lastLine = x; return x; };
 
-export function onAnswer(correct, cat) {
+function slipLine(raw, pz, cat) {
+  if (!pz || typeof pz.answer !== "number") return null;
+  const n = Number(String(raw).replace(/\s+/g, "").replace(",", ".").replace(/^−/, "-"));
+  if (!Number.isFinite(n)) return null;
+  const code = pz.code || "", k = pz.kind, a = pz.answer;
+  let m;
+  if (k === "negative" && (m = code.match(/^-\d+ % (\d+)$/)) && n === a - Number(m[1])) return "you kept the sign of the top number. python's % follows the bottom one.";
+  if (k === "negfloor" && n === a + 1) return "you cut towards zero. // always goes down the number line.";
+  if (k === "negint" && n === a - 1) return "int() does not floor. it chops the decimal off, towards zero.";
+  if (k === "bankers" && n === a + 1) return "you sent the half up. python sends it to the even neighbour.";
+  if ((k === "precedence" || k === "mixed") && (m = code.match(/^(\d+) ([+-]) (\d+) \* (\d+)$/))) {
+    const lr = (m[2] === "+" ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3])) * Number(m[4]);
+    if (n === lr) return "you went left to right. python does the × first, every time.";
+  }
+  if (k === "hosts" && n === a + 2) return "you counted the network and broadcast addresses too. those two are never usable.";
+  if (k === "size" && n === a - 2) return "addresses, not hosts. the block itself holds all of them, the two reserved ones included.";
+  if ((cat === "indexing" || cat === "strings" || cat === "ranges") && Math.abs(n - a) === 1) return "off by one. python counts from 0, and a stop is never included.";
+  return null;
+}
+
+export function onAnswer(correct, cat, info) {
   lastInput = Date.now();
   if (correct) {
     if (P.streak > 0 && P.streak % 5 === 0) feel("proud", one("streak"));
+    else if (info && info.retry) feel("happy", one("retrywon"), 2800);
+    else if (P.streak === 3) feel("happy", one("three"), 2600);
     else feel("happy", one("correct"), 2200);
   } else {
-    feel("sad", TIP[cat] && Math.random() < 0.6 ? TIP[cat] : one("wrong"), 4200);
+    const slip = info ? slipLine(info.raw, info.pz, cat) : null;
+    feel("sad", slip || (TIP[cat] && Math.random() < 0.6 ? TIP[cat] : one("wrong")), slip ? 5600 : 4200);
   }
 }
 

@@ -9,7 +9,7 @@ function pad(s, n){ s = String(s); return s.length >= n ? s + " " : s.padEnd(n);
 
 function deviceExec(dev, raw){
   const cmd = raw.trim();
-  if(!cmd) return [];
+  if(!cmd && !(dev.cli && dev.cli.stage === "exitq")) return [];
   try{
     if(dev.type === "host") return hostExec(dev, cmd);
     if(dev.type === "server") return serverExec(dev, cmd);
@@ -105,6 +105,13 @@ function deviceExec(dev, raw){
       if(cmd === "cli" || (cmd === "exit" && dev.cli.fromCli)){ dev.cli.stage = null; dev.cli.mode = "op"; if(!dev.cli.fromCli) dev.user = "root"; dev.cli.fromCli = false; return lines("out", cmd === "cli" ? "{master:0}" : ""); }
       if(cmd === "exit"){ dev.cli.stage = "login"; return lines("out", "login:"); }
       return lines("err", `sh: ${cmd}: not found  — this is the FreeBSD shell; type cli`);
+    }
+    if(stage === "exitq"){
+      dev.cli.stage = null;
+      if(/^(y|yes|)$/i.test(cmd.trim())){ dev.cli.mode = "op"; return lines("out", "Exiting configuration mode"); }
+      if(/^(n|no)$/i.test(cmd.trim())) return [];
+      dev.cli.stage = "exitq";
+      return lines("out", "Exit with uncommitted changes? [yes,no] (yes)");
     }
     if(stage === "newpass"){
       dev.cli.pendingPw = raw;
@@ -367,10 +374,13 @@ function cfgRun(dev, cmd){
     case "quit":
     case "exit": {
       if(dev.cli.editKeys.length){ dev.cli.editKeys = []; return lines("out", cfgBanner(dev)); }
-      dev.cli.mode = "op";
       const dirty = JSON.stringify(committedTree(dev)) !== JSON.stringify(dev.candidate);
-      return lines("out", "Exiting configuration mode" +
-        (dirty ? "\nwarning: uncommitted changes remain in the candidate configuration (rollback 0 discards them)" : ""));
+      if(dirty){
+        dev.cli.stage = "exitq";
+        return lines("out", "The configuration has been changed but not committed\nExit with uncommitted changes? [yes,no] (yes)");
+      }
+      dev.cli.mode = "op";
+      return lines("out", "Exiting configuration mode");
     }
     case "run": {
       if(!rest.length) return lines("err", "usage: run <operational command>, e.g. run show interfaces terse");
@@ -1044,7 +1054,7 @@ function cfgWildcardCmd(dev, rest){
 }
 
 function cfgStatusCmd(dev){
-  const who = dev.user || "kaatje";
+  const who = dev.user || "veyra";
   const pid = 40000 + (String(dev.id).split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 20000);
   return lines("out", "Users currently editing the configuration:\n" +
     "  " + who + " terminal p0 (pid " + pid + ") on since " +
@@ -1174,7 +1184,7 @@ function commitCmd(dev, rest, raw){
   dev.cfgHistory.unshift(prev);
   if(dev.cfgHistory.length > 49) dev.cfgHistory.length = 49;
   dev.commitLog = dev.commitLog || [];
-  dev.commitLog.unshift({ when: Date.now(), comment: comment || null });
+  dev.commitLog.unshift({ when: Date.now(), comment: comment || null, by: dev.user || "root" });
   if(dev.commitLog.length > 49) dev.commitLog.length = 49;
   dev.configFull = deepClone(dev.candidate);
   dev.config = activeOnly(dev.configFull);
@@ -1188,7 +1198,7 @@ function commitCmd(dev, rest, raw){
     dev.brandNew = false;
     devLog(dev, "day-zero commit — factory-default state cleared");
   }
-  devLog(dev, `UI_COMMIT_COMPLETED: commit by ${dev.user || "kaatje"}` + (confirmedMin ? ` (confirmed, ${confirmedMin}m timer)` : ""));
+  devLog(dev, `UI_COMMIT_COMPLETED: commit by ${dev.user || "veyra"}` + (confirmedMin ? ` (confirmed, ${confirmedMin}m timer)` : ""));
   rebuildAllDerived();
   touchState();
   if(typeof SFX !== "undefined") SFX.commit();
@@ -1204,7 +1214,7 @@ function commitCmd(dev, rest, raw){
   if(confirmedMin)
     out.push({ cls:"out", text:
       `commit confirmed will be automatically rolled back in ${confirmedMin} minute${confirmedMin>1?"s":""} unless confirmed\ncommit complete` });
-  else out.push({ cls:"out", text: (confirmedNow ? "commit confirmed accepted\n" : "") + "commit complete" });
+  else out.push({ cls:"out", text: "commit complete" });
   if(sub && "and-quit".startsWith(sub)){
     dev.cli.mode = "op"; dev.cli.editKeys = [];
     out.push({ cls:"out", text: "Exiting configuration mode" });
@@ -1234,6 +1244,7 @@ function rollbackCmd(dev, rest){
   }
   const n = rest.length ? parseInt(rest[0], 10) : 0;
   if(isNaN(n) || n < 0) return lines("err", "usage: rollback <n> (0 = committed config, 1 = one commit ago ...)");
+  if(n > 49) return lines("err", "error: value " + n + " is not within range (0..49)");
   if(n === 0) dev.candidate = deepClone(committedTree(dev));
   else {
     const h = dev.cfgHistory[n - 1];
@@ -1689,7 +1700,7 @@ function requestConfirm(dev, act, question){
 function confirmRun(dev, act){
   if(act === "reboot"){
     const dirty = JSON.stringify(committedTree(dev)) !== JSON.stringify(dev.candidate);
-    devLog(dev, "mgd: UI_REBOOT_EVENT: System reboot requested by " + (dev.user || "kaatje"));
+    devLog(dev, "mgd: UI_REBOOT_EVENT: System reboot requested by " + (dev.user || "veyra"));
     powerOff(dev);
     dev.candidate = deepClone(committedTree(dev));
     powerOn(dev);
@@ -1697,14 +1708,14 @@ function confirmRun(dev, act){
       (dirty ? "\nwarning: the uncommitted candidate configuration was discarded \u2014 a reboot keeps only what was committed" : ""));
   }
   if(act === "halt"){
-    devLog(dev, "mgd: UI_HALT_EVENT: System halt requested by " + (dev.user || "kaatje"));
+    devLog(dev, "mgd: UI_HALT_EVENT: System halt requested by " + (dev.user || "veyra"));
     powerOff(dev);
     return lines("out", "Shutdown NOW!\n[pid 1]\n\n*** The operating system has halted ***\n" +
       "(a halt stops Junos but leaves the chassis powered — on a real box in a rack you now need\n" +
       " console or a power cycle, which is why nobody halts a switch they cannot touch)");
   }
   if(act === "zeroize"){
-    devLog(dev, "mgd: UI_ZEROIZE_EVENT: System zeroize requested by " + (dev.user || "kaatje"));
+    devLog(dev, "mgd: UI_ZEROIZE_EVENT: System zeroize requested by " + (dev.user || "veyra"));
     dev.config = {};
     dev.configFull = {};
     dev.candidate = {};
@@ -1725,7 +1736,7 @@ function confirmRun(dev, act){
       "This is what you run before a box leaves your hands — and never on one in service.");
   }
   if(act === "power-off"){
-    devLog(dev, "mgd: UI_POWER_OFF_EVENT: Power off requested by " + (dev.user || "kaatje"));
+    devLog(dev, "mgd: UI_POWER_OFF_EVENT: Power off requested by " + (dev.user || "veyra"));
     powerOff(dev);
     return lines("out", "Shutdown NOW!\n[pid 1]\n\n*** System shutting down ***\n(press the power button on the faceplate to bring it back)");
   }
@@ -1745,7 +1756,7 @@ function restartDaemonCmd(dev, keys){
   const d = DAEMONS[name];
   if(!d) return { text: 'error: "' + name + '" is not a restartable process', err: true };
   const pid = 1000 + Math.floor(Math.random() * 9000);
-  devLog(dev, "mgd: UI_RESTART: " + d[0] + " restarted by " + (dev.user || "kaatje"));
+  devLog(dev, "mgd: UI_RESTART: " + d[0] + " restarted by " + (dev.user || "veyra"));
   if(typeof touchState === "function") touchState();
   return d[0] + " restart initiated, pid " + pid + "\n" +
     "(" + d[1] + ")\n" +

@@ -406,6 +406,12 @@ const MISS_LINES = {
   ember: ["Two misses. On a real database, this is when you test on a copy.", "Slow down. A rushed query in production has no undo."],
   pearl: ["Two misses. Read it the way the browser does, top to bottom.", "Easy. In real work you would check it in the browser first."]
 };
+const CLEAN_LINES = {
+  night: ["Clean. On a switch, that is a commit with nothing to roll back.", "A clean run. That one goes in the lair's book."],
+  jade: ["Clean. You ran it in your head and Python agreed.", "A clean run. Come back tomorrow and do it faster."],
+  ember: ["Clean. Nothing to roll back on the database tonight.", "A clean run. The kitchen can open."],
+  pearl: ["Clean. The browser would paint that right the first time.", "A clean run. Not a pixel out of place."]
+};
 const sayHtml = (d, line) => line ? "<b>" + DNAME[d] + "</b> " + esc(line) : "";
 let homeSaid = null;
 function homeLine() {
@@ -826,7 +832,8 @@ function finish() {
   if (R.mode !== "sprint" && answered) {
     const acc = R.ok / answered, hr = new Date().getHours();
     R.line = acc >= .7 && (hr >= 23 || hr < 5) ? "Good. Now sleep; that is what makes the cards stick."
-      : acc >= .9 ? pick(["Clean. Come back tomorrow and do it faster.", "A clean run. That one goes in the lair's book."])
+      : acc >= .9 && R.miss.length === 0 && answered >= 8 && !R.guesses ? "Not one miss in " + answered + ". " + pick(CLEAN_LINES[topD])
+      : acc >= .9 ? pick(CLEAN_LINES[topD])
       : acc >= .7 ? "Solid. The misses come back first, so they will not stay misses."
       : "A rough run is still useful. Now we know what to reread.";
   }

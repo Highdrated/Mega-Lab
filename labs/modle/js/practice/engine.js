@@ -236,14 +236,14 @@ export function submit() {
     const leveled = levelOf(P.xp) > before;
     updateHud(leveled);
     checkAchievements();
-    if (leveled) cat.onLevel(); else cat.onAnswer(true);
+    if (leveled) cat.onLevel(); else cat.onAnswer(true, item.cat, { retry: !!item.retry });
   } else {
     if (!item.baby) P.streak = 0;
     card.className = "card wrong";
     fb.className = "feedback no";
     fb.innerHTML = '<span class="verdict">not quite — answer was <code>' + esc(String(item.pz.show !== undefined ? item.pz.show : item.pz.answer)) + '</code></span><span class="explain">' + item.pz.explain + "</span>";
     updateHud(false);
-    cat.onAnswer(false, item.cat);
+    cat.onAnswer(false, item.cat, { raw: raw, pz: item.pz });
   }
   save();
   renderViz(item.pz.viz);

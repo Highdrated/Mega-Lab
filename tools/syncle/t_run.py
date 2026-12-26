@@ -8,7 +8,9 @@ def ok(c, t):
     if not c: fails.append(t)
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1440, 'height': 900})
+        try: b = p.chromium.launch()
+        except Exception: b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        pg = b.new_page(viewport={'width': 1440, 'height': 900})
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto('http://localhost:8766/labs/syncle.html'); pg.wait_for_timeout(500); pg.click('#splash'); pg.wait_for_timeout(1200)
         ok(pg.evaluate("document.querySelectorAll('#corridor .bg canvas').length") == 1, 'corridor art is one live canvas')
@@ -31,6 +33,11 @@ try:
         ok(pg.evaluate("document.getElementById('syNext').textContent") == 'CONTINUE RUN', 'recall success offers CONTINUE RUN')
         pg.click('#syNext'); pg.wait_for_timeout(300)
         ok(pg.evaluate("!!R.mix && R.mix.length") in (1, 2, 3), 'step 3 is a short ticket mix')
+        ok(pg.evaluate("R.mixLabel==='Ticket queue' && R.mix.every((p,i)=>p.no===R.mix[0].no+i && p.no>=5100 && !!p.from && !!p.dept)"), 'run tickets carry a number and a sender from Halvard')
+        ok(pg.evaluate("/^Ticket \\d{4} · 1 of \\d · /.test(document.querySelector('#pbody h5').textContent) && /^From [A-Z][a-z]+ [A-Z][a-z]+, [A-Za-z]+ · \\d\\d:\\d\\d · via Elowen \\(IT\\)$/.test(document.querySelector('#pbody .tkfrom').textContent)"), 'ticket header shows number, sender, department and time')
+        pg.wait_for_timeout(1000)
+        ok(pg.evaluate("/tickets? in the queue/.test(document.getElementById('crewMsg').textContent)"), 'Elowen announces the queue')
+        ok(pg.evaluate("(()=>{const c=GRADER.makeCtx('scripts');const r=PS.run('Get-ChildItem ~ -Recurse -File',c);const w=PS.run('whoami',c);const x=PS.run('rm -rf ~',c);return !r.error&&r.out.length>=5&&w.out[0]==='veyra'&&!x.error&&/\\/bin\\/rm/.test(x.host.map(h=>h.text).join(''))})()"), 'Get-ChildItem -Recurse, whoami and a plain rm note work in the engine')
         for _ in range(4):
             if not pg.evaluate("!!R.mix"): break
             for s in pg.evaluate("R.mix[R.pidx].d.sol||[R.mix[R.pidx].d.out]"):
@@ -134,6 +141,8 @@ try:
                         sp.keyboard.type(line, delay=1); sp.keyboard.press('Enter'); sp.wait_for_timeout(120)
                     sp.wait_for_timeout(250)
                 ok(sp.evaluate("S.idx>=S.list.length && store.day.streak===1 && store.day.last===dayKey()"), 'shelle daily run can be finished at 390 wide and counts the day')
+                sp.wait_for_timeout(1400)
+                ok(sp.evaluate("document.getElementById('npc').classList.contains('show') && /First run in the log/.test(document.getElementById('npcTxt').textContent)"), 'Wenna greets the first day of the streak')
                 m = sp.evaluate(SH); ok(m['side'] and m['tb'] <= m['ih'], 'shelle still fits after the run')
                 ok(sp.evaluate("(()=>{const s=document.getElementById('screen');return s.scrollTop+s.clientHeight>=s.scrollHeight-2})()"), 'prompt line is in view after the run')
             sp.close()

@@ -367,7 +367,7 @@ groups:[
 {t:"System, users and files", e:[
  {c:"set system host-name SW-OOST1-ACCS4", d:"Name the switch", n:"The prompt updates on commit. Use a naming scheme that encodes site and role, because it ends up in every log line you will ever read."},
  {c:"set system services ssh", d:"Enable SSH management access", n:"Junos ships with SSH off on some images. Pair it with root-authentication before you commit, or you will lock yourself out."},
- {c:"set system login user kaatje class super-user authentication plain-text-password", d:"Create a login account", n:"Classes are read-only, operator, super-user or a custom one. The password is prompted for and stored hashed, never in plain text."},
+ {c:"set system login user veyra class super-user authentication plain-text-password", d:"Create a login account", n:"Classes are read-only, operator, super-user or a custom one. The password is prompted for and stored hashed, never in plain text."},
  {c:"set system ntp server 10.0.0.5", d:"Sync the clock", n:"Without NTP, log timestamps across switches do not line up and correlating an incident becomes guesswork."},
  {c:"request system reboot at now", d:"Reboot the switch", n:"On a Virtual Chassis add member N to reboot one member only. request system halt stops it without restarting."},
  {c:"file copy /var/tmp/backup.conf scp://user@10.0.0.9/backups/", d:"Move files off the switch", n:"Use it for config backups and log bundles. request support information gathers everything JTAC will ask for."}
@@ -386,7 +386,7 @@ groups:[
  {c:"print(value, sep=' ', end='\\n')", d:"Write to the screen", n:"print takes several values at once. end='' stops the newline, which is how you build a line piece by piece."}
 ]},
 {t:"Variables and types", e:[
- {c:"name = 'Kaatje'", d:"Assign a value to a name", n:"No declaration keyword and no type. The name is a label pointing at an object, and pointing it somewhere else later is fine."},
+ {c:"name = 'Veyra'", d:"Assign a value to a name", n:"No declaration keyword and no type. The name is a label pointing at an object, and pointing it somewhere else later is fine."},
  {c:"type(x)", d:"Ask what something is", n:"Returns the class: int, float, str, list, dict, bool, NoneType. Your first move whenever a value behaves strangely."},
  {c:"int('42')  float('3.5')  str(42)", d:"Convert between types", n:"int and float are different types: 3 is not 3.0 in memory, and dividing with / always gives a float. int('3.5') raises an error because it will not guess whether you meant to round."},
  {c:"x = None", d:"The explicit nothing value", n:"Not zero, not empty string. Test with is None, never == None. A function with no return statement returns None."},
@@ -441,7 +441,7 @@ groups:[
 {t:"Functions", e:[
  {c:"def greet(name):\n    return f'Hello {name}'", d:"Define a function", n:"Arguments go in the brackets, the body is indented, return hands a value back. Without return you get None."},
  {c:"def greet(name, greeting='Hello'):", d:"Give an argument a default", n:"Defaults must come after non-default arguments. Never use a mutable default like [] because it is created once and shared between calls."},
- {c:"greet(name='Kaatje')", d:"Call with keyword arguments", n:"Order stops mattering and the call site documents itself. Especially worth it for booleans: send(retry=True) beats send(True)."},
+ {c:"greet(name='Veyra')", d:"Call with keyword arguments", n:"Order stops mattering and the call site documents itself. Especially worth it for booleans: send(retry=True) beats send(True)."},
  {c:"def total(*numbers):", d:"Accept any number of positional arguments", n:"numbers arrives as a tuple. **kwargs does the same for keyword arguments and arrives as a dict."},
  {c:"def area(w: float, h: float) -> float:", d:"Type hints", n:"Python does not enforce them, but editors and mypy use them to catch mistakes before you run anything."},
  {c:"'''Docstring on the first line of the function.'''", d:"Document what a function does", n:"Triple-quoted string as the first statement. help(function) prints it, and it is the difference between code you can come back to and code you cannot."}
@@ -585,7 +585,7 @@ blurb:"What Spelle teaches, written down: the language itself, then the browser 
 groups:[
 {t:"Basics", e:[
  {c:"let count = 0;", d:"A variable you can reassign", n:"Block scoped, so it only exists inside the nearest braces. var is the old function-scoped version and is worth forgetting."},
- {c:"const name = 'Kaatje';", d:"A binding you cannot reassign", n:"Default to const and only switch to let when you actually reassign. const on an object still lets you change what is inside it, it only locks the name."},
+ {c:"const name = 'Veyra';", d:"A binding you cannot reassign", n:"Default to const and only switch to let when you actually reassign. const on an object still lets you change what is inside it, it only locks the name."},
  {c:"console.log(value)", d:"Print to the browser console", n:"console.table(arrayOfObjects) is far more readable for lists, and console.error shows a stack trace."},
  {c:"typeof x", d:"Check a type", n:"Returns 'string', 'number', 'boolean', 'object', 'function', 'undefined'. typeof null returns 'object', a famous bug that can never be fixed."},
  {c:"null vs undefined", d:"Deliberately empty versus never set", n:"undefined is what you get from a missing variable or a function with no return. null is a value you assign on purpose."}
@@ -679,7 +679,7 @@ groups:[
  {c:"<?= $name ?>", d:"Short echo tag inside templates", n:"The readable way to drop a value into HTML. Always pass it through htmlspecialchars first when the value came from a user."}
 ]},
 {t:"Syntax and variables", e:[
- {c:"$name = 'Kaatje';", d:"Every variable starts with a dollar sign", n:"Case sensitive for variables, not for function names. Statements end with a semicolon, always."},
+ {c:"$name = 'Veyra';", d:"Every variable starts with a dollar sign", n:"Case sensitive for variables, not for function names. Statements end with a semicolon, always."},
  {c:"$total = $a + $b;", d:"Types are decided at runtime", n:"PHP converts between strings and numbers freely. gettype() tells you what something became, and declare(strict_types=1) at the top of a file stops silent conversions in function calls."},
  {c:"define('SITE', 'Ashvale'); / const SITE = 'Ashvale';", d:"Constants", n:"No dollar sign when you use them. const is evaluated at compile time, define at runtime."},
  {c:"=== vs ==", d:"Identical versus equal", n:"== converts types before comparing, which is a long-running source of security bugs. Use === and !== by default."},
@@ -1086,7 +1086,7 @@ groups:[
  {r:"r58", w:"Target 28 · Spell III · the market basket", c:"if (count < 5) { … } else { … }", d:"Decisions: if and else", n:"if runs a block only when its condition is true. else runs when it is not. Conditions compare things with <, >, <=, >= and ===. Learned in Target 28: Spell III: the market basket.", x:"<p id=\"o\"></p>\n<script>\n  const count = 6;\n  if (count < 5) {\n    document.querySelector(\"#o\").textContent = \"Room left\";\n  } else {\n    document.querySelector(\"#o\").textContent = \"Basket full\";\n  }\n<\/script>"},
  {r:"r59", w:"Target 29 · Spell IV · the enchanted shelf", c:"const books = [\"A\", \"B\"]; books.forEach((title) => { … });", d:"Arrays and forEach", n:"An array is a list of values in square brackets. forEach runs a function once for every item, handing you the item each time. Learned in Target 29: Spell IV: the enchanted shelf.", x:"<ul id=\"l\"></ul>\n<script>\n  const herbs = [\"Sage\", \"Mint\", \"Thyme\"];\n  herbs.forEach((herb) => {\n    const li = document.createElement(\"li\");\n    li.textContent = herb;\n    document.querySelector(\"#l\").append(li);\n  });\n<\/script>"},
  {r:"r60", w:"Target 29 · Spell IV · the enchanted shelf", c:"function makeBook(title) { … return li; }", d:"Functions that build elements", n:"A function is a named recipe. Parameters are its ingredients, return hands back the result. createElement makes a new element, append puts it on the page. Learned in Target 29: Spell IV: the enchanted shelf.", x:"<ul id=\"l\"></ul>\n<script>\n  function makeItem(text) {\n    const li = document.createElement(\"li\");\n    li.textContent = text;\n    return li;\n  }\n  document.querySelector(\"#l\").append(makeItem(\"Made by a function\"));\n<\/script>"},
- {r:"r61", w:"Target 30 · Spell V · the potion order", c:"form.addEventListener(\"submit\", (event) => { event.preventDefault(); … });", d:"Forms in JS: submit and preventDefault", n:"Listen for submit on the form, not click on the button. preventDefault stops the browser from reloading the page, so your script can handle the answer. input.value holds what was typed. Learned in Target 30: Spell V: the potion order.", x:"<form id=\"f\"><label for=\"n\">Name</label> <input id=\"n\" value=\"Kaatje\"><button type=\"submit\">Send</button></form>\n<p id=\"o\"></p>\n<script>\n  document.querySelector(\"#f\").addEventListener(\"submit\", (event) => {\n    event.preventDefault();\n    document.querySelector(\"#o\").textContent = document.querySelector(\"#n\").value;\n  });\n<\/script>"},
+ {r:"r61", w:"Target 30 · Spell V · the potion order", c:"form.addEventListener(\"submit\", (event) => { event.preventDefault(); … });", d:"Forms in JS: submit and preventDefault", n:"Listen for submit on the form, not click on the button. preventDefault stops the browser from reloading the page, so your script can handle the answer. input.value holds what was typed. Learned in Target 30: Spell V: the potion order.", x:"<form id=\"f\"><label for=\"n\">Name</label> <input id=\"n\" value=\"Veyra\"><button type=\"submit\">Send</button></form>\n<p id=\"o\"></p>\n<script>\n  document.querySelector(\"#f\").addEventListener(\"submit\", (event) => {\n    event.preventDefault();\n    document.querySelector(\"#o\").textContent = document.querySelector(\"#n\").value;\n  });\n<\/script>"},
  {r:"r62", w:"Target 30 · Spell V · the potion order", c:"const name = input.value.trim(); if (name === \"\") { … }", d:"Checking input: trim and ===", n:"trim removes spaces at the start and end, so \"   \" becomes \"\". === compares strictly: same value and same type. Always use === in JavaScript. Learned in Target 30: Spell V: the potion order.", x:"<p id=\"o\"></p>\n<script>\n  const name = \"   \".trim();\n  document.querySelector(\"#o\").textContent = name === \"\" ? \"Empty after trim\" : name;\n<\/script>"},
  {r:"r63", w:"Target 31 · Spell VI · the star log", c:"localStorage.setItem(\"stars\", text); · localStorage.getItem(\"stars\")", d:"Remember things: localStorage", n:"localStorage keeps small pieces of text in the browser, even after a reload. setItem saves under a key, getItem reads it back, or gives null if nothing is there. Learned in Target 31: Spell VI: the star log.", x:"<p id=\"o\"></p>\n<script>\n  localStorage.setItem(\"hexle-demo\", \"Remembered!\");\n  document.querySelector(\"#o\").textContent = localStorage.getItem(\"hexle-demo\");\n<\/script>"},
  {r:"r64", w:"Target 31 · Spell VI · the star log", c:"JSON.stringify(list) · JSON.parse(text) || []", d:"Storing lists: JSON.stringify and parse", n:"localStorage only stores text. JSON.stringify turns an array into text, JSON.parse turns it back. || [] gives an empty list when nothing was saved yet. Learned in Target 31: Spell VI: the star log.", x:"<p id=\"o\"></p>\n<script>\n  const text = JSON.stringify([\"Comet\", \"Owl\"]);\n  const back = JSON.parse(text);\n  document.querySelector(\"#o\").textContent = back.length + \" notes: \" + text;\n<\/script>"}
@@ -2387,11 +2387,11 @@ function svgIcon(kind){
   return svg;
 }
 
-function toast(msg){
+function toast(msg, ms){
   toastEl.textContent = msg;
   toastEl.classList.add("show");
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => toastEl.classList.remove("show"), 1400);
+  toast.t = setTimeout(() => toastEl.classList.remove("show"), ms || 1400);
 }
 
 function copy(text){
@@ -2620,6 +2620,15 @@ function renderVolume(vol){
   }
 
   vol.groups.forEach((g, gi) => pageEl.appendChild(buildSection(vol, g, gi, vol.groups.length)));
+  if (p.total && p.done === p.total) {
+    const seal = el("div", "resume");
+    const s = document.createElement("span");
+    s.appendChild(document.createTextNode("Every section of "));
+    s.appendChild(el("b", null, vol.name));
+    s.appendChild(document.createTextNode(" is marked read. The lamp stays lit over this shelf."));
+    seal.appendChild(s);
+    pageEl.appendChild(seal);
+  }
 }
 
 function renderPins(){
@@ -2842,6 +2851,18 @@ if (!Array.isArray(pins)) pins = [];
 reads = store(KEY_READ, []);
 if (!Array.isArray(reads)) reads = [];
 resume = store(KEY_RESUME, null);
+(function(){
+  const KEY_SEEN = "codex.seen";
+  const last = Number(store(KEY_SEEN, 0)) || 0;
+  save(KEY_SEEN, Date.now());
+  if (!last) return;
+  const days = Math.floor((Date.now() - last) / 864e5);
+  if (days < 3) return;
+  const rv = resume && volById(resume.vol);
+  setTimeout(() => toast(rv
+    ? "Back after " + days + " days. You stopped in " + rv.name + ", section " + (resume.gi + 1) + "."
+    : "Back after " + days + " days. The shelves are as you left them.", 4200), 600);
+})();
 pinCountEl.textContent = pins.length;
 setTheme(store(KEY_THEME, "day"));
 state.vol = store(KEY_VOL, "junos");

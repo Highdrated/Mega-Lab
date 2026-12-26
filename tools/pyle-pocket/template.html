@@ -338,9 +338,11 @@ const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.g
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ERRS = ["TypeError", "ValueError", "NameError", "IndexError", "KeyError", "ZeroDivisionError", "AttributeError", "SyntaxError"];
 
-let S = { theme: "orbital", xp: 0, learned: {}, passed: {}, best: {}, srs: {}, streak: { day: 0, n: 0 }, welcomed: false, recall: true, flu: {} };
+let S = { theme: "orbital", xp: 0, learned: {}, passed: {}, best: {}, srs: {}, streak: { day: 0, n: 0 }, welcomed: false, recall: true, flu: {}, seen: 0 };
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const AWAY = S.seen ? Math.round((today() - S.seen) / DAY) : 0;
+S.seen = today(); save();
 
 const KW = new Set("False None True and as break class continue def elif else except finally for from if import in is lambda not or pass return try while with yield".split(" "));
 const BI = new Set("print len range int str float type list dict set tuple sum max min sorted round input abs enumerate zip".split(" "));
@@ -809,7 +811,7 @@ function junieReact(good, t, k) {
 }
 function junieHello() {
   const h = new Date().getHours(), due = dueList().length;
-  const tod = h < 5 ? "Junie yawns. Late one tonight; keep it short." : h < 12 ? "Junie stretches. Good morning." : h < 18 ? "Junie waves. Good afternoon." : "Junie curls up beside you. Good evening.";
+  const tod = AWAY >= 3 ? "Junie sits up: " + AWAY + " days away. Welcome back." : h < 5 ? "Junie yawns. Late one tonight; keep it short." : h < 12 ? "Junie stretches. Good morning." : h < 18 ? "Junie waves. Good afternoon." : "Junie curls up beside you. Good evening.";
   return tod + " " + (due ? `<b>${due}</b> ${due === 1 ? "card is" : "cards are"} due in Daily 10.` : "Nothing is due. A new lesson, then?");
 }
 document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("hid", document.hidden));
@@ -845,6 +847,7 @@ function finish() {
   $("resStreak").textContent = S.streak.n;
   $("resMsg").className = "msg " + cls; $("resMsg").textContent = msg;
   $("resJunie").textContent = junieLine(R.mode === "practice" ? (cls === "good" ? JUNIE_SAY.pass : JUNIE_SAY.fail) : JUNIE_SAY.daily);
+  if (n === R.items.length && ok === n && n >= 5) $("resJunie").textContent = junieLine(["Junie: " + n + " of " + n + ". Not one slip.", "Junie: a perfect round. Daily 10 will try to catch you out tomorrow."]);
   $("resImg").src = `img/junie/${cls === "good" ? "junie-cheer" : "junie-worry"}.webp`;
   $("misses").innerHTML = R.misses.length ? `<div class="sect"><span>To look at again</span></div>` + R.misses.map((it) => {
     const q = it.q;

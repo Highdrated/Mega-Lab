@@ -229,6 +229,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    justify-content: safe center;
   }
   body.full .desk-greet { align-self: flex-start; }
   .readout {
@@ -1795,7 +1796,7 @@
     <div class="speaker">&#9656; EX4300</div>
     <div id="log"></div>
     <div class="prompt-line">
-      <span class="prompt-label" id="prompt">kaatje@ex4300&gt;</span>
+      <span class="prompt-label" id="prompt">veyra@ex4300&gt;</span>
       <input id="answer" type="text" autocomplete="off" spellcheck="false">
     </div>
   </div>
@@ -2257,7 +2258,7 @@
         { task: "You landed in the FreeBSD shell — Junos commands don't work here. Enter the CLI.", answers: ["cli"], mode: "shell", effect: "enter-cli", fx: "cli", chip: "CLI" },
         { task: "Enter configuration mode.", answers: ["configure", "edit"], fx: "cfg0", chip: "CONFIG" },
         { task: "Set the root password. The switch will prompt you for it.", answers: ["set system root-authentication plain-text-password"], fx: "root", chip: "ROOT PW" },
-        { task: "Root can't SSH in. Create your own account: user kaatje, super-user class, with a password.", answers: ["set system login user kaatje class super-user authentication plain-text-password"], fx: "user", chip: "USER KAATJE" },
+        { task: "Root can't SSH in. Create your own account: user veyra, super-user class, with a password.", answers: ["set system login user veyra class super-user authentication plain-text-password"], fx: "user", chip: "USER ILVA" },
         { task: "Set the hostname to accs4.", answers: ["set system host-name accs4"], fx: "host", chip: "HOSTNAME" },
         { task: "Give management interface irb.0 the address 10.0.0.5/24.", answers: ["set interfaces irb unit 0 family inet address 10.0.0.5/24"], fx: "irb", chip: "IRB.0 IP" },
         { task: "An irb address alone does nothing — bind irb.0 to the default VLAN as its L3 interface.", answers: ["set vlans default l3-interface irb.0"], fx: "l3irb", chip: "L3 BINDING" },
@@ -2266,7 +2267,7 @@
         { task: "Enable SSH access.", answers: ["set system services ssh"], fx: "ssh", chip: "SSH" },
         { task: "Commit and leave configuration mode in one command.", answers: ["commit and-quit"], effect: "commit-quit", fx: "commit", chip: "COMMITTED" },
         { task: "Root's work is done. Log out.", answers: ["exit"], mode: "oper", effect: "logout", fx: "lout", chip: "LOGGED OUT" },
-        { task: "Now come back in as yourself.", answers: ["kaatje"], mode: "login", effect: "login-user", fx: "lkaatje", chip: "KAATJE@ACCS4" }
+        { task: "Now come back in as yourself.", answers: ["veyra"], mode: "login", effect: "login-user", fx: "lilva", chip: "ILVA@ACCS4" }
       ]
     },
     {
@@ -3074,7 +3075,7 @@
       brief: "Someone committed a change on a remote switch and it stopped answering. You are on console now.",
       steps: [
         { task: "The switch is unreachable over the network. On console, find out who changed what and when.", answers: ["show system commit"], fx: "k1", chip: "CULPRIT FOUND",
-          out: ["0  2026-08-13 12:41:08 UTC by admin via cli", "1  2026-08-11 09:14:22 UTC by kaatje via cli"] },
+          out: ["0  2026-08-13 12:41:08 UTC by admin via cli", "1  2026-08-11 09:14:22 UTC by veyra via cli"] },
         { task: "The most recent commit is the suspect. Enter configuration mode to undo it.", answers: ["configure", "edit"], fx: "k2", chip: "CONFIG" },
         { task: "Load the previous known-good configuration into the candidate.", answers: ["rollback 1"], fx: "k3", chip: "ROLLED BACK", out: ["load complete"] },
         { task: "See exactly what rolling back will change before you apply it.", answers: ["show | compare", "show|compare"], fx: "k4", chip: "REVIEWED",
@@ -3312,7 +3313,7 @@
   let currentModuleId = null;
   let currentScene = "";
   let cliMode = "oper";
-  let cliUser = "kaatje";
+  let cliUser = "veyra";
   let host = "ex4300";
   let streak = 0;
   let typing = null;
@@ -4753,7 +4754,7 @@
     const left = rehearseJournal().length;
     typeOut("Rehearsal done: " + r.clean + " of " + r.total + " right first time." + (r.cleared ? " " + r.cleared + " cleared from your journal." : ""), function() {
       typeOut(left ? left + " missed command" + (left === 1 ? "" : "s") + " still on the list. A command leaves after " + REH_CLEAR + " clean answers. Type 'rehearse' for another round."
-        : (r.lab.length ? "Your journal is empty. Lab scenarios leave the list when you finish them in the lab without hints." : "Your journal is empty. Well done, Kaatje."));
+        : (r.lab.length ? "Your journal is empty. Lab scenarios leave the list when you finish them in the lab without hints." : "Your journal is empty. Well done."));
     });
   }
 
@@ -4954,6 +4955,7 @@
     "dc-l2sec": "Layer 2 security lives under the VLAN's switch-options or port security. Think what you trust."
   };
   let odrinLast = "", odrinAt = 0, odrinIdleAt = Date.now();
+  const odrinKeys = { q: false, tab: false };
   function odrin(kind, force) {
     const pool = ODRIN[kind];
     if (!pool) return;
@@ -4993,10 +4995,10 @@
 
   function greeting() {
     const h = new Date().getHours();
-    if (h < 6) return "Working late again, Kaatje?";
-    if (h < 12) return "Good morning, Kaatje.";
-    if (h < 18) return "Good afternoon, Kaatje.";
-    return "Good evening, Kaatje.";
+    if (h < 6) return "Working late again?";
+    if (h < 12) return "Good morning.";
+    if (h < 18) return "Good afternoon.";
+    return "Good evening.";
   }
 
   function boot() {
@@ -5222,7 +5224,7 @@
 
   function restoreSession() {
     if (cliMode === "login" || cliMode === "shell" || !cliUser) {
-      cliUser = "kaatje";
+      cliUser = "veyra";
       if (!host) host = "ex4300";
       cliMode = "oper";
       paintPrompt();
@@ -5406,7 +5408,7 @@
       if (shiftRun) { finishShiftRun(); return; }
       if (rehearseRun && moduleName === "REHEARSAL") { finishRehearsal(); return; }
       rehearseRun = null;
-      typeOut(moduleName + " complete. Well done, Kaatje.", function() {
+      typeOut(moduleName + " complete. Well done.", function() {
         typeOut("Type 'modules' or 'scenarios' to pick your next one.", function() { odrin("done", true); });
       });
       return;
@@ -5488,10 +5490,10 @@
       logEvent("login: session closed for root", "");
     } else if (d.effect === "login-user") {
       print("Password: ********", "out");
-      cliUser = "kaatje";
+      cliUser = "veyra";
       cliMode = "oper";
       paintPrompt();
-      logEvent("login: user kaatje authenticated", "ok");
+      logEvent("login: user veyra authenticated", "ok");
     } else if (d.effect === "zeroize") {
       cliUser = null;
       cliMode = "login";
@@ -5552,7 +5554,9 @@
     odrinIdleAt = Date.now();
     if (fails === 1) {
       speak("rejected.", "wrong");
-      speak(firstMissHint(lastTyped, drill.answers), "hint");
+      const typedN = normalize(lastTyped).replace(/^run /, "");
+      const known = MODULES.some(function(m) { return m.drills.some(function(d2) { return d2.answers.some(function(a) { return normalize(a) === typedN; }); }); });
+      speak(known ? "valid Junos, but not what this task asks. read the task again." : firstMissHint(lastTyped, drill.answers), "hint");
     } else if (fails === 2) {
       const mt = TOPIC_OF[drill._m] || "basics";
       if (MISS_HINT[mt] && Date.now() - odrinAt > 15000) odrinSay(MISS_HINT[mt]);
@@ -5926,7 +5930,7 @@
       speak("already in the CLI.", "sys");
       return;
     }
-    if (cliMode === "login" && (typed === "root" || typed === "kaatje")) {
+    if (cliMode === "login" && (typed === "root" || typed === "veyra")) {
       const isDrill = drill && drill.answers.some(function(a) { return normalize(a) === typed; });
       if (isDrill) {
         handleCorrect(drill);
@@ -5939,7 +5943,7 @@
         paintPrompt();
       } else {
         print("Password: ********", "out");
-        cliUser = "kaatje";
+        cliUser = "veyra";
         cliMode = "oper";
         paintPrompt();
       }
@@ -6192,9 +6196,12 @@
       e.preventDefault();
       echo(answerEl.value + "?");
       showCompletions(answerEl.value);
+      if (!odrinKeys.q && booted) { odrinKeys.q = true; odrinSay("question mark. good. the box lists what can come next, so you never guess a keyword."); }
     } else if (e.key === "Tab") {
       e.preventDefault();
+      const before = answerEl.value;
       completeInput();
+      if (!odrinKeys.tab && booted && answerEl.value !== before) { odrinKeys.tab = true; odrinSay("tab completion. the box checks your spelling for free. keep that habit on the live switch."); }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (histIndex > 0) {

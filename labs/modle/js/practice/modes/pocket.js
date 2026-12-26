@@ -49,7 +49,7 @@ export function start(onFinish) {
   let idx = -1, right = 0;
   const t0 = Date.now();
   const secs = () => Math.round((Date.now() - t0) / 1000);
-  const tick = setInterval(refreshChrome, 1000);
+  const tick = setInterval(() => { if (!document.hidden) refreshChrome(); }, 1000);
   document.body.classList.add("pocket");
 
   startSession({

@@ -97,6 +97,10 @@ var NOC = (function(){
       if(line === "root") once("root-login", "Root works. But the log will just say root did it. Make yourself a login user and use that.", true);
       return;
     }
+    if(st === "exitq"){
+      if(/^(y|yes|)$/i.test(line)) say("You left changes in the candidate. The next person who types commit ships them. rollback 0 if you did not mean it.", true);
+      return;
+    }
     if(st) return;
     cmdCount++;
     var t = toks(line);
@@ -143,6 +147,10 @@ var NOC = (function(){
           return;
         }
         if(pre(w1, "comment", 4)) once("comment", "A commit comment. Whoever reads show system commit at three in the morning will thank you.");
+        if(dev.commitPending && !pre(w1, "check", 4)){
+          say(pick(["Confirmed. The timer is off and the change stays. That is the full move.", "Second commit landed. No rollback tonight. Good habit."]), true);
+          return;
+        }
         if(remote && pending(dev) && !seen["remote-commit"]){
           once("remote-commit", "You are on this box over SSH. If that change cuts your own path, you are locked out. commit confirmed 5 first, then commit once you can still reach it.", true);
           return;

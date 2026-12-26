@@ -2016,6 +2016,8 @@ function run(raw){
     }
     if(force&&b==='main'){
       w('remote: error: GH006: Protected branch update failed for refs/heads/main.','err');
+      w('remote: error: Cannot force-push to this protected branch','err');
+      w('To '+esc(S.remote.url),'dim');
       w(' ! [remote rejected] main -&gt; main (protected branch hook declined)','err pre');
       w('error: failed to push some refs to '+esc(S.remote.url),'err');
       return;
@@ -2339,6 +2341,7 @@ function completionsFor(text){
     else if(/^git (checkout|switch|merge)( -b| -c)?$/.test(head)) pool=branches;
     else if(/^git push( -u)?( origin)?$/.test(head)) pool=branches;
     else if(/^pr open$/.test(head)) pool=branches;
+    else if(head==='git') pool=GIT_SUBS;
     else pool=entries;
     const hits=pool.filter(x=>x.startsWith(frag));
     return {hits,head,frag,isArg:true};
@@ -2360,6 +2363,7 @@ function doComplete(){
   if(!hits.length) return;
   if(hits.length===1){
     cmdEl.value=(isArg?head+' ':'')+hits[0]+(hits[0].endsWith('"')?'':' ');
+    if(typeof NPCG!=='undefined'&&!NPCG.tabSaid&&hits[0].length>frag.length+1&&Date.now()>=NPCG.prio&&Date.now()-NPCG.at>6000){ NPCG.tabSaid=true; npcgSay(npcgPick('tab'),{force:true}); }
     return;
   }
   const pre=commonPrefix(hits);
@@ -3120,7 +3124,7 @@ function casePick(i){
     r.solved++; r.last=K.cmds; r.best=r.best?Math.min(r.best,K.cmds):K.cmds; r.at=Date.now();
     w('&#9733; CASE CLOSED in '+K.cmds+(K.cmds===1?' command':' commands')+(K.hints?', '+K.hints+(K.hints===1?' hint':' hints'):''),'ok');
     renderCaseList();
-    npcgSay(npcgPick('solved'),{force:true});
+    npcgSay(npcgPick(!K.hints&&K.cmds<=6?'closedFast':'solved'),{force:true});
   } else npcgSay(npcgPick('wrong'),{force:true});
   renderCase(); persist();
   const v=document.querySelector('#cb-body .verdict'); if(v) v.scrollIntoView({block:'nearest'});
@@ -3198,6 +3202,8 @@ const NPCG_LINES={
   caseOpen:["New case on the board. Evidence first, then a cause, then the fix.","Read the error word for word. Git usually names the problem.","Start with git status and git log. Cheap looks rule things out."],
   free:["Free flight. No briefing, no grade. Bad habits still get flagged, though.","Free flight. Try the commands you're least sure of. Nothing here can break."],
   guided:["Back on the briefing. One step at a time, check after each one.","Guided mode. Read the task, then the output, then move on."],
+  tab:["Tab finished the word. Fewer typos, fewer 'not a git command'.","You let the console spell it. Good pilots type less and check more."],
+  closedFast:["Closed with no hints. Evidence, cause, fix. The nav team would take you tomorrow.","No hints, few commands. That is how a night-shift case should end."],
   secret:["Varro here: no secrets in the hold. Rotate it, ignore it, keep it out of history.","That file is ignored for a reason. Forcing it in is how keys leak."],
   chatter:["Radio: hangar three reports a clean merge. Nobody shouting, for once.","Pellin from cargo asked why we tag releases. So we know what flew, I said.","The station mirror synced overnight. Every push is a second copy of your work.","Radio: night crew, reminder. Pull before you start, push before you leave.","Radio: cargo lift two is stuck again. Somebody bring a wrench.","Radio: refuel crew to bay four. Bay four, refuel crew.","The launch crew tags every release. Saves arguments about what shipped.","Tamsel in navigation swears by git log --oneline. Her console is always tidy.","A cadet once committed the hangar door code. We changed the code. And the cadet's desk.","Radio: inbound shuttle on approach, landing lights green.","Someone left coffee on the console again. Not naming names.","Clear skies over the pad tonight. Good flying weather.","Radio: Ysra in the tower says the mirror is two commits behind. Someone forgot to push.","Pellin asked what a branch costs. One pointer, I said. Cheaper than the coffee.","Tamsel found a bug from last spring with git log -S. The log remembers what we forget.","Radio: bay two, a merge conflict. Nobody panics. Read the markers, pick the lines, add, commit.","Night crew wrote the launch checklist as a commit message. Best message in the log all year.","Radio: tower to deck, a cadet ran git init in the home folder. Again. Removing the stray .git now."]
 };

@@ -532,7 +532,7 @@ const SCEN = [
 ]},
 {id:"remote", name:"SSH & copying", sub:"ssh-keygen, ssh, scp, rsync", steps:[
  {task:"Make a modern SSH key pair. <b>-t ed25519</b> is the key type, <b>-C</b> a label so you know whose key it is.", cmd:"ssh-keygen -t ed25519 -C \"user@ashvale.com\"", alt:["ssh-keygen -t ed25519 -C user@ashvale.com","ssh-keygen -t ed25519 -C 'user@ashvale.com'"], out:"Generating public/private ed25519 key pair.\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\nThe key fingerprint is:\nSHA256:q2Kx7fD9Ln4tR1vZ0cW8eYb3mPj6sHa5uGi2oNk7XyE user@ashvale.com\n"},
- {task:"Put your public key on the server, so it lets you in without a password.", cmd:"ssh-copy-id admin@203.0.113.20", alt:["ssh-copy-id -i ~/.ssh/id_ed25519.pub admin@203.0.113.20"], out:"/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed\nadmin@203.0.113.20's password:\n\nNumber of key(s) added:        1\n\nNow try logging into the machine, with:   \"ssh 'admin@203.0.113.20'\"\n"},
+ {task:"Put your public key on the server, so it lets you in without a password.", cmd:"ssh-copy-id admin@203.0.113.20", alt:["ssh-copy-id -i ~/.ssh/id_ed25519.pub admin@203.0.113.20"], out:"/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/Users/user/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\nadmin@203.0.113.20's password:\n\nNumber of key(s) added:        1\n\nNow try logging into the machine, with:   \"ssh 'admin@203.0.113.20'\"\n"},
  {task:"Copy the backup archive to the server's /tmp folder. <b>scp</b> is cp over SSH: <b>user@host:path</b> is the remote side.", cmd:"scp backup.tar.gz admin@203.0.113.20:/tmp/", alt:["scp backup.tar.gz admin@203.0.113.20:/tmp"], out:"backup.tar.gz                              100%   18MB  21.4MB/s   00:00\n"},
  {task:"Preview a sync of the site folder to the server. <b>-a</b> keeps everything, <b>-v</b> shows the files, <b>-z</b> compresses, and <b>--dry-run</b> changes nothing.", cmd:"rsync -avz --dry-run src/ admin@203.0.113.20:/var/www/station/", alt:["rsync -avzn src/ admin@203.0.113.20:/var/www/station/","rsync -anvz src/ admin@203.0.113.20:/var/www/station/","rsync -avz src/ admin@203.0.113.20:/var/www/station/ --dry-run","rsync -avz -n src/ admin@203.0.113.20:/var/www/station/"], out:"sending incremental file list\napi/menu.php\napi/order.php\njs/app.js\n\nsent 412 bytes  received 38 bytes  900.00 bytes/sec\ntotal size is 1,843,210  speedup is 4,096.02 (DRY RUN)\n"},
  {task:"Run one command on the server without opening a session: how long has it been up?", cmd:"ssh admin@203.0.113.20 \"uptime\"", alt:["ssh admin@203.0.113.20 uptime","ssh admin@203.0.113.20 'uptime'"], out:" 18:44:02 up 23 days,  4:11,  0 users,  load average: 0.08, 0.05, 0.01\n"}
@@ -1356,6 +1356,8 @@ function complete(listNow){
   if (!listNow && c.length === 1){
     pushUndo("tab");
     setBuf(S.buf.slice(0, start) + c[0] + S.buf.slice(S.cur), start + c[0].length);
+    const st = curStep();
+    if (!NPC.tabSaid && c[0].length > tok.length + 1 && (!st || (st.use || []).indexOf("tab") < 0) && Date.now() >= NPC.prio && Date.now() - NPC.at > 6000){ NPC.tabSaid = true; npcSay(npcPick("tabfree"), {force: true}); }
     return;
   }
   const p = commonPrefix(c);
@@ -1810,6 +1812,7 @@ function todayDone(){
   if (d.last !== dayKey()){ d.streak = dayStreak() + 1; d.last = dayKey(); d.best = Math.max(d.best, d.streak); save(KEY_STORE, store); }
   coach('<span class="ok">Today\'s run is done.</span> Day streak: <b>' + d.streak + "</b>. The next run is ready tomorrow.");
   stats();
+  setTimeout(() => npcSay(npcPick(d.streak === 1 ? "day1" : d.streak === 3 ? "day3" : d.streak === 7 ? "day7" : "dayN"), {force: true, prio: true}), 1200);
 }
 
 function renderRail(){
@@ -1966,6 +1969,11 @@ const NPC_LINES = {
   streak3: ["Three clean in a row. The watch log notes it."],
   streak5: ["Five clean in a row. You type like you've done this for years."],
   streak10: ["Ten clean in a row. The harbor master would hand you the night keys."],
+  day1: ["First run in the log. Come back tomorrow and the streak starts counting."],
+  day3: ["Three days running. The watch log has a page with your name now."],
+  day7: ["Seven days. A whole week of clean runs. The night keys are yours."],
+  dayN: ["Day streak kept. The log notes it, and so do I.", "Another day in the log. Steady beats fast."],
+  tabfree: ["Tab did the spelling for you. Fewer typos, fewer wrong folders.", "You let zsh finish the word. That is the habit that keeps rm aimed right."],
   scen: ["Scenario logged. Run it in Recall tomorrow and it moves into long memory.", "Done. Come back to it in a day or two. That's when it sticks."],
   clue: ["Good find. Ask what this clue rules out.", "That's evidence, not a guess. Keep collecting.", "Ask yourself two things: what changed, and since when?"],
   solved: ["Case closed. Evidence first, then the fix. That's how real incidents end.", "Solved. On a real night shift you'd write that cause in the ticket."],

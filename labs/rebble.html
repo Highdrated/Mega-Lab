@@ -698,8 +698,9 @@ const JNPC = (() => {
       return null;
     },
     refuse(h) { if (seen[h.k] === 2) { say(pick(L.refuse), 'worry', true); return; } seen[h.k] = 2; say(h.line, 'worry', true); },
-    passed(n, first) {
+    passed(n, first, clean) {
       const st = BP().stages[n - 1], why = st && WHY[st.title];
+      if (first && clean) { setTimeout(() => say('All green on the first check. Junie underlines the stage number twice.', 'cheer', true), 900); return; }
       if (first && why && Math.random() < 0.6) { setTimeout(() => say('Stage ' + n + ' holds. Keep this one: ' + why.charAt(0).toLowerCase() + why.slice(1), 'cheer', true), 900); return; }
       setTimeout(() => say(pick(L.passed), 'cheer', true), 900);
     },
@@ -1331,6 +1332,7 @@ async function check() {
   if (rule) JNPC.refuse(rule);
   const habSaid = rule ? true : JNPC.habit(snapshot, !fails);
   if (fails) { sfx.bad(); FAILN[dk] = (FAILN[dk] || 0) + 1; if (!habSaid) { if (FAILN[dk] >= 2) JNPC.again(st, FAILN[dk], tests, res); else JNPC.fails(); } setJn('jnBrief', 'worry', fails + ' to fix. The small line under each red check says what is missing.'); toast(fails + ' check' + (fails > 1 ? 's' : '') + ' to fix'); return; }
+  const firstTry = !(FAILN[dk] > 0);
   sfx.pass(); FAILN[dk] = 0;
   if (S.mode === 'grand') { for (let g = 1; g <= (BP().grandStage || 13); g++) touch(g); } else touch(n);
   if (S.mode === 'hunt') { S.hunt[key(n)] = Date.now(); save(); renderBrief(); bugsFoundModal(n, st.bugs || []); return; }
@@ -1354,7 +1356,7 @@ async function check() {
   if (!prev || rank(cand) >= rank(prev)) S.passed[key(n)] = cand;
   save();
   renderPills(); renderBrief();
-  JNPC.passed(n, !was);
+  JNPC.passed(n, !was, firstTry);
   if (!was || !(S.commits[S.bp] || []).some((x) => x.n === n)) setTimeout(() => commitModal(n), 600);
 }
 function checksHtml(tests, res, running) {
@@ -2133,7 +2135,7 @@ const DASH_STAGES = [
     { t: 'Table with the 7 headers', f: async (c) => { await c.load(); const h = c.$$('#page-ip-external .data-table thead th').map((x) => x.textContent.trim().toLowerCase()); need(h.join('|') === 'range|label|total|used|free|usage|status', 'Headers: ' + esc(h.join(', ') || 'none')); } },
     { t: 'Page 1 shows 10 of 14 rows', fresh: true, f: async (c) => { await onPage(c, 'ip-external'); need(await c.until(() => c.$$('#ip-external-tbody tr').length === 10), 'Found ' + c.$$('#ip-external-tbody tr').length + ' rows on page 1, expected 10'); const info = c.text('#ip-external-page-info'); need(/1/.test(info) && /2/.test(info) && /14/.test(info), 'Page info reads "' + esc(info) + '", expected "Page 1 of 2 · 14 item(s)"'); need(c.$('#ip-external-prev').disabled, 'Prev should be disabled on page 1'); } },
     { t: 'Next shows the last 4, then Next is disabled', f: async (c) => { await onPage(c, 'ip-external'); await c.click('#ip-external-next'); need(c.$$('#ip-external-tbody tr').length === 4, 'Page 2 should have 4 rows'); need(c.$('#ip-external-next').disabled, 'Next should be disabled on the last page'); need(!c.$('#ip-external-prev').disabled, 'Prev should work on page 2'); } },
-    { t: 'Filter “gotham” → 2 rows, back on page 1', f: async (c) => { await onPage(c, 'ip-external'); await c.type('#ip-external-filter', 'GOTHAM'); const n = c.$$('#ip-external-tbody tr').length; need(n === 2, 'Filter "GOTHAM" shows ' + n + ' rows, expected 2 (ignore case)'); need(/1\D+1/.test(c.text('#ip-external-page-info')), 'Page info should read Page 1 of 1'); } },
+    { t: 'Filter “gothryn” → 2 rows, back on page 1', f: async (c) => { await onPage(c, 'ip-external'); await c.type('#ip-external-filter', 'GOTHRYN'); const n = c.$$('#ip-external-tbody tr').length; need(n === 2, 'Filter "GOTHRYN" shows ' + n + ' rows, expected 2 (ignore case)'); need(/1\D+1/.test(c.text('#ip-external-page-info')), 'Page info should read Page 1 of 1'); } },
     { t: 'Filter also matches the range', f: async (c) => { await onPage(c, 'ip-external'); await c.type('#ip-external-filter', '198.51'); need(c.$$('#ip-external-tbody tr').length === 4, '"198.51" should match 4 ranges'); await c.type('#ip-external-filter', 'zzz'); need(/no ranges/i.test(c.text('#ip-external-tbody')), 'No match → show "No ranges match your filter"'); await c.type('#ip-external-filter', ''); } },
     { t: '25 per page shows all 14', f: async (c) => { await onPage(c, 'ip-external'); await c.type('#ip-external-pagesize', '25'); need(c.$$('#ip-external-tbody tr').length === 14, 'With 25 per page all 14 rows should show'); } },
     { t: 'A row: free count, bar and status badge', fresh: true, f: async (c) => { await onPage(c, 'ip-external'); await c.until(() => c.$('#ip-external-tbody tr td')); const tds = c.$$('#ip-external-tbody tr')[0].querySelectorAll('td'); need(tds.length === 7, 'Each row needs 7 cells'); need(tds[0].textContent.trim() === '192.0.2.0/26', 'First cell should be the range'); need(tds[4].textContent.trim() === '3', 'Free should be total − used = 3'); need(tds[5].querySelector('.progress-fill'), 'Usage cell needs a <code>.progress-fill</code> bar'); const b = tds[6].querySelector('.badge'); need(b && b.classList.contains('crit') && /crit/i.test(b.textContent), '192.0.2.0/26 is 95%: badge should be <code>.badge.crit</code> CRIT'); } }
@@ -2377,7 +2379,7 @@ const DASH_STAGES = [
     { t: 'Import clears the cache', cp: 'PHP checks', fresh: true, f: async (c) => { await c.api('GET', 'api/data.php'); need(c.srvFile('data/response_cache.json'), 'data.php should have written its cache'); await c.api('POST', 'api/import.php', { csv: 'range,label,total,used\n192.0.2.0/28,a,16,4\n' }); const j = (await c.api('GET', 'api/data.php')).json || {}; need(j.ip_external && j.ip_external.ranges.length === 1, 'After an import, data.php must show the new ranges: delete response_cache.json'); } },
     { t: 'The page imports a chosen file', cp: 'The page', fresh: true, f: async (c) => { await onPage(c, 'import'); await c.click('#import-btn'); need(/choose/i.test(c.text('#import-result')), 'No file chosen → "Choose a .csv file first."'); const W = c.win, dt = new W.DataTransfer(); dt.items.add(new W.File(['range,label,total,used\n192.0.2.0/28,a,16,4\n203.0.113.0/29,b,8,0\n'], 'ranges.csv', { type: 'text/csv' })); c.$('#import-file').files = dt.files; await c.click('#import-btn'); need(await c.until(() => /Imported 2/.test(c.text('#import-result'))), 'Show "Imported 2 ranges." after a good file: ' + esc(c.text('#import-result'))); need(await c.until(() => c.$$('#ip-external-tbody tr').length === 2), 'Then fetchData(true) so the table shows the 2 ranges'); } },
     { t: 'A bad file shows the error', cp: 'The page', f: async (c) => { await onPage(c, 'import'); const W = c.win, dt = new W.DataTransfer(); dt.items.add(new W.File(['range,label,total,used\nnope,b,8,1\n'], 'bad.csv', { type: 'text/csv' })); c.$('#import-file').files = dt.files; await c.click('#import-btn'); need(await c.until(() => /line 2/.test(c.text('#import-result'))), 'Show the error from PHP: "Import failed: line 2: …"'); } },
-    { t: 'An imported label shows as text', cp: 'The page', fresh: true, f: async (c) => { const r = await c.api('POST', 'api/import.php', { csv: 'range,label,total,used\n192.0.2.0/28,<b>lab</b>,16,4\n' }); need(r.status === 200, 'A label with &lt; and &gt; is still a valid label: expected 200'); await onPage(c, 'ip-external'); need(await c.until(() => c.$$('#ip-external-tbody tr').length === 1), 'The table should show the 1 imported range'); const td = c.$('#ip-external-tbody tr td:nth-child(2)'); need(td && !td.querySelector('b') && /<b>lab<\/b>/.test(td.textContent), 'The label came from a stranger\'s file. Print it with <code>escapeHtml(r.label)</code>, or it can run script in the page.'); } }
+    { t: 'An imported label shows as text', cp: 'The page', fresh: true, f: async (c) => { const r = await c.api('POST', 'api/import.php', { csv: 'range,label,total,used\n192.0.2.0/28,<b>lab</b>,16,4\n' }); need(r.status === 200, 'A label with &lt; and &gt; is still a valid label: expected 200'); await c.reload(); await onPage(c, 'ip-external'); need(await c.until(() => c.$$('#ip-external-tbody tr').length === 1), 'The table should show the 1 imported range'); const td = c.$('#ip-external-tbody tr td:nth-child(2)'); need(td && !td.querySelector('b') && /<b>lab<\/b>/.test(td.textContent), 'The label came from a stranger\'s file. Print it with <code>escapeHtml(r.label)</code>, or it can run script in the page.'); } }
   ]
 },
 {

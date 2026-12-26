@@ -512,7 +512,7 @@ const M1_LESSONS={
  ]},
  'l1-snap':{title:'Snapshots and thin disks',pages:[
   `<p class="kick">Virtualization</p><h1>What a snapshot really is</h1><p>A snapshot freezes a VM's disk at one moment. From then on, every write goes to a new delta file. Revert, and the delta is thrown away. Delete the snapshot, and the delta is merged back into the base disk.</p>${fig(FIG_SNAP)}<h2>A snapshot is not a backup</h2><ul><li>It lives on the same datastore as the VM. Datastore gone, snapshot gone.</li><li>It needs the base disk. Base disk corrupt, snapshot useless.</li><li>It is meant for hours or days, like "snapshot before the upgrade, delete after it works".</li></ul><p>Backups are a module of their own. For now: a snapshot is a safety net for a change, nothing more.</p>`,
-  `<p class="kick">Virtualization</p><h1>The forgotten snapshot</h1><p>The most common snapshot incident is not a failed revert. It is a snapshot someone took months ago and forgot.</p><ul><li>The delta grows with every write. On a busy database it can grow tens of GB a day.</li><li>Every disk read walks the chain, so the VM gets slower as the chain gets longer.</li><li>Eventually the datastore fills and every VM on it that wants to write is paused.</li></ul><h2>Rules of thumb</h2><ul><li>Keep a snapshot no longer than about 72 hours.</li><li>No more than two or three in one chain.</li><li>Name it with who, why and when: <code>pre-patch 2026-11 kaatje</code>, never <code>test</code>.</li></ul><h2>Finding them</h2><p><code>Get-VM | Get-Snapshot | Select-Object VM,Name,Created,SizeGB</code> lists every snapshot on the ship. Removing one merges it: <code>Get-Snapshot -VM cargo-db-01 | Remove-Snapshot</code>. Merging a large delta takes time and extra I/O. On a busy VM that makes it a change of its own. Do it outside peak hours, and check that the datastore has room.</p>`,
+  `<p class="kick">Virtualization</p><h1>The forgotten snapshot</h1><p>The most common snapshot incident is not a failed revert. It is a snapshot someone took months ago and forgot.</p><ul><li>The delta grows with every write. On a busy database it can grow tens of GB a day.</li><li>Every disk read walks the chain, so the VM gets slower as the chain gets longer.</li><li>Eventually the datastore fills and every VM on it that wants to write is paused.</li></ul><h2>Rules of thumb</h2><ul><li>Keep a snapshot no longer than about 72 hours.</li><li>No more than two or three in one chain.</li><li>Name it with who, why and when: <code>pre-patch 2026-11 veyra</code>, never <code>test</code>.</li></ul><h2>Finding them</h2><p><code>Get-VM | Get-Snapshot | Select-Object VM,Name,Created,SizeGB</code> lists every snapshot on the ship. Removing one merges it: <code>Get-Snapshot -VM cargo-db-01 | Remove-Snapshot</code>. Merging a large delta takes time and extra I/O. On a busy VM that makes it a change of its own. Do it outside peak hours, and check that the datastore has room.</p>`,
   `<p class="kick">Virtualization</p><h1>Thin and thick disks</h1><p>When you create a virtual disk you choose how it takes space.</p><ul><li><b>Thick</b>: all the space is claimed at once. A 500 GB disk takes 500 GB from day one.</li><li><b>Thin</b>: the disk grows as data is written. A 500 GB disk with 120 GB of data takes 120 GB.</li></ul>${fig(FIG_THIN)}<p>Thin lets you promise more space than you have, just like vCPUs. That is fine as long as somebody watches the real usage. The alarm at 80% on DS-HULL-01 in Basics was that somebody.</p><h2>What fills a datastore</h2><ul><li>Thin disks growing with real data</li><li>Snapshot deltas</li><li>Swap files at power-on, as big as each VM's RAM</li><li>Old ISOs and forgotten VM folders</li></ul><p><code>Get-Datastore | Select-Object Name,CapacityGB,FreeSpaceGB</code> is the first look. On a host: <code>esxcli storage filesystem list</code>.</p>`,
   `<p class="kick">Virtualization</p><h1>Before you touch a VM</h1><p>The checklist a third-line engineer runs in their head. The tickets in this module test each line.</p><table><thead><tr><th>Question</th><th>How to answer it</th></tr></thead><tbody><tr><td>Which host, which datastore?</td><td><code>Get-VM name | Select-Object VMHost</code>, CMDB</td></tr><tr><td>Can it move, or is it tied to a host?</td><td>local disk? mounted ISO? CMDB notes</td></tr><tr><td>Does it have a partner that must stay apart?</td><td>DCs, DNS, door control: check both hosts</td></tr><tr><td>Any snapshots left behind?</td><td><code>Get-Snapshot -VM name</code></td></tr><tr><td>Is there room for what you are about to do?</td><td><code>Get-Datastore</code>, host CPU and memory</td></tr><tr><td>What is the rollback?</td><td>written in the record before the first change</td></tr></tbody></table><p>Answer these first and most virtualization incidents become a five-minute fix.</p>`
  ]}
@@ -670,7 +670,7 @@ function wvalues(kind){
  if(kind==='port')return['443','8443','22','53','80'];
  if(kind==='prop')return[...new Set([].concat(...Object.values(PROPS)))];
  if(kind==='val')return['PoweredOn','PoweredOff','Connected','Maintenance'];
- if(kind==='target')return['root@esx-01','root@esx-02','root@esx-03'].concat(Object.keys(w.vms).filter(n=>w.vms[n].os==='ubuntu').map(n=>'kaatje@'+n));
+ if(kind==='target')return['root@esx-01','root@esx-02','root@esx-03'].concat(Object.keys(w.vms).filter(n=>w.vms[n].os==='ubuntu').map(n=>'veyra@'+n));
  return[];
 }
 
@@ -718,7 +718,7 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
   const r=vmTargets(n,a,first,data,type,w,'VM');if(r.err)return{ret:{err:r.err}};
   const off=r.items.filter(vn=>!w.vms[vn].on);if(off.length)return{ret:{err:`Shutdown-VMGuest: ${hhmm(w.clock)} Shutdown-VMGuest  Operation "Shutdown VM guest." failed for VM "${off[0]}" for the following reason: The VM is powered off.`}};
   if(ask())return{ret:{confirm:nl,out:confirmOut('Shutdown VM guest.',`VM '${r.items.join("', '")}'`)}};
-  r.items.forEach(vn=>{const v=w.vms[vn];v.on=false;v.paused=null;w.clock+=1;w.journal[vn]=(w.journal[vn]||[]).concat([[hhmm(w.clock),'systemd[1]: Stopping services for shutdown...'],[hhmm(w.clock),'systemd[1]: Reached target Power-Off.']]);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\kaatje',m:`Guest OS shut down for ${vn} on ${v.host}`})});
+  r.items.forEach(vn=>{const v=w.vms[vn];v.on=false;v.paused=null;w.clock+=1;w.journal[vn]=(w.journal[vn]||[]).concat([[hhmm(w.clock),'systemd[1]: Stopping services for shutdown...'],[hhmm(w.clock),'systemd[1]: Reached target Power-Off.']]);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\veyra',m:`Guest OS shut down for ${vn} on ${v.host}`})});
   return{data:r.items.map(vn=>({_t:'vm',Name:vn,State:'NotRunning',IPAddress:'',OSFullName:w.vms[vn].os==='windows'?'Microsoft Windows Server 2022':'Ubuntu Linux (64-bit)'})),type:'vmguest',cols:['State','IPAddress','OSFullName'],note:'Shutdown-VMGuest asks the operating system to shut down cleanly, through VMware Tools. Stop-VM pulls the plug.',ev:{k:'guestdown',vms:r.items}};
  }
  if(n==='Get-VMQuestion'){
@@ -733,9 +733,9 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
   if(!data.length)return{data:[],type:'question'};
   if(ask())return{ret:{confirm:nl,out:confirmOut('Answering question with '+opt,data.map(o=>o.VM).join(', '))}};
   const res=[],ev=[];data.forEach(o=>{const v=w.vms[o.VM],ds=w.ds[v.ds];
-   if(/^cancel$/i.test(opt)){v.paused=null;v.on=false;w.events.push({t:hhmm(w.clock),e:o.VM,u:'MERIDIAN\\kaatje',m:`${o.VM} on ${v.host} is powered off`});res.push(`${o.VM}: answered Cancel. The VM was powered off.`);ev.push({vm:o.VM,opt:'cancel',ok:true})}
+   if(/^cancel$/i.test(opt)){v.paused=null;v.on=false;w.events.push({t:hhmm(w.clock),e:o.VM,u:'MERIDIAN\\veyra',m:`${o.VM} on ${v.host} is powered off`});res.push(`${o.VM}: answered Cancel. The VM was powered off.`);ev.push({vm:o.VM,opt:'cancel',ok:true})}
    else if(ds.free<5){w.events.push({t:hhmm(w.clock),e:o.VM,u:'',m:`Message on ${o.VM}: ${v.paused}`});res.push(`${o.VM}: answered Retry. The write failed again: ${v.ds} still has ${ds.free} GB free. The question is back.`);ev.push({vm:o.VM,opt:'retry',ok:false})}
-   else{v.paused=null;w.events.push({t:hhmm(w.clock),e:o.VM,u:'MERIDIAN\\kaatje',m:`${o.VM} resumed after question answered: Retry`});res.push(`${o.VM}: answered Retry. The VM resumed.`);ev.push({vm:o.VM,opt:'retry',ok:true})}});
+   else{v.paused=null;w.events.push({t:hhmm(w.clock),e:o.VM,u:'MERIDIAN\\veyra',m:`${o.VM} resumed after question answered: Retry`});res.push(`${o.VM}: answered Retry. The VM resumed.`);ev.push({vm:o.VM,opt:'retry',ok:true})}});
   return{ret:{out:res.join('\n'),ev:{k:'vmq',answers:ev}}};
  }
  if(n==='Move-VM'){
@@ -751,7 +751,7 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
    if(v.iso){errs.push(`Move-VM: ${hhmm(w.clock)} Move-VM  The operation for the entity "${vn}" failed with the following message: "Currently connected device 'CD/DVD drive 1' uses backing '${v.iso}', which is not accessible."`);fnote=fnote||'A mounted ISO on storage the destination cannot see pins the VM to its host. Look at the CD drive.';fails.push({vm:vn,why:'iso'});continue}
    if(w.hosts[src].cluster!==dh.cluster){errs.push(`Move-VM: ${hhmm(w.clock)} Move-VM  The operation for the entity "${vn}" failed with the following message: "Unable to access the virtual machine configuration: Unable to access file [${v.ds}] ${vn}/${vn}.vmx"`);fnote=fnote||`${dn} is in cluster ${dh.cluster} and cannot see ${v.ds}. vMotion needs storage both hosts share.`;fails.push({vm:vn,why:'storage'});continue}
    if(ask())return{ret:{confirm:nl,out:confirmOut('Move-VM',`VM '${vn}' to ${dn}`)}};
-   v.host=dn;w.clock+=1;w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\kaatje',m:`Migrating ${vn} from ${src} to ${dn} completed`});ev.push({vm:vn,from:src,to:dn});
+   v.host=dn;w.clock+=1;w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\veyra',m:`Migrating ${vn} from ${src} to ${dn} completed`});ev.push({vm:vn,from:src,to:dn});
    rows.push(vmObj(w,vn));see(c,rows[rows.length-1]);
   }
   if(errs.length)return{ret:{err:(rows.length?rows.map(o=>`${o.Name}: now on ${o.VMHost}`).join('\n')+'\n':'')+errs.join('\n'),note:fnote,ev:{k:'move',moves:ev,fails}}};
@@ -764,7 +764,7 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
   if((nc!=null&&!(nc>=1&&nc<=32))||(nm!=null&&!(nm>=1&&nm<=512)))return{ret:{err:'Set-VM: Cannot validate argument. NumCpu must be 1-32 and MemoryGB 1-512.'}};
   for(const vn of r.items){const v=w.vms[vn];if(v.on&&((nc!=null&&(nc<v.cpu||!v.hotadd))||(nm!=null&&(nm<v.mem||!v.hotadd))))return{ret:{err:`Set-VM: ${hhmm(w.clock)} Set-VM  The operation for the entity "${vn}" failed with the following message: "The attempted operation cannot be performed in the current state (Powered on)."`,note:'CPU and memory changes need the VM powered off, unless hot-add is enabled, and even then only upwards. Removing vCPUs always needs a shutdown, so it is a change with downtime.',ev:{k:'setvm-on',vm:vn}}}}
   if(ask())return{ret:{confirm:nl,out:confirmOut('Set',`VM '${r.items.join("', '")}'`)}};
-  const ev=[];r.items.forEach(vn=>{const v=w.vms[vn];if(nc!=null)v.cpu=nc;if(nm!=null)v.mem=nm;w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\kaatje',m:`Reconfigured ${vn} on ${v.host}`});ev.push(vn)});
+  const ev=[];r.items.forEach(vn=>{const v=w.vms[vn];if(nc!=null)v.cpu=nc;if(nm!=null)v.mem=nm;w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\veyra',m:`Reconfigured ${vn} on ${v.host}`});ev.push(vn)});
   return{data:r.items.map(x=>vmObj(w,x)),type:'vm',ev:{k:'setvm',vms:ev,cpu:nc,mem:nm}};
  }
  if(n==='Get-Snapshot'){
@@ -777,14 +777,14 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
   const r=vmTargets(n,a,first,data,type,w,'VM');if(r.err)return{ret:{err:r.err}};
   const nm=unq(a.named['-name']||'');if(!nm)return{ret:{err:"New-Snapshot: Missing an argument for parameter 'Name'. Specify a parameter of type 'String' and try again."}};
   if(ask())return{ret:{confirm:nl,out:confirmOut('Creating a new snapshot',`VM '${r.items.join("', '")}'`)}};
-  const rows=[];r.items.forEach(vn=>{const v=w.vms[vn],x={Name:nm,Description:unq(a.named['-description']||''),Created:'10/11/2026 '+hhmm(w.clock),SizeGB:a.named['-memory']?v.mem+0.01:0.01};(w.snaps[vn]||(w.snaps[vn]=[])).push(x);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\kaatje',m:`Task: Create virtual machine snapshot completed (${nm})`});rows.push(snapObj(w,vn,x))});
+  const rows=[];r.items.forEach(vn=>{const v=w.vms[vn],x={Name:nm,Description:unq(a.named['-description']||''),Created:'10/11/2026 '+hhmm(w.clock),SizeGB:a.named['-memory']?v.mem+0.01:0.01};(w.snaps[vn]||(w.snaps[vn]=[])).push(x);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\veyra',m:`Task: Create virtual machine snapshot completed (${nm})`});rows.push(snapObj(w,vn,x))});
   return{data:rows,type:'snap',ev:{k:'newsnap',vms:r.items,name:nm}};
  }
  if(n==='Remove-Snapshot'){
   if(first||type!=='snap')return{ret:{err:"Remove-Snapshot: Cannot validate argument on parameter 'Snapshot'. Pipe Get-Snapshot into it: Get-Snapshot -VM name | Remove-Snapshot"}};
   if(!data.length)return{data:[],type:'snap'};
   if(ask())return{ret:{confirm:nl,out:confirmOut('Removing snapshot',data.map(o=>`${o.VM}: ${o.Name}`).join(', '))}};
-  let gb=0;const ev=[];data.forEach(o=>{const L=w.snaps[o.VM]||[],i=L.findIndex(x=>x.Name===o.Name);if(i<0)return;const x=L[i];L.splice(a.named['-removechildren']?i:i,a.named['-removechildren']?L.length-i:1);gb+=x.SizeGB;w.ds[w.vms[o.VM].ds].free=Math.round((w.ds[w.vms[o.VM].ds].free+x.SizeGB)*10)/10;w.clock+=Math.max(1,Math.ceil(x.SizeGB/40));w.events.push({t:hhmm(w.clock),e:o.VM,u:'MERIDIAN\\kaatje',m:`Task: Remove snapshot completed (${x.Name}, ${x.SizeGB} GB consolidated)`});ev.push({vm:o.VM,name:x.Name,gb:x.SizeGB})});
+  let gb=0;const ev=[];data.forEach(o=>{const L=w.snaps[o.VM]||[],i=L.findIndex(x=>x.Name===o.Name);if(i<0)return;const x=L[i];L.splice(a.named['-removechildren']?i:i,a.named['-removechildren']?L.length-i:1);gb+=x.SizeGB;w.ds[w.vms[o.VM].ds].free=Math.round((w.ds[w.vms[o.VM].ds].free+x.SizeGB)*10)/10;w.clock+=Math.max(1,Math.ceil(x.SizeGB/40));w.events.push({t:hhmm(w.clock),e:o.VM,u:'MERIDIAN\\veyra',m:`Task: Remove snapshot completed (${x.Name}, ${x.SizeGB} GB consolidated)`});ev.push({vm:o.VM,name:x.Name,gb:x.SizeGB})});
   return{data:null,type:null,ret:{out:ev.map(e=>`${e.vm}: snapshot '${e.name}' removed, ${e.gb} GB merged into the base disk.`).join('\n'),note:'Removing a snapshot merges its delta into the base disk. The space comes back on the datastore once the merge finishes.',ev:{k:'rmsnap',snaps:ev,gb}}};
  }
  if(n==='Get-Stat'){
@@ -809,7 +809,7 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
   if(first||type!=='cd')return{ret:{err:"Set-CDDrive: Cannot validate argument on parameter 'CD'. Pipe Get-CDDrive into it: Get-CDDrive -VM name | Set-CDDrive -NoMedia"}};
   if(!a.named['-nomedia'])return{ret:{err:'Set-CDDrive: nothing to change. Use -NoMedia to unmount the image.'}};
   if(ask())return{ret:{confirm:nl,out:confirmOut('Setting NoMedia',data.map(o=>o.Parent+': '+o.Name).join(', '))}};
-  const ev=[];data.forEach(o=>{const v=w.vms[o.Parent];if(v.iso){v.iso=null;ev.push(o.Parent);w.events.push({t:hhmm(w.clock),e:o.Parent,u:'MERIDIAN\\kaatje',m:`Reconfigured ${o.Parent}: CD/DVD drive 1 set to no media`})}o.IsoPath=''});
+  const ev=[];data.forEach(o=>{const v=w.vms[o.Parent];if(v.iso){v.iso=null;ev.push(o.Parent);w.events.push({t:hhmm(w.clock),e:o.Parent,u:'MERIDIAN\\veyra',m:`Reconfigured ${o.Parent}: CD/DVD drive 1 set to no media`})}o.IsoPath=''});
   return{data,type:'cd',ev:{k:'cdnomedia',vms:ev}};
  }
  if(n==='Get-DrsRule'){
@@ -827,14 +827,14 @@ function virtExec(n,a,seg,first,data,type,c,w,nl){
   for(const x of list){if(!w.vms[x])return{ret:{err:`New-DrsRule: Could not find VirtualMachine with name '${x}'.`}};if(w.hosts[w.vms[x].host].cluster!==cl)return{ret:{err:`New-DrsRule: VM '${x}' is not in cluster ${cl}.`}}}
   if(ask())return{ret:{confirm:nl,out:confirmOut('Creating DRS rule',`${nm} on ${cl}`)}};
   const nh=Object.values(w.hosts).filter(h=>h.cluster===cl).length,impossible=!/true/i.test(kt)&&list.length>nh;
-  const rule={name:nm,keep:/true/i.test(kt),vms:list};w.drs[cl].push(rule);w.events.push({t:hhmm(w.clock),e:'cluster '+cl,u:'MERIDIAN\\kaatje',m:`Rule ${nm} added to cluster ${cl}`});
+  const rule={name:nm,keep:/true/i.test(kt),vms:list};w.drs[cl].push(rule);w.events.push({t:hhmm(w.clock),e:'cluster '+cl,u:'MERIDIAN\\veyra',m:`Rule ${nm} added to cluster ${cl}`});
   return{data:[{_t:'rule',Name:nm,Enabled:'True',Type:rule.keep?'VMAffinity':'VMAntiAffinity',VMs:list.join(', '),Cluster:cl}],type:'rule',note:impossible?`Warning: ${cl} has ${nh} hosts. An anti-affinity rule for ${list.length} VMs can never be satisfied, so DRS will report it as violated. Make one rule per pair.`:w.drsOn[cl]?null:`The rule is saved, but DRS is disabled on ${cl}, so nothing enforces it yet.`,ev:{k:'drsrule',cl,keep:rule.keep,vms:list,impossible}};
  }
  if(n==='Set-Cluster'){
   const cl=(a.named['-cluster']||a.pos||'').toUpperCase();if(!w.drs[cl])return{ret:{err:`Set-Cluster: Could not find Cluster with name '${a.named['-cluster']||a.pos||''}'.`}};
   const de=a.named['-drsenabled'];if(de==null||!/^\$(true|false)$/i.test(de))return{ret:{err:'Set-Cluster: nothing to change. Use -DrsEnabled $true or $false.'}};
   if(ask())return{ret:{confirm:nl,out:confirmOut('Modifying cluster',cl)}};
-  w.drsOn[cl]=/true/i.test(de);w.events.push({t:hhmm(w.clock),e:'cluster '+cl,u:'MERIDIAN\\kaatje',m:`Reconfigured cluster ${cl}: DRS ${w.drsOn[cl]?'enabled':'disabled'}`});
+  w.drsOn[cl]=/true/i.test(de);w.events.push({t:hhmm(w.clock),e:'cluster '+cl,u:'MERIDIAN\\veyra',m:`Reconfigured cluster ${cl}: DRS ${w.drsOn[cl]?'enabled':'disabled'}`});
   return{data:[clObj(w,cl)],type:'cluster',ev:{k:'setcluster',cl,drs:w.drsOn[cl]}};
  }
 }
@@ -927,7 +927,7 @@ function winExec(n,a,first,data,type,c,w,nl){
  if(n==='Get-Volume'){sawSet(c,'winvol',h);return{data:Object.entries(W.vol).map(([d,v])=>({_t:'volume',DriveLetter:d,FriendlyName:'',FileSystemType:'NTFS',DriveType:'Fixed',HealthStatus:v.free<1?'Warning':'Healthy',OperationalStatus:'OK',SizeRemaining:GB(v.free),Size:GB(v.size)})),type:'volume'}}
  if(n==='Get-PSDrive'){sawSet(c,'winvol',h);const want=unq(a.named['-name']||a.pos||'C').replace(':','').toUpperCase();const v=W.vol[want];if(!v)return{ret:{err:`Get-PSDrive: Cannot find drive. A drive with the name '${want}' does not exist.`}};return{data:[{_t:'psdrive',Name:want,'Used (GB)':Math.round((v.size-v.free)*100)/100,'Free (GB)':Math.round(v.free*100)/100,Provider:'FileSystem',Root:want+':\\'}],type:'psdrive'}}
  if(n==='Get-ChildItem'){
-  const p=unq(a.named['-path']||a.pos||'C:\\Users\\kaatje\\Documents').replace(/\\\*$/,'').replace(/\\$/,'');const k=Object.keys(W.files).find(x=>x.toLowerCase()===p.toLowerCase());
+  const p=unq(a.named['-path']||a.pos||'C:\\Users\\veyra\\Documents').replace(/\\\*$/,'').replace(/\\$/,'');const k=Object.keys(W.files).find(x=>x.toLowerCase()===p.toLowerCase());
   sawSet(c,'windir',h+':'+p.toLowerCase());
   if(!k)return/^c:\\(windows|users|program files)/i.test(p)?{data:[],type:'file'}:{ret:{err:`Get-ChildItem: Cannot find path '${p}' because it does not exist.`}};
   return{data:W.files[k].map(f=>({_t:'file',Mode:'-a---',LastWriteTime:f[2]||'10/11/2026 06:00',Length:f[1],Name:f[0],FullName:k+'\\'+f[0]})),type:'file'};
@@ -946,7 +946,7 @@ function winExec(n,a,first,data,type,c,w,nl){
  if(n==='Test-Path'){const p=unq(a.named['-path']||a.pos||'');sawSet(c,'testpath',h+':'+p.toLowerCase());if(/RebootPending|RebootRequired/i.test(p)){sawSet(c,'pending',h);return{ret:{out:W.pending?'True':'False'}}}const k=Object.keys(W.files).find(x=>x.toLowerCase()===p.replace(/\\$/,'').toLowerCase());return{ret:{out:k||/^c:\\(windows|users)/i.test(p)?'True':'False'}}}
  if(n==='Restart-Computer'){
   
-  w.clock+=4;winEv(w,h,'System',1074,'Information','User32',`The process C:\\Windows\\system32\\wsmprovhost.exe (${h}) has initiated the restart of computer ${h.toUpperCase()} on behalf of user MERIDIAN\\kaatje for the following reason: Other (Planned)`);winEv(w,h,'System',6006,'Information','EventLog','The Event log service was stopped.');winEv(w,h,'System',6005,'Information','EventLog','The Event log service was started.');
+  w.clock+=4;winEv(w,h,'System',1074,'Information','User32',`The process C:\\Windows\\system32\\wsmprovhost.exe (${h}) has initiated the restart of computer ${h.toUpperCase()} on behalf of user MERIDIAN\\veyra for the following reason: Other (Planned)`);winEv(w,h,'System',6006,'Information','EventLog','The Event log service was stopped.');winEv(w,h,'System',6005,'Information','EventLog','The Event log service was started.');
   W.pending=false;Object.keys(W.svcs).forEach(k=>{const s=W.svcs[k];const br=W.broken&&W.broken[k];if(s.start.startsWith('Automatic')&&!br)s.status='Running';else if(br){s.status='Stopped';winEv(w,h,'System',br.id||7000,'Error','Service Control Manager',br.msg)}else if(s.start!=='Automatic')s.status=s.start==='Disabled'?'Stopped':s.status});
   w.events.push({t:hhmm(w.clock),e:h,u:'',m:`Guest OS on ${h} restarted`});
   if(c.shell&&c.shell.host===h)c.shell=null;
@@ -979,7 +979,7 @@ function winNative(line,c,w,h,gate){
  if(/^w32tm \/config (\/syncfromflags:domhier \/update|\/update \/syncfromflags:domhier)$/i.test(line)){const g=gate&&gate();if(g)return g;T.domhier=true;T.source=h==='ad-dc-01'?'ntp1.meridian-ops.local':'ad-dc-01.meridian.local';winEv(w,h,'System',37,'Information','Microsoft-Windows-Time-Service','The time provider NtpClient is currently receiving valid time data from ad-dc-01.meridian.local.');return{out:'The command completed successfully.',ev:{k:'w32config',host:h}}}
  m=line.match(/^(?:&\s*)?['"]?(?:C:\\Program Files\\VMware\\VMware Tools\\)?VMwareToolboxCmd(?:\.exe)?['"]?\s+timesync\s+(status|enable|disable)$/i);
  if(m){const op=m[1].toLowerCase();if(op==='status'){sawSet(c,'toolsync',h);return{out:T.tools?'Enabled':'Disabled'}}const g=gate&&gate();if(g)return g;T.tools=op==='enable';if(!T.tools)T.toolsOffset=0;return{out:T.tools?'Enabled':'Disabled',ev:{k:'toolsync',host:h,on:T.tools}}}
- if(/^whoami$/i.test(line))return{out:'meridian\\kaatje'};
+ if(/^whoami$/i.test(line))return{out:'meridian\\veyra'};
  if(/^hostname$/i.test(line))return{out:h.toUpperCase()};
  if(/^ipconfig$/i.test(line))return{out:`Windows IP Configuration\n\nEthernet adapter Ethernet0:\n   IPv4 Address. . . . . . . . . . . : 10.4.8.${20+w.vms[h].vmid}\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.4.8.1`};
  if(/^help$/i.test(line))return{out:'Get-Service [name]   Start-Service / Stop-Service / Restart-Service <name>   Set-Service <name> -StartupType Automatic\nGet-WinEvent -LogName System -MaxEvents 20\nGet-WinEvent -FilterHashtable @{LogName=\'System\';Id=7034,7036;Level=2} -MaxEvents 10\nGet-Volume   Get-PSDrive C   Get-ChildItem <path> | Measure-Object Length -Sum   Remove-Item <path>\\*\nGet-HotFix   Test-Path <registry path>   Restart-Computer\nResolve-DnsName <name> [-Server dns-02]   Get-Date\nw32tm /query /status   w32tm /query /source   w32tm /resync   w32tm /stripchart /computer:ad-dc-01 /samples:3 /dataonly\nw32tm /config /syncfromflags:domhier /update   VMwareToolboxCmd timesync status|disable\nhostname  whoami  ipconfig   Exit-PSSession'};
@@ -1005,11 +1005,11 @@ function invokeCmd(targets,inner,c,w,gate){
  return{out:out||null,err:errs.length?errs.join('\n'):null,note,ev};
 }
 
+const WRITE_CMDS=['Start-VM','Stop-VM','Restart-VM','Set-VMHost','Restart-VMHost','Set-VMQuestion','Shutdown-VMGuest','Start-Service','Stop-Service','Restart-Service','Set-Service','Remove-Item','Restart-Computer','Move-VM','Set-VM','New-Snapshot','Remove-Snapshot','Set-CDDrive','New-DrsRule','Set-Cluster'];
 function psExec(nl,c,w,gate){
  const segs=nl.split(' | ');
  let data=null,type=null,out=null,note=null,cols=null,fmt='table',writes=[],evOut=null;
- const writeCmds=['Start-VM','Stop-VM','Restart-VM','Set-VMHost','Restart-VMHost','Set-VMQuestion','Shutdown-VMGuest','Start-Service','Stop-Service','Restart-Service','Set-Service','Remove-Item','Restart-Computer','Move-VM','Set-VM','New-Snapshot','Remove-Snapshot','Set-CDDrive','New-DrsRule','Set-Cluster'];
- if(segs.some(s=>writeCmds.includes(s.split(' ')[0]))){const g=gate();if(g)return g}
+ if(segs.some(s=>WRITE_CMDS.includes(s.split(' ')[0]))){const g=gate();if(g)return g}
  for(let si=0;si<segs.length;si++){
   const a=parseArgs(segs[si]),n=a.name,first=si===0;
   if(c.winHost&&!WIN_CMDS.includes(n)&&!['Where-Object','Select-Object','Sort-Object','Format-List','Format-Table','Measure-Object','Exit-PSSession','Test-NetConnection'].includes(n))return{err:`${n}: The term '${n}' is not recognized as a name of a cmdlet, function, script file, or executable program.`,note:`You are inside ${c.winHost}. PowerCLI and the ship tools live on your console: Exit-PSSession first.`};
@@ -1032,12 +1032,12 @@ function psExec(nl,c,w,gate){
    const ent=a.pos||a.named['-entity'];let ev=w.events.slice();
    if(ent){const e=ent.toLowerCase();if(!w.hosts[e]&&!w.vms[e])return{err:`Get-VIEvent: Could not find VIObject with name '${ent}'.`};ev=ev.filter(x=>x.e===e||(w.hosts[e]&&w.vms[x.e]&&w.vms[x.e].reg===e));see(c,{});c.saw.events[e]=true}
    ev=ev.slice().reverse();const ms=+(a.named['-maxsamples']||100);ev=ev.slice(0,ms);
-   data=ev.map(x=>({_t:'event',CreatedTime:'10/11/2026 '+x.t+':00',UserName:x.u||'',FullFormattedMessage:x.m}));type='event';continue;
+   data=ev.map(x=>({_t:'event',CreatedTime:(x.d||'10/11/2026')+' '+x.t+':00',UserName:x.u||'',FullFormattedMessage:x.m}));type='event';continue;
   }
   if(n==='Enter-PSSession'){const t=(a.named['-computername']||a.pos||'').toLowerCase().replace(/\.meridian\.local$/,''),v=w.vms[t];
    if(!v)return{err:`Enter-PSSession: Connecting to remote server ${t} failed with the following error message : WinRM cannot process the request. The following error occurred while using Kerberos authentication: Cannot find the computer ${t}.`};
    const up=v.on&&!v.paused&&w.hosts[v.host].state==='Connected';
-   if(!up||v.os!=='windows'||winInit(w,t).svcs.WinRM.status!=='Running')return{err:`Enter-PSSession: Connecting to remote server ${t} failed with the following error message : WinRM cannot complete the operation. Verify that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled.`,note:v.os!=='windows'?`${t} runs Linux. Use ssh kaatje@${t}.`:!up?`${t} is not running.`:null};
+   if(!up||v.os!=='windows'||winInit(w,t).svcs.WinRM.status!=='Running')return{err:`Enter-PSSession: Connecting to remote server ${t} failed with the following error message : WinRM cannot complete the operation. Verify that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled.`,note:v.os!=='windows'?`${t} runs Linux. Use ssh veyra@${t}.`:!up?`${t} is not running.`:null};
    c.shell={kind:'win',host:t};sawSet(c,'winsession',t);return{out:''}}
   if(n==='Exit-PSSession'){if(c.shell&&c.shell.kind==='win')c.shell=null;return{out:''}}
   if(WIN_CMDS.includes(n)){const r=winExec(n,a,first,data,type,c,w,nl);if(r.ret)return r.ret;data=r.data;type=r.type;if(r.cols)cols=r.cols;if(r.note)note=r.note;if(r.ev)evOut=r.ev;continue}
@@ -1079,8 +1079,8 @@ function psExec(nl,c,w,gate){
    if(n!=='Start-VM'&&a.named['-confirm']!=='false'&&!c.confirmed)return{confirm:nl,out:`Confirm\nAre you sure you want to perform this action?\nPerforming the operation "${n==='Stop-VM'?'Stop':'Restart'}" on target "VM '${names.join("', '")}'".\n[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [?] Help (default is "Y"):`};
    const rows=[];
    for(const vn of names){const v=w.vms[vn],h=w.hosts[v.host];
-    if(n==='Start-VM'){if(h.state==='Maintenance')return{err:`Start-VM: ${hhmm(w.clock)} Start-VM  The operation for the entity "${vn}" failed with the following message: "The operation is not allowed in the current state of the host."`,ev:{k:'start-in-maint',vm:vn}};if(!v.on){v.on=true;w.clock+=1;w.journal[vn]=(w.journal[vn]||[]).concat([[hhmm(w.clock),'Started']]);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\kaatje',m:`${vn} on ${v.host} is powered on`})}}
-    else{if(v.on){v.on=false;if(n==='Stop-VM')(evOut=evOut||{k:'hardstop',vms:[]}).vms.push(vn);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\kaatje',m:`${vn} on ${v.host} is powered off`})}if(n==='Restart-VM')v.on=true}
+    if(n==='Start-VM'){if(h.state==='Maintenance')return{err:`Start-VM: ${hhmm(w.clock)} Start-VM  The operation for the entity "${vn}" failed with the following message: "The operation is not allowed in the current state of the host."`,ev:{k:'start-in-maint',vm:vn}};if(!v.on){v.on=true;w.clock+=1;w.journal[vn]=(w.journal[vn]||[]).concat([[hhmm(w.clock),'Started']]);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\veyra',m:`${vn} on ${v.host} is powered on`})}}
+    else{if(v.on){v.on=false;if(n==='Stop-VM')(evOut=evOut||{k:'hardstop',vms:[]}).vms.push(vn);w.events.push({t:hhmm(w.clock),e:vn,u:'MERIDIAN\\veyra',m:`${vn} on ${v.host} is powered off`})}if(n==='Restart-VM')v.on=true}
     rows.push(vmObj(w,vn));rows[rows.length-1]._t='vm';see(c,rows[rows.length-1]);
    }
    data=rows;type='vm';cols=['Name','PowerState','NumCpu','MemoryGB'];continue;
@@ -1089,7 +1089,7 @@ function psExec(nl,c,w,gate){
    let hostsN;if(!first&&type==='host')hostsN=data.map(o=>o.Name);else{const r=pickNames(Object.keys(w.hosts),a.pos,'VMHost','Set-VMHost');if(r.err)return{err:r.err};hostsN=r.items}
    const st=a.named['-state'];if(!st||!/^(connected|maintenance)$/i.test(st))return{err:`Set-VMHost: Cannot bind parameter 'State'. Use Connected or Maintenance.`};
    const target=/^c/i.test(st)?'Connected':'Maintenance';
-   for(const hn of hostsN){const h=w.hosts[hn];if(target==='Maintenance'&&Object.values(w.vms).some(v=>v.host===hn&&v.on))return{err:`Set-VMHost: The operation for the entity "${hn}" failed: running virtual machines must be migrated or powered off first.`};if(h.state!==target){h.state=target;w.clock+=2;w.events.push({t:hhmm(w.clock),e:hn,u:'MERIDIAN\\kaatje',m:target==='Connected'?`Host ${hn} in AFT has exited maintenance mode`:`Host ${hn} in AFT has entered maintenance mode`});c.react=(c.react||[]).concat([{k:'host-state',host:hn,state:target}])}}
+   for(const hn of hostsN){const h=w.hosts[hn];if(target==='Maintenance'&&Object.values(w.vms).some(v=>v.host===hn&&v.on))return{err:`Set-VMHost: The operation for the entity "${hn}" failed: running virtual machines must be migrated or powered off first.`};if(h.state!==target){h.state=target;w.clock+=2;w.events.push({t:hhmm(w.clock),e:hn,u:'MERIDIAN\\veyra',m:target==='Connected'?`Host ${hn} in AFT has exited maintenance mode`:`Host ${hn} in AFT has entered maintenance mode`});c.react=(c.react||[]).concat([{k:'host-state',host:hn,state:target}])}}
    data=hostsN.map(x=>hostObj(w,x));type='host';cols=['Name','ConnectionState','PowerState','NumCpu','CpuUsageMhz'];data.forEach(o=>see(c,o));continue;
   }
   if(n==='Restart-VMHost'){
@@ -1097,7 +1097,7 @@ function psExec(nl,c,w,gate){
    if(a.named['-confirm']!=='false'&&!c.confirmed)return{confirm:nl,out:`Confirm\nAre you sure you want to perform this action?\nPerforming the operation "Restart" on target "${r.items.join(', ')}".\n[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [?] Help (default is "Y"):`};
    const out2=[];
    for(const hn of r.items){const h=w.hosts[hn];if(h.state!=='Maintenance'&&!a.named['-force'])return{err:`Restart-VMHost: The operation for the entity "${hn}" failed with the following message: "The operation is not allowed in the current state." Put the host in maintenance mode or use -Force.`};
-    Object.values(w.vms).filter(v=>v.host===hn&&v.on).forEach(v=>{v.on=false});w.clock+=9;h.uptimeH=0;w.events.push({t:hhmm(w.clock),e:hn,u:'MERIDIAN\\kaatje',m:`Host ${hn} rebooted`});out2.push(hn)}
+    Object.values(w.vms).filter(v=>v.host===hn&&v.on).forEach(v=>{v.on=false});w.clock+=9;h.uptimeH=0;w.events.push({t:hhmm(w.clock),e:hn,u:'MERIDIAN\\veyra',m:`Host ${hn} rebooted`});out2.push(hn)}
    return{out:out2.map(h=>`${h}: restart issued ... host back after 9 minutes. ConnectionState: ${w.hosts[h].state}`).join('\n'),ev:{k:'reboot',hosts:out2}};
   }
   return{err:`${n}: this command cannot take pipeline input here.`};
@@ -1115,7 +1115,7 @@ const PSNOTE={vm:'PowerState tells you if a VM runs. Get-VM shows no host by def
 
 function netExec(nl,c,w){
  const a=parseArgs(nl),n=a.name;
- if(n==='Connect-VIServer'){if(!/^vcenter(\.meridian\.local)?$/i.test(a.pos))return{err:`Connect-VIServer: Could not resolve the requested VC server '${a.pos}'.`};c.vc=true;return{out:`Name                    Port  User\n----                    ----  ----\n${VC}  443   MERIDIAN\\kaatje`,note:'Connected to vCenter, which manages every host and VM on the ship. PowerCLI commands now go through it.'}}
+ if(n==='Connect-VIServer'){if(!/^vcenter(\.meridian\.local)?$/i.test(a.pos))return{err:`Connect-VIServer: Could not resolve the requested VC server '${a.pos}'.`};c.vc=true;return{out:`Name                    Port  User\n----                    ----  ----\n${VC}  443   MERIDIAN\\veyra`,note:'Connected to vCenter, which manages every host and VM on the ship. PowerCLI commands now go through it.'}}
  if(n==='Disconnect-VIServer'){c.vc=false;return{out:''}}
  const host=x=>x.toLowerCase().replace(/\.meridian\.local$/,'');
  if(n==='nslookup'){
@@ -1130,12 +1130,12 @@ function netExec(nl,c,w){
   if(!tip)return{out:head+`*** ${sv}.meridian.local can't find ${ps[0]}: Non-existent domain`};
   return{out:head+`Name:    ${nm}.meridian.local\nAddress:  ${tip}`,note:'nslookup asks one server and shows which one answered. <code>Resolve-DnsName name -Server x</code> does the same in PowerShell and gives you an object.'};
  }
- if(n==='ping'||n==='Test-Connection'){const t=host(a.pos);const up=w.hosts[t]?true:w.vms[t]?(w.vms[t].on&&!w.vms[t].paused&&w.hosts[w.vms[t].host].state==='Connected'):null;if(up===null)return{err:`Ping request could not find host ${a.pos}. Please check the name and try again.`};return{out:`Pinging ${t}.meridian.local with 32 bytes of data:\n`+Array(4).fill(up?'Reply: bytes=32 time<1ms TTL=64':'Request timed out.').join('\n'),ev:{k:'ping',t,up}}}
+ if(n==='ping'||n==='Test-Connection'){const t=host(a.pos);const up=w.hosts[t]?true:w.vms[t]?(w.vms[t].on&&!w.vms[t].paused&&w.hosts[w.vms[t].host].state==='Connected'):null;if(up===null)return{err:`Ping request could not find host ${a.pos}. Please check the name and try again.`};const pip=w.hosts[t]?w.hosts[t].ip:'10.4.8.'+(20+w.vms[t].vmid),ttl=w.vms[t]&&w.vms[t].os==='windows'?128:64;return{out:`Pinging ${t}.meridian.local [${pip}] with 32 bytes of data:\n`+Array(4).fill(up?`Reply from ${pip}: bytes=32 time<1ms TTL=${ttl}`:'Request timed out.').join('\n')+`\n\nPing statistics for ${pip}:\n    Packets: Sent = 4, Received = ${up?4:0}, Lost = ${up?0:4} (${up?0:100}% loss)`,ev:{k:'ping',t,up}}}
  if(n==='Test-NetConnection'){const t=host(a.pos),p=+(a.named['-port']||0);const v=w.vms[t];if(!v&&!w.hosts[t])return{err:`Test-NetConnection: Name resolution of ${a.pos} failed.`};let ok;if(w.hosts[t])ok=[22,443,902].includes(p);else{const up=v.on&&!v.paused&&w.hosts[v.host].state==='Connected',s=svcOfVm(t);ok=up&&(p===22&&v.os==='ubuntu'||(v.os==='windows'?(p===3389||p===5985&&winInit(w,t).svcs.WinRM.status==='Running'||(p===53&&winRole(t)==='DNS'||p===445&&winRole(t)!=='DNS'||[88,389].includes(p)&&winRole(t)==='NTDS')&&winOk(w,t)):s&&s.port===p))}
   if(ok&&w.vms[t]){const s=svcOfVm(t);if(s&&s.port===p){see(c,{});c.saw.svc[s.id]=svcUp(w,s)}}
   return{out:`ComputerName     : ${t}\nRemoteAddress    : ${w.hosts[t]?w.hosts[t].ip:'10.4.8.'+(20+(v?v.vmid:0))}\nRemotePort       : ${p||'(none)'}\nTcpTestSucceeded : ${p?ok?'True':'False':'n/a'}`+(p?'':'\nWARNING: No port given, only ping was tested.'),note:'True means something answered on that port. That is the closest a remote check gets to "the service works".'}}
  if(n==='ssh'){
-  const t=a.pos.toLowerCase(),[user,h0]=t.includes('@')?t.split('@'):['kaatje',t],h=host(h0);
+  const t=a.pos.toLowerCase(),[user,h0]=t.includes('@')?t.split('@'):['veyra',t],h=host(h0);
   if(w.hosts[h]){if(user!=='root')return{err:`${user}@${h}: Permission denied (publickey,keyboard-interactive).`,note:'ESXi hosts take root (or a named host admin), not your domain account.'};c.shell={kind:'esxi',host:h};return{out:'The time and date of this login have been changed in the system logs.\n\nVMware ESXi 8.0.2 build-22380479\n\nThe ESXi Shell can be disabled by an administrative user. See the vSphere Security documentation for more information.'}}
   const v=w.vms[h];if(!v)return{err:`ssh: Could not resolve hostname ${h}: Name or service not known`};
   if(!(v.on&&!v.paused&&w.hosts[v.host].state==='Connected'))return{err:`ssh: connect to host ${h}.meridian.local port 22: Connection timed out`,note:'Nothing answered. That says the machine is unreachable, not why: it could be off, or the path to it could be down.'};
@@ -1149,7 +1149,7 @@ function netExec(nl,c,w){
 const logFmt=r=>`${r[0]} ${r[1].padEnd(7)} ${r[2]}: ${r[3]}`;
 function esxiWords(host){const w=S.cur.w;return['esxcli','system','maintenanceMode','get','set','--enable','false','true','storage','filesystem','list','vim-cmd','vmsvc/getallvms','vmsvc/power.getstate','vmsvc/power.on','vmsvc/power.off','tail','-n','grep','-i','cat','ls','/var/log/','/var/log/hostd.log','/var/log/vmkernel.log','/var/log/esxupdate.log','uptime','hostname','exit','help'].concat(Object.values(w.vms).filter(v=>v.host===host).map(v=>String(v.vmid)))}
 function linuxWords(host){const s=svcOfVm(host);return['systemctl','status','journalctl','-u','-n','20','curl','-s','-k','-sk',`https://localhost/health`,`https://localhost:${s?s.port:443}/health`,'uptime','hostname','df','-h','free','exit','help'].concat(s&&s.unit?[s.unit]:[])}
-function promptStr(){const c=S.cur;if(c&&c.shell&&c.shell.kind==='win')return `[${c.shell.host}]: PS C:\\Users\\kaatje\\Documents>`;if(c&&c.shell)return c.shell.kind==='esxi'?`[root@${c.shell.host}:~]`:`kaatje@${c.shell.host}:~$`;return PROMPT}
+function promptStr(){const c=S.cur;if(c&&c.shell&&c.shell.kind==='win')return `[${c.shell.host}]: PS C:\\Users\\veyra\\Documents>`;if(c&&c.shell)return c.shell.kind==='esxi'?`[root@${c.shell.host}:~]`:`veyra@${c.shell.host}:~$`;return PROMPT}
 function shellExec(line,c,w,gate){
  const sh=c.shell,host=sh.host;
  if(sh.kind==='win'){if(/^(exit|exit-pssession)$/i.test(line)){c.shell=null;return{out:''}}return winNative(line,c,w,host,gate)}
@@ -1249,8 +1249,8 @@ const TICKETS={
    const Q='There is no more space for virtual disk cargo-db-01-000001.vmdk. You might be able to continue this session by freeing disk space on the relevant volume, and clicking Retry. Click Cancel to terminate this session.';
    const stuck=['cargo-db-01','crew-mail-01','lounge-pos-01'];
    stuck.forEach(n=>{w.vms[n].paused=Q.replace(/cargo-db-01/g,n)});
-   w.events.push({t:'01:14',e:'cargo-db-01',u:'MERIDIAN\\svc-backup',m:'Task: Create virtual machine snapshot (BACKUP TEMPORARY SNAPSHOT)'});
-   w.events.push({t:'01:31',e:'cargo-db-01',u:'MERIDIAN\\svc-backup',m:'Task: Remove snapshot failed: the operation was cancelled by the backup proxy (job timeout)'});
+   w.events.push({d:'20/10/2026',t:'01:14',e:'cargo-db-01',u:'MERIDIAN\\svc-backup',m:'Task: Create virtual machine snapshot (BACKUP TEMPORARY SNAPSHOT)'});
+   w.events.push({d:'20/10/2026',t:'01:31',e:'cargo-db-01',u:'MERIDIAN\\svc-backup',m:'Task: Remove snapshot failed: the operation was cancelled by the backup proxy (job timeout)'});
    w.events.push({t:'06:00',e:'DS-HULL-01',u:'',m:'Alarm "Datastore usage on disk" changed from Yellow to Red (96%)'});
    w.events.push({t:'07:18',e:'DS-HULL-01',u:'',m:'Alarm "Datastore usage on disk": 100% (0 GB free)'});
    stuck.forEach((n,i)=>w.events.push({t:'07:2'+(i+1),e:n,u:'',m:`Message on ${n} on ${w.vms[n].host}: There is no more space for virtual disk ${n}-000001.vmdk...`}));
@@ -1309,8 +1309,8 @@ const TICKETS={
   fault:{node:'esx-01',evidence:c=>!!(c.saw&&((c.saw.vmhost&&(c.saw.vmhost['ad-dc-02']||c.saw.vmhost['dns-02']))||(c.saw.hostVms&&c.saw.hostVms['esx-01'])))},
   setup(w){
    ['ad-dc-02','dns-02','cargo-db-01','crew-mail-01'].forEach(n=>{w.vms[n].host='esx-01'});
-   w.events.push({t:'02:10',e:'esx-02',u:'MERIDIAN\\svc-patch',m:'Task: Enter maintenance mode (last week, baseline 2026-11)'});
-   ['ad-dc-02','dns-02','cargo-db-01','crew-mail-01'].forEach(n=>w.events.push({t:'02:10',e:n,u:'MERIDIAN\\svc-patch',m:`Migrating ${n} from esx-02 to esx-01 completed`}));
+   w.events.push({d:'03/11/2026',t:'02:10',e:'esx-02',u:'MERIDIAN\\svc-patch',m:'Task: Enter maintenance mode (last week, baseline 2026-11)'});
+   ['ad-dc-02','dns-02','cargo-db-01','crew-mail-01'].forEach(n=>w.events.push({d:'03/11/2026',t:'02:10',e:n,u:'MERIDIAN\\svc-patch',m:`Migrating ${n} from esx-02 to esx-01 completed`}));
    w.events.push({t:'08:02',e:'cluster AFT',u:'',m:'Patch job scheduled: esx-01 enters maintenance mode tonight at 02:00'});
    w.comms.push({t:'08:05',who:'odran',text:'If you change anything, keep it live. Nobody wants a reboot on a Sunday.'});
    SVCS.forEach(s=>w.svcLast[s.id]=svcUp(w,s));
@@ -1968,6 +1968,7 @@ function normalize(line){
    const t=toks[i];
    if(/^-/.test(t)&&!/^-\d/.test(t)){
     const bare=t.split(':')[0];
+    if(/^-whatif$/i.test(bare)){if(!WRITE_CMDS.includes(name))return{err:`${name}: A parameter cannot be found that matches parameter name 'WhatIf'.`};named.push('-WhatIf');continue}
     const hits=Object.keys(d.params).filter(p=>p.toLowerCase().startsWith(bare.toLowerCase()));
     const exact=hits.find(p=>p.toLowerCase()===bare.toLowerCase());
     if(!hits.length)return{err:`${name}: A parameter cannot be found that matches parameter name '${bare.slice(1)}'.`};
@@ -2034,7 +2035,7 @@ function tabCycle(dir){
  const c=K.comp;c.i=(c.i+dir+c.items.length)%c.items.length;
  const nv=c.base.slice(0,c.start)+c.items[c.i]+c.base.slice(c.end);
  const p=c.start+c.items[c.i].length;
- c.after=nv;setVal(nv,p);S.stats.tab=(S.stats.tab||0)+1;
+ c.after=nv;setVal(nv,p);S.stats.tab=(S.stats.tab||0)+1;tabCycle.n=(tabCycle.n||0)+1;if(S.cur&&cur()&&!cur().sandbox)CREWV.tab(tabCycle.n);
 }
 function openMenu(){
  const el=$('cmd'),c=completions(el.value,el.selectionStart);
@@ -2109,7 +2110,9 @@ function run(raw){
 function run2(line,confirmed){
  const T=cur(),c=S.cur,w=c.w;
  const before=stepIdx(),svcBefore=svcSnapshot(w);
- const gate=()=>T.sandbox?null:gateWrite(c);
+ const wi=!confirmed&&/\s-whatif\b/i.test(line)&&!(c.shell&&c.shell.kind!=='win');
+ const bak=wi?JSON.stringify(c):null;
+ const gate=()=>T.sandbox||wi?null:gateWrite(c);
  let res=null,norm=null;
  line=line.replace(/@\{[^}]*\}/g,m=>m.replace(/\s+/g,''));
  c.winHost=c.shell&&c.shell.kind==='win'?c.shell.host:null;
@@ -2117,9 +2120,9 @@ function run2(line,confirmed){
  if(c.shell&&!confirmed){res=shellExec(line,c,w,gate);viaShell=!!res||!c.shell||c.shell.kind!=='win';if(viaShell)c.winHost=null}
  const ic=!viaShell&&!c.winHost&&line.match(/^Invoke-Command\s+(?:-ComputerName\s+)?(\S+)\s+-ScriptBlock\s+\{\s*(.*?)\s*\}\s*$/i);
  if(viaShell){}
- else if(ic){res=invokeCmd(ic[1],ic[2],c,w,gate)}
+ else if(ic){const bad=wi&&splitStmts(ic[2]).map(x=>canon(x.split(' ')[0])).find(n=>n&&!WRITE_CMDS.includes(n));res=bad?{err:`${bad}: A parameter cannot be found that matches parameter name 'WhatIf'.`}:invokeCmd(ic[1],wi?ic[2].replace(/\s-whatif\b/ig,''):ic[2],c,w,gate)}
  else if(/^help$/i.test(line))res={out:T.help.join('\n'),note:'Get- commands only read and are always safe. Everything else changes something. Try <code>Get-Help Get-VM</code> for the syntax of one command.'};
- else{norm=confirmed?{line}:normalize(line);if(norm.err)res={err:norm.err}}
+ else{norm=confirmed?{line}:normalize(line);if(norm.err)res={err:norm.err};else if(wi)norm.line=norm.line.replace(/ -WhatIf\b/g,'')}
  if(norm&&!norm.err){
   const nl=norm.line,parts=nl.split(' '),first=parts[0];
   if(first==='Clear-Host'){$('term').innerHTML='';c.log=[]}
@@ -2127,6 +2130,14 @@ function run2(line,confirmed){
   else if(first==='Get-Help'){const n=canon(parts[1]||'');res=n?{out:'NAME\n    '+n+'\n\nSYNTAX\n    '+syntaxOf(n)}:{err:'Get-Help: Get-Help could not find '+(parts[1]||'a topic')+' in a help file in this session.'}}
   else if(first==='cmdb'){res=parts[1]?cmdbLook(parts[1]):{err:'cmdb: Missing an argument. Usage: cmdb <ConfigurationItem>'}}
   else res=netExec(nl,c,w)||psExec(nl,c,w,gate);
+ }
+ if(wi){
+  const m=res&&res.out&&String(res.out).match(/Performing the operation "([^"]*)" on target "([^"]*)"/);let txt=null;
+  if(res&&!res.err){const a=parseArgs((ic?ic[2].replace(/\s-whatif\b/ig,''):norm?norm.line:line).split(' | ').pop()),tg=a.pos||Object.values(a.named).find(x=>typeof x==='string')||'';txt=`What if: Performing the operation "${m?m[1]:a.name}" on target "${m?m[2]:tg}".`}
+  S.cur=JSON.parse(bak);S.cur.w.clock+=1;
+  if(txt){termLine('',txt);termEx('info','What this tells you','-WhatIf is a dry run. Nothing changed. Run the same line without -WhatIf to do it.')}else termLine('err',res&&res.err||'');
+  if(!T.sandbox)CREWV.cmd(line,txt?{out:txt}:res);
+  save();renderDesk(false);return;
  }
  if(res&&res.ev&&T.on){const r=T.on(res.ev,c,w);if(r){res.fail=r.fail;res.why=r.why}}
  if(res&&res.confirm){c.confirm=res.confirm}
@@ -2314,7 +2325,8 @@ const CREWV=(()=>{
   [/^Get-Service/i,'odran','Service state first. Running or Stopped tells you where to look next.'],
   [/^Get-DrsRule/i,'odran','Read the rules before you add one. Two rules can fight each other.'],
   [/^Get-Volume/i,'odran','Disk space on the guest. A full C: drive breaks more services than any bug.'],
-  [/^Test-Connection/i,'tamsin','Ping proves the machine answers. It says nothing about the service behind it.']
+  [/^Test-Connection/i,'tamsin','Ping proves the machine answers. It says nothing about the service behind it.'],
+  [/\s-WhatIf\b/i,'seraphine','A dry run first. On this ship that is how a change earns its signature.']
  ];
  const BAD=[
   [/^Remove-Snapshot/i,'odran','Snapshot gone and merged. Watch the datastore free space come back.'],
@@ -2366,6 +2378,7 @@ const CREWV=(()=>{
    if(!STEP[kind])return;const line=rand(STEP[kind]);log(T.npc,line);if(Math.random()<.6)say(T.npc,line,true)},
   closed(fails){clean=0;document.body.classList.add('closedfx');setTimeout(()=>document.body.classList.remove('closedfx'),2600);say('seraphine',fails?['Ticket closed. The ship runs a little smoother because of you.','Closed and recorded. The debrief shows what a senior would do.']:'Closed without a single mistake. I have put that in the log.',true,600)},
   cmd(line,res){if(res&&res.err&&!res.fail){if(++errRun===3)say('odran',['Three errors in a row. Stop and read the last error line. It names the problem.','Slow down. The error text says which part it could not read. Fix that part only.'],true,600);}else errRun=0;if(!res||res.fail)return;if(res.ev&&res.ev.k==='winreboot'&&/^ad-dc/.test(res.ev.host)&&!said.has('dc'))return said.add('dc'),say('seraphine','One domain controller at a time, and only when the other answers. On the old ship both rebooted together and nobody could log on for twelve minutes.',true,900);const b=!res.err&&BAD.find(x=>x[0].test(line)),g=!res.err&&GOOD.find(x=>x[0].test(line)),m=b||g;if(!m||said.has(m[2]))return;said.add(m[2]);say(m[1],m[2],true,b?900:500)},
+  tab(n){if(n===3&&!said.has('tab')){said.add('tab');say('tamsin','Tab completion. Typos have sunk more changes here than storms.',true,300)}},
   lesson(){say(Math.random()<.5?'odran':'tamsin',['Lesson logged. The tickets will use exactly this.','Good. Theory first is how this crew works.','Read and logged. The next ticket will feel familiar.','Theory done. Now the console will make sense.'],true)},
   view(v){if(said.has('v:'+v))return;said.add('v:'+v);
    if(v==='missions')say('tamsin','Missions are for your own hardware. Go slowly; real kit has no undo.',true,400);

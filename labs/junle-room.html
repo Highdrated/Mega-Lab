@@ -483,6 +483,7 @@ body.cur, body.cur * { cursor: none !important; }
   .tray { gap: 8px; }
   .cu-status { bottom: 96px; font-size: 12px; }
   .hint { white-space: normal; width: calc(100vw - 32px); bottom: 64px; text-align: center; line-height: 1.6; }
+  body:has(.say.on) .hint, body:has(.vdlg.on) .hint, body:has(.bubble.on) .hint { opacity: 0; }
 }
 .flame { animation-name: flickcalm; animation-duration: 7s; filter: none; transition: none; opacity: .5; }
 .flame.f2 { animation-duration: 8.5s; }
@@ -1090,6 +1091,19 @@ function fresh() {
   const f = cfgFromSet(FACTORY);
   return { active: f, cand: clone(f), commits: [clone(f)], sess: "login", pw: null, plugged: null, seenCli: false, log: [], edit: [], rescue: false, ctimes: [BOOT_T], met: {}, tk: 0, tkStart: 0, links: {}, ran: {}, cwho: [], estk: [], pendingPlain: null, crowns: 0, pile: [], jobs: [], devs: {}, rescueAt: 0, seenAt: Date.now(), car: {} };
 }
+function migrateUser(d) {
+  const want = GUILD_USER;
+  const users = (cfg) => [...cfg.values()].filter((x) => x.lv[0] === "system" && x.lv[1] === "login" && x.lv[2] === "user" && x.lv[3]).map((x) => x.lv[3]);
+  const have = new Set(users(d.active || new Map()));
+  d.upw = d.upw || {};
+  if (have.has(want)) return;
+  const old = [...have].find((u) => u !== "root" && d.upw[u] !== undefined);
+  if (!old) return;
+  const ren = (cfg) => { for (const [k, x] of [...cfg]) if (x.lv[0] === "system" && x.lv[1] === "login" && x.lv[2] === "user" && x.lv[3] === old) { cfg.delete(k); const y = Object.assign({}, x, { lv: x.lv.slice() }); y.lv[3] = want; cfg.set(keyOf(y), y); } };
+  for (const c of [d.active, d.cand].concat(d.commits || [])) if (c) ren(c);
+  d.upw[want] = d.upw[old];
+  delete d.upw[old];
+}
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE) || "null");
@@ -1100,6 +1114,8 @@ function load() {
       o.fleet = {}; for (const [id, d] of Object.entries(x.fleet || {})) o.fleet[id] = dd(d);
       Object.assign(o, { at: x.at || "home", term: x.term || "con", conS: x.conS || null, lapS: x.lapS || null, hops: x.hops || [], user: x.user || null, upw: x.upw || {}, pendingUpw: x.pendingUpw || null, cfm: x.cfm || null, cfmOk: x.cfmOk || 0, storyN: x.storyN || 6, jobsOld: x.jobsOld || [], car: x.car || {} });
       if (x.sess) o.sess = x.sess;
+      migrateUser(o);
+      for (const d of Object.values(o.fleet)) migrateUser(d);
       return o;
     }
   } catch (e) {}
@@ -1128,14 +1144,15 @@ function editNode() {
 
 const LAP_IP = "10.99.0.50";
 const bsdT = (t, yr) => { const d = new Date(t); return d.toDateString().slice(0, 10) + " " + d.toTimeString().slice(0, 8) + (yr ? " " + d.getFullYear() : ""); };
-const LAP_PR = "kaatje@ops-mbp ~ % ";
-const DEV_KEYS = ["active", "cand", "commits", "ctimes", "cwho", "links", "rescue", "rescueAt", "pw", "upw", "pendingPlain", "pendingUpw", "cfm", "cfmOk"];
+const GUILD_USER = "veyra";
+const LAP_PR = GUILD_USER + "@ops-mbp ~ % ";
+const DEV_KEYS = ["active", "cand", "commits", "ctimes", "cwho", "links", "rescue", "rescueAt", "pw", "upw", "pendingPlain", "pendingUpw", "cfm", "cfmOk", "lockedOut"];
 const SES_KEYS = ["sess", "edit", "estk", "log", "user", "loginUser", "hops", "sshTo"];
 const HIDE = ["pass", "pw1", "pw2", "spw"];
 const ENC = "$6$guild0ps$Qm9yZ2VkLWJ5LXRoZS1ndWlsZC1mb3ItdGhlLWxhYi1vbmx5LW5vdC1hLXJlYWwtaGFzaC1hdC1hbGwtb2stdGhhbmtz";
 const BASEDEV = (host, ip, gw) => [
   `set system host-name ${host}`, `set system root-authentication encrypted-password "${ENC}"`,
-  `set system login user kaatje class super-user`, `set system login user kaatje authentication encrypted-password "${ENC}"`,
+  `set system login user veyra class super-user`, `set system login user veyra authentication encrypted-password "${ENC}"`,
   `set system services ssh root-login deny`, `set interfaces me0 unit 0 family inet address ${ip}/24`,
   `set routing-options static route 0.0.0.0/0 next-hop ${gw}`
 ];
@@ -1185,7 +1202,7 @@ const HOSTS = [["127.0.0.1", "localhost", ""], ["10.10.0.11", "acc-sw-01", "cast
 function mkDev(id) {
   const D = DEVS[id];
   const c = cfgFromSet(FACTORY.concat(D.set()));
-  return { active: c, cand: clone(c), commits: [clone(c)], ctimes: [BOOT_T - 86400e3 * 40], cwho: ["maren"], links: Object.assign({}, D.links), rescue: false, rescueAt: 0, pw: null, upw: { kaatje: "Rack-0ne" }, pendingPlain: null, pendingUpw: null, cfm: null, cfmOk: 0 };
+  return { active: c, cand: clone(c), commits: [clone(c)], ctimes: [BOOT_T - 86400e3 * 40], cwho: ["maren"], links: Object.assign({}, D.links), rescue: false, rescueAt: 0, pw: null, upw: { veyra: "Rack-0ne" }, pendingPlain: null, pendingUpw: null, cfm: null, cfmOk: 0, lockedOut: 0 };
 }
 function ensureFleet() {
   st.fleet = st.fleet || {};
@@ -1296,7 +1313,7 @@ function doLap(line) {
     const args = a.slice(1).filter((x, i, arr) => !(x.startsWith("-") || (i > 0 && arr[i - 1] === "-l") || (i > 0 && arr[i - 1] === "-p")));
     const li = a.indexOf("-l");
     if (!args.length) { say("usage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address]", "           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]", "           destination [command [argument ...]]"); return; }
-    let host = args[0], user = li >= 0 && a[li + 1] ? a[li + 1] : "kaatje";
+    let host = args[0], user = li >= 0 && a[li + 1] ? a[li + 1] : "veyra";
     if (host.includes("@")) [user, host] = host.split("@");
     markRan("ssh");
     sshStart(user, host, true);
@@ -1324,9 +1341,9 @@ function doLap(line) {
     markRan("ping");
     return;
   }
-  if (w === "whoami") { say("kaatje"); return; }
+  if (w === "whoami") { say("veyra"); return; }
   if (w === "hostname") { say("ops-mbp"); return; }
-  if (w === "pwd") { say("/Users/kaatje"); return; }
+  if (w === "pwd") { say("/Users/veyra"); return; }
   if (w === "ls") { say("Desktop    Documents  Downloads  tickets"); return; }
   if (w === "clear") { st.log = []; return; }
   if (w === "exit" || w === "logout") { say("", "[Process completed]", "", "(this tab stays open: it is your laptop)"); return; }
@@ -1359,7 +1376,7 @@ function doSshPw(line) {
     if (st.sess === "oper") prePrompt();
     return;
   }
-  (st.hops = st.hops || []).push({ at: st.at, sess: T.prev, user: st.user || null, host: hostOf(st.active) || "" });
+  (st.hops = st.hops || []).push({ at: st.at, sess: T.prev, user: st.user || null, host: hostOf(st.active) || "", ip: T.ip });
   const from = T.prev === "lsh" ? LAP_IP : mgmtIp(st.active) || "";
   st.sshTo = null;
   loadDev(T.id);
@@ -1383,6 +1400,31 @@ function sshClose() {
   say(`Connection to ${ip} closed.`);
   if (st.sess === "oper") prePrompt();
 }
+const same24 = (a, b) => !!a && !!b && a.split(".").slice(0, 3).join(".") === b.split(".").slice(0, 3).join(".");
+function cutOffBy(prev) {
+  if (st.term !== "lap" || !(st.hops || []).length) return null;
+  const hop = st.hops[st.hops.length - 1];
+  if (!sshOn(st.active)) return "ssh";
+  const was = hop.ip || mgmtIp(prev), now = mgmtIp(st.active);
+  if (!now || (was && now !== was)) return "path";
+  const fromLap = hop.sess === "lsh";
+  const prevIp = fromLap ? LAP_IP : withDev(hop.at, () => mgmtIp(st.active));
+  if ((fromLap || !same24(prevIp, now)) && !hasDefault(st.active)) return "path";
+  return null;
+}
+let jCut = null;
+function sshDrop(kind, ip) {
+  const hop = st.hops.pop();
+  jCut = { home: st.at === "home", healed: !!st.cfm };
+  if (!jCut.home && !jCut.healed) st.lockedOut = Date.now();
+  evt(kind === "ssh" ? "sshd: service stopped, sessions closed" : "sshd: session to " + (hop.sess === "lsh" ? LAP_IP : "peer") + " lost, no return path");
+  loadDev(hop.at);
+  st.user = hop.user;
+  st.sess = hop.sess;
+  st.edit = []; st.estk = [];
+  if (kind === "ssh") say(`Connection to ${ip} closed by remote host.`, `Connection to ${ip} closed.`);
+  else say("client_loop: send disconnect: Broken pipe");
+}
 function lapSession() { return { sess: "lsh", edit: [], estk: [], log: ["Last login: " + bsdT(Date.now() - 3600e3 * 9) + " on ttys001"], user: null, loginUser: null, hops: [], sshTo: null, at: "home" }; }
 function useTerm(t) {
   st.term = st.term || "con";
@@ -1402,8 +1444,16 @@ setInterval(() => {
   if (!st || !st.fleet) return;
   const here = st.at;
   let hit = false;
+  let drove = null;
   for (const id of allIds()) {
     withDev(id, () => {
+      if (st.lockedOut && Date.now() - st.lockedOut > 120000) {
+        st.lockedOut = 0;
+        const back = st.commits[st.commits.length - 2];
+        if (back) { st.active = clone(back); st.cand = clone(back); st.commits.push(clone(back)); st.ctimes.push(Date.now()); (st.cwho = st.cwho || [])[st.ctimes.length - 1] = "maren"; }
+        hit = true;
+        drove = DEVS[id] ? DEVS[id].where.split(",")[0] : "the rack";
+      }
       if (!st.cfm || Date.now() < st.cfm.until) return;
       const back = st.commits[st.cfm.back];
       st.cfm = null;
@@ -1415,6 +1465,7 @@ setInterval(() => {
     });
   }
   if (hit) afterChange();
+  if (drove) toast(`Marrowen drove to ${drove} with a console cable and loaded rollback 1. Two hours of her night.`);
 }, 5000);
 
 function doLogin(line) {
@@ -1974,6 +2025,8 @@ function doCommit(rest, col) {
   SFX.ok();
   roomFx("commit");
   if (quit) { say("Exiting configuration mode"); st.sess = "oper"; }
+  const cut = cutOffBy(st.commits[st.commits.length - 2]);
+  if (cut) sshDrop(cut, mgmtIp(st.commits[st.commits.length - 2]) || "");
   prePrompt();
 }
 
@@ -2193,11 +2246,11 @@ const ACT2 = [
       { id: "mgw", t: "Add a default route", why: "Your laptop lives in another network, 10.99.0.0/24. The switch can hear you now, but has no idea where to send the answer. A default route says: anything not local goes to the gateway.", c: ["set routing-options static route 0.0.0.0/0 next-hop 10.10.0.1", "commit"], ok: () => withDev("home", () => hasDefault(st.active)) },
       { id: "refu", t: "Try again, read the new error", why: "Now the switch answers. Connection refused means: I am here, but nothing is listening on port 22. SSH is a service you have to switch on.", c: ["ssh 10.10.0.11"], ok: () => ranOn("ssh-refused", "lap") || withDev("home", () => sshOn(st.active)) },
       { id: "ssvc", t: "Switch SSH on", why: "One line under system services. Commit, and port 22 starts listening.", c: ["set system services ssh", "commit"], ok: () => withDev("home", () => sshOn(st.active)) },
-      { id: "usr", t: "Create your own account", why: "Never log in remotely as root. Make a personal account with the super-user class. The password is asked twice and stored only as a hash.", c: ["set system login user kaatje class super-user", "set system login user kaatje authentication plain-text-password", "commit"], ok: () => withDev("home", () => userOk(st.active, "kaatje") && !!(st.upw && st.upw.kaatje)) },
-      { id: "sin", t: "Log in over SSH", why: "LAPTOP tab again: ssh 10.10.0.11. Your laptop user is kaatje, so ssh uses that name by default. Your prompt becomes kaatje@acc-sw-01>.", c: ["ssh 10.10.0.11"], ok: () => ranOn("ssh-ok", "home") }
+      { id: "usr", t: "Create your own account", why: "Never log in remotely as root. Make a personal account with the super-user class. The password is asked twice and stored only as a hash.", c: ["set system login user veyra class super-user", "set system login user veyra authentication plain-text-password", "commit"], ok: () => withDev("home", () => userOk(st.active, "veyra") && !!(st.upw && st.upw.veyra)) },
+      { id: "sin", t: "Log in over SSH", why: "LAPTOP tab again: ssh 10.10.0.11. Your laptop user is veyra, so ssh uses that name by default. Your prompt becomes veyra@acc-sw-01>.", c: ["ssh 10.10.0.11"], ok: () => ranOn("ssh-ok", "home") }
     ] },
   { id: "008", title: "ROUNDS", giver: "brann", dev: "hlm1",
-    intro: "Every morning, before anyone complains, an engineer does the rounds. Not with feet, with eyes. Start with Hollowmere, the toll bridge Gorm's family runs: their kiosks take the coin of every cart that crosses. Find the switch in your hosts file, log in with your guild account, kaatje, password Rack-0ne. Look at everything. Only fix the small things.",
+    intro: "Every morning, before anyone complains, an engineer does the rounds. Not with feet, with eyes. Start with Hollowmere, the toll bridge Gorm's family runs: their kiosks take the coin of every cart that crosses. Find the switch in your hosts file, log in with your guild account, veyra, password Rack-0ne. Look at everything. Only fix the small things.",
     outro: "A clean round. Did you see port 3 in the log? Down and up four times overnight, the south kiosk. I will send someone to reseat the plug. Noticing is the job.",
     done: "Hollowmere's switch was checked from alarms to logs, the rescue configuration is saved, and the session was closed.",
     steps: [
@@ -2764,7 +2817,7 @@ function openCu() {
 function paintSlate() {
   const el = $("#slate");
   if (!el) return;
-  try { const f = localStorage.getItem(SAVE + "-slate") === "1"; if (f !== el.classList.contains("fold")) { el.classList.toggle("fold", f); layoutCu(); } } catch (e) {}
+  try { const sf = localStorage.getItem(SAVE + "-slate"); const f = sf === null ? innerWidth <= 900 : sf === "1"; if (f !== el.classList.contains("fold")) { el.classList.toggle("fold", f); layoutCu(); } } catch (e) {}
   const T = st.tk < TICKETS.length ? curTicket() : null;
   const L = $("#sl-list"), N = $("#sl-now");
   if (!T || !(st.met && st.met["intro" + T.id])) {
@@ -3807,7 +3860,7 @@ function sizeApp() {
 }
 function paintHome() {
   const hr = new Date().getHours();
-  $("#h-greet").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + ", Kaatje." + (st.crowns ? "  ·  " + rankOf(st.crowns) : "");
+  $("#h-greet").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "." + (st.crowns ? "  ·  " + rankOf(st.crowns) : "");
   $("#h-clock").textContent = (wxOn && wx.w !== "clear" ? wx.w.toUpperCase() + " · " : "") + new Date().toTimeString().slice(0, 5);
   const on = !!(st.plugged && isConsole(st.plugged));
   const T = curTicket();
@@ -3855,7 +3908,7 @@ function renderTerm() {
   const pw = (() => { const s = document.createElement("span"); s.className = "probe"; s.textContent = "0000000000"; s.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; log.appendChild(s); const w = s.offsetWidth / 10; s.remove(); return w; })();
   const cols = Math.max(40, Math.floor((log.clientWidth - 4) / (pw || 8)));
   const pr = prompt().trim().split(" ")[0];
-  const cmdL = st.log.map((l) => /^(root|login:|Password:|kaatje@|\(|[a-z][\w-]*@[\w.-]+[>#] )/.test(l) || (pr && l.startsWith(pr)));
+  const cmdL = st.log.map((l) => /^(root|login:|Password:|veyra@|\(|[a-z][\w-]*@[\w.-]+[>#] )/.test(l) || (pr && l.startsWith(pr)));
   const fac = new Array(st.log.length).fill(1);
   for (let i = 0; i < st.log.length;) {
     if (cmdL[i]) { i++; continue; }
@@ -4322,6 +4375,8 @@ function visit(kind) {
   $("#visitor").classList.remove("noimg");
   $("#vdlg").classList.remove("noimg");
   img.src = g.img;
+  clearTimeout(sayT);
+  $("#say").classList.remove("on", "ask");
   $("#visitor").classList.add("on");
   $("#vdim").classList.add("on");
   $("#vdlg").classList.add("on");
@@ -4557,6 +4612,7 @@ function junieReact(before) {
   if (/^\S*# show \| compare\b/m.test(fresh)) jCompared = true;
   const habit = /^\S*# set system services (telnet|ftp)\b|^\S*# set system services ssh root-login allow\b|^\S*# set snmp community (public|private)\b/m.test(fresh);
   if (habit) { junie("worry", 3500); jStreak = 0; junieQuip("habit", true); return; }
+  if (jCut && /Broken pipe|closed by remote host/.test(fresh)) { const c = jCut; jCut = null; junie("worry", 4000); jStreak = 0; jCompared = false; junieQuip(c.home ? "cuthome" : c.healed ? "cutcfm" : "cut", true); return; }
   if (/commit complete/.test(fresh)) {
     const checked = /^\S*# commit (check|confirmed)\b/m.test(fresh);
     junie("cheer", 3500); jStreak++;
@@ -4579,7 +4635,7 @@ const JQUIPS = {
     "Not in this keep. Passwords on the wire in clear text are readable by anyone on the segment."],
   idle: ["I will just rest my wings. Press F1 if you want a nudge.", "Quiet console. The rack keeps counting packets without you.",
     "Nothing typed for a while. Try show interfaces terse to warm up."],
-  hello: ["The rack is warm and the console cable is where you left it.", "Mind the stairs, Kaatje. The candles are low tonight.",
+  hello: ["The rack is warm and the console cable is where you left it.", "Mind the stairs. The candles are low tonight.",
     "I dusted the switch. It did not thank me."],
   back: ["You came back. The switch remembered everything you committed.", "Welcome back. Your last commit is still rollback 0.",
     "Back again. Habits are built on return visits, not long ones."],
@@ -4587,7 +4643,13 @@ const JQUIPS = {
     "A commit is all or nothing. All of it went in.", "That is rollback 0 now. The old config waits as rollback 1.", "Committed. On a remote box, commit confirmed is your safety net.",
     "Good. Next time try commit check first. It costs nothing."],
   fail: ["Refused. The old config is still the live one.", "Nothing changed on the wire. A failed commit touches nothing.", "Read the line above the error. It names the exact statement."],
-  streak: ["Three clean commits in a row. The rack hums along.", "Three in a row. You commit like a tower engineer now."]
+  streak: ["Three clean commits in a row. The rack hums along.", "Three in a row. You commit like a tower engineer now."],
+  cut: ["That commit cut your own path. The session died with it. Next time: commit confirmed 5 first.",
+    "Locked out. Marrowen will have to drive there with a console cable. commit confirmed would have saved her night."],
+  cutcfm: ["Dropped, but you used commit confirmed. When the timer ends the old config returns. Then log back in.",
+    "The timer is running. The switch heals itself, and you can go back in afterwards."],
+  cuthome: ["The laptop session died with that commit. Your console cable still works. Walk over to the CONSOLE tab.",
+    "You locked the laptop out of acc-sw-01. The console does not care about IP addresses. Fix it from there."]
 };
 function junieQuip(kind, force) {
   const now = Date.now();
@@ -5144,6 +5206,8 @@ const CHATTER = [
   ["vael", "The night shift is mine. Commit confirmed keeps it quiet, even if you forget to come back."],
   ["brann", "Round done. Every rack door locked. Yours was open, so I closed it. Lock it after you."],
   ["maren", "If show | compare is empty, there is nothing to commit. Read it anyway. Empty is also an answer."],
+  ["maren", "A change that can cut your own path gets commit confirmed first. I drove to Hollowmere once. Once."],
+  ["veylin", "A rescue commit by Marrowen is in the ledger forever. It costs more than crowns. It costs her night."],
   ["odile", "Descriptions go in the ledger too. Name the device on the port, never the person."]
 ];
 let chatterIx = Math.floor(Math.random() * CHATTER.length);
