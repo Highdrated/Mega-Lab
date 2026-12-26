@@ -1,6 +1,6 @@
 SEQUENCES[2].open = true; SEQUENCES[3].open = true; SEQUENCES[4].open = true;
 SEQUENCES[4].name = "Licenses & lifecycle";
-SEQUENCES[4].blurb = "Who has what, what is free, and the whole life of an account: create it, license it, delete it, bring it back.";
+SEQUENCES[4].blurb = "Who has what, and what is free. Then the whole life of an account: create it, license it, delete it, bring it back.";
 
 MEMORIES.push(
 {
@@ -510,7 +510,7 @@ Object.assign(DRILLS, {
   sendas: [
     { q: "Who can send as Info?", out: "Get-RecipientPermission -Identity Info", hint: "Get-RecipientPermission" },
     { q: "Let Ondine Shadewell send as Support, no prompt.", fn: (ctx) => ctx.t.sendAs.some((p) => p.mb === "Support" && p.upn === U("ondine.shadewell")), sol: ["Add-RecipientPermission -Identity Support -Trustee " + U("ondine.shadewell") + " -AccessRights SendAs -Confirm:$false"], hint: "-Trustee, -AccessRights SendAs, -Confirm:$false" },
-    { q: "Try giving Send As with Add-MailboxPermission, read the error, then do it the right way for Brannoc Vale on Sales Desk.", fn: (ctx) => ctx.t.sendAs.some((p) => p.mb === "Sales Desk" && p.upn === U("brannoc.vale")), sol: ["Add-MailboxPermission -Identity \"Sales Desk\" -User " + U("brannoc.vale") + " -AccessRights SendAs", "Add-RecipientPermission -Identity \"Sales Desk\" -Trustee " + U("brannoc.vale") + " -AccessRights SendAs -Confirm:$false"], hint: "The error tells you which command to use." },
+    { q: "Try giving Send As with Add-MailboxPermission and read the error. Then do it the right way for Brannoc Vale on Sales Desk.", fn: (ctx) => ctx.t.sendAs.some((p) => p.mb === "Sales Desk" && p.upn === U("brannoc.vale")), sol: ["Add-MailboxPermission -Identity \"Sales Desk\" -User " + U("brannoc.vale") + " -AccessRights SendAs", "Add-RecipientPermission -Identity \"Sales Desk\" -Trustee " + U("brannoc.vale") + " -AccessRights SendAs -Confirm:$false"], hint: "The error tells you which command to use." },
     { q: "Give Juniper Oakes both FullAccess and Send As on Careers (no prompts, auto-mapping is fine).", fn: (ctx) => ctx.t.perms.some((p) => p.mb === "Careers" && p.upn === U("juniper.oakes")) && ctx.t.sendAs.some((p) => p.mb === "Careers" && p.upn === U("juniper.oakes")), sol: ["Add-RecipientPermission -Identity Careers -Trustee " + U("juniper.oakes") + " -AccessRights SendAs -Confirm:$false"], hint: "She may already have one of the two. Check first." },
     { q: "Rehearse giving Petrel Lindgrove Send As on Sales Desk with -WhatIf.", fn: (ctx, res) => !ctx.t.sendAs.some((p) => p.upn === U("petrel.lindgrove")) && res.host.some((h) => /What if/.test(h.text || "")), sol: ["Add-RecipientPermission -Identity \"Sales Desk\" -Trustee " + U("petrel.lindgrove") + " -AccessRights SendAs -WhatIf"], hint: "-WhatIf instead of -Confirm:$false" }
   ],

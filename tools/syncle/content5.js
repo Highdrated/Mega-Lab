@@ -71,7 +71,7 @@ const BREAKS = [
   },
   {
     id: "b-qr", type: "break", name: "QR-code wave", kind: "GLOBAL EVENT · BELGIUM", allow: /^$/, hero: "desync", need: (m) => m.seq <= 7,
-    story: "Breaking, 10:00. The Centre for Cybersecurity Belgium warns about a phishing wave: 'Action required: mailbox storage full', with a QR code to scan. It is hitting companies across Flanders this morning. Did it reach Halvard?",
+    story: "Breaking, 10:00. The Centre for Cybersecurity Belgium warns about a phishing wave. The mail says 'Action required: mailbox storage full' and has a QR code to scan. It is hitting companies across Flanders this morning. Did it reach Halvard?",
     doneMsg: "You knew within minutes who got it and handed a clean list to the awareness people. That is what a global event asks of an admin.",
     mutate: (ctx) => {
       const now = new Date(PS.NOW.getTime() - 3 * 3600e3);

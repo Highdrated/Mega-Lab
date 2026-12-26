@@ -38,13 +38,14 @@ GO
 
 - [x] 2026-12-24. Shelle: give the backdrop room. Today it only shows through the side panels. Try a calmer, narrower terminal frame with the tunnel visible around it, in both themes. Keep the terminal fully readable.
 - [x] 2026-12-25. Syncle Watch pass: one "play all" button so a memory plays itself start to finish; keep step-by-step as the second button.
-- [ ] Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
+- [x] 2026-12-26. Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
 - [ ] Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
 - [ ] Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
 - [ ] Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
 - [ ] Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
 - [ ] Shelle mistakes show up in the Syncle drill warm up, and the other way round.
+- [ ] Syncle full notes: the folded notes in each brief (`what`) still hold 37 sentences over 20 words, and three trap lines. Split them the same way.
 
 ## Needs her decision
 
@@ -52,6 +53,13 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-26, scheduled run
+- Syncle reading pass: 25 sentences over 20 words are now two or three short ones. Recall tickets (5), drill tickets (6), gate and break tickets and stories (3), "for real" tasks (4), memory summaries (2) and sequence blurbs (5). Meaning, names and graders are untouched. The Watch `say` lines were already short, nothing to change there.
+- Fix found while looking: on a phone the four labels in the flow band at the top of a memory ran into each other (for example "Raw property" into "Expression", and the long PIM names), and a wrapped label could be cut at the bottom. The four steps now sit centred with a little more room, long names wrap, and the band is slightly taller on a phone. Desktop is unchanged.
+- What she will notice: tickets read as one instruction per sentence, so less re-reading before typing. On a phone the flow band is tidy.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 101 checks (new: no say, ask, ticket, summary or blurb sentence over 20 words; recall tickets stay short; sequence blurbs fit at 1440 and 390; flow band labels of all 72 memories and the gates neither overlap nor get cut at 390, 360 and 1440). Screenshots looked at for both labs at 1440 and 390 before and after, plus every changed kind of text and six flow bands on a phone.
+- Still rough: the folded full notes in the briefs still have 37 long sentences (new backlog item, last in the list). On a phone, Junie's hello bubble on the corridor covers a crystal label until it fades. Older list still stands: narrow gap beside the Shelle terminal at 1440, long `ls -la` lines wrap on a phone, the grey hint after the Syncle prompt is cut on a phone.
 
 ### 2026-12-25, scheduled run
 - Syncle Watch pass: PLAY ALL is now the first button. It types and runs every step on its own, with a 3 to 10 second pause to read each one (longer text, longer pause) and a thin bar that shows the pause running. STEP BY STEP is the second button and works as before.

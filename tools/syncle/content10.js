@@ -1,4 +1,4 @@
-SEQUENCES.push({ id: 13, name: "Delegate with care", short: "AB-650", open: true, blurb: "For Exam AB-650: administrative units to fence a group of people in, and Privileged Identity Management, so admin roles are eligible, not always on." });
+SEQUENCES.push({ id: 13, name: "Delegate with care", short: "AB-650", open: true, blurb: "For Exam AB-650. Administrative units fence a group of people in. Privileged Identity Management makes admin roles eligible, not always on." });
 Object.assign(GRADER.SETUPS, {
   auR: { scopes: ["User.Read.All"], exo: false },
   auW: { scopes: ["User.Read.All", "AdministrativeUnit.ReadWrite.All"], exo: false },
@@ -210,7 +210,7 @@ MEMORIES.push(
 },
 {
   id: "pimeligible", seq: 13, name: "PIM eligible roles", tag: "JUST IN TIME", title: "Eligible, not always on",
-  summary: "Privileged Identity Management makes a role eligible: the person holds nothing until they activate it, with a reason, for a short time. In Graph: an eligibility schedule request with Action AdminAssign.",
+  summary: "Privileged Identity Management makes a role eligible. The person holds nothing until they activate it, with a reason, for a short time. In Graph: an eligibility schedule request with Action AdminAssign.",
   setup: "pimR",
   brief: {
     what: [
@@ -233,7 +233,7 @@ MEMORIES.push(
   ],
   trace: { ask: "Fill in the action that makes Cassian Drake eligible for Helpdesk Administrator.", setup: "pimW", tpl: RQ("Helpdesk Administrator") + "; " + UQ("cassian.drake") + "; $params = @{ Action = '[[AdminAssign]]'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/'; Justification = 'Service desk'; ScheduleInfo = @{ StartDateTime = Get-Date; Expiration = @{ Type = 'AfterDuration'; Duration = 'PT10H' } } }; " + ELIG, check: { fn: (ctx) => !!eligOf(ctx, "cassian.drake", "Helpdesk Administrator") }, wrong: "An admin gives the role: Admin + the verb." },
   traceHints: ["You are the admin doing it.", "Admin plus a verb: give.", "Admin______", "Answer: AdminAssign"],
-  recall: { ask: "Make Cassian Drake eligible (not active) for Helpdesk Administrator, for the whole tenant, for 10 hours, with the justification 'Service desk cover'.", setup: "pimW", check: { fn: (ctx) => { const e = eligOf(ctx, "cassian.drake", "Helpdesk Administrator"); return !!e && hoursOf(e) === 10 && e.Justification === "Service desk cover"; } }, wrong: "Cassian, Helpdesk Administrator, scope '/', ten hours, and that exact justification." },
+  recall: { ask: "Make Cassian Drake eligible (not active) for Helpdesk Administrator. Scope: the whole tenant, for 10 hours. Justification: 'Service desk cover'.", setup: "pimW", check: { fn: (ctx) => { const e = eligOf(ctx, "cassian.drake", "Helpdesk Administrator"); return !!e && hoursOf(e) === 10 && e.Justification === "Service desk cover"; } }, wrong: "Cassian, Helpdesk Administrator, scope '/', ten hours, and that exact justification." },
   recallHints: ["Find the role into $r and Cassian into $u.", "Build $params with Action AdminAssign and an AfterDuration of PT10H.", RQ("Helpdesk Administrator") + "; " + UQ("cassian.drake") + "; " + PARAMS("...", "@{ Type = 'AfterDuration'; Duration = '...' }") + "; " + ELIG, RQ("Helpdesk Administrator") + "; " + UQ("cassian.drake") + "; " + PARAMS("Service desk cover", "@{ Type = 'AfterDuration'; Duration = 'PT10H' }") + "; " + ELIG],
   real: ["Connect-MgGraph -Scopes RoleManagement.Read.Directory", "Get-MgRoleManagementDirectoryRoleEligibilityScheduleInstance | Select-Object PrincipalId,RoleDefinitionId,EndDateTime", "Read-only. Who at work is eligible, and does it ever end?"],
   cheat: [["Connect-MgGraph -Scopes RoleManagement.ReadWrite.Directory", "PIM scope"], [RQ("x"), "The role"], ["Action = 'AdminAssign'", "Make eligible"], ["Action = 'AdminRemove'", "Take it away"], ["Expiration = @{ Type = 'AfterDuration'; Duration = 'PT10H' }", "Ten hours"], [ELIG, "Send the request"]]

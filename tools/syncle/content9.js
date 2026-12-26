@@ -1,4 +1,4 @@
-SEQUENCES.push({ id: 12, name: "Guests & SharePoint", short: "AB-650", open: true, blurb: "For Exam AB-650: people from outside as guests or contacts, and SharePoint Online's own door, where one switch hides a site from Copilot." });
+SEQUENCES.push({ id: 12, name: "Guests & SharePoint", short: "AB-650", open: true, blurb: "For Exam AB-650. People from outside come in as guests or contacts. SharePoint Online has its own door, where one switch hides a site from Copilot." });
 const SPO_ADMIN = "https://halvardco-admin.sharepoint.com";
 const SPO_ROOT = "https://halvardco.sharepoint.com";
 const SITE = (s) => SPO_ROOT + "/sites/" + s;

@@ -78,6 +78,16 @@ try:
         ok(pg.evaluate("R.auto===false && !R.busy && !document.getElementById('tin').classList.contains('busy') && R.watchStep===1"), 'leaving mid-play stops it and frees the console')
         pg.evaluate("setPhase('watch');document.getElementById('playAll').click()"); pg.wait_for_function("R.watchStep===2 && R.autoWait>0", timeout=8000); pg.evaluate("openMemory(MEMORIES[0])"); pg.wait_for_timeout(300)
         ok(pg.evaluate("R.auto===false && R.autoT===null && R.watchStep===0"), 'opening another memory cancels a waiting play all')
+        LONG = """(()=>{const K=['say','ask','summary','story','body','blurb','q','real','doneMsg','hint'],out=[],seen=new Set();const walk=(o,k)=>{if(typeof o==='string'){if(K.includes(k))o.split(/(?<=[.!?]['"]?)\\s+(?=[A-Z"'(])/).forEach(x=>{if(x.trim().split(/\\s+/).length>20)out.push(k+': '+x.slice(0,60))});return}if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o))o.forEach(v=>walk(v,k));else Object.keys(o).forEach(j=>walk(o[j],j))};[MEMORIES,GATES,BREAKS,SEQUENCES,DRILLS].forEach(x=>walk(x,''));return out})()"""
+        long = pg.evaluate(LONG)
+        ok(len(long) == 0, 'no say, ask, ticket, summary or blurb sentence is over 20 words ' + str(long[:3]))
+        ok(pg.evaluate("MEMORIES.every(m=>m.recall&&m.recall.ask&&m.recall.ask.split(/\\s+/).length<=60)"), 'every recall ticket stays a short read')
+        for (w, h) in ((1440, 900), (390, 844)):
+            pg.set_viewport_size({'width': w, 'height': h})
+            for sq in (1, 4, 11, 12, 13):
+                pg.evaluate("closeOverlay();S.seqSel=%d;S.selMem=null;renderCorridor()" % sq); pg.wait_for_timeout(120)
+                ok(pg.evaluate("(()=>{const c=document.getElementById('corridor').getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#stBlurb')].filter(e=>e.offsetParent).every(e=>{const r=e.getBoundingClientRect();return e.scrollWidth<=e.clientWidth+1&&r.left>=c.left-1&&r.right<=c.right+1&&r.bottom<=c.bottom+1})})()"), 'sequence %d blurb fits its corridor at %d wide' % (sq, w))
+        pg.set_viewport_size({'width': 1440, 'height': 900}); pg.evaluate("S.seqSel=0;S.selMem=null;renderCorridor()")
         pg.evaluate("openDesktop()"); pg.wait_for_timeout(300)
         ok(pg.evaluate("[...document.querySelectorAll('#desktop .wbar')].every(e=>getComputedStyle(e).height==='38px')"), 'desktop window bars keep their height')
         pg.evaluate("openMemory(MEMORIES[0])")
@@ -87,6 +97,11 @@ try:
         ok(pg.evaluate("(()=>{const m=document.getElementById('memory');return m.scrollWidth<=m.clientWidth+1&&[...m.querySelectorAll('.panel,.term,.flowband')].every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=391})})()"), 'memory view is not cut off at 390 wide')
         ok(pg.evaluate("[...document.querySelectorAll('#tabs .tab')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=390})"), 'memory tabs stay on screen at 390 wide')
         ok(pg.evaluate("(()=>{const e=document.getElementById('pbody');return e.scrollWidth<=e.clientWidth+1})()"), 'brief text does not scroll sideways at 390 wide')
+        FB = """(()=>{const bad=[],fb=document.getElementById('flowband');MEMORIES.map(m=>[m.name,m.brief.flow]).concat(GATES.concat(BREAKS).filter(g=>g.flow).map(g=>[g.name,g.flow])).forEach(([nm,fl])=>{flowband(fl,'X');const B=fb.getBoundingClientRect(),rs=[...fb.querySelectorAll('.fnode')].map(n=>[...n.querySelectorAll('b,small')].map(e=>e.getBoundingClientRect()));rs.forEach((a,i)=>{a.forEach(r=>{if(r.left<B.left-.5||r.right>B.right+.5||r.bottom>B.bottom+.5)bad.push(nm+' cut')});if(i<rs.length-1)a.forEach(r=>rs[i+1].forEach(q=>{if(r.right>q.left+.5&&r.bottom>q.top+.5&&q.bottom>r.top+.5)bad.push(nm+' overlap')}))})});return bad})()"""
+        for fw in (390, 360, 1440):
+            pg.set_viewport_size({'width': fw, 'height': 844}); pg.wait_for_timeout(100); fbad = pg.evaluate(FB)
+            ok(len(fbad) == 0, 'flow band labels do not overlap or get cut at %d wide %s' % (fw, str(fbad[:3])))
+        pg.set_viewport_size({'width': 390, 'height': 844}); pg.evaluate("openMemory(MEMORIES[0])"); pg.wait_for_timeout(300)
         pg.evaluate("setPhase('watch')"); pg.click('#playAll'); pg.wait_for_function("R.watchStep===1 && R.autoWait>0", timeout=8000)
         ok(pg.evaluate("document.documentElement.scrollWidth<=390 && [...document.querySelectorAll('#pbody .go,#pbody .wpause,#pbody .codebox')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=390})"), 'play all controls fit at 390 wide')
         ok(pg.evaluate("(()=>{const a=document.getElementById('pauseAll').getBoundingClientRect(),b=document.getElementById('nextNow').getBoundingClientRect();return a.right<=b.left||a.bottom<=b.top})()"), 'PAUSE and NEXT NOW do not overlap at 390 wide')
