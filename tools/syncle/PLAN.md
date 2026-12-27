@@ -40,7 +40,7 @@ GO
 - [x] 2026-12-25. Syncle Watch pass: one "play all" button so a memory plays itself start to finish; keep step-by-step as the second button.
 - [x] 2026-12-26. Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
 - [x] 2026-12-26 (evening). Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
-- [ ] Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
+- [x] 2026-12-27. Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
 - [ ] Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
 - [ ] Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
@@ -53,6 +53,15 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-27, scheduled run
+- Syncle incident day: on day 7, 14, 21 of a streak, step 4 of Today's run is a break-fix on the clock (TIMED INCIDENT) instead of the rush. The clock gives 2.5 minutes per open ticket, so 7:30 for a three-ticket break. It shows in a red strip above the tickets and next to the connection light on the console, and turns red in the last minute.
+- Beat the clock: 40 bonus fragments on top of the 25 per ticket, and the end card says how much time was left. Out of time: Junie says so once, nothing locks, the fix still counts, only the bonus is gone.
+- Which break: the pending one if there is one, else one she has not fixed yet, else a replay of a fixed one. A replay keeps its ticket ticks in the run only, saved progress is not touched. If no break fits her synced memories yet (the first one needs sequences 0 and 1 fully synced), day 7 ends with the normal rush and the run card says so.
+- Run card on the corridor: one line that counts down ("Incident day in 3 days", "Tomorrow is incident day") once a streak is running, and names the break on the day itself.
+- What she will notice: a reason to keep the streak to day 7, and a short real-work scare with a clock when she gets there.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 161 checks (new: 55 checks over three plays, in time at 1440, out of time at 390, replay at 390, each with a wrong command first; fallback to rush; countdown lines; clock in both places; panel under 110 words; console header fits at 390; bonus and no bonus; saved tickets untouched on replay; saved run shape unchanged; no clock outside a run). Own play script: FILES and back, BACK TO STEP (clock keeps running), SKIP, END RUN, RUN AGAIN. Looked first: both labs at 1440 and 390, Syncle run from an empty save and a save with progress, Shelle day and night; nothing broken found. Screenshots looked at for the incident at both sizes: card, gate, last minute, over time, mid-way, fixed, stay.
+- Still rough: with one new memory a day she will have about seven synced on her first day 7, so her first incident day will most likely be the rush fallback; the clock really starts around day 14. On a timed incident the red hero picture above the tickets is left out to make room for the clock. The clock keeps running while she is in FILES or the cheat sheet (like a real incident, but worth knowing). On a phone the gate still opens scrolled to the console, so the story is one swipe up. Older list still stands.
 
 ### 2026-12-26, evening run (shell labs group)
 - Syncle real jobs: step 3 of the run is now a ticket queue. Each ticket has a number (same for the whole day, three in a row), a sender from Halvard (Maelis Grey, Operations; Ysolde Marrow, Finance; and seven more) with a time, "via Elowen (IT)". Elowen announces the range in team chat. The end card reads "Queue cleared". The free practice mix is unchanged.

@@ -40,6 +40,7 @@ const GTEXT = {
 function gtext() { const g = curGate(); return g.text || GTEXT[g.type || "takeover"]; }
 function gateFor(seq) { return GATES.find((g) => g.seq === seq) || null; }
 function curGate() { return R.gateObj || GATE; }
+function gst() { return R.gateReplay || S.gate; }
 function gateNeed(g) { return MEMORIES.filter(g.need); }
 function gateOpen(g) { return gateNeed(g || GATE).every((m) => synced(m.id)); }
 const GATE_ART = { halvard: [42, "gate"], incident: [4, "core"], automate: [160, "key"], polder: [28, "sun"], spring: [128, "key"] };
@@ -597,16 +598,19 @@ function openGate(g) {
   if (g.mutate) g.mutate(R.ctx);
   R.gateBaseline = R.ctx.t.users.map((u) => [u.UserPrincipalName, u.AccountEnabled, u.Department, u.JobTitle].join("|"));
   R.gateHist = [];
-  R.gatePick = g.tickets.findIndex((t) => !S.gate[t.id]); if (R.gatePick < 0) R.gatePick = 0;
-  renderGate(); sidecard(); junie();
+  const ist = R.run && R.run.steps[R.run.i];
+  R.inc = ist && ist.timed && ist.b === g && !ist.done ? ist : null; R.gateReplay = R.inc && R.inc.replay || null;
+  R.gatePick = g.tickets.findIndex((t) => !gst()[t.id]); if (R.gatePick < 0) R.gatePick = 0;
+  renderGate(); sidecard(); junie(); incWatch();
   $("cmd").placeholder = "You are in. Start with ticket 1.";
   $("cmd").focus();
 }
 function renderGate() {
   const g = curGate();
-  $("pbody").innerHTML = '<div class="gatehero"' + gateHero(g) + ' role="img" aria-label="' + esc(g.name) + '"></div><p>' + esc(g.story) + '</p><div class="tickets">' +
-    g.tickets.map((t, i) => '<div class="ticket' + (i === R.gatePick ? " on" : "") + (S.gate[t.id] ? " done" : "") + '"><small>TICKET ' + (i + 1) + " · FROM " + esc(t.from.toUpperCase()) + (S.gate[t.id] ? " · CLOSED" : "") + "</small><b>" + esc(t.title) + "</b><p>" + esc(t.body) + "</p></div>").join("") + "</div>" +
-    '<p class="mutetxt">The console starts fresh: nothing connected. Each ticket closes the moment your command does what it asks.</p>';
+  $("pbody").innerHTML = (R.inc ? incStrip(R.inc) : '<div class="gatehero"' + gateHero(g) + ' role="img" aria-label="' + esc(g.name) + '"></div>') + "<p>" + esc(g.story) + '</p><div class="tickets">' +
+    g.tickets.map((t, i) => '<div class="ticket' + (i === R.gatePick ? " on" : "") + (gst()[t.id] ? " done" : "") + '"><small>TICKET ' + (i + 1) + " · FROM " + esc(t.from.toUpperCase()) + (gst()[t.id] ? " · CLOSED" : "") + "</small><b>" + esc(t.title) + "</b><p>" + esc(t.body) + "</p></div>").join("") + "</div>" +
+    '<p class="mutetxt">' + (R.inc ? "Beat the clock for " + INC_BONUS + " bonus fragments. Out of time? Finish anyway, the fix still counts." : "The console starts fresh: nothing connected. Each ticket closes the moment your command does what it asks.") + "</p>";
+  incPaint();
 }
 function checkGate(res) {
   const g = curGate(); const t = g.tickets[R.gatePick];
@@ -622,10 +626,10 @@ function checkGate(res) {
   if (collateral.length) { R.jlineOverride = "Careful: you changed " + collateral.map((u) => u.DisplayName).join(", ") + ", who is not in any ticket. In a real tenant that is a phone call from someone very confused."; R.jstate = "desync"; junie(); }
   if (!t) return;
   let ok = false; try { ok = t.check(R.ctx, R.gateHist, res); } catch (e) { ok = false; }
-  if (ok && !S.gate[t.id]) {
-    S.gate[t.id] = true; save(); earn(25, "closed " + t.title);
-    const nx = g.tickets.findIndex((x) => !S.gate[x.id]);
-    if (nx < 0) { if (g.type === "break") { S.breaksDone = S.breaksDone || {}; S.breaksDone[g.id] = true; if (S.breakPending === g.id) S.breakPending = null; save(); } synced_overlay(gtext().done, g.doneMsg, runMark("boss") ? () => runNext() : () => renderCorridor(), R.run ? "CONTINUE RUN" : "BACK TO THE CORRIDOR"); }
+  if (ok && !gst()[t.id]) {
+    gst()[t.id] = true; save(); earn(25, "closed " + t.title);
+    const nx = g.tickets.findIndex((x) => !gst()[x.id]);
+    if (nx < 0) { if (g.type === "break") { S.breaksDone = S.breaksDone || {}; S.breaksDone[g.id] = true; if (S.breakPending === g.id) S.breakPending = null; save(); } const inc = R.inc && !R.inc.done ? R.inc : null, live = runMark("boss"); synced_overlay(gtext().done, g.doneMsg + (inc && live ? incClose(inc) : ""), live ? () => runNext() : () => renderCorridor(), R.run ? "CONTINUE RUN" : "BACK TO THE CORRIDOR"); }
     else { R.gatePick = nx; R.hint = 0; toast("Ticket closed. Next: " + g.tickets[nx].title); }
     renderGate(); junie();
   }

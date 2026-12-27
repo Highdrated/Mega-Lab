@@ -28,7 +28,7 @@ function openDesktop() {
 }
 function closeDesktop() {
   $("desktop").classList.add("hide");
-  if (DK.prev === "memory") { R.view = "memory"; $("memory").classList.remove("hide"); $("crumb").textContent = R.gate ? gtext().crumb + curGate().name : (R.mem ? SEQUENCES[R.mem.seq].name + " · " + R.mem.name : ""); setPrompt(); $("cmd").focus(); }
+  if (DK.prev === "memory") { R.view = "memory"; $("memory").classList.remove("hide"); $("crumb").textContent = R.gate ? gtext().crumb + curGate().name : (R.mem ? SEQUENCES[R.mem.seq].name + " · " + R.mem.name : ""); setPrompt(); $("cmd").focus(); if (R.gate) incWatch(); }
   else if (DK.prev === "drill") openDrill();
   else renderCorridor();
 }
