@@ -41,7 +41,7 @@ GO
 - [x] 2026-12-26. Syncle: read every `say`, `ask` and ticket line; split anything over 20 words.
 - [x] 2026-12-26 (evening). Real jobs: give the three run tickets a ticket number and a sender from the Halvard crew, so step 3 reads like a queue at work.
 - [x] 2026-12-27. Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
-- [ ] Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
+- [x] 2026-12-28. Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
 - [ ] Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
 - [ ] Shelle mistakes show up in the Syncle drill warm up, and the other way round.
@@ -53,6 +53,17 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-28, scheduled run
+- Shelle fragments and ranks: a clean step (no miss, no grey suggestion, no paste, no peek) earns 5 fragments. Finishing Today's run earns 40 more, once a day. The ladder is the same as Syncle's: Initiate, Novice at 150, Adept at 400, up to Master at 9000.
+- Header: a new button after Ghost and Recall shows the rank and the fragment total, on a phone too. It flashes green with "+5" or "+40" for a moment when she earns.
+- Rank panel (click the button): rank, a bar to the next one, how to earn, and five tunnel lights. Harbor green is open from the start; Azure opens at Novice, Gold at Adept, Ember at Operator, Violet at Specialist. Escape or a click outside closes it and typing goes back to the terminal.
+- Rank up: one line in the terminal names the new rank and the light it opened, and Wenna says a line.
+- Saved progress: `shelle.v1` gained two fields with defaults, `frag` (0) and `look` ("auto"). Older saves load untouched.
+- Phone header: slightly tighter so the rank button fits at 390 and 360 wide. Between 761 and 1180 wide the grey subtitle next to the name is hidden to make room.
+- What she will notice: every clean line now counts toward something, and the first new tunnel light is about two daily runs away.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 206 checks (new: 45 checks; header at 1440, 1024, 768, 390 and 360 at every rank and during a gain; clean step pays, a missed step does not; panel fits and stays under 110 words; locked lights; picking a light; rank up at 150; a full daily run pays 80; a second run the same day does not pay the 40 again; reload; an older save). Looked first: both labs at 1440 and 390 from an empty save and a save with progress, Syncle corridor, drill, memory, run bar and rank panel, Shelle day and night; no page errors, nothing broken. Screenshots looked at after: gain, panel at Initiate and Specialist, panel at night, rank up, run done, and all five lights in day and night at both sizes.
+- Still rough: the tunnel lights only change the backdrop, the buttons and the progress bars stay green. Old clean steps from before today are not paid out, everyone starts at 0. Typing the same easy step again pays again (grind is allowed, but it is farmable). In Syncle on a phone the "+12 fragments" toast sits on top of ANOTHER ROUND for a few seconds after a drill round. Older list still stands.
 
 ### 2026-12-27, scheduled run
 - Syncle incident day: on day 7, 14, 21 of a streak, step 4 of Today's run is a break-fix on the clock (TIMED INCIDENT) instead of the rush. The clock gives 2.5 minutes per open ticket, so 7:30 for a three-ticket break. It shows in a red strip above the tickets and next to the connection light on the console, and turns red in the last minute.

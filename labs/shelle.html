@@ -216,6 +216,41 @@ html.hid .watch i,html.hid .tbar::after,html.hid .ferry{animation-play-state:pau
   .stage{padding:6px 12px 10px;gap:16px}
 }
 @media (min-width:761px) and (max-width:1180px){.stage{padding:20px 24px 24px}}
+.rk{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);font-family:var(--mono);font-size:11px;color:var(--muted);flex:none;white-space:nowrap;transition:border-color .3s,color .3s}
+.rk:hover{border-color:var(--accent)}
+.rk b{font-size:13px;font-weight:600;color:var(--accent)}
+.rk.gain{border-color:var(--good);color:var(--good)}
+.rov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:12px;background:rgba(8,14,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.rov.hide{display:none}
+.rcard{width:100%;max-width:430px;max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+.rcard small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent)}
+.rcard h2{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:.14em;color:var(--strong);margin:6px 0 12px}
+.rcard h6{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:16px 0 8px}
+.rcard p{font-size:13.5px;color:var(--ink);margin-top:10px}
+.rbar{height:6px;border-radius:3px;background:var(--hair);overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.rearn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rearn div{border:1px solid var(--hair);border-radius:var(--r);padding:8px 6px;font-size:12px;color:var(--muted);background:var(--sunk)}
+.rearn b{display:block;font-family:var(--mono);font-size:15px;color:var(--strong)}
+.rlooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.rlook{display:grid;grid-template-columns:16px 1fr;column-gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.rlook i{grid-row:1 / span 2;width:16px;height:16px;border-radius:3px}
+.rlook b{font-size:12.5px;font-weight:600;color:var(--strong)}
+.rlook span{font-size:11px;color:var(--faint)}
+.rlook.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rlook:disabled{opacity:.5;cursor:default}
+.rclose{margin-top:18px;padding:8px 22px;border-radius:var(--r);background:var(--accent);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.06em}
+html[data-theme="night"] .rclose{color:#06231a}
+@media (max-width:1180px) and (min-width:761px){.brand span{display:none}}
+@media (max-width:760px){
+  .top{gap:6px;padding:0 8px}
+  .top .tbtn{width:28px}
+  .brand b{font-size:16px}
+  .seg button{padding:6px 6px;font-size:12px}
+  .rk{padding:0 6px;font-size:10px}
+  .rk b{font-family:var(--sans);font-size:11px}
+  .rk .rkw{display:none}
+}
 </style>
 </head>
 <body>
@@ -227,6 +262,7 @@ html.hid .watch i,html.hid .tbar::after,html.hid .ferry{animation-play-state:pau
     <button data-mode="ghost">Ghost</button>
     <button data-mode="recall">Recall</button>
   </div>
+  <button class="rk" id="rankBtn" type="button" aria-label="Rank and tunnel lights"><b id="rkName">Initiate</b><span id="rkFrag">0</span></button>
   <div class="stats">
     <div><b id="stWpm">–</b>last wpm</div>
     <div><b id="stAvg">–</b>avg wpm</div>
@@ -252,6 +288,7 @@ html.hid .watch i,html.hid .tbar::after,html.hid .ferry{animation-play-state:pau
   <aside class="keys" id="keys"></aside>
 </div>
 
+<div class="rov hide" id="rov"></div>
 <script>
 /*ANIMUS-BEGIN*/
 const ANIMUS = (function () {
@@ -946,6 +983,8 @@ function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e
 
 const store = load(KEY_STORE, {steps:{}, mode:"ghost", scen:"start"});
 if (!store.steps) store.steps = {};
+if (typeof store.frag !== "number" || !(store.frag >= 0)) store.frag = 0;
+if (typeof store.look !== "string") store.look = "auto";
 let hist = load(KEY_HIST, []);
 if (!Array.isArray(hist)) hist = [];
 
@@ -1546,6 +1585,8 @@ function finishStep(){
   if (clean){ ss.clean++; ss.streak++; } else ss.streak = 0;
   if (w > 0 && w < 300){ ss.wpmSum += w; ss.wpmN++; $("stWpm").textContent = w; }
   save(KEY_STORE, store);
+  const lastOfRun = S.scen.id === "today" && S.idx + 1 >= S.list.length;
+  if (clean) fragAdd(FRAG_CLEAN, lastOfRun);
   if (!clean){
     const why = [];
     if (S.misses) why.push(S.misses + (S.misses === 1 ? " miss" : " misses"));
@@ -1809,11 +1850,53 @@ function todayList(){
 }
 function todayDone(){
   const d = dayS();
-  if (d.last !== dayKey()){ d.streak = dayStreak() + 1; d.last = dayKey(); d.best = Math.max(d.best, d.streak); save(KEY_STORE, store); }
-  coach('<span class="ok">Today\'s run is done.</span> Day streak: <b>' + d.streak + "</b>. The next run is ready tomorrow.");
+  const first = d.last !== dayKey();
+  if (first){ d.streak = dayStreak() + 1; d.last = dayKey(); d.best = Math.max(d.best, d.streak); save(KEY_STORE, store); }
+  coach('<span class="ok">Today\'s run is done.</span> Day streak: <b>' + d.streak + "</b>." + (first ? " <b>+" + FRAG_RUN + "</b> fragments." : "") + " The next run is ready tomorrow.");
+  if (first) fragAdd(FRAG_RUN);
   stats();
   setTimeout(() => npcSay(npcPick(d.streak === 1 ? "day1" : d.streak === 3 ? "day3" : d.streak === 7 ? "day7" : "dayN"), {force: true, prio: true}), 1200);
 }
+
+const SRANKS = [[0, "Initiate"], [150, "Novice"], [400, "Adept"], [900, "Operator"], [1800, "Specialist"], [3200, "Architect"], [5500, "Mentor"], [9000, "Master"]];
+const SLOOKS = [["auto", "Harbor", 0, "Sea green", 162], ["azure", "Azure", 1, "Cool blue", ANIMUS.LOOKS.azure], ["gold", "Gold", 2, "Amber", ANIMUS.LOOKS.gold], ["ember", "Ember", 3, "Warm red", ANIMUS.LOOKS.ember], ["violet", "Violet", 4, "Purple", ANIMUS.LOOKS.violet]];
+const FRAG_CLEAN = 5, FRAG_RUN = 40;
+function rankIdx(){ let i = 0; SRANKS.forEach((r, k) => { if (store.frag >= r[0]) i = k; }); return i; }
+function lookHue(){ const l = SLOOKS.find(x => x[0] === store.look); return l && rankIdx() >= l[2] ? l[4] : 162; }
+function rankHdr(gain){
+  const b = $("rankBtn"), f = $("rkFrag");
+  $("rkName").textContent = SRANKS[rankIdx()][1];
+  const total = () => { f.innerHTML = store.frag + '<span class="rkw"> fragments</span>'; b.classList.remove("gain"); };
+  clearTimeout(b._gt);
+  if (gain){ f.innerHTML = "+" + gain + '<span class="rkw"> fragments</span>'; b.classList.add("gain"); b._gt = setTimeout(total, 1300); }
+  else total();
+}
+function fragAdd(n, quiet){
+  const r0 = rankIdx();
+  store.frag += n; save(KEY_STORE, store);
+  rankHdr(n);
+  const r1 = rankIdx();
+  if (r1 > r0){
+    const l = SLOOKS.find(x => x[2] === r1);
+    coach('<span class="ok">Rank up: ' + esc(SRANKS[r1][1]) + ".</span>" + (l ? " The " + esc(l[1]) + " tunnel light is unlocked." : "") + " Open the rank button in the top bar.");
+    if (!quiet) npcSay(npcPick("rankup"), {force: true, prio: true});
+  }
+}
+function rankPanel(){
+  const ri = rankIdx(), nxt = SRANKS[ri + 1], d = dayS(), o = $("rov");
+  const pct = nxt ? Math.round(100 * (store.frag - SRANKS[ri][0]) / (nxt[0] - SRANKS[ri][0])) : 100;
+  o.innerHTML = '<div class="rcard" role="dialog" aria-modal="true" aria-label="Rank and tunnel lights"><small>RANK · ' + store.frag + " FRAGMENTS</small><h2>" + esc(SRANKS[ri][1].toUpperCase()) + '</h2><div class="rbar"><i style="width:' + pct + '%"></i></div><p>' + (nxt ? (nxt[0] - store.frag) + " fragments to " + esc(nxt[1]) + "." : "Top rank reached.") + " Best day streak " + d.best + '.</p><h6>How to earn</h6><div class="rearn"><div><b>+' + FRAG_CLEAN + "</b>a clean step</div><div><b>+" + FRAG_RUN + "</b>Today's run, once a day</div></div><h6>Tunnel light</h6><div class=\"rlooks\">" +
+    SLOOKS.map(l => { const open = ri >= l[2]; return '<button type="button" class="rlook' + (store.look === l[0] ? " on" : "") + '" data-look="' + l[0] + '"' + (open ? "" : " disabled") + '><i style="background:hsl(' + l[4] + ',72%,52%)"></i><b>' + l[1] + "</b><span>" + (open ? l[3] : "Unlocks at " + SRANKS[l[2]][1]) + "</span></button>"; }).join("") +
+    '</div><button type="button" class="rclose" id="rovClose">CLOSE</button></div>';
+  o.classList.remove("hide");
+  o.querySelectorAll(".rlook").forEach(b => b.onclick = () => { store.look = b.dataset.look; save(KEY_STORE, store); rankPanel(); });
+  $("rovClose").onclick = rankClose;
+  $("rovClose").focus();
+}
+function rankClose(){ const o = $("rov"); if (o.classList.contains("hide")) return; o.classList.add("hide"); o.innerHTML = ""; ta.focus({preventScroll: true}); }
+$("rankBtn").addEventListener("click", rankPanel);
+$("rov").addEventListener("click", e => { if (e.target === $("rov")) rankClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("rov").classList.contains("hide")){ e.preventDefault(); e.stopPropagation(); rankClose(); } }, true);
 
 function renderRail(){
   const el = $("rail");
@@ -1969,6 +2052,7 @@ const NPC_LINES = {
   streak3: ["Three clean in a row. The watch log notes it."],
   streak5: ["Five clean in a row. You type like you've done this for years."],
   streak10: ["Ten clean in a row. The harbor master would hand you the night keys."],
+  rankup: ["A new rank in the log. Earned with clean lines, not luck.", "Rank up. The tunnel has a new light for you."],
   day1: ["First run in the log. Come back tomorrow and the streak starts counting."],
   day3: ["Three days running. The watch log has a page with your name now."],
   day7: ["Seven days. A whole week of clean runs. The night keys are yours."],
@@ -2106,7 +2190,8 @@ openScenario(validScen(hashScen()) ? hashScen() : validScen(store.scen) ? store.
 npcGreet();
 NPC.ready = true;
 stats();
-ANIMUS.mount($("art"), () => ({ hue: 162, dark: document.documentElement.dataset.theme === "night", vx: .5, vy: .45, speed: .07, shards: 12 }));
+rankHdr();
+ANIMUS.mount($("art"), () => ({ hue: lookHue(), dark: document.documentElement.dataset.theme === "night", vx: .5, vy: .45, speed: .07, shards: 12 }));
 if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { screenEl.scrollTop = screenEl.scrollHeight; }).observe(screenEl);
 </script>
 <script src="data/links.js" data-lab="shelle"></script>

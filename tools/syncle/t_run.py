@@ -146,6 +146,65 @@ try:
                 m = sp.evaluate(SH); ok(m['side'] and m['tb'] <= m['ih'], 'shelle still fits after the run')
                 ok(sp.evaluate("(()=>{const s=document.getElementById('screen');return s.scrollTop+s.clientHeight>=s.scrollHeight-2})()"), 'prompt line is in view after the run')
             sp.close()
+        HD = """(()=>{const k=[...document.querySelector('.top').children].filter(e=>e.offsetParent!==null).map(e=>e.getBoundingClientRect());let ok=document.documentElement.scrollWidth<=innerWidth;for(let i=0;i<k.length;i++){if(k[i].left<0||k[i].right>innerWidth+.5)ok=false;if(i&&k[i].left<k[i-1].right-.5)ok=false}return ok})()"""
+        def shtype(sp):
+            for line in sp.evaluate("S.list[S.idx].cmd").split('\n'):
+                sp.keyboard.type(line, delay=1); sp.keyboard.press('Enter'); sp.wait_for_timeout(120)
+            sp.wait_for_timeout(200)
+        for (w, h) in ((1440, 900), (1024, 768), (768, 700), (390, 844), (360, 740)):
+            sp = b.new_page(viewport={'width': w, 'height': h}); sp.on('pageerror', lambda e: errs.append(str(e)))
+            sp.goto('http://localhost:8766/labs/shelle.html'); sp.wait_for_timeout(700)
+            if w == 1440:
+                sp.evaluate("localStorage.setItem('shelle.v1',JSON.stringify({steps:{'nav:0':{done:3,clean:2,miss:1,best:44}},mode:'recall',scen:'nav',day:{last:'2026-12-01',streak:2,best:5,plan:'',keys:[]}}))"); sp.reload(); sp.wait_for_timeout(700)
+                ok(sp.evaluate("store.frag===0 && store.look==='auto' && store.steps['nav:0'].clean===2 && store.mode==='recall' && store.day.best===5"), 'shelle: an older save loads untouched, fragments start at 0')
+                sp.evaluate("localStorage.removeItem('shelle.v1')"); sp.reload(); sp.wait_for_timeout(700)
+            ok(sp.evaluate("document.getElementById('rankBtn').offsetParent!==null && document.getElementById('rkName').textContent==='Initiate' && /^0/.test(document.getElementById('rkFrag').textContent)"), 'shelle %d: rank and fragments show in the header' % w)
+            good = True
+            for fr in (0, 150, 400, 900, 1800, 3200, 5500, 9000, 12345):
+                sp.evaluate("store.frag=%d;rankHdr()" % fr); good = good and sp.evaluate(HD)
+                sp.evaluate("rankHdr(40)"); good = good and sp.evaluate(HD)
+            ok(good, 'shelle %d: header fits and nothing overlaps at every rank, also while a gain shows' % w)
+            sp.evaluate("store.frag=0;rankHdr()")
+            if w in (1440, 390):
+                sp.evaluate("openScenario('nav')"); sp.wait_for_timeout(200); sp.click('#screen'); shtype(sp)
+                ok(sp.evaluate("store.frag") == 5 and sp.evaluate("/^\\+5/.test(document.getElementById('rkFrag').textContent)"), 'shelle %d: a clean step earns 5 fragments and the header shows the gain' % w)
+                sp.wait_for_timeout(1500)
+                ok(sp.evaluate("/^5/.test(document.getElementById('rkFrag').textContent)"), 'shelle %d: the header goes back to the total' % w)
+                sp.keyboard.type('lss'); sp.keyboard.press('Enter'); sp.wait_for_timeout(150); shtype(sp)
+                ok(sp.evaluate("store.frag") == 5 and sp.evaluate("S.idx") == 2, 'shelle %d: a step with a miss earns nothing' % w)
+                sp.click('#rankBtn'); sp.wait_for_timeout(200)
+                ok(sp.evaluate("(()=>{const c=document.querySelector('.rcard'),r=c.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&c.scrollHeight<=c.clientHeight+1&&c.innerText.split(/\\s+/).length<110})()"), 'shelle %d: rank panel fits the screen and stays under 110 words' % w)
+                ok(sp.evaluate("document.querySelectorAll('.rlook:disabled').length") == 4 and sp.evaluate("/145 fragments to Novice/.test(document.querySelector('.rcard').innerText)"), 'shelle %d: four lights are locked at Initiate and the panel says how far Novice is' % w)
+                ok(sp.evaluate("(()=>{const k=[...document.querySelectorAll('.rlook')].map(e=>e.getBoundingClientRect());return k.every((a,i)=>k.every((b,j)=>i>=j||a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5))&&[...document.querySelectorAll('.rlook span,.rlook b')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')})()"), 'shelle %d: light buttons do not overlap' % w)
+                sp.keyboard.press('Escape'); sp.wait_for_timeout(100)
+                ok(sp.evaluate("document.getElementById('rov').classList.contains('hide') && document.activeElement.id==='ta'"), 'shelle %d: Escape closes the panel and typing goes back to the terminal' % w)
+                sp.evaluate("store.frag=148;rankHdr()"); shtype(sp)
+                ok(sp.evaluate("store.frag===153 && document.getElementById('rkName').textContent==='Novice' && /Rank up: Novice\\. The Azure tunnel light is unlocked/.test(document.getElementById('scroll').innerText)"), 'shelle %d: crossing 150 gives Novice and says which light opened' % w)
+                ok(sp.evaluate("lookHue()") == 162, 'shelle %d: the tunnel keeps its green until she picks a light' % w)
+                sp.click('#rankBtn'); sp.wait_for_timeout(150); sp.click('.rlook[data-look=azure]'); sp.wait_for_timeout(150)
+                ok(sp.evaluate("store.look==='azure' && lookHue()===ANIMUS.LOOKS.azure && JSON.parse(localStorage.getItem('shelle.v1')).look==='azure' && document.querySelector('.rlook.on').dataset.look==='azure'"), 'shelle %d: picking Azure changes the tunnel light and is saved' % w)
+                sp.click('.rlook[data-look=ember]', force=True)
+                ok(sp.evaluate("store.look") == 'azure', 'shelle %d: a locked light cannot be picked' % w)
+                sp.mouse.click(3, h - 3); sp.wait_for_timeout(100)
+                ok(sp.evaluate("document.getElementById('rov').classList.contains('hide')"), 'shelle %d: a click outside closes the panel' % w)
+                sp.evaluate("store.frag=0"); ok(sp.evaluate("lookHue()") == 162, 'shelle %d: a light above her rank falls back to green' % w)
+                sp.evaluate("store.frag=200;store.look='auto';save(KEY_STORE,store);rankHdr()")
+                if w < 761: sp.click('#railBtn'); sp.wait_for_timeout(200)
+                sp.click('.sc.today'); sp.wait_for_timeout(300); sp.click('#screen')
+                for _ in range(12):
+                    if sp.evaluate("S.idx>=S.list.length"): break
+                    shtype(sp)
+                ok(sp.evaluate("store.frag") == 280 and sp.evaluate("/Today's run is done\\. Day streak: 1\\. \\+40 fragments\\./.test(document.getElementById('scroll').innerText)"), 'shelle %d: a clean daily run pays 8 x 5 plus 40 and says so' % w)
+                sp.evaluate("openScenario('today')"); sp.wait_for_timeout(200); sp.click('#restart') if sp.evaluate("!!document.getElementById('restart')") else None
+                sp.wait_for_timeout(200); sp.click('#screen')
+                for _ in range(12):
+                    if sp.evaluate("S.idx>=S.list.length"): break
+                    shtype(sp)
+                ok(sp.evaluate("S.idx>=S.list.length") and sp.evaluate("store.frag") == 320 and sp.evaluate("store.day.streak") == 1, 'shelle %d: a second run the same day pays the steps but not the 40 again' % w)
+                sp.reload(); sp.wait_for_timeout(700)
+                ok(sp.evaluate("store.frag===320 && document.getElementById('rkName').textContent==='Novice'") and sp.evaluate(HD), 'shelle %d: fragments and rank survive a reload' % w)
+                ok(sp.evaluate("Object.keys(JSON.parse(localStorage.getItem('shelle.v1'))).sort().join()") == 'cases,day,frag,look,mode,scen,steps' or sp.evaluate("Object.keys(JSON.parse(localStorage.getItem('shelle.v1'))).sort().join()") == 'day,frag,look,mode,scen,steps', 'shelle %d: the save only gained frag and look' % w)
+            sp.close()
         SEED = "MEMORIES.filter(m=>m.seq<=1).forEach(m=>{S.done[m.id]={watch:true,trace:true,recall:true}});S.credits=520;S.run={streak:%d,last:dayKey(new Date(Date.now()-864e5)),best:6,runs:6,look:'auto'};%s save();renderCorridor();runHdr();"
         FIX = ['Get-Nope', 'Connect-MgGraph -Scopes User.ReadWrite.All -NoWelcome', 'Get-MgUser -UserId elara.wynn@%s -Property DisplayName,AccountEnabled | Select-Object DisplayName,AccountEnabled', 'Update-MgUser -UserId elara.wynn@%s -AccountEnabled:$true', 'Get-MgUser -UserId elara.wynn@%s -Property DisplayName,AccountEnabled | Select-Object DisplayName,AccountEnabled']
         for (w, h, mode) in ((1440, 900, 'fresh'), (390, 844, 'late'), (390, 844, 'replay')):
