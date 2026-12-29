@@ -43,8 +43,16 @@ function curGate() { return R.gateObj || GATE; }
 function gst() { return R.gateReplay || S.gate; }
 function gateNeed(g) { return MEMORIES.filter(g.need); }
 function gateOpen(g) { return gateNeed(g || GATE).every((m) => synced(m.id)); }
-const GATE_ART = { halvard: [42, "gate"], incident: [4, "core"], automate: [160, "key"], polder: [28, "sun"], spring: [128, "key"] };
-function heroImg(g) { if (!g) return ""; if (g.type === "break") return ANIMUS.url("desync", { hue: 6, mood: "desync", shards: 6 }, 900, 500); const d = GATE_ART[g.id] || GATE_ART.halvard; return ANIMUS.url("gate-" + d[0] + d[1], { hue: d[0], glyph: d[1], gsize: .37, vy: .5, speed: 0, shards: 5 }, 1200, 340); }
+const GATE_ART = { halvard: [42, "arch"], incident: [4, "pulse"], automate: [160, "script", "lines"], polder: [28, "sun", "horizon"], spring: [128, "nodes", "lattice"] };
+function heroImg(g) { if (!g) return ""; if (g.type === "break") return ANIMUS.url("gate-break", { hue: 6, mood: "desync", glyph: "crack", gsize: .37, vy: .5, shards: 5 }, 1200, 340); const d = GATE_ART[g.id] || GATE_ART.halvard; return ANIMUS.url("gate-" + d[0] + d[1], { hue: d[0], glyph: d[1], scene: d[2], gsize: .37, vy: .5, speed: 0, shards: d[2] ? 3 : 5 }, 1200, 340); }
+const FLY_MS = 650;
+function flyOff() {
+  const F = R.fly; if (!F || F.still) return 0;
+  const k = .39 / 1000, now = performance.now();
+  if (!F.goAt) return (now - F.s0) * k;
+  const p = Math.min(1, (now - F.goAt) / FLY_MS);
+  return (F.goAt - F.s0) * k + k * FLY_MS * (p - p * p / 2);
+}
 function gateHero(g) { return ' style="background-image:url(' + heroImg(g) + ')"'; }
 function setSeqBg(seq) { R.hue = lookHue(seq); document.documentElement.style.setProperty("--art-band", "url(" + ANIMUS.url("band" + R.hue, { hue: R.hue, vx: .82, vy: .5, shards: 4 }, 1600, 300) + ")"); }
 const JUNIE = '<svg class="jsvg" viewBox="0 0 200 200" aria-hidden="true"><ellipse class="jsh" cx="100" cy="188" rx="34" ry="4.5" fill="rgba(31,95,196,.12)"/><g class="jw"><g class="st s-success jsp"><path d="M40 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#1f5fc4" opacity=".55"/><path d="M162 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#1f5fc4" opacity=".45"/><path d="M168 132l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ef9f8e" opacity=".7"/><path d="M30 138l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ef9f8e" opacity=".6"/></g><g class="st s-desync jsd"><path d="M36 74l9-4-3 10z" fill="#c2412f" opacity=".7"/><path d="M164 70l8 6-10 2z" fill="#c2412f" opacity=".6"/><path d="M170 140l-6 8-2-9z" fill="#c2412f" opacity=".55"/><path d="M28 132l9 2-6 6z" fill="#c2412f" opacity=".5"/></g><path d="M124 150c22 6 40-2 48-22-12 10-30 14-46 10z" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="100" cy="144" rx="31" ry="32" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="100" cy="150" rx="18" ry="20" fill="#f7f1ec"/><ellipse cx="84" cy="174" rx="9" ry="6" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="116" cy="174" rx="9" ry="6" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="70" cy="142" rx="7" ry="12" transform="rotate(25 70 142)" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse class="st s-idle s-success s-desync" cx="130" cy="142" rx="7" ry="12" transform="rotate(-25 130 142)" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><g class="st s-hint"><path d="M124 140c10-6 20-14 28-24" stroke="#cfd9e8" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M124 140c10-6 20-14 28-24" stroke="#fbfcfe" stroke-width="12" stroke-linecap="round" fill="none"/><g class="jcr"><path d="M166 88l7 11-7 13-7-13z" fill="rgba(31,95,196,.18)" stroke="#1f5fc4" stroke-width="1.5"/><path d="M159 99h14" stroke="#1f5fc4" stroke-width="1" opacity=".6"/></g></g><g class="jgill jgl-l"><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#ef9f8e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 71l-1-8M41 65l-2-7M50 71l-8 2M41 65l-8 1M46 91l-1-7M34 91l-1-7M46 91l-1 7M34 90l-1 7M50 109l-7-3M40 115l-7-2M50 109l2 7M40 115l1 7" stroke="#f4b4a6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#fbd9d0" stroke-width="2" stroke-linecap="round" fill="none"/></g><g class="jgill jgl-r"><g transform="matrix(-1 0 0 1 200 0)"><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#ef9f8e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 71l-1-8M41 65l-2-7M50 71l-8 2M41 65l-8 1M46 91l-1-7M34 91l-1-7M46 91l-1 7M34 90l-1 7M50 109l-7-3M40 115l-7-2M50 109l2 7M40 115l1 7" stroke="#f4b4a6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#fbd9d0" stroke-width="2" stroke-linecap="round" fill="none"/></g></g><ellipse cx="100" cy="92" rx="47" ry="39" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><path d="M88 62l8-4 8 4v9l-8 4-8-4zM104 66l8-4 8 4v9l-8 4-8-4z" fill="none" stroke="rgba(31,95,196,.12)" stroke-width="1"/><ellipse cx="73" cy="104" rx="7" ry="4" fill="#f6b9ad" opacity=".55"/><ellipse cx="127" cy="104" rx="7" ry="4" fill="#f6b9ad" opacity=".55"/><g class="st s-idle s-hint s-desync jeyes"><circle cx="82" cy="92" r="6" fill="#1d232b"/><circle cx="118" cy="92" r="6" fill="#1d232b"/><circle cx="84.5" cy="89.5" r="2" fill="#fff"/><circle cx="120.5" cy="89.5" r="2" fill="#fff"/></g><g class="st s-success"><path d="M75 94q7-9 14 0M111 94q7-9 14 0" stroke="#1d232b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M90 103q10 13 20 0z" fill="#e98c7c" stroke="#1d232b" stroke-width="2" stroke-linejoin="round"/></g><path class="st s-idle s-hint" d="M93 104q7 6 14 0" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round" fill="none"/><g class="st s-desync"><path d="M75 85l12-5M125 85l-12-5" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round"/><path d="M93 107q3.5-4 7 0t7 0" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round" fill="none"/></g></g></svg>';
@@ -852,8 +860,21 @@ window.SYNCLE = { S, R, openMemory, openGate, renderCorridor, setPhase, maybeBre
   const rs = document.documentElement.style;
   rs.setProperty("--art-desync", "url(" + ANIMUS.url("desync", { hue: 6, mood: "desync", shards: 6 }, 900, 500) + ")");
   rs.setProperty("--art-wall", "url(" + ANIMUS.url("wall", { hue: 205, vx: .5, vy: .46, shards: 7 }, 1600, 900) + ")");
-  ANIMUS.mount(document.querySelector("#corridor .bg"), () => ({ hue: R.hue === undefined ? 215 : R.hue, vx: .6, vy: .34 }));
-  const sp = $("splash"); if (sp) { const lay = document.createElement("div"); lay.className = "spart"; sp.prepend(lay); ANIMUS.mount(lay, () => ({ hue: 205, speed: .5, vy: .5 })); }
+  const cbg = document.querySelector("#corridor .bg"), chue = () => (R.hue === undefined ? 215 : R.hue);
+  ANIMUS.mount(cbg, () => ({ hue: chue(), vx: .6, vy: .34, off: flyOff() }));
+  const sp = $("splash");
+  if (sp) {
+    const lay = document.createElement("div"); lay.className = "spart"; sp.prepend(lay);
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    R.fly = { s0: performance.now(), goAt: 0, still };
+    R.fly.art = ANIMUS.mount(lay, () => {
+      const F = R.fly || { goAt: 1 }, st = cbg.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+      const p = still || !R.fly ? 1 : F.goAt ? Math.min(1, (performance.now() - F.goAt) / FLY_MS) : 0, e = p * p * (3 - 2 * p);
+      if (!st.width || !st.height) return { hue: 205, vy: .5, off: flyOff() };
+      const tx = (st.left + .6 * st.width) / W, ty = (st.top + .34 * st.height) / H, tz = Math.min(st.width, st.height) / Math.min(W, H);
+      return { hue: e > 0 ? chue() : 205, vx: .5 + (tx - .5) * e, vy: .5 + (ty - .5) * e, zoom: 1 + (tz - 1) * e, off: flyOff() };
+    });
+  }
   $("runbtn").onclick = () => { if (R.run) runGo(R.run.steps[R.run.i]); else runStart(); };
   $("rankm").onclick = () => rankPanel();
 })();
@@ -863,7 +884,8 @@ jwGreet();
 (function splash() {
   let seen = false; try { seen = sessionStorage.getItem("syncle-splash") === "1"; sessionStorage.setItem("syncle-splash", "1"); } catch (e) {}
   const s = document.getElementById("splash"); if (!s) return;
-  if (seen) { s.remove(); return; }
-  const go = () => { s.classList.add("out"); setTimeout(() => s.remove(), 900); };
-  s.onclick = go; document.addEventListener("keydown", go, { once: true }); setTimeout(go, 2600);
+  const drop = () => { if (R.fly && R.fly.art) { R.fly.art.stop(); R.fly.art = null; } s.remove(); };
+  if (seen) { R.fly = null; drop(); return; }
+  const go = () => { if (!R.fly || R.fly.goAt) return; R.fly.goAt = performance.now(); s.classList.add("out"); setTimeout(drop, FLY_MS + 400); };
+  s.onclick = go; document.addEventListener("keydown", go, { once: true }); setTimeout(go, 2400);
 })();

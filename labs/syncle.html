@@ -282,6 +282,7 @@ html.hid .crew h6 i{animation-play-state:paused}
 .ticket b{font-size:15px;color:var(--ink)}
 .ticket p{margin:0;font-size:13px}
 .gatehero{height:150px;background:#eef0f3 center/cover no-repeat;border:1px solid var(--line)}
+.pbody .gatehero{flex:none;height:104px}
 
 .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(238,241,244,.9)}
 .ds{width:min(920px,94vw);max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--line)}
@@ -442,15 +443,18 @@ html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!impo
 @media (max-width:820px){.seqs{position:absolute!important;left:0;right:0;top:0;width:auto;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:4px 6px;gap:4px;margin:0;scrollbar-width:none;background:rgba(255,255,255,.86)}.seqs::-webkit-scrollbar{display:none}.seqs h4,.seqs .tier{display:none}.seqb{white-space:nowrap;flex:none;min-height:30px;padding:0 10px;font-size:12px}.seqb .s{margin-left:6px}.breakalert{left:12px;right:12px;width:auto;bottom:12px}}
 @media (max-width:480px){.menubar{height:auto;min-height:28px;flex-wrap:wrap;gap:2px 14px;padding:4px 12px;white-space:nowrap}.menubar .grow{flex-basis:100%}.menubar .grow~span{margin-left:auto}.menubar #dkClock{margin-left:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f5f7;cursor:pointer;transition:opacity .9s ease,transform .9s ease}
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f5f7;cursor:pointer;transition:opacity .38s ease .65s}
 #splash::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.55),rgba(255,255,255,0) 60%)}
-#splash small,#splash h1,#splash .sbar,#splash p{position:relative}
+#splash::before{transition:opacity .4s ease}
+#splash small,#splash h1,#splash .sbar,#splash p{position:relative;transition:opacity .35s ease}
 #splash small{font-size:11px;letter-spacing:.5em;color:var(--red)}
 #splash h1{margin:0;font-size:56px;font-weight:300;letter-spacing:.42em;padding-left:.42em;color:#1d232b;animation:sfade 1.6s ease both}
 #splash .sbar{width:220px;height:1px;background:rgba(29,35,43,.15);overflow:hidden}
 #splash .sbar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;animation:sload 2.4s ease-out both}
 #splash p{margin:0;font-size:12px;letter-spacing:.3em;color:#5b6573}
-#splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+#splash.out{opacity:0;pointer-events:none}
+#splash.out small,#splash.out h1,#splash.out .sbar,#splash.out p,#splash.out::before{opacity:0}
+#splash.out h1{animation:none}
 @keyframes sfade{from{opacity:0;letter-spacing:.7em}to{opacity:1}}
 @keyframes sload{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#splash h1,#splash .sbar i{animation:none}}
@@ -629,7 +633,7 @@ const ANIMUS = (function () {
     const P = o.pal || pal(o.hue === undefined ? 215 : o.hue);
     const mood = o.mood || "corridor";
     const vx = w * (o.vx === undefined ? .5 : o.vx), vy = h * (o.vy === undefined ? .42 : o.vy);
-    const M = Math.max(w, h), m = Math.min(w, h);
+    const M = Math.max(w, h), m = Math.min(w, h) * (o.zoom || 1);
     const calm = o.calm === undefined ? 1 : o.calm, dk = !!o.dark;
     const HI = dk ? mixc([20, 28, 38], P.b, .35) : W3, NEU = dk ? [170, 190, 215] : [96, 108, 128];
     let g = ctx.createLinearGradient(0, 0, 0, h);
@@ -644,7 +648,7 @@ const ANIMUS = (function () {
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
     const N = 17, GROW = 1.31, base = m * .03, sq = .86, rot = TAU / 12;
-    const sp = (o.speed === undefined ? .11 : o.speed) * t, k = Math.floor(sp), fr = sp - k;
+    const sp = (o.speed === undefined ? .11 : o.speed) * t + (o.off || 0), k = Math.floor(sp), fr = sp - k;
     const broken = mood === "desync";
     const rings = [];
     for (let j = 0; j < N; j++) {
@@ -737,7 +741,58 @@ const ANIMUS = (function () {
         ctx.stroke();
       }
     }
+    if (o.scene) scene(ctx, w, h, vx, vy, m, P, o.scene);
     if (o.glyph) glyph(ctx, vx, vy, m * (o.gsize || .3), t, P, o.glyph);
+  }
+
+  function scene(ctx, w, h, vx, vy, m, P, kind) {
+    ctx.lineCap = "round";
+    if (kind === "lines") {
+      for (let side = 0; side < 2; side++) {
+        const x0 = side ? w * .7 : w * .05, cw = w * .25, rh = h * .095, bh = Math.max(2, h * .028);
+        for (let r = 0; r < 8; r++) {
+          const y = h * .13 + r * rh, ind = Math.floor(hash(r, side + 30) * 3) * cw * .07;
+          ctx.fillStyle = rgba(P.a, .3); ctx.fillRect(x0, y, bh, bh);
+          let x = x0 + bh * 2.4 + ind;
+          const n = 1 + Math.floor(hash(r, side + 40) * 3);
+          for (let q = 0; q < n; q++) {
+            const len = cw * (.1 + hash(r * 5 + q, side + 50) * .22);
+            if (x + len > x0 + cw) break;
+            ctx.fillStyle = q === 0 && hash(r, side + 60) > .55 ? rgba(P.b, .55) : rgba(P.a, .2 + .12 * q);
+            ctx.fillRect(x, y, len, bh); x += len + bh * 1.3;
+          }
+        }
+      }
+    } else if (kind === "horizon") {
+      const g = ctx.createLinearGradient(0, vy, 0, h);
+      g.addColorStop(0, rgba(P.b, .2)); g.addColorStop(1, rgba(P.c, .05));
+      ctx.fillStyle = g; ctx.fillRect(0, vy, w, h - vy);
+      poly(ctx, [[vx - m * .03, vy], [vx + m * .03, vy], [vx + w * .2, h], [vx - w * .2, h]]);
+      ctx.fillStyle = rgba(W3, .45); ctx.fill();
+      for (let i = 0; i < 8; i++) {
+        const y = vy + (h - vy) * Math.pow(i / 8, 1.7);
+        ctx.strokeStyle = rgba(P.a, i ? .12 + i * .035 : .55); ctx.lineWidth = i ? 1 + i * .2 : 1.6;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.fillStyle = rgba(P.a, .5);
+      for (let i = 0; i < 26; i++) { if (hash(i, 77) < .3) continue; const x = w * (i + .5) / 26, ph = m * (.02 + hash(i, 78) * .045); if (Math.abs(x - vx) > m * .45) ctx.fillRect(x, vy - ph, Math.max(1.5, m * .006), ph); }
+    } else if (kind === "lattice") {
+      for (let side = 0; side < 2; side++) {
+        const pts = [];
+        for (let i = 0; i < 7; i++) pts.push([(side ? .68 : .04) * w + (i + hash(i, side + 80) * .7) * w * .04, h * (.14 + hash(i, side + 84) * .72)]);
+        ctx.strokeStyle = rgba(P.a, .38); ctx.lineWidth = Math.max(1, m * .005);
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+          if (i < 5 && hash(i, side + 88) > .45) { ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 2][0], pts[i + 2][1]); ctx.stroke(); }
+        }
+        pts.forEach((p, i) => {
+          const r = m * (.016 + hash(i, side + 92) * .014);
+          ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU);
+          ctx.fillStyle = i % 3 === 1 ? rgba(P.b, .85) : rgba(W3, .9); ctx.fill();
+          ctx.strokeStyle = rgba(P.a, .7); ctx.stroke();
+        });
+      }
+    }
   }
 
   function glyph(ctx, x, y, r, t, P, kind) {
@@ -759,6 +814,10 @@ const ANIMUS = (function () {
     else if (kind === "key") { ctx.beginPath(); ctx.arc(x - u, y, u * .62, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - u * .38, y); ctx.lineTo(x + u * 1.7, y); ctx.moveTo(x + u * 1.1, y); ctx.lineTo(x + u * 1.1, y + u * .6); ctx.moveTo(x + u * 1.7, y); ctx.lineTo(x + u * 1.7, y + u * .6); ctx.stroke(); }
     else if (kind === "sun") { ctx.beginPath(); ctx.arc(x, y + u * .2, u * .95, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - u * 2, y + u * .2); ctx.lineTo(x + u * 2, y + u * .2); ctx.moveTo(x - u * 1.3, y + u * .75); ctx.lineTo(x + u * 1.3, y + u * .75); ctx.moveTo(x - u * .6, y + u * 1.3); ctx.lineTo(x + u * .6, y + u * 1.3); ctx.stroke(); }
     else if (kind === "crack") { ctx.beginPath(); ctx.moveTo(x - u * .3, y - u * 1.6); ctx.lineTo(x + u * .4, y - u * .5); ctx.lineTo(x - u * .5, y + u * .1); ctx.lineTo(x + u * .3, y + u * 1.6); ctx.stroke(); }
+    else if (kind === "arch") { ctx.beginPath(); ctx.moveTo(x - u * 1.1, y + u * 1.4); ctx.lineTo(x - u * 1.1, y - u * .3); ctx.arc(x, y - u * .3, u * 1.1, Math.PI, 0); ctx.lineTo(x + u * 1.1, y + u * 1.4); ctx.moveTo(x - u * 1.8, y + u * 1.4); ctx.lineTo(x + u * 1.8, y + u * 1.4); ctx.stroke(); poly(ctx, [[x, y - u * .35], [x + u * .45, y + u * .35], [x, y + u * 1.05], [x - u * .45, y + u * .35]]); ctx.fill(); }
+    else if (kind === "pulse") { ctx.lineJoin = "round"; ctx.beginPath(); [[-2, 0], [-1.1, 0], [-.6, -1.4], [0, 1.3], [.55, -.6], [.9, 0], [2, 0]].forEach((p, i) => i ? ctx.lineTo(x + p[0] * u, y + p[1] * u) : ctx.moveTo(x + p[0] * u, y + p[1] * u)); ctx.stroke(); }
+    else if (kind === "script") { ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - u * 1.6, y - u * 1.1); ctx.lineTo(x - u * .5, y - u * .2); ctx.lineTo(x - u * 1.6, y + u * .7); ctx.moveTo(x + u * .1, y + u * .7); ctx.lineTo(x + u * 1.6, y + u * .7); ctx.stroke(); }
+    else if (kind === "nodes") { const n = [[0, -1.15], [-1.25, .9], [1.25, .9]].map((p) => [x + p[0] * u, y + p[1] * u]); poly(ctx, n); ctx.stroke(); n.forEach((p) => { ctx.beginPath(); ctx.arc(p[0], p[1], u * .45, 0, TAU); ctx.fill(); }); }
     else { poly(ctx, [[x, y - u * 1.5], [x + u, y], [x, y + u * 1.5], [x - u, y]]); ctx.fill(); }
   }
 
@@ -7386,8 +7445,16 @@ function curGate() { return R.gateObj || GATE; }
 function gst() { return R.gateReplay || S.gate; }
 function gateNeed(g) { return MEMORIES.filter(g.need); }
 function gateOpen(g) { return gateNeed(g || GATE).every((m) => synced(m.id)); }
-const GATE_ART = { halvard: [42, "gate"], incident: [4, "core"], automate: [160, "key"], polder: [28, "sun"], spring: [128, "key"] };
-function heroImg(g) { if (!g) return ""; if (g.type === "break") return ANIMUS.url("desync", { hue: 6, mood: "desync", shards: 6 }, 900, 500); const d = GATE_ART[g.id] || GATE_ART.halvard; return ANIMUS.url("gate-" + d[0] + d[1], { hue: d[0], glyph: d[1], gsize: .37, vy: .5, speed: 0, shards: 5 }, 1200, 340); }
+const GATE_ART = { halvard: [42, "arch"], incident: [4, "pulse"], automate: [160, "script", "lines"], polder: [28, "sun", "horizon"], spring: [128, "nodes", "lattice"] };
+function heroImg(g) { if (!g) return ""; if (g.type === "break") return ANIMUS.url("gate-break", { hue: 6, mood: "desync", glyph: "crack", gsize: .37, vy: .5, shards: 5 }, 1200, 340); const d = GATE_ART[g.id] || GATE_ART.halvard; return ANIMUS.url("gate-" + d[0] + d[1], { hue: d[0], glyph: d[1], scene: d[2], gsize: .37, vy: .5, speed: 0, shards: d[2] ? 3 : 5 }, 1200, 340); }
+const FLY_MS = 650;
+function flyOff() {
+  const F = R.fly; if (!F || F.still) return 0;
+  const k = .39 / 1000, now = performance.now();
+  if (!F.goAt) return (now - F.s0) * k;
+  const p = Math.min(1, (now - F.goAt) / FLY_MS);
+  return (F.goAt - F.s0) * k + k * FLY_MS * (p - p * p / 2);
+}
 function gateHero(g) { return ' style="background-image:url(' + heroImg(g) + ')"'; }
 function setSeqBg(seq) { R.hue = lookHue(seq); document.documentElement.style.setProperty("--art-band", "url(" + ANIMUS.url("band" + R.hue, { hue: R.hue, vx: .82, vy: .5, shards: 4 }, 1600, 300) + ")"); }
 const JUNIE = '<svg class="jsvg" viewBox="0 0 200 200" aria-hidden="true"><ellipse class="jsh" cx="100" cy="188" rx="34" ry="4.5" fill="rgba(31,95,196,.12)"/><g class="jw"><g class="st s-success jsp"><path d="M40 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#1f5fc4" opacity=".55"/><path d="M162 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#1f5fc4" opacity=".45"/><path d="M168 132l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ef9f8e" opacity=".7"/><path d="M30 138l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ef9f8e" opacity=".6"/></g><g class="st s-desync jsd"><path d="M36 74l9-4-3 10z" fill="#c2412f" opacity=".7"/><path d="M164 70l8 6-10 2z" fill="#c2412f" opacity=".6"/><path d="M170 140l-6 8-2-9z" fill="#c2412f" opacity=".55"/><path d="M28 132l9 2-6 6z" fill="#c2412f" opacity=".5"/></g><path d="M124 150c22 6 40-2 48-22-12 10-30 14-46 10z" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="100" cy="144" rx="31" ry="32" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="100" cy="150" rx="18" ry="20" fill="#f7f1ec"/><ellipse cx="84" cy="174" rx="9" ry="6" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="116" cy="174" rx="9" ry="6" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse cx="70" cy="142" rx="7" ry="12" transform="rotate(25 70 142)" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><ellipse class="st s-idle s-success s-desync" cx="130" cy="142" rx="7" ry="12" transform="rotate(-25 130 142)" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><g class="st s-hint"><path d="M124 140c10-6 20-14 28-24" stroke="#cfd9e8" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M124 140c10-6 20-14 28-24" stroke="#fbfcfe" stroke-width="12" stroke-linecap="round" fill="none"/><g class="jcr"><path d="M166 88l7 11-7 13-7-13z" fill="rgba(31,95,196,.18)" stroke="#1f5fc4" stroke-width="1.5"/><path d="M159 99h14" stroke="#1f5fc4" stroke-width="1" opacity=".6"/></g></g><g class="jgill jgl-l"><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#ef9f8e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 71l-1-8M41 65l-2-7M50 71l-8 2M41 65l-8 1M46 91l-1-7M34 91l-1-7M46 91l-1 7M34 90l-1 7M50 109l-7-3M40 115l-7-2M50 109l2 7M40 115l1 7" stroke="#f4b4a6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#fbd9d0" stroke-width="2" stroke-linecap="round" fill="none"/></g><g class="jgill jgl-r"><g transform="matrix(-1 0 0 1 200 0)"><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#ef9f8e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 71l-1-8M41 65l-2-7M50 71l-8 2M41 65l-8 1M46 91l-1-7M34 91l-1-7M46 91l-1 7M34 90l-1 7M50 109l-7-3M40 115l-7-2M50 109l2 7M40 115l1 7" stroke="#f4b4a6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80Q46 68 30 58M58 92Q40 91 21 90M62 103Q46 113 31 123" stroke="#fbd9d0" stroke-width="2" stroke-linecap="round" fill="none"/></g></g><ellipse cx="100" cy="92" rx="47" ry="39" fill="#f9fbfe" stroke="#cfd9e8" stroke-width="1.5"/><path d="M88 62l8-4 8 4v9l-8 4-8-4zM104 66l8-4 8 4v9l-8 4-8-4z" fill="none" stroke="rgba(31,95,196,.12)" stroke-width="1"/><ellipse cx="73" cy="104" rx="7" ry="4" fill="#f6b9ad" opacity=".55"/><ellipse cx="127" cy="104" rx="7" ry="4" fill="#f6b9ad" opacity=".55"/><g class="st s-idle s-hint s-desync jeyes"><circle cx="82" cy="92" r="6" fill="#1d232b"/><circle cx="118" cy="92" r="6" fill="#1d232b"/><circle cx="84.5" cy="89.5" r="2" fill="#fff"/><circle cx="120.5" cy="89.5" r="2" fill="#fff"/></g><g class="st s-success"><path d="M75 94q7-9 14 0M111 94q7-9 14 0" stroke="#1d232b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M90 103q10 13 20 0z" fill="#e98c7c" stroke="#1d232b" stroke-width="2" stroke-linejoin="round"/></g><path class="st s-idle s-hint" d="M93 104q7 6 14 0" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round" fill="none"/><g class="st s-desync"><path d="M75 85l12-5M125 85l-12-5" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round"/><path d="M93 107q3.5-4 7 0t7 0" stroke="#1d232b" stroke-width="2.2" stroke-linecap="round" fill="none"/></g></g></svg>';
@@ -8195,8 +8262,21 @@ window.SYNCLE = { S, R, openMemory, openGate, renderCorridor, setPhase, maybeBre
   const rs = document.documentElement.style;
   rs.setProperty("--art-desync", "url(" + ANIMUS.url("desync", { hue: 6, mood: "desync", shards: 6 }, 900, 500) + ")");
   rs.setProperty("--art-wall", "url(" + ANIMUS.url("wall", { hue: 205, vx: .5, vy: .46, shards: 7 }, 1600, 900) + ")");
-  ANIMUS.mount(document.querySelector("#corridor .bg"), () => ({ hue: R.hue === undefined ? 215 : R.hue, vx: .6, vy: .34 }));
-  const sp = $("splash"); if (sp) { const lay = document.createElement("div"); lay.className = "spart"; sp.prepend(lay); ANIMUS.mount(lay, () => ({ hue: 205, speed: .5, vy: .5 })); }
+  const cbg = document.querySelector("#corridor .bg"), chue = () => (R.hue === undefined ? 215 : R.hue);
+  ANIMUS.mount(cbg, () => ({ hue: chue(), vx: .6, vy: .34, off: flyOff() }));
+  const sp = $("splash");
+  if (sp) {
+    const lay = document.createElement("div"); lay.className = "spart"; sp.prepend(lay);
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    R.fly = { s0: performance.now(), goAt: 0, still };
+    R.fly.art = ANIMUS.mount(lay, () => {
+      const F = R.fly || { goAt: 1 }, st = cbg.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+      const p = still || !R.fly ? 1 : F.goAt ? Math.min(1, (performance.now() - F.goAt) / FLY_MS) : 0, e = p * p * (3 - 2 * p);
+      if (!st.width || !st.height) return { hue: 205, vy: .5, off: flyOff() };
+      const tx = (st.left + .6 * st.width) / W, ty = (st.top + .34 * st.height) / H, tz = Math.min(st.width, st.height) / Math.min(W, H);
+      return { hue: e > 0 ? chue() : 205, vx: .5 + (tx - .5) * e, vy: .5 + (ty - .5) * e, zoom: 1 + (tz - 1) * e, off: flyOff() };
+    });
+  }
   $("runbtn").onclick = () => { if (R.run) runGo(R.run.steps[R.run.i]); else runStart(); };
   $("rankm").onclick = () => rankPanel();
 })();
@@ -8206,9 +8286,10 @@ jwGreet();
 (function splash() {
   let seen = false; try { seen = sessionStorage.getItem("syncle-splash") === "1"; sessionStorage.setItem("syncle-splash", "1"); } catch (e) {}
   const s = document.getElementById("splash"); if (!s) return;
-  if (seen) { s.remove(); return; }
-  const go = () => { s.classList.add("out"); setTimeout(() => s.remove(), 900); };
-  s.onclick = go; document.addEventListener("keydown", go, { once: true }); setTimeout(go, 2600);
+  const drop = () => { if (R.fly && R.fly.art) { R.fly.art.stop(); R.fly.art = null; } s.remove(); };
+  if (seen) { R.fly = null; drop(); return; }
+  const go = () => { if (!R.fly || R.fly.goAt) return; R.fly.goAt = performance.now(); s.classList.add("out"); setTimeout(drop, FLY_MS + 400); };
+  s.onclick = go; document.addEventListener("keydown", go, { once: true }); setTimeout(go, 2400);
 })();
 
 const HKEY = "syncle.history";

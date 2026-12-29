@@ -43,7 +43,7 @@ GO
 - [x] 2026-12-27. Incident day: every seventh day of a streak, step 4 is a timed break-fix instead of the rush.
 - [x] 2026-12-28. Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
-- [ ] Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
+- [x] 2026-12-29. Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
 - [ ] Shelle mistakes show up in the Syncle drill warm up, and the other way round.
 - [ ] Syncle full notes: the folded notes in each brief (`what`) still hold 37 sentences over 20 words, and three trap lines. Split them the same way.
 
@@ -53,6 +53,16 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-29, scheduled run
+- Syncle gate art: every gate now has its own sign in the middle of its still. Halvard & Co (takeover) has a doorway, Voicemail (live incident) a pulse line, a break-fix a crack. The old diamond and the shared key are gone from the gates.
+- Capstones: each of the three has its own still. The handover script has a prompt sign and code lines left and right, Fenmarsh Monday a low sun over flat land with a canal, Spring clean three linked dots with a small network on each side. All drawn in `animus.js` (new `scene` option: lines, horizon, lattice).
+- Splash: the opening tunnel now flies to the corridor's own spot and slows down, the words fade, and the corridor appears on top of the same tunnel. One movement, no cut. It takes the same time as before, and a click or a key still skips ahead. With reduced motion on, nothing flies; it only fades.
+- Fix found while looking: inside a gate the still above the tickets was squeezed to a thin line (the panel shrank it to nothing when the tickets were long). It is now a fixed 104 pixels high, so the art is visible and ticket 1 is still in view on a laptop.
+- Small clean-up: the splash canvas kept running unseen after the splash was gone. It is stopped now.
+- What she will notice: opening Syncle feels like one flight into the corridor, and each boss door looks like its own place.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 230 checks (new: 24 checks at 1440 and 390; the splash waits, lands and is gone within 1.2 seconds, the tunnel does not jump back, second visit has no splash, reduced motion; six different stills; every gate its own glyph and every capstone its own scene; every glyph and scene really draws; the still inside each of the five gates and a break is 100 high or more with the first ticket below it). Looked first: both labs at 1440 and 390 from an empty save and a save with progress, corridor, drill, memory, all five gates, a break, run bar, rank panel, Shelle day and night; no page errors, no sideways scroll. Screenshots looked at after: the landing frame by frame at both sizes, all six stills full size, each gate on the corridor and inside at both sizes, Shelle day and night again.
+- Still rough: on a phone the splash tunnel barely has to move to reach the corridor's spot, so the landing reads as a soft fade there. The small floating shards do not line up between splash and corridor, they cross-fade. On the corridor the gate crystal stands in front of the new sign, so the sign shows best in the panel below and inside the gate. The band along the top of a capstone still uses the plain sequence tunnel. Older list still stands.
 
 ### 2026-12-28, scheduled run
 - Shelle fragments and ranks: a clean step (no miss, no grey suggestion, no paste, no peek) earns 5 fragments. Finishing Today's run earns 40 more, once a day. The ladder is the same as Syncle's: Initiate, Novice at 150, Adept at 400, up to Master at 9000.
