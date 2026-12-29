@@ -32,6 +32,7 @@ GO
 - Shelle: one file, `labs/shelle.html`. The art block sits between `/*ANIMUS-BEGIN*/` and `/*ANIMUS-END*/`; never edit it by hand.
 - Tests: `bash mknode.sh`, then `node test2.js test3.js test4.js test5.js t_teams.js t_clock.js t_ab650.js test.js` one by one (FAIL 0), `python3 t_drill.py` and `python3 t_run.py` (ALL OK).
 - Art: `ANIMUS.paint(ctx, w, h, t, {hue, mood, glyph, dark, vx, vy, speed, shards})`, `ANIMUS.mount(el, optionsFn)` for a live canvas, `ANIMUS.url(key, options, w, h)` for a still.
+- Shelle real jobs: `JOBS` and the `job*` functions in `labs/shelle.html`. A job is a small state machine, not a list of exact lines. Unverified output is never invented: use `jobSim` to say it is not simulated.
 - Daily run, ranks and corridor lights: `tools/syncle/run.js`. Shelle's daily run: `todayList()` and `todayDone()` in `labs/shelle.html`.
 
 ## Backlog (top one first, one per run)
@@ -53,6 +54,18 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-29, live session with her: Shelle real job "Re-image the display card"
+- She asked for a real work job in Shelle: flash a disk image onto an SD card from a Mac terminal, based on something she did at work. Her rule for it: "if it does not work in real life it should not work in the lab either".
+- New rail section "Real jobs" with job J1 (`job:flash`). No steps and no ghost text: a ticket, four checks, a Hint button and a Restart button. The card is disk4, disk5 or disk6, picked fresh each time, with a disk image as a decoy when it is not disk4.
+- New job engine in `labs/shelle.html` (`JOBS`, `newJob`, `jobRun`, `jobDiskutil`, `jobDd`, `renderJobBrief`). It keeps state (mounted, written, ejected, root) and answers `diskutil list`, `unmountDisk`, `unmount`, `mountDisk`, `eject`, `dd`, `sudo`, `ls`, `cd`, `pwd`. What it cannot answer truthfully it says in grey, "(not simulated in this job)", instead of inventing output.
+- Real behaviour kept: `if=~/...` fails (zsh does not expand a tilde after `if=`), no sudo gives Permission denied, a mounted card gives Resource busy, `of=` without `/dev/` writes no card, eject before the write removes the card. sudo shows `Password:` and nothing while typing, an empty password gets "Sorry, try again.", and it remembers the password for the rest of the ticket. dd shows a progress line in place, then records in, records out and bytes transferred.
+- Traps: dd at disk0, disk3, the disk image or a partition of the card fails the ticket at once and says what that would cost on a real Mac. Wenna's blanket refusal of `dd of=/dev/...` is lifted inside the job only.
+- Debrief: plain `/dev/diskN` passes with a note (about 14 minutes instead of 91 seconds), every stumble is listed. Clean run pays 25 fragments, any other finish 10.
+- Saved progress: `shelle.v1` gains `jobs` (only once a job is finished or failed). Older saves load untouched.
+- Verified against sources: zsh tilde rule (zsh-workers list, MAGIC_EQUAL_SUBST is off by default), macOS dd man page (`status=progress`, size suffixes, SIGINFO), a real macOS transcript for the diskutil column layout, the unmount and eject lines, the dd progress and summary lines.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 313 checks (new: 82 checks at 1440 and 390 covering the list for all three card numbers, every error above, the password prompt, the happy path, plain disk, four traps, Tab on the image name, reload, save shape). Screenshots looked at for open, password, progress, done and failed at both sizes.
+- Still rough: on a phone the `diskutil list` table wraps. `diskutil info`, pipes and `&&` are not simulated in the job. The lab accepts `bs=4M` as well as `bs=4m` (a current Mac does, an older one refuses the capital). After a real dd macOS may remount the card or show a "not readable" pop-up; the lab skips that. Fragments can be farmed by repeating the job.
 
 ### 2026-12-29, scheduled run
 - Syncle gate art: every gate now has its own sign in the middle of its still. Halvard & Co (takeover) has a doorway, Voicemail (live incident) a pulse line, a break-fix a crack. The old diamond and the shared key are gone from the gates.

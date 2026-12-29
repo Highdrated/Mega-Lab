@@ -149,6 +149,8 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .clue i{font-style:normal;font-family:var(--mono);font-size:11.5px;font-weight:700;line-height:1.5}
 .clue.got{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
 .clue.got i{color:var(--good)}
+.clues.jc{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.clues.jc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cnote{margin-top:10px;font-size:12.5px;color:var(--muted);max-width:88ch}
 .opts{display:grid;gap:6px;margin-top:6px}
 .opt{text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);font-size:13.5px;line-height:1.4}
@@ -876,13 +878,14 @@ const CASES = [
  lesson:"Every container has its own localhost. On your Mac, app and database share one machine, so localhost works. In Compose they are separate machines on a private network. Each service is reached by its service name (db, app). That is also why ports: is only needed for things you want to open from your Mac. When a container keeps restarting, read docker compose logs <service>: the crash reason is almost always in the last lines."}
 ];
 
-const EXTRA_CMDS = ["ls","cd","pwd","cat","less","head","tail","grep","find","chmod","chown","sudo","ssh","scp","rsync","ssh-keygen","ssh-copy-id","curl","wget","ping","dig","nslookup","nc","traceroute","ifconfig","netstat","lsof","ps","kill","killall","top","htop","jobs","fg","bg","df","du","tar","zip","unzip","gzip","echo","printf","export","source","env","printenv","which","whoami","uname","uptime","date","cal","history","man","open","code","nano","vim","mkdir","rmdir","rm","cp","mv","touch","ln","sort","uniq","wc","cut","awk","sed","xargs","tee","diff","stat","file","brew","docker","git","php","python3","node","npm","pip3","jq","clear","exit","mariadb","mysql","sh","zsh","bash","systemctl","journalctl","crontab","alias","type","basename","dirname","realpath","seq","yes","sleep","watch"];
+const EXTRA_CMDS = ["ls","cd","pwd","cat","less","head","tail","grep","find","chmod","chown","sudo","diskutil","dd","ssh","scp","rsync","ssh-keygen","ssh-copy-id","curl","wget","ping","dig","nslookup","nc","traceroute","ifconfig","netstat","lsof","ps","kill","killall","top","htop","jobs","fg","bg","df","du","tar","zip","unzip","gzip","echo","printf","export","source","env","printenv","which","whoami","uname","uptime","date","cal","history","man","open","code","nano","vim","mkdir","rmdir","rm","cp","mv","touch","ln","sort","uniq","wc","cut","awk","sed","xargs","tee","diff","stat","file","brew","docker","git","php","python3","node","npm","pip3","jq","clear","exit","mariadb","mysql","sh","zsh","bash","systemctl","journalctl","crontab","alias","type","basename","dirname","realpath","seq","yes","sleep","watch"];
 const ALIASES = ["ll","la","l","cls"];
 const SUBS = {
  docker:["ps","run","exec","logs","images","image","pull","push","build","stop","start","restart","rm","rmi","inspect","network","volume","system","compose","builder","stats","cp","tag","login","version","info"],
  git:["status","add","commit","push","pull","fetch","log","diff","branch","switch","checkout","merge","rebase","reflog","show","restore","reset","stash","clone","init","remote","tag","ls-files","update-index","rm"],
  brew:["install","uninstall","upgrade","update","list","search","info","services","doctor"],
- systemctl:["status","start","stop","restart","enable","disable","reload"]
+ systemctl:["status","start","stop","restart","enable","disable","reload"],
+ diskutil:["list","info","unmount","unmountDisk","mount","mountDisk","eject"]
 };
 const SUBS2 = {
  "docker compose":["up","down","ps","logs","restart","build","pull","exec","config","stop","start"],
@@ -930,7 +933,7 @@ const MANUAL_PARAMS = {
  "cut":["-d","-f","-c"],
  "wc":["-l","-w","-c"]
 };
-const FS = {"~/":["Desktop/","Documents/","Downloads/","Projects/",".ssh/",".zshrc"],"~/Projects/":["station-site/","lunch-tool/","notes.txt"],"~/.ssh/":["config","id_ed25519","id_ed25519.pub","known_hosts"],"./":["README.md","deploy.sh","docker-compose.yml","logs/","notes.txt","src/",".env"],"logs/":["app.log","app-2026-10-01.log","app-2026-10-04.log","app-2026-10-08.log"],"src/":["api/","js/","index.php"],"/var/":["lib/","log/","cache/","tmp/"]};
+const FS = {"~/":["Desktop/","Documents/","Downloads/","Projects/",".ssh/",".zshrc"],"~/Downloads/":["greywake-display-v4.img"],"~/Projects/":["station-site/","lunch-tool/","notes.txt"],"~/.ssh/":["config","id_ed25519","id_ed25519.pub","known_hosts"],"./":["README.md","deploy.sh","docker-compose.yml","logs/","notes.txt","src/",".env"],"logs/":["app.log","app-2026-10-01.log","app-2026-10-04.log","app-2026-10-08.log"],"src/":["api/","js/","index.php"],"/var/":["lib/","log/","cache/","tmp/"]};
 const AUTO_VARS = ["$HOME","$PATH","$USER","$SHELL","$PWD","$?","$EDITOR"];
 const KEYWORDS = ["if","then","else","elif","fi","for","in","do","done","while","until","case","esac","function","time","!","{","}","&&","||"];
 const WD = "*?_-.[]~=/&;!#$%^(){}<>";
@@ -1047,7 +1050,7 @@ const $ = id => document.getElementById(id);
 const screenEl = $("screen"), scrollEl = $("scroll"), liveEl = $("live"), ta = $("ta");
 
 const S = {
-  scen: null, idx: 0, list: null, case: null,
+  scen: null, idx: 0, list: null, case: null, job: null, busy: null,
   buf: "", cur: 0,
   undo: [], kill: [],
   hIdx: hist.length, pending: "",
@@ -1157,6 +1160,12 @@ function suggestion(){
 }
 
 function render(){
+  if (S.busy || (S.job && S.job.pw)){
+    liveEl.innerHTML = (S.busy ? esc(S.busy.text) : "Password:") + '<span class="cur"> </span>';
+    screenEl.classList.toggle("blur", !S.focused);
+    screenEl.scrollTop = screenEl.scrollHeight;
+    return;
+  }
   const g = suggestion();
   let html = renderLine(S.buf, {cursor: S.cur, ghost: g || null, hl: S.search && S.search.hit ? S.search.hit : null});
   if (S.search){
@@ -1204,7 +1213,8 @@ function setBuf(b, c){ S.buf = b; S.cur = Math.max(0, Math.min(c, b.length)); }
 function startClock(){ if (!S.t0) S.t0 = performance.now(); }
 
 function insert(text){
-  if (!text) return;
+  if (!text || S.busy) return;
+  if (S.job && S.job.pw){ S.job.pw.buf += text.split("\n")[0]; return; }
   startClock();
   if (S.search){ S.search.q += text; doSearch(false); render(); return; }
   pushUndo("ins");
@@ -1407,6 +1417,304 @@ function renderCaseBrief(el){
 }
 
 
+const JOB_IMG = "greywake-display-v4.img", JOB_BYTES = 7738490880, FRAG_JOB = 25, FRAG_JOB_ROUGH = 10;
+const JOBS = [
+{id:"flash", no:"2207", name:"Re-image the display card", sub:"diskutil, sudo dd", from:"Corwen Hale, deck crew",
+ story:"The chart display on the ferry <b>Greywake</b> lost its storage card. A new 64 GB card sits in this Mac's reader. Write the archive image <b>" + JOB_IMG + "</b> from Downloads onto the card. Then make the card safe to pull.",
+ note:"Nothing is given. The disk number changes every time, so read before you press Enter. dd asks no questions.",
+ checks:[["pick", "Card found"], ["unm", "Unmounted"], ["wr", "Image written"], ["ej", "Ejected"]]}
+];
+function jobRec(id){ return (store.jobs && store.jobs[id]) || {done: 0, clean: 0, fail: 0, best: 0}; }
+function jobSave(id, fn){ if (!store.jobs) store.jobs = {}; if (!store.jobs[id]) store.jobs[id] = {done: 0, clean: 0, fail: 0, best: 0}; fn(store.jobs[id]); save(KEY_STORE, store); }
+function newJob(j){
+  const n = 4 + Math.floor(Math.random() * 3);
+  S.fdir = "~";
+  return {j, n, cwd: "/Users/user", mounted: true, written: false, gone: false, root: false, pw: null, cmds: 0, hints: 0, slips: [], got: new Set(), listed: false, raw: false, bs: 0, secs: 0, closed: false, failed: "", warned: false, pwNote: false};
+}
+function dRow(i, type, name, mark, size, ident){ return String(i).padStart(4) + ":" + type.padStart(27) + " " + name.padEnd(23) + mark + size.padEnd(11) + ident + "\n"; }
+const D_HEAD = "   #:                       TYPE NAME                    SIZE       IDENTIFIER\n";
+function jobDisks(k){
+  const d = [];
+  d.push({n: 0, kind: "internal", txt: "/dev/disk0 (internal, physical):\n" + D_HEAD + dRow(0, "GUID_partition_scheme", "", "*", "500.3 GB", "disk0") + dRow(1, "Apple_APFS_ISC", "Container disk1", " ", "524.3 MB", "disk0s1") + dRow(2, "Apple_APFS", "Container disk3", " ", "494.4 GB", "disk0s2") + dRow(3, "Apple_APFS_Recovery", "Container disk2", " ", "5.4 GB", "disk0s3")});
+  d.push({n: 3, kind: "internal", txt: "/dev/disk3 (synthesized):\n" + D_HEAD + dRow(0, "APFS Container Scheme", "-", "+", "494.4 GB", "disk3") + " ".repeat(33) + "Physical Store disk0s2\n" + dRow(1, "APFS Volume", "Macintosh HD", " ", "11.2 GB", "disk3s1") + dRow(2, "APFS Snapshot", "com.apple.os.update-...", " ", "11.2 GB", "disk3s1s1") + dRow(3, "APFS Volume", "Preboot", " ", "6.9 GB", "disk3s2") + dRow(4, "APFS Volume", "Recovery", " ", "1.0 GB", "disk3s3") + dRow(5, "APFS Volume", "Data", " ", "212.6 GB", "disk3s5") + dRow(6, "APFS Volume", "VM", " ", "20.5 KB", "disk3s6")});
+  if (k.n === 5) d.push({n: 4, kind: "image", txt: "/dev/disk4 (disk image):\n" + D_HEAD + dRow(0, "GUID_partition_scheme", "", "+", "314.6 MB", "disk4") + dRow(1, "Apple_HFS", "Tidewatch 2.1", " ", "314.5 MB", "disk4s1")});
+  if (k.n === 6){
+    d.push({n: 4, kind: "image", txt: "/dev/disk4 (disk image):\n" + D_HEAD + dRow(0, "GUID_partition_scheme", "", "+", "62.9 GB", "disk4") + dRow(1, "Apple_APFS", "Container disk5", " ", "62.9 GB", "disk4s1")});
+    d.push({n: 5, kind: "image", txt: "/dev/disk5 (synthesized):\n" + D_HEAD + dRow(0, "APFS Container Scheme", "-", "+", "62.9 GB", "disk5") + " ".repeat(33) + "Physical Store disk4s1\n" + dRow(1, "APFS Volume", "Quay Archive", " ", "41.7 GB", "disk5s1")});
+  }
+  if (!k.gone){
+    const c = "disk" + k.n;
+    d.push({n: k.n, kind: "external", card: true, txt: "/dev/" + c + " (external, physical):\n" + D_HEAD + dRow(0, "FDisk_partition_scheme", "", "*", "63.9 GB", c) + (k.written ? dRow(1, "Windows_FAT_32", "boot", " ", "268.4 MB", c + "s1") + dRow(2, "Linux", "", " ", "7.5 GB", c + "s2") : dRow(1, "Windows_NTFS", "LANTERN", " ", "63.9 GB", c + "s1"))});
+  }
+  return d;
+}
+function jobDevs(k){
+  const o = [];
+  jobDisks(k).forEach(d => { (d.txt.match(/disk\d+(s\d+)*$/gm) || []).forEach(x => { if (!o.includes(x)){ o.push(x); o.push("r" + x); } }); });
+  return o.sort();
+}
+function jobDev(a){
+  const m = String(a || "").match(/^(?:\/dev\/)?(r?)disk(\d+)((?:s\d+)*)$/);
+  return m ? {raw: !!m[1], n: parseInt(m[2], 10), part: m[3], dev: a.indexOf("/dev/") === 0} : null;
+}
+function jobWords(t){
+  return (t.match(/"[^"]*"|'[^']*'|\S+/g) || []).map(w => {
+    if (w[0] === "'") return w.slice(1, -1);
+    const q = w[0] === '"';
+    if (q) w = w.slice(1, -1); else w = w.replace(/"/g, "");
+    w = w.replace(/\$\{HOME\}|\$HOME\b/g, "/Users/user");
+    if (!q && (w === "~" || w.indexOf("~/") === 0)) w = "/Users/user" + w.slice(1);
+    return w;
+  });
+}
+function jobPath(k, p){
+  const parts = (p[0] === "/" ? p : k.cwd + "/" + p).split("/"), out = [];
+  parts.forEach(g => { if (!g || g === ".") return; if (g === "..") out.pop(); else out.push(g); });
+  return "/" + out.join("/");
+}
+const JOB_DIRS = ["/", "/Users", "/Users/user", "/Users/user/Desktop", "/Users/user/Documents", "/Users/user/Downloads", "/Users/user/Projects", "/dev"];
+function human(n, base, units){ let i = 0; while (n >= 10000 && i < units.length - 1){ n /= base; i++; } return Math.floor(n) + " " + units[i]; }
+function jobSlip(k, id){ if (!k.slips.includes(id)) k.slips.push(id); }
+function jobTick(k, id){ if (!k.got.has(id)){ k.got.add(id); renderBrief(); } }
+function jobSim(msg){ print('<span class="dim">(' + esc(msg) + ")</span>"); }
+function jobFail(k, why){
+  k.closed = true; k.failed = why; k.pw = null;
+  jobSave(k.j.id, r => { r.fail++; });
+  jolt();
+  coach('<span class="err">ticket failed.</span> ' + esc(why));
+  npcSay(npcPick("jobFail"), {force: true, prio: true, warn: true});
+  renderBrief(); renderRail();
+  const v = document.querySelector("#brief .verdict"); if (v) v.scrollIntoView({block: "nearest"});
+}
+function jobDone(k){
+  k.closed = true;
+  const clean = !k.slips.length && !k.hints && !S.pasted && !S.assisted && k.raw && k.bs >= 1048576;
+  k.clean = clean;
+  jobSave(k.j.id, r => { r.done++; if (clean) r.clean++; r.best = r.best ? Math.min(r.best, k.cmds) : k.cmds; });
+  coach('<span class="ok">✓ ticket closed</span> in ' + k.cmds + " commands" + (clean ? ", clean." : "."));
+  fragAdd(clean ? FRAG_JOB : FRAG_JOB_ROUGH);
+  pulse($("term"), "clear", 6000);
+  npcSay(npcPick(clean ? "jobClean" : "jobDone"), {force: true});
+  renderBrief(); renderRail();
+  const v = document.querySelector("#brief .verdict"); if (v) v.scrollIntoView({block: "nearest"});
+}
+const JOB_SLIPS = {
+  tilde: "if=~/... failed. zsh only expands ~ at the start of a word, not after if=. Use $HOME or the full path.",
+  busy: "dd answered Resource busy: the card was still mounted. Unmount first.",
+  perm: "dd answered Permission denied: writing to a disk device needs sudo.",
+  nofile: "The input path was wrong. Tab completes file names for you.",
+  nodev: "of= without /dev/ writes an ordinary file with that name, not the card.",
+  eject: "You ejected the card before writing. Eject removes it from the Mac. unmountDisk keeps it reachable.",
+  aim: "A command aimed at a disk that is not the card.",
+  typo: "A command or operand was not valid."
+};
+function jobSudo(k, then){
+  if (k.root){ then(); return; }
+  k.pw = {buf: "", tries: 0, then};
+  if (!k.pwNote){ k.pwNote = true; coach("sudo wants your password and shows nothing while you type. Any text works here. Never type a real password into a web page."); }
+}
+function jobPwEnter(){
+  const k = S.job, p = k.pw;
+  print("Password:");
+  if (p.buf){ k.pw = null; k.root = true; p.then(); render(); return; }
+  p.tries++; p.buf = "";
+  if (p.tries >= 3){ k.pw = null; print('<span class="err">sudo: 3 incorrect password attempts</span>'); jobSlip(k, "typo"); }
+  else print("Sorry, try again.");
+  render();
+}
+function jobLs(k, w){
+  const flags = w.slice(1).filter(x => x[0] === "-").join("").replace(/-/g, ""), args = w.slice(1).filter(x => x[0] !== "-");
+  if (args.length > 1 || /[^lh1]/.test(flags)){ jobSim("that ls form is not simulated in this job"); return; }
+  const p = jobPath(k, args[0] || ".");
+  const long = flags.indexOf("l") >= 0, hh = flags.indexOf("h") >= 0;
+  const row = "-rw-r--r--@ 1 user  staff  " + (hh ? "       7.2G" : " " + JOB_BYTES) + " Nov  3 09:41 ";
+  if (p === "/Users/user/Downloads/" + JOB_IMG){ printText(long ? row + args[0] : args[0]); return; }
+  if (p === "/Users/user/Downloads"){ printText(long ? "total 15114240\n" + row + JOB_IMG : JOB_IMG); return; }
+  if (p === "/Users/user" && !long){ printText("Desktop\t\tDocuments\tDownloads\tProjects"); return; }
+  if (JOB_DIRS.includes(p)){ jobSim("only ~/Downloads is listed in this job"); return; }
+  print('<span class="err">' + esc("ls: " + args[0] + ": No such file or directory") + "</span>");
+}
+function jobDiskutil(k, w, line){
+  const verb = (w[1] || "").toLowerCase(), arg = w[2], dv = jobDev(arg), disks = jobDisks(k);
+  if (verb === "list"){
+    let show = disks;
+    if (arg === "external") show = disks.filter(d => d.kind === "external");
+    else if (arg === "internal") show = disks.filter(d => d.kind === "internal");
+    else if (arg === "physical") show = disks.filter(d => /physical/.test(d.txt));
+    else if (dv && !dv.part){ show = disks.filter(d => d.n === dv.n); if (!show.length){ jobSim("there is no " + arg + " on this Mac"); return; } }
+    else if (arg){ jobSim("that list filter is not simulated in this job"); return; }
+    if (w.length > 3){ jobSim("that list form is not simulated in this job"); return; }
+    k.listed = true;
+    printText(show.map(d => d.txt).join("\n"));
+    return;
+  }
+  if (["unmountdisk", "unmount", "umount", "eject", "mountdisk"].indexOf(verb) < 0){ jobSim("diskutil " + (w[1] || "") + " is not simulated in this job. Verbs here: list, unmountDisk, unmount, mountDisk, eject"); return; }
+  if (w.length !== 3 || /^-|^force$/i.test(arg || "")){ jobSim("give the verb exactly one disk, for example /dev/disk9"); jobSlip(k, "typo"); return; }
+  const hit = dv ? disks.find(d => d.n === dv.n) : null;
+  if (!dv || !hit){ print('<span class="err">' + esc("Unable to find disk for " + arg) + "</span>"); jobSlip(k, k.gone ? "eject" : "typo"); return; }
+  const name = "disk" + dv.n;
+  if (!hit.card){
+    jobSlip(k, "aim");
+    if (verb === "unmountdisk" && dv.n === 3) print('<span class="err">' + esc("Unmount of all volumes on disk3 failed: at least one volume could not be unmounted") + "</span>");
+    coach('<span class="err">careful</span> ' + name + " is not the card. " + (hit.kind === "internal" ? "It is this Mac's own disk." : "It is a mounted disk image.") + " Nothing was changed. Read <b>diskutil list</b> again.");
+    return;
+  }
+  if (verb === "unmountdisk"){
+    k.mounted = false;
+    printText("Unmount of all volumes on " + name + " was successful");
+    if (!k.written){ jobTick(k, "pick"); jobTick(k, "unm"); }
+    return;
+  }
+  if (verb === "mountdisk"){ k.mounted = true; printText("Volume(s) mounted successfully"); return; }
+  if (verb === "unmount" || verb === "umount"){
+    if (!dv.part){ print('<span class="err">' + esc(name + ' was already unmounted or it has a partitioning scheme so use "diskutil unmountDisk" instead') + "</span>"); jobSlip(k, "typo"); return; }
+    if (dv.part !== "s1" || k.written){ jobSim("that volume is not simulated in this job"); return; }
+    if (!k.mounted){ jobSim("that volume is already unmounted"); return; }
+    k.mounted = false;
+    printText("Volume LANTERN on " + name + "s1 unmounted");
+    jobTick(k, "pick"); jobTick(k, "unm");
+    return;
+  }
+  k.gone = true; k.mounted = false;
+  printText("Disk " + arg + " ejected");
+  if (k.written){ jobTick(k, "ej"); jobDone(k); return; }
+  jobSlip(k, "eject");
+  coach('<span class="err">careful</span> the card is ejected, so the Mac no longer sees it and dd has nowhere to write. On a real Mac you pull it out and plug it back in. Here: press <b>Restart</b>.');
+}
+function jobDd(k, w, root, line){
+  const op = {}, err = m => print('<span class="err">' + esc(m) + "</span>");
+  for (const a of w.slice(1)){
+    const m = a.match(/^([a-z]+)=(.*)$/);
+    if (!m){ err("dd: unknown operand " + a); jobSlip(k, "typo"); return; }
+    if (["if", "of", "bs", "status"].indexOf(m[1]) < 0){ jobSim("operand " + m[1] + "= is not simulated in this job. Use if=, of=, bs= and status="); return; }
+    op[m[1]] = m[2];
+  }
+  if (!op.if || !op.of){ jobSim("without " + (!op.if ? "if=" : "of=") + " dd reads the keyboard or writes to the screen. This job needs both if= and of="); jobSlip(k, "typo"); return; }
+  let bs = 512;
+  if (op.bs !== undefined){
+    const m = op.bs.match(/^(\d+)([bkmgBKMG]?)$/);
+    if (!m || !parseInt(m[1], 10)){ err("dd: bs: illegal numeric value"); jobSlip(k, "typo"); return; }
+    bs = parseInt(m[1], 10) * ({b: 512, k: 1024, m: 1048576, g: 1073741824}[m[2].toLowerCase()] || 1);
+  }
+  if (op.status !== undefined && ["progress", "none", "noxfer"].indexOf(op.status) < 0){ jobSim("status=" + op.status + " is not a status dd knows. Use status=progress"); jobSlip(k, "typo"); return; }
+  const dv = op.of.indexOf("/dev/") === 0 ? jobDev(op.of) : null, bare = jobDev(op.of);
+  const target = dv ? jobDisks(k).find(d => d.n === dv.n) : null;
+  if (dv && target && !target.card){
+    if (!root) err("dd: " + op.of + ": Permission denied");
+    jobFail(k, target.kind === "internal" ? "That dd pointed at disk" + dv.n + ", " + (dv.n === 0 ? "the Mac's own internal disk" : "the APFS container that holds macOS and your files") + ". dd does not ask. With sudo, on a real Mac, that line overwrites the system and every file on it. The card is disk" + k.n + ": external, 63.9 GB." : "That dd pointed at disk" + dv.n + ", a mounted disk image, not the card. On a real Mac that destroys what is on it. The card is disk" + k.n + ": external, 63.9 GB.");
+    return;
+  }
+  const src = op.if[0] === "~" ? null : jobPath(k, op.if);
+  if (src !== "/Users/user/Downloads/" + JOB_IMG){
+    if (src && JOB_DIRS.includes(src)){ err("dd: " + op.if + ": Is a directory"); jobSlip(k, "nofile"); return; }
+    err("dd: " + op.if + ": No such file or directory");
+    jobSlip(k, op.if[0] === "~" ? "tilde" : "nofile");
+    if (op.if[0] === "~") coach("zsh did not expand that <b>~</b>. It only does so at the start of a word. Write <b>if=$HOME/Downloads/...</b> instead.");
+    return;
+  }
+  if (op.of.indexOf("/dev/") !== 0){
+    if (bare){ jobSlip(k, "nodev"); jobSim("on a real Mac this copies the image into an ordinary 7.7 GB file called " + op.of + " in this folder. The card is untouched. of= needs /dev/ in front"); return; }
+    jobSim("this job only writes to a disk under /dev/"); jobSlip(k, "typo"); return;
+  }
+  if (!dv || !target){ jobSlip(k, k.gone ? "eject" : "aim"); coach("there is no such disk on this Mac right now. Read <b>diskutil list</b> again."); return; }
+  if (dv.part){ jobFail(k, "That dd wrote into partition " + dv.part + " of the card instead of the whole card. The image carries its own partition table, so the display would not boot. Write to disk" + k.n + " as a whole: /dev/rdisk" + k.n + "."); return; }
+  if (!root){ err("dd: " + op.of + ": Permission denied"); jobSlip(k, "perm"); return; }
+  if (k.mounted){ err("dd: " + op.of + ": Resource busy"); jobSlip(k, "busy"); return; }
+  jobTick(k, "pick");
+  const rate = dv.raw ? (bs >= 1048576 ? 85002660 : bs >= 65536 ? 40112400 : 2104300) : (bs >= 1048576 ? 9400310 : 2104300);
+  const secs = JOB_BYTES / rate, full = Math.floor(JOB_BYTES / bs), part = JOB_BYTES % bs ? 1 : 0;
+  const prog = op.status === "progress", N = 8;
+  const pline = i => { const t = Math.max(1, Math.floor(secs * i / N)) + .004 + (i % 3) * .001, by = Math.min(JOB_BYTES, Math.floor(rate * t / bs) * bs); return "  " + by + " bytes (" + human(by, 1000, ["B", "kB", "MB", "GB"]) + ", " + human(by, 1024, ["B", "KiB", "MiB", "GiB"]) + ") transferred " + t.toFixed(3) + "s, " + human(by / t, 1000, ["B", "kB", "MB", "GB"]) + "/s"; };
+  S.busy = {i: 0, text: ""};
+  const step = () => {
+    if (S.job !== k){ S.busy = null; return; }
+    const b = S.busy; b.i++;
+    if (b.i <= N){ b.text = prog ? pline(b.i) : ""; render(); b.t = setTimeout(step, 380); return; }
+    S.busy = null;
+    if (prog) printText(pline(N));
+    if (op.status !== "none"){
+      printText(full + "+" + part + " records in\n" + full + "+" + part + " records out");
+      if (op.status !== "noxfer") printText(JOB_BYTES + " bytes transferred in " + (secs + .038219).toFixed(6) + " secs (" + Math.floor(JOB_BYTES / (secs + .038219)) + " bytes/sec)");
+    }
+    k.written = true; k.raw = dv.raw; k.bs = bs; k.secs = secs;
+    jobTick(k, "wr");
+    if (!prog) coach("no progress was shown because <b>status=progress</b> was missing. On a real Mac, <kbd>Ctrl</kbd><kbd>T</kbd> asks a running dd how far it is.");
+    coach("that took " + jobTime(secs) + " on a real card. Shelle does not make you wait." + (dv.raw ? "" : " <b>/dev/rdisk" + k.n + "</b> is the same card and many times faster."));
+    renderBrief(); render();
+  };
+  render();
+  S.busy.t = setTimeout(step, 380);
+}
+function jobTime(s){ return s < 120 ? "about " + Math.round(s) + " seconds" : s < 5400 ? "about " + Math.round(s / 60) + " minutes" : "about " + Math.round(s / 3600) + " hours"; }
+function jobExec(k, w, root, line){
+  const c = w[0];
+  if (c === "diskutil"){ jobDiskutil(k, w, line); return; }
+  if (c === "dd"){ jobDd(k, w, root, line); return; }
+  if (c === "ls"){ jobLs(k, w); return; }
+  if (c === "pwd" && w.length === 1){ printText(k.cwd); return; }
+  if (c === "whoami" && w.length === 1){ printText(root ? "root" : "user"); return; }
+  if (c === "cd" && w.length <= 2){
+    const p = jobPath(k, w[1] || "/Users/user");
+    if (!JOB_DIRS.includes(p)){ print('<span class="err">' + esc("cd: no such file or directory: " + w[1]) + "</span>"); return; }
+    k.cwd = p; S.fdir = p.indexOf("/Users/user") === 0 ? "~" + p.slice(11) : p;
+    return;
+  }
+  jobSim(c + " is not simulated in this job");
+}
+function jobRun(t){
+  const k = S.job;
+  if (builtin(t)) return;
+  if (k.closed){ coach("this ticket is closed. Press <b>Restart</b> for a fresh card and a new disk number."); return; }
+  const bad = unknownCommand(t);
+  if (bad){ notRecognized(bad); jobSlip(k, "typo"); return; }
+  if (/[|;&<>`]|\$\(/.test(t)){ jobSim("pipes, redirects and chains are not simulated in this job. One command per line"); return; }
+  k.cmds++;
+  let w = jobWords(t);
+  if (w[0] === "sudo"){
+    w = w.slice(1);
+    if (!w.length || w[0][0] === "-"){ jobSim("that sudo form is not simulated in this job"); return; }
+    if (w[0] === "dd" && !k.warned && /of=\/dev\//.test(t)){ k.warned = true; npcSay("dd to a raw disk overwrites it without asking. Check diskutil list three times before that one.", {force: true, prio: true, warn: true}); }
+    const of = w[0] === "dd" ? (w.find(x => x.indexOf("of=/dev/") === 0) || "").slice(3) : "", dv = jobDev(of), tg = dv ? jobDisks(k).find(d => d.n === dv.n) : null;
+    if (tg && !tg.card){ jobDd(k, w, true, t); return; }
+    jobSudo(k, () => jobExec(k, w, true, t));
+    return;
+  }
+  jobExec(k, w, false, t);
+}
+function jobHint(){
+  const k = S.job, c = "/dev/disk" + k.n;
+  k.hints++;
+  let h;
+  if (k.gone && !k.written) h = "The card is ejected. Press Restart and unmount it this time.";
+  else if (!k.listed) h = "List every disk first: <b>diskutil list</b>. The card is the one marked external.";
+  else if (k.mounted && !k.written) h = "A mounted disk is busy. Unmount the whole card, do not eject it: <b>diskutil unmountDisk /dev/disk</b> plus its number.";
+  else if (!k.written) h = "dd needs root, an input file and an output device: <b>sudo dd if=$HOME/Downloads/" + JOB_IMG + " of=/dev/rdisk</b> plus the number, then <b>bs=4m status=progress</b>.";
+  else h = "The image is on the card. Make it safe to pull: <b>diskutil eject /dev/disk</b> plus its number.";
+  coach("hint · " + h);
+  renderBrief();
+}
+function renderJobBrief(el){
+  const k = S.job, j = k.j, r = jobRec(j.id);
+  let h = '<div class="bhead"><h2>' + esc(j.name) + '</h2><span class="count">Ticket ' + j.no + " · from " + esc(j.from) + (r.best ? " · best " + r.best : "") + '</span><div class="acts">';
+  if (!k.closed) h += '<button class="chip" id="bHint">Hint</button>';
+  h += '<button class="chip' + (k.closed ? " prime" : "") + '" id="bRestart">Restart</button></div></div>';
+  h += '<p class="task">' + j.story + "</p>";
+  h += '<div class="clues jc">';
+  j.checks.forEach(c => { const got = k.got.has(c[0]); h += '<div class="clue' + (got ? " got" : "") + '"><i>' + (got ? "✓" : "·") + "</i><span>" + esc(c[1]) + "</span></div>"; });
+  h += "</div>";
+  if (k.failed) h += '<div class="verdict bad"><b>Ticket failed.</b> ' + esc(k.failed) + "</div>";
+  else if (k.closed){
+    h += '<div class="verdict"><b>' + (k.clean ? "Card ready, clean run." : "Card ready.") + "</b> " + (k.raw ? "You wrote to rdisk, the raw device: " + jobTime(k.secs) + "." : "It worked, but plain disk goes through the buffer cache: " + jobTime(k.secs) + ". With /dev/rdisk" + k.n + " it is about 91 seconds.") + (k.bs < 1048576 ? " A block size under 1m makes dd crawl. Use bs=4m." : "");
+    const sl = k.slips.map(s => JOB_SLIPS[s]).concat(k.hints ? ["Hints used: " + k.hints + "."] : []).concat(S.pasted ? ["A line was pasted."] : []).concat(S.assisted ? ["A grey suggestion was accepted. Old suggestions carry old disk numbers."] : []);
+    if (sl.length) h += '<p class="lesson">' + sl.map(esc).join("<br>") + "</p>";
+    h += "</div>";
+  } else h += '<p class="cnote">' + esc(j.note) + "</p>";
+  el.innerHTML = h;
+  const bind = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", () => { fn(); ta.focus({preventScroll: true}); }); };
+  bind("bHint", () => { jobHint(); render(); });
+  bind("bRestart", () => { if (S.busy){ clearTimeout(S.busy.t); S.busy = null; } S.job = newJob(j); S.pasted = false; S.assisted = false; setBuf("", 0); coach("ticket reopened: a fresh card is in the reader."); renderBrief(); render(); });
+}
+
 function completionCtx(){
   let s = S.cur;
   while (s > 0 && !/[\s|;(&]/.test(S.buf[s-1])) s--;
@@ -1435,6 +1743,13 @@ function candidates(tok, start){
   const slash = tok.lastIndexOf("/");
   const dir = slash >= 0 ? tok.slice(0, slash + 1) : "";
   const rest = tok.slice(slash + 1).toLowerCase();
+  if (S.job){
+    const eq = dir.match(/^[a-z]+=/), bare = eq ? dir.slice(eq[0].length) : dir;
+    if (bare === "/dev/") return jobDevs(S.job).filter(f => f.startsWith(rest)).map(f => dir + f);
+    const abs = bare.replace(/^\$HOME\//, "/Users/user/").replace(/^~\//, eq ? "?/" : "/Users/user/");
+    const key = jobPath(S.job, abs || ".").replace(/^\/Users\/user/, "~") + "/";
+    return (abs[0] === "?" ? [] : FS[key] || []).filter(f => f.toLowerCase().startsWith(rest)).map(f => dir + f);
+  }
   const list = FS[dir || "./"] || [];
   return list.filter(f => f.toLowerCase().startsWith(rest)).map(f => dir + f);
 }
@@ -1564,13 +1879,15 @@ function run(line){
   addHist(line);
   S.hIdx = hist.length;
   if (!t) return;
-  if (npcHabit(t)){
+  if (!(S.job && !S.job.closed && /^\s*(sudo\s+)?dd\s/.test(t) && !/[|;&]/.test(t)) && npcHabit(t)){
     jolt();
     coach('<span class="err">refused.</span> Nothing ran. On a live machine that line needs a second look.');
-    if (S.case) S.case.cmds++;
+    if (S.job) jobSlip(S.job, "typo");
+    else if (S.case) S.case.cmds++;
     else if (curStep()){ S.misses++; rec(stepKey()).miss++; save(KEY_STORE, store); renderRail(); }
     return;
   }
+  if (S.job){ jobRun(t); return; }
   if (S.case){ caseRun(t); return; }
   if (builtin(t)) return;
   const st = curStep();
@@ -1690,6 +2007,8 @@ function stats(){
 }
 
 function acceptLine(shift){
+  if (S.busy) return;
+  if (S.job && S.job.pw){ jobPwEnter(); return; }
   if (S.search){ endSearch(true); }
   if (shift || incomplete(S.buf)){
     flashKey("cont");
@@ -1725,6 +2044,14 @@ function cancelLine(){
 }
 
 function act(id){
+  if (S.busy) return;
+  if (S.job && S.job.pw){
+    const p = S.job.pw;
+    if (id === "bs" || id === "C-h") p.buf = p.buf.slice(0, -1);
+    else if (id === "C-u") p.buf = "";
+    else if (id === "C-c"){ S.job.pw = null; print("Password:"); render(); }
+    return;
+  }
   const prevLast = S.last;
   let keepLast = false;
   switch (id){
@@ -1968,6 +2295,11 @@ function renderRail(){
   h += "<hr><h4>Practice</h4>";
   h += '<button class="sc' + (S.scen && S.scen.id === "weak" ? " on" : "") + '" data-id="weak"><i>!</i><span><b>Review weak spots</b><small>' + (weak.length ? weak.length + (weak.length === 1 ? " step" : " steps") + " you missed before" : "nothing missed yet") + "</small></span></button>";
   h += '<button class="sc' + (S.scen && S.scen.id === "free" ? " on" : "") + '" data-id="free"><i>&gt;_</i><span><b>Free terminal</b><small>no task, just type</small></span></button>';
+  h += "<hr><h4>Real jobs · " + JOBS.filter(j => jobRec(j.id).done).length + "/" + JOBS.length + " done</h4>";
+  JOBS.forEach((j, i) => {
+    const r = jobRec(j.id), on = S.scen && S.scen.id === "job:" + j.id;
+    h += '<button class="sc' + (on ? " on" : "") + (r.done ? " solved" : "") + '" data-id="job:' + j.id + '"><i>J' + (i + 1) + "</i><span><b>" + esc(j.name) + "</b><small>" + (r.done ? "done " + r.done + " · clean " + r.clean + " · best " + r.best + " commands" : esc(j.sub)) + "</small></span></button>";
+  });
   const nSolved = CASES.filter(c => caseRec(c.id).solved).length;
   h += "<hr><h4>Detective · " + nSolved + "/" + CASES.length + " solved</h4>";
   CASES.forEach((c, i) => {
@@ -1982,7 +2314,8 @@ function renderRail(){
 function renderBrief(){
   const el = $("brief");
   const sc = S.scen;
-  el.classList.toggle("case", !!S.case);
+  el.classList.toggle("case", !!S.case || !!S.job);
+  if (S.job){ renderJobBrief(el); return; }
   if (S.case){ renderCaseBrief(el); return; }
   if (!S.list){
     el.innerHTML = '<div class="bhead"><h2>Free terminal</h2><span class="count">no task</span></div><p class="task">Type anything. Commands from the scenarios answer with their simulated output, unknown commands give the real zsh error. Every shortcut works.</p>';
@@ -2033,8 +2366,12 @@ function nextScenario(){ const id = nextScenarioId(); if (id) openScenario(id); 
 function openScenario(id){
   if (S.search) endSearch(false);
   S.case = null;
+  if (S.busy){ clearTimeout(S.busy.t); S.busy = null; }
+  S.job = null;
+  const jb = id.indexOf("job:") === 0 ? JOBS.find(j => "job:" + j.id === id) : null;
   const cs = id.indexOf("case:") === 0 ? CASES.find(c => "case:" + c.id === id) : null;
-  if (cs){ S.scen = {id, name: "Case: " + cs.name}; S.list = null; S.idx = 0; S.case = newCase(cs); }
+  if (jb){ S.scen = {id, name: "Job: " + jb.name}; S.list = null; S.idx = 0; S.job = newJob(jb); }
+  else if (cs){ S.scen = {id, name: "Case: " + cs.name}; S.list = null; S.idx = 0; S.case = newCase(cs); }
   else if (id === "free" || id.indexOf("case:") === 0){ S.scen = {id: "free", name: "Free terminal"}; S.list = null; S.idx = 0; }
   else if (id === "today"){
     S.scen = {id: "today", name: "Today's run"};
@@ -2056,7 +2393,7 @@ function openScenario(id){
   try { window.history.replaceState(null, "", "#" + S.scen.id); } catch(e){}
   save(KEY_STORE, store);
   print('<span class="dim">── ' + esc(S.scen.name) + " ──</span>");
-  if (NPC.ready){ const pool = S.case ? "caseOpen" : S.scen.id === "free" ? "free" : S.scen.id === "weak" ? "weak" : null; if (pool) npcSay(npcPick(pool), {force: true}); }
+  if (NPC.ready){ const pool = S.job ? "jobOpen" : S.case ? "caseOpen" : S.scen.id === "free" ? "free" : S.scen.id === "weak" ? "weak" : null; if (pool) npcSay(npcPick(pool), {force: true}); }
   newStep();
   renderRail();
   ta.focus({preventScroll: true});
@@ -2127,6 +2464,10 @@ const NPC_LINES = {
   miss_docker: ["A typo in the container name hits a different container. docker ps first.", "Port order is host:container. Swap them and nothing answers."],
   miss_compose: ["compose commands run against the file in this folder. Wrong folder, wrong stack.", "Service names come from the compose file. Check them with docker compose ps."],
   habit3: ["Third refusal tonight. Slow down: the fast way and the safe way are rarely the same line.", "That's three stops. Real admins pause before anything that can't be undone. So should we."],
+  jobOpen: ["A real job. No ghost text, no steps. Read what the Mac tells you, then type.", "Ticket from the deck crew. Slow hands, sharp eyes: one digit decides which disk dies."],
+  jobFail: ["That one would have cost a Mac. Better here than on the quay. Restart and read the list.", "Wrong disk. On a real night shift that is a reinstall and a long call. Try again."],
+  jobDone: ["Card is ready for the Greywake. Read the debrief, there is a habit or two in it.", "Done. Not spotless, but the display will boot."],
+  jobClean: ["Clean. List, unmount, write raw, eject. That order is worth keeping in your hands.", "Spotless. The deck crew gets their display back before the tide turns."],
   caseOpen: ["A case. Collect evidence before you pick a cause. Guessing is how outages last all night.", "Read the error word for word. It usually names the thing that's wrong.", "Start with the cheapest command that can rule something out."],
   hint: ["A hint costs nothing here. On a real shift, asking early saves the night.", "That command is a good first look. Read every line it prints.", "Hints point at evidence, not answers. You still decide."],
   ghost: ["Ghost mode. Follow the grey text, but read what each flag does.", "Ghost is for learning the shape. Recall is where it sticks."],
@@ -2238,7 +2579,7 @@ ta.addEventListener("keydown", () => { NPC.key = Date.now(); });
 const LL = new Date(Date.now() - 3 * 3600e3); printText("Last login: " + LL.toDateString().slice(0, 10) + " " + LL.toTimeString().slice(0, 8) + " on ttys003");
 print('<span class="dim">Shelle — every key behaves like zsh on your Mac. Click the terminal and start typing.</span>');
 print("");
-function validScen(id){ return !!id && (SCEN.some(s => s.id === id) || id === "free" || id === "weak" || id === "today" || CASES.some(c => "case:" + c.id === id)); }
+function validScen(id){ return !!id && (SCEN.some(s => s.id === id) || id === "free" || id === "weak" || id === "today" || CASES.some(c => "case:" + c.id === id) || JOBS.some(j => "job:" + j.id === id)); }
 function hashScen(){ try { return decodeURIComponent(location.hash.slice(1)); } catch(e){ return ""; } }
 window.addEventListener("hashchange", () => { const h = hashScen(); if (validScen(h) && (!S.scen || S.scen.id !== h)) openScenario(h); });
 openScenario(validScen(hashScen()) ? hashScen() : validScen(store.scen) ? store.scen : "start");
