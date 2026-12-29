@@ -2,9 +2,10 @@ const KEY = "admle.v1";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const q1 = (s) => "'" + String(s).replace(/'/g, "''") + "'";
-const fresh = () => ({ v: 1, theme: "day", mode: "normal", credits: 0, cur: 0, done: {}, tk: null, journal: [], slips: [], hist: [], view: "term" });
+const fresh = () => ({ v: 1, theme: "night", mode: "normal", credits: 0, cur: 0, done: {}, tk: null, journal: [], slips: [], hist: [], view: "term" });
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+if (S.theme !== "night" && S.theme !== "paper") S.theme = "night";
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 const RANKS = [[0, "Apprentice"], [30, "Clerk"], [80, "Dispatcher"], [160, "Postmaster"]];
@@ -60,7 +61,7 @@ function renderBar() {
   document.body.className = "t-" + S.theme + " m-" + S.mode + (hasRoom ? " has-room" : "");
   $("rank").innerHTML = esc(rank()) + " · <b>" + S.credits + "</b>";
   $("modeBtn").textContent = S.mode === "exam" ? "Exam" : "Normal";
-  $("themeBtn").textContent = S.theme === "day" ? "Day" : "Dusk";
+  $("themeBtn").textContent = S.theme === "night" ? "Night" : "Paper";
   const t = ticket();
   $("steps").innerHTML = STEPS.map((s) => {
     const mine = TICKETS.filter((x) => x.step === s.n);
@@ -74,7 +75,40 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 function jobList(t, why) {
   return '<ul class="jobs">' + t.checks.map((c, i) => { let ok = false; try { ok = c.test(T); } catch (e) {} return '<li class="' + (ok ? "ok" : "") + '"><i>' + ROMAN[i] + '</i><span><span class="t">' + esc(c.text) + "</span>" + (why ? '<span class="why">' + esc(c.why) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>";
 }
-function diagram(d) { return '<div class="dg">' + d.map((x) => typeof x === "string" ? '<div class="ar"><span>' + esc(x) + "</span></div>" : '<div class="nd' + (x[2] ? " hot" : "") + '"><b>' + esc(x[0]) + "</b><small>" + esc(x[1] || "") + "</small></div>").join("") + "</div>"; }
+function diagram(d) { let n = 0; return '<div class="dg' + (d.filter((x) => typeof x !== "string").length > 3 ? " long" : "") + '">' + d.map((x) => typeof x === "string" ? '<div class="ar"><span>' + esc(x) + "</span></div>" : '<div class="nd' + (x[2] ? " hot" : "") + '"><em>N' + String(++n).padStart(2, "0") + "</em><b>" + esc(x[0]) + "</b><small>" + esc(x[1] || "") + "</small>" + (x[3] ? "<dl>" + x[3].map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>" : "") + "</div>").join("") + "</div>"; }
+function kitTable(t) {
+  const head = t.kitHead || ["Command", "Module", "Scope", "What it does"];
+  const rows = t.kitHead ? t.kit : t.kit.map((r) => { const c = PS.CMDS[r[0].toLowerCase()]; return [r[0], c && c.module ? c.module : "", r[1] || "none", r[2]]; });
+  return '<div class="scroll"><table class="kit"><tr>' + head.map((h) => "<th>" + esc(h) + "</th>").join("") + "</tr>" + rows.map((r) => "<tr>" + r.map((x, i) => "<td" + (i < r.length - 1 ? ' class="m"' : "") + ">" + esc(x) + "</td>").join("") + "</tr>").join("") + "</table></div>";
+}
+function slides(t) { return S.mode === "exam" ? t.brief : t.brief.concat([{ h: t.kitHead ? "The setting, value by value" : "Toolkit for this job", kit: true }]); }
+function workOrder(t) {
+  const mods = t.kitHead ? [] : Array.from(new Set(t.kit.map((r) => (PS.CMDS[r[0].toLowerCase()] || {}).module).filter(Boolean)));
+  const need = t.kitHead ? [] : Array.from(new Set(t.kit.map((r) => r[1]).filter(Boolean)));
+  const row = (k, v) => "<dt>" + k + "</dt><dd>" + v + "</dd>";
+  return '<dl class="wo">' + row("Work order", esc(t.no)) + row("System", esc(t.sys)) + row("Tenant", esc(ADM.DOMAIN)) + row("Route", t.portalOnly ? "Portal only" : "PowerShell, or the portal") + (mods.length ? row("Modules", mods.map(esc).join("<br>")) : "") + (need.length ? row("Scopes in play", need.map(esc).join("<br>")) : "") + row("Portal path", esc(t.gui)) + "</dl>";
+}
+function buildPath() {
+  const t = ticket(), u = pip(T), g = grp(T), d = box(T), slot = T.shelf[BOX];
+  const st = [
+    ["Account", !!u, u ? u.UserPrincipalName.split("@")[0] : "not created", u ? (u.AccountEnabled ? "enabled" : "blocked") + " · " + (u.UsageLocation || "no location") : "Entra ID user"],
+    ["Licence", !!u && ADM.hasIntune(u), u && ADM.hasIntune(u) ? "SPE_E3" : "none", "Intune + Entra ID P1"],
+    ["Group", !!g && !!u && g.members.includes(u.Id), g ? g.g.DisplayName : "not created", g ? g.members.length + " member" + (g.members.length === 1 ? "" : "s") : "security group"],
+    ["MDM scope", T.mdm.scope === "Some" && !!g && T.mdm.groups.includes(g.g.Id), T.mdm.scope, T.mdm.scope === "Some" ? T.mdm.groups.length + " group" + (T.mdm.groups.length === 1 ? "" : "s") : "automatic enrolment"],
+    ["Device", !!d, d ? d.DeviceName : BOX, d ? d.ComplianceState + " · " + (d._syncs || 0) + " sync" + (d._syncs === 1 ? "" : "s") : slot.state === "joined" ? "joined, not managed" : slot.state === "failed" ? "sign-in failed" : "in the box"]
+  ];
+  return '<ol class="path" id="path">' + st.map((x, i) => '<li class="' + (x[1] ? "ok" : "") + (t && t.station === i ? " now" : "") + '"><i></i><span class="k">' + x[0] + '</span><span class="v">' + esc(x[2]) + '</span><span class="d">' + esc(x[3]) + "</span></li>").join("") + "</ol>";
+}
+function renderRail() {
+  const el = $("rail"); if (!el) return;
+  $("pipe").innerHTML = '<span class="pl">Build path<br>Pip</span>' + buildPath();
+  const t = ticket(), e3 = T.skus.find((x) => x.SkuId === ADM.E3), used = T.users.filter((u) => ADM.hasIntune(u)).length;
+  const scopes = ctx.mg ? ctx.mg.scopes.filter((x) => !BASE_SCOPES.includes(x.toLowerCase())) : [];
+  const cell = (k, v, cls) => '<span class="rc' + (cls ? " " + cls : "") + '"><em>' + k + '</em><span class="val">' + v + "</span></span>";
+  el.innerHTML = cell("Graph", ctx.mg ? '<i class="dot on"></i>' + esc(ctx.mg.account) : '<i class="dot"></i>not connected', ctx.mg ? "live" : "") +
+    cell("Scopes", scopes.length ? scopes.map((x) => '<b class="' + (t && !t.scopes.some((a) => a.toLowerCase() === x.toLowerCase()) ? "over" : "") + '" title="' + (t && !t.scopes.some((a) => a.toLowerCase() === x.toLowerCase()) ? "More than this job needs" : "In use for this job") + '">' + esc(x) + "</b>").join("") : "none", "grow") +
+    cell("Users", String(T.users.length)) + cell("Groups", String(T.groups.length)) + cell("E3 seats", used + " / " + (e3 ? e3.PrepaidUnits.Enabled : "?")) + cell("Devices", String(T.managed.length)) + cell("MDM", esc(T.mdm.scope));
+}
 function stage() { const t = ticket(); return !t ? "desk" : (S.tk && S.tk.stage) || "arrive"; }
 function setStage(st) { if (S.tk) { S.tk.stage = st; if (st === "brief") S.tk.slide = 0; } save(); renderStage(); }
 function renderStage() {
@@ -83,11 +117,11 @@ function renderStage() {
   $("room").dataset.stage = st;
   $("arrive").innerHTML = ""; $("brief").innerHTML = "";
   if (st === "arrive") {
-    $("arrive").innerHTML = '<img class="port" src="img/admle/' + esc(t.from.toLowerCase()) + '.webp" alt="" onerror="this.remove()"><div class="card glass"><p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + " · ticket " + (S.cur + 1) + " of " + TICKETS.length + "</p><h1>" + esc(t.title) + "</h1><p>" + esc(t.ask) + '</p><hr><p class="eb">The job</p>' + jobList(t, false) + '<div class="foot"><button class="go" id="takeBtn">Take the ticket</button></div></div>';
+    $("arrive").innerHTML = '<img class="port" src="img/admle/' + esc(t.from.toLowerCase()) + '.webp" alt="" onerror="this.remove()"><div class="card glass"><div class="in"><p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + " · ticket " + (S.cur + 1) + " of " + TICKETS.length + "</p><h1>" + esc(t.title) + "</h1><p>" + esc(t.ask) + "</p>" + workOrder(t) + '<p class="eb">The job</p>' + jobList(t, false) + '<div class="foot"><button class="go" id="takeBtn">Take the ticket</button></div></div></div>';
     $("takeBtn").onclick = () => setStage(S.mode === "exam" ? "desk" : "brief");
   } else if (st === "brief") {
-    const k = S.tk, i = Math.min(k.slide || 0, t.brief.length - 1), sl = t.brief[i], last = i === t.brief.length - 1;
-    $("brief").innerHTML = '<div class="screen glass"><div class="hd"><p class="eb">Briefing · ticket ' + (S.cur + 1) + " · " + (i + 1) + " / " + t.brief.length + '</p><p class="eb">space next · left back · esc skip</p></div><h1>' + esc(sl.h) + '</h1><div class="slide"><div>' + sl.p.map((x) => "<p>" + x + "</p>").join("") + "</div>" + diagram(sl.d) + '</div><div class="ft"><div class="dots">' + t.brief.map((x, j) => '<i class="' + (j === i ? "on" : "") + '"></i>').join("") + '</div><button class="go quiet" id="bBack"' + (i ? "" : " disabled") + '>Back</button><button class="go" id="bNext">' + (last ? "Sit down" : "Next") + "</button></div></div>";
+    const k = S.tk, all = slides(t), i = Math.min(k.slide || 0, all.length - 1), sl = all[i], last = i === all.length - 1;
+    $("brief").innerHTML = '<div class="screen glass"><div class="hd"><p class="eb">Briefing · ticket ' + (S.cur + 1) + " · " + esc(t.no) + " · " + (i + 1) + " / " + all.length + '</p><p class="eb">space next · left back · esc skip</p></div><h1>' + esc(sl.h) + "</h1>" + (sl.kit ? '<div class="slide one">' + kitTable(t) + "</div>" : '<div class="slide"><div>' + sl.p.map((x) => "<p>" + x + "</p>").join("") + "</div>" + diagram(sl.d) + "</div>") + '<div class="ft"><div class="dots">' + all.map((x, j) => '<i class="' + (j === i ? "on" : "") + '"></i>').join("") + '</div><button class="go quiet" id="bBack"' + (i ? "" : " disabled") + '>Back</button><button class="go" id="bNext">' + (last ? "Sit down" : "Next") + "</button></div></div>";
     $("bBack").onclick = () => slideBy(-1);
     $("bNext").onclick = () => slideBy(1);
   }
@@ -97,7 +131,7 @@ function renderStage() {
 function slideBy(n) {
   const t = ticket(), k = S.tk; if (!t || stage() !== "brief") return;
   const i = (k.slide || 0) + n;
-  if (i >= t.brief.length) { setStage("desk"); return; }
+  if (i >= slides(t).length) { setStage("desk"); return; }
   k.slide = Math.max(0, i); save(); renderStage();
 }
 function narrow() { return !window.matchMedia("(min-width: 1100px)").matches; }
@@ -115,6 +149,7 @@ function setView(v) { S.view = v; save(); applyView(); }
 
 function renderTicket() {
   ensureTk();
+  renderRail();
   const t = ticket(), el = $("ticket");
   if (!t) {
     $("acts").innerHTML = "";
@@ -128,7 +163,7 @@ function renderTicket() {
     for (let i = 0; i < k.hints; i++) hint += i === 2 ? '<pre class="' + (k.shown ? "" : "blur") + '" id="hintCmd" title="Click to show">' + esc(t.hints[2]) + "</pre>" : "<p>" + esc(t.hints[i]) + "</p>";
     hint += "</div></div>";
   }
-  el.innerHTML = '<p class="eb"><b>' + esc(t.from) + "</b> " + esc(t.role) + "</p><h2>" + esc(t.title) + '</h2><table class="facts">' + t.facts.map((f) => "<tr><td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + "</td></tr>").join("") + '</table><hr><p class="eb">The job</p>' + jobList(t, true) + '<p class="where">In the portal: <b>' + esc(t.gui) + "</b>" + (t.portalOnly ? "" : ". PowerShell earns more credits.") + "</p>" + hint + '<button class="lnk" id="reBrief">Open the briefing again</button>';
+  el.innerHTML = '<p class="eb"><b>' + esc(t.no) + "</b> " + esc(t.from) + " · " + esc(t.role) + "</p><h2>" + esc(t.title) + '</h2><table class="facts">' + t.facts.map((f) => "<tr><td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + "</td></tr>").join("") + '</table><hr><p class="eb">The job</p>' + jobList(t, true) + '<p class="where">In the portal: <b>' + esc(t.gui) + "</b>" + (t.portalOnly ? "" : ". PowerShell earns more credits.") + "</p>" + hint + '<button class="lnk" id="reBrief">Briefing and toolkit</button>';
   $("acts").innerHTML = '<button class="go quiet" id="hintBtn"' + (k.hints >= 3 || S.mode === "exam" ? " disabled" : "") + ">" + (S.mode === "exam" ? "No hints" : k.hints >= 3 ? "No more hints" : k.hints ? "Another hint" : "Ask Junie") + '</button><button class="go" id="closeBtn"' + (checksOk() ? "" : " disabled") + ">Close ticket</button>";
   $("hintBtn").onclick = () => { k.hints++; save(); renderTicket(); const j = document.querySelector("#ticket .junie"); if (j) j.scrollIntoView({ block: "nearest" }); };
   $("closeBtn").onclick = openClose;
@@ -196,7 +231,7 @@ function openBox(serial) {
   const f = $("oobe");
   if (f) { $("oobeUpn").focus(); f.onsubmit = (e) => { e.preventDefault(); const upn = $("oobeUpn").value.trim(); if (!upn) return; const before = sig(); if (s.state === "failed") { ADM.resetBox(T, serial); log({ k: "reset", serial }); } ADM.enrol(T, serial, upn); log({ k: "oobe", serial, upn }); if (sig() !== before && T.shelf[serial].state !== "failed") noteChange("gui"); save(); renderTicket(); renderShelf(); openBox(serial); }; }
   const r = $("resetBox");
-  if (r) r.onclick = () => { ADM.resetBox(T, serial); log({ k: "reset", serial }); save(); renderShelf(); openBox(serial); };
+  if (r) r.onclick = () => { ADM.resetBox(T, serial); log({ k: "reset", serial }); save(); renderTicket(); renderShelf(); openBox(serial); };
 }
 
 const out = $("out"), cmd = $("cmd");
@@ -476,7 +511,7 @@ $("refresh").onclick = () => { P.msg = null; P.draft = null; lookOk = true; rend
 
 for (const b of document.querySelectorAll(".vt")) b.onclick = () => setView(b.dataset.view);
 $("modeBtn").onclick = () => { S.mode = S.mode === "exam" ? "normal" : "exam"; save(); renderAll(); };
-$("themeBtn").onclick = () => { S.theme = S.theme === "day" ? "dusk" : "day"; save(); renderBar(); loadRoom(); };
+$("themeBtn").onclick = () => { S.theme = S.theme === "night" ? "paper" : "night"; save(); renderBar(); loadRoom(); };
 $("resetBtn").onclick = () => {
   $("sheet").innerHTML = '<h2>Start over?</h2><p>This wipes the tenant back to the first morning and clears your tickets and credits in Admle. Other labs are not touched.</p><div class="foot"><button class="go quiet" id="backBtn">Keep everything</button><button class="go" id="wipeBtn">Start over</button></div>';
   $("modal").hidden = false;

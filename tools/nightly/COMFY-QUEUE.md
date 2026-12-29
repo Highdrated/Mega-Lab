@@ -6,8 +6,8 @@ Prompts waiting for a session that can reach Kaatje's desktop and her local Comf
 - file: `labs/img/admle/pip.webp`
 - why: Pip hands over the last ticket of step 1. The arrival screen has a slot for a portrait on the left of the ticket card, like the visitors in the Junle room, and it is empty.
 - size: 900x1200, transparent background (WEBP with alpha; shown about 600 px tall, bottom-aligned)
-- existing art to match: the Sky Post room (item 2026-12-24-1) once she has approved it. The Junle visitors (`labs/img/junle-room/visitor-elf.webp`) show the framing: half body, three-quarter view, looking toward the right where the card sits.
-- positive: half-body portrait of a small cheerful fantasy courier, a young sprite-like person with windswept hair, a too-big sky-blue courier coat with brass buttons, a leather satchel strap across the chest, a small paper wing pin on the collar, shy friendly smile, soft painterly fantasy illustration, gentle daylight from the upper left, warm cream and sky blue palette with small gold accents, clean edges, plain transparent background
+- existing art to match: the Sky Post instrument room at night (item 2026-12-24-1) once she has approved it. The portrait stands on the deep navy interface, so keep the edges clean and the light warm from the upper left. The Junle visitors (`labs/img/junle-room/visitor-elf.webp`) show the framing: half body, three-quarter view, looking toward the right where the card sits.
+- positive: half-body portrait of a small cheerful fantasy courier, a young sprite-like person with windswept hair, a too-big sky-blue courier coat with brass buttons, a leather satchel strap across the chest, a small paper wing pin on the collar, shy friendly smile, soft painterly fantasy illustration, warm lamp light from the upper left, deep navy, cream and brass gold palette, elegant not cartoony, clean edges, plain transparent background
 - negative: text, letters, logo, watermark, real person likeness, photo, 3D render, anime, harsh shadows, dark background, weapons, busy background, cropped head
 - placing: no code change. `tools/admle/app.js` loads `img/admle/<sender name in lower case>.webp` on the arrival screen and hides the slot when the file is missing.
 - status: todo
@@ -17,7 +17,7 @@ Prompts waiting for a session that can reach Kaatje's desktop and her local Comf
 - why: Mistral hands over tickets 3 and 4. Same empty portrait slot on the arrival screen.
 - size: 900x1200, transparent background (WEBP with alpha)
 - existing art to match: as for Pip, and the two portraits should look like one family.
-- positive: half-body portrait of a small cloud sprite tinkerer, soft rounded features, hair like a wisp of pale cloud, a canvas work apron with small brass tools in the pocket, rolled sleeves, round goggles pushed up on the forehead, calm practical expression, soft painterly fantasy illustration, gentle daylight from the upper left, warm cream and sky blue palette with small gold accents, clean edges, plain transparent background
+- positive: half-body portrait of a small cloud sprite tinkerer, soft rounded features, hair like a wisp of pale cloud, a canvas work apron with small brass tools in the pocket, rolled sleeves, round goggles pushed up on the forehead, calm practical expression, soft painterly fantasy illustration, warm lamp light from the upper left, deep navy, cream and brass gold palette, elegant not cartoony, clean edges, plain transparent background
 - negative: text, letters, logo, watermark, real person likeness, photo, 3D render, anime, harsh shadows, dark background, weapons, busy background, cropped head
 - placing: no code change, loaded by name.
 - status: todo
@@ -27,29 +27,29 @@ Prompts waiting for a session that can reach Kaatje's desktop and her local Comf
 - why: Cirra hands over the first two tickets, so hers is the first face of the lab. Same empty portrait slot.
 - size: 900x1200, transparent background (WEBP with alpha)
 - existing art to match: as for Pip.
-- positive: half-body portrait of a kind elderly cloud sprite postmaster, silver hair in a neat bun, a tailored cream uniform jacket with a sky-blue sash and a small brass post-horn badge, half-moon spectacles, holding a sealed letter, warm composed expression, soft painterly fantasy illustration, gentle daylight from the upper left, warm cream and sky blue palette with small gold accents, clean edges, plain transparent background
+- positive: half-body portrait of a kind elderly cloud sprite postmaster, silver hair in a neat bun, a tailored cream uniform jacket with a sky-blue sash and a small brass post-horn badge, half-moon spectacles, holding a sealed letter, warm composed expression, soft painterly fantasy illustration, warm lamp light from the upper left, deep navy, cream and brass gold palette, elegant not cartoony, clean edges, plain transparent background
 - negative: text, letters on the envelope, logo, watermark, real person likeness, photo, 3D render, anime, harsh shadows, dark background, weapons, busy background, cropped head
 - placing: no code change, loaded by name.
 - status: todo
 
-## 2026-12-24-2 · Admle · The Sky Post room at dusk (needs her yes first)
-- file: `labs/img/admle/room-dusk.webp`
-- why: the dusk theme of Admle needs the same room as the day picture, later in the evening.
+## 2026-12-24-2 · Admle · The Sky Post instrument room, paper theme (needs her yes first)
+- file: `labs/img/admle/room-paper.webp`
+- why: the paper theme of Admle needs the same room as the night picture, drawn as a blueprint on warm paper.
 - size: 1920x1080, no transparency
-- existing art to match: the day room (item 2026-12-24-1). Same room, same camera, same furniture. Best made from the day picture with image-to-image so nothing moves.
-- positive: the same round post tower room at dusk, deep indigo sky outside the tall arched windows with a peach band at the horizon, the first stars, a few warm lanterns lit inside, soft painterly fantasy illustration, calm and quiet, the middle of the picture kept dark and plain
-- negative: text, letters, logo, watermark, people, faces, neon, harsh contrast, photo, 3D render, clutter in the centre, moving camera, different furniture
-- placing: no code change. `tools/admle/app.js` loads `img/admle/room-<theme>.webp` behind the glass panels and falls back to the sky gradient when the file is missing.
+- existing art to match: the night room (item 2026-12-24-1). Same room, same camera, same furniture. Best made from the night picture with image-to-image so nothing moves.
+- positive: the same round instrument room drawn as a fine technical ink drawing on warm cream drafting paper, thin dark blue lines, light cross-hatching, faint measurement ticks and construction circles, brass parts picked out in one ochre accent, calm and precise, the middle of the picture kept plain and empty
+- negative: text, letters, numbers, logo, watermark, people, faces, colour painting, heavy shading, photo, 3D render, clutter in the centre, different furniture, bright white background
+- placing: no code change. `tools/admle/app.js` loads `img/admle/room-<theme>.webp` behind the panels and falls back to the blueprint grid when the file is missing.
 - status: todo
 
-## 2026-12-24-1 · Admle · The Sky Post room by day (needs her yes first)
-- file: `labs/img/admle/room-day.webp`
-- why: Admle was rebuilt in the style of the Junle castle room (ticket card, briefing, one big screen), but the room itself is still a plain sky gradient. She asked for a cute fantasy world and picked the Sky Post, a post tower in the clouds.
+## 2026-12-24-1 · Admle · The Sky Post instrument room at night (needs her yes first)
+- file: `labs/img/admle/room-night.webp`
+- why: on 29 Dec she said the rebuilt Admle was closer but "very light" and missing "the fancy technical build combined with elegance". The lab now has a deep blueprint look with live readouts, but behind the panels there is only a grid. The room should look like an elegant instrument room, not a pale nursery.
 - size: 1920x1080, no transparency
-- existing art to match: none in this folder yet. The Junle room (`labs/img/junle-room/room-v8.webp`) is the sibling in framing: one painted room seen from the desk, a big window in the middle, furniture left and right. Admle is the bright, airy cousin: pale sky blue, cream and warm wood, small gold accents.
-- positive: interior of a small round post tower floating among soft clouds, seen from the desk, tall arched windows with open sky and drifting clouds behind them, a wall of small wooden pigeonhole shelves full of rolled letters and parcels on the left, a brass pneumatic tube and a hanging lantern, a workbench with a few closed laptops on a shelf on the right, a tiny paper airship outside the window, soft painterly fantasy illustration, cosy and cute but not cartoony, gentle morning light, pale sky blue, cream and warm wood palette with small gold accents, the middle of the picture kept calm and plain for a panel
-- negative: text, letters, runes, logo, watermark, people, faces, neon, harsh contrast, photo, 3D render, anime, clutter in the centre, dark gloomy mood, modern office furniture
-- placing: no code change. Check the arrival card, the briefing and the desk in the day theme at 1440 and 390: the glass panels must stay easy to read on top of it.
+- existing art to match: none in this folder yet. The Junle room (`labs/img/junle-room/room-v8.webp`) is the sibling in framing: one painted room seen from the desk, a big window in the middle, furniture left and right. Admle's interface is deep ink navy with thin pale lines, one warm gold accent and one cyan accent.
+- positive: interior of a round post tower high among the clouds at night, seen from the desk, a tall arched window with a deep indigo sky, stars and moonlit cloud tops, a large brass orrery and an astrolabe on a stand, walls lined with fine engraved brass pneumatic tubes, dials and small pigeonhole drawers, rolled star charts and blueprints pinned in neat rows, a slim workbench with closed laptops on a shelf on the right, a few small warm lamps, elegant and precise, cute only in its small scale, painterly fantasy illustration with crisp technical detail, deep navy and ink blue palette with warm brass gold and a little cyan glow, low contrast, the middle of the picture kept dark and plain for a panel
+- negative: text, letters, numbers on dials, logo, watermark, people, faces, neon, harsh contrast, photo, 3D render, anime, cartoon, pastel colours, bright daylight, clutter in the centre, modern office furniture
+- placing: no code change. Check the arrival card, the briefing and the desk in the night theme at 1440 and 390: the panels must stay easy to read on top of it.
 - status: todo
 
 ## 2026-12-21-2 · Vigil · Exam day seal (needs her yes first)

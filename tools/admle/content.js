@@ -14,11 +14,13 @@ const STEPS = [
 
 const TICKETS = [
   {
-    id: "user", step: 0, from: "Cirra", role: "Postmaster", title: "A new courier starts Monday",
+    id: "user", no: "SP-0001", sys: "Microsoft Entra ID", station: 0,
+    kit: [["Connect-MgGraph", "", "Sign in and say which scopes you want"], ["Get-MgUser", "User.Read.All", "Read users. -Filter runs in Graph"], ["New-MgUser", "User.ReadWrite.All", "Create the account. Five required parameters"], ["Disconnect-MgGraph", "", "End the session"]],
+    step: 0, from: "Cirra", role: "Postmaster", title: "A new courier starts Monday",
     ask: "Pip Featherwick joins the couriers on Monday. Please make the account so Pip can sign in.",
     facts: [["Display name", "Pip Featherwick"], ["Sign-in name", PIP], ["Department", "Couriers"], ["Job title", "Courier"], ["Usage location", "BE"]],
     brief: [
-      { h: "People first, then devices", p: ["Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service.", "One account, one sign-in name. Set the usage location now: without it, no licence can be given later."], d: [["Pip", "a person"], "account in", ["Entra ID", "who are you", 1], "tells", ["Intune", "how is the device set up"]] },
+      { h: "People first, then devices", p: ["Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service.", "One account, one sign-in name. Set the usage location now: without it, no licence can be given later."], d: [["Pip", "a person", 0, [["starts", "Monday"], ["needs", "a laptop"]]], "account in", ["Entra ID", "who are you", 1, [["object", "user"], ["key", "userPrincipalName"], ["cmdlet", "New-MgUser"]]], "tells", ["Intune", "how is the device set up", 0, [["object", "managedDevice"], ["needs", "user + licence"]]]] },
       { h: "The same loop for every change", p: ["Every ticket is graded on these habits. They are how you avoid surprises at work.", "Ask for the smallest scopes, look before you touch, rehearse with <b>-WhatIf</b>, then read it back."], d: [["Connect", "least scopes"], "", ["Get", "look first"], "", ["-WhatIf", "rehearse", 1], "", ["Run", "the change"], "", ["Get", "verify"], "", ["Disconnect", "and log it"]] }
     ],
     learn: "Intune manages devices <b>for people</b>. So before any laptop, the person has to exist in <b>Microsoft Entra ID</b>, the identity service. One account, one sign-in name. The usage location matters later: without it, no licence can be given.",
@@ -47,11 +49,13 @@ const TICKETS = [
     debrief: "You created an identity in Entra ID. The password is temporary and must be changed at first sign-in, so you never know Pip's real password."
   },
   {
-    id: "licence", step: 0, from: "Cirra", role: "Postmaster", title: "Pip needs a licence",
+    id: "licence", no: "SP-0002", sys: "Microsoft Entra ID · licensing", station: 1,
+    kit: [["Get-MgSubscribedSku", "Organization.Read.All", "The licences the tenant owns, with their SkuId"], ["Set-MgUserLicense", "User.ReadWrite.All", "Add or remove licences. Both lists required"], ["Get-MgUserLicenseDetail", "User.Read.All", "Read back what one user holds"]],
+    step: 0, from: "Cirra", role: "Postmaster", title: "Pip needs a licence",
     ask: "Pip needs the same licence as the other couriers: Microsoft 365 E3. It includes Intune.",
     facts: [["User", PIP], ["Licence", "Microsoft 365 E3 (SPE_E3)"]],
     brief: [
-      { h: "A licence allows a service", p: ["Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol.", "In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory."], d: [["Usage location", "BE"], "needed for", ["Microsoft 365 E3", "one SkuId", 1], "allows", ["Intune", "and Entra ID P1"]] }
+      { h: "A licence allows a service", p: ["Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol.", "In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory."], d: [["Usage location", "on the user", 0, [["property", "usageLocation"], ["value", "BE"]]], "needed for", ["Microsoft 365 E3", "one licence", 1, [["part", "SPE_E3"], ["id", "SkuId (guid)"], ["cmdlet", "Set-MgUserLicense"]]], "allows", ["Service plans", "inside the licence", 0, [["plan", "Intune"], ["plan", "Entra ID P1"]]]] }
     ],
     learn: "A licence is what <b>allows</b> a person to use a service. Microsoft 365 E3 includes <b>Intune</b> and <b>Entra ID P1</b>. No Intune licence means the laptop refuses to enrol. In Graph a licence is a <b>SkuId</b>, a long ID. You look it up, you never type it from memory.",
     scopes: ["User.ReadWrite.All", "User.Read.All", "Organization.Read.All", "LicenseAssignment.ReadWrite.All", "LicenseAssignment.Read.All"], gui: "Microsoft 365 admin center: Users > Active users > Pip > Licenses and apps",
@@ -76,11 +80,13 @@ const TICKETS = [
     debrief: "You looked the SkuId up instead of typing it. -RemoveLicenses @() looks odd, but the command insists on both lists, even when one is empty."
   },
   {
-    id: "group", step: 0, from: "Mistral", role: "Workshop sprite", title: "A group for the new laptops",
+    id: "group", no: "SP-0003", sys: "Microsoft Entra ID · groups", station: 2,
+    kit: [["Get-MgGroup", "Group.Read.All", "Find groups. -Filter runs in Graph"], ["New-MgGroup", "Group.ReadWrite.All", "Create the group. Four required parameters"], ["New-MgGroupMember", "Group.ReadWrite.All", "Add a member by object Id"], ["Get-MgGroupMember", "Group.Read.All", "Read the members back"]],
+    step: 0, from: "Mistral", role: "Workshop sprite", title: "A group for the new laptops",
     ask: "I want one group that says: these people get their Windows laptop managed. Start it with Pip.",
     facts: [["Group name", GROUP], ["Type", "Security, assigned membership"], ["First member", "Pip Featherwick"]],
     brief: [
-      { h: "Intune talks to groups", p: ["Intune hands out everything to <b>groups</b>, never to one person at a time.", "A <b>security group</b> is a plain list of members with no mailbox. Build it once and every later setting points at it."], d: [["Pip", "a member"], "member of", ["SG-Intune-Windows", "security group", 1], "gets", ["Settings and apps", "from Intune"]] }
+      { h: "Intune talks to groups", p: ["Intune hands out everything to <b>groups</b>, never to one person at a time.", "A <b>security group</b> is a plain list of members with no mailbox. Build it once and every later setting points at it."], d: [["Pip", "a member", 0, [["added by", "object Id"], ["cmdlet", "New-MgGroupMember"]]], "member of", ["SG-Intune-Windows", "security group", 1, [["mailEnabled", "false"], ["securityEnabled", "true"], ["membership", "assigned"]]], "gets", ["Assignments", "from Intune", 0, [["now", "enrolment scope"], ["later", "policies, apps"]]]] }
     ],
     learn: "Intune hands out everything to <b>groups</b>, never to one person at a time. A <b>security group</b> is a plain list of members with no mailbox. Build the group once and every later setting points at it.",
     scopes: ["Group.ReadWrite.All", "Group.Read.All", "User.Read.All", "User.ReadWrite.All", "GroupMember.ReadWrite.All"], gui: "Intune admin center: Groups > All groups > New group",
@@ -107,11 +113,13 @@ const TICKETS = [
     debrief: "The group is the handle. Next week you add ten couriers to it and they get the same treatment, without touching Intune again."
   },
   {
-    id: "scope", step: 1, from: "Mistral", role: "Workshop sprite", title: "Switch on automatic enrolment", portalOnly: true,
+    id: "scope", no: "SP-0004", sys: "Microsoft Intune · enrolment", station: 3, kitHead: ["MDM user scope", "Who enrols", "Use it when"],
+    kit: [["None", "Nobody", "Automatic enrolment is off. A new laptop only joins Entra ID"], ["Some", "Members of the chosen groups", "You roll out group by group. The safe default"], ["All", "Everyone who signs in", "Every device is company owned and everyone is licensed"]],
+    step: 1, from: "Mistral", role: "Workshop sprite", title: "Switch on automatic enrolment", portalOnly: true,
     ask: "When someone in that group signs in on a new laptop, it should land in Intune on its own. Only that group, please, not the whole tower.",
     facts: [["Setting", "MDM user scope"], ["Value", "Some"], ["Group", GROUP]],
     brief: [
-      { h: "Automatic enrolment", p: ["A person signs in on a new Windows laptop with their work account. The laptop joins Entra ID <b>and</b> enrols in Intune in one go.", "The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work."], d: [["New laptop", "first sign-in"], "joins", ["Entra ID", "always"], "if in scope", ["Intune", "enrolled", 1]] }
+      { h: "Automatic enrolment", p: ["A person signs in on a new Windows laptop with their work account. The laptop joins Entra ID <b>and</b> enrols in Intune in one go.", "The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work."], d: [["New laptop", "first sign-in", 0, [["screen", "work or school"], ["account", "the user's own"]]], "joins", ["Entra ID", "always", 0, [["record", "device"], ["trust", "Entra joined"]]], "if in scope", ["Intune", "enrolled", 1, [["record", "managedDevice"], ["needs", "Intune licence"], ["else", "error 80180018"]]]] }
     ],
     learn: "<b>Automatic enrolment</b> means: a person signs in on a new Windows laptop with their work account, and the laptop joins Entra ID <b>and</b> enrols in Intune in one go. The <b>MDM user scope</b> decides for whom: None, Some (a group) or All. This one is a portal job in day-to-day work.",
     scopes: [], gui: "Intune admin center: Devices > Device onboarding > Enrollment > Windows > Automatic Enrollment",
@@ -129,7 +137,9 @@ const TICKETS = [
     debrief: "Nothing visible changed yet. You set a rule that only matters at the moment someone signs in on a new laptop."
   },
   {
-    id: "enrol", step: 1, from: "Pip", role: "Courier, first day", title: "Pip's laptop",
+    id: "enrol", no: "SP-0005", sys: "Microsoft Intune · devices", station: 4,
+    kit: [["Get-MgDeviceManagementManagedDevice", "DeviceManagementManagedDevices.Read.All", "Intune's device list. Filter by serialNumber"], ["Sync-MgDeviceManagementManagedDevice", "DeviceManagementManagedDevices.PrivilegedOperations.All", "Ask one device to check in now"], ["Get-MgDevice", "Device.Read.All", "The Entra ID record of the same laptop"]],
+    step: 1, from: "Pip", role: "Courier, first day", title: "Pip's laptop",
     ask: "Hello! I was told there is a laptop for me on the shelf, serial SKP-0014. Could you set it up with me and check that it is managed?",
     facts: [["Laptop", "Serial " + BOX + ", on the shelf"], ["Signs in as", PIP], ["Then", "Find it in Intune and sync it once"]],
     brief: [

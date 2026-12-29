@@ -17,13 +17,26 @@ Microsoft admin lab. World: the Sky Post, a post tower in the clouds. Intune fir
 - "keep my style in mind not loving the layout": the first build was three boxed panes side by side, a dashboard. Her style is the Junle castle room.
 - Rebuilt the same day: arrival card with the sender, briefing slides with a diagram, then one big screen with a slim job panel beside it.
 
+## Her feedback on the second build (29 Dec 2026)
+
+- "closer but very light", she likes that it is clean, but it lacks information "like a technical build". She wants "the fancy technical build combined with elegance".
+- Answered the same day: deep blueprint look (night theme by default, paper theme as the second), and real data on every screen.
+
+## Technical layer (keep it real, never decoration)
+
+- Arrival card carries a work order: number, system, tenant, route, modules, scopes in play, portal path.
+- Briefing nodes carry data rows (object, key property, cmdlet). The last slide is the toolkit: command, module, scope, what it does. Module names come from the engine.
+- Status rail on the desk: Graph session, scopes held (a scope beyond the job turns red), users, groups, E3 seats, devices, MDM scope. All live from the tenant.
+- Build path strip: account, licence, group, MDM scope, device. Each station shows its live value and lights when it is right.
+- Every number or label on screen must come from the tenant, the session or the ticket. No fake telemetry.
+
 ## Layout rules
 
 - Three stages per ticket: arrive (slim glass card, sender in gold caps, the job in roman numerals, Take the ticket), brief (one or two slides, text left, diagram right, space and arrow keys), desk.
 - At the desk one screen is the focus: Terminal, Browser or Both (F2, F3, F4). The job panel is a slim column on the right with the shelf under it.
-- Thin lines, glass panels, mono caps labels, one gold accent. No thick frames, no heavy shadows, no boxed dashboards.
+- Thin lines, square panels with gold corner marks, mono caps labels, gold for action and cyan for data, a faint grid behind. No thick frames, no heavy shadows, no pale washed-out screens.
 - A strip under the screen only appears when it has something to say (Junie's note, or the PowerShell twin of a portal action).
-- Art slots load by file name and hide when the file is missing: `labs/img/admle/room-day.webp`, `room-dusk.webp`, and one portrait per sender (`cirra.webp`, `mistral.webp`, `pip.webp`). Prompts are in `tools/nightly/COMFY-QUEUE.md`.
+- Art slots load by file name and hide when the file is missing: `labs/img/admle/room-night.webp`, `room-paper.webp`, and one portrait per sender (`cirra.webp`, `mistral.webp`, `pip.webp`). Prompts are in `tools/nightly/COMFY-QUEUE.md`.
 
 ## House rules
 
