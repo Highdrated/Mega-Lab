@@ -4,7 +4,7 @@ const DDAYS = [1, 3, 7, 21, 60];
 const DMIN = 6e4;
 let DBANK = null;
 
-function drS() { S.drl = S.drl || {}; const d = S.drl; d.cards = d.cards || {}; d.best = d.best || 0; d.runs = d.runs || []; d.vigDone = d.vigDone || []; d.set = d.set || "all"; return d; }
+function drS() { S.drl = S.drl || {}; const d = S.drl; d.cards = d.cards || {}; d.best = d.best || 0; d.runs = d.runs || []; d.vigDone = d.vigDone || []; d.xDone = d.xDone || {}; d.set = d.set || "all"; return d; }
 function drBank() {
   if (DBANK) return DBANK;
   const out = [], seen = new Set();
@@ -33,6 +33,22 @@ function drVigil() {
   });
   return Object.keys(by).map((id) => ({ id, ids: by[id] }));
 }
+function drShelle() {
+  let w = null; try { w = JSON.parse(localStorage.getItem("shelle.weak") || "null"); } catch (e) { w = null; }
+  if (!Array.isArray(w)) return [];
+  const done = drS().xDone;
+  return w.filter((x) => x && typeof x.k === "string" && typeof x.cmd === "string" && x.cmd && x.cmd.length <= 70 && !/\n/.test(x.cmd) && typeof x.task === "string" && x.m > (done[x.k] || 0))
+    .map((x) => ({ id: "sh:" + x.k, k: x.k, sh: true, cmd: x.cmd, alt: Array.isArray(x.alt) ? x.alt.filter((a) => typeof a === "string") : [], q: x.task, from: String(x.from || ""), xm: x.m }));
+}
+function drShNorm(s) { return String(s).replace(/\s+/g, " ").trim().replace(/\s*([|;,(){}=])\s*/g, "$1").replace(/;$/, ""); }
+function drXOut() {
+  const out = [], cards = drS().cards;
+  drBank().forEach((c) => { const k = cards[c.id]; if (k && k.miss > 0 && k.lv < 3 && c.cmd.length <= 70) out.push({ k: c.id, cmd: c.cmd, task: c.q, from: c.m.name, m: k.miss }); });
+  out.sort((a, b) => b.m - a.m);
+  try { localStorage.setItem("syncle.weak", JSON.stringify(out.slice(0, 3))); } catch (e) {}
+}
+function drCS() { const c = DRL.mode === "flow" ? DRL.q[DRL.qi] : null; return !!(c && c.sh); }
+function drSame(a, b) { return drCS() ? a === b : a.toLowerCase() === b.toLowerCase(); }
 function drDueIds() { const now = Date.now(), ids = new Set(drVigil().map((v) => v.id)); drBank().forEach((c) => { const k = drS().cards[c.id]; if (k && k.n && k.due <= now) ids.add(c.id); }); return ids; }
 function drBadge() { const n = drDueIds().size, b = $("drillDue"); if (!b) return; b.textContent = n || ""; b.classList.toggle("hide", !n); }
 
@@ -40,6 +56,7 @@ function drFlowQueue() {
   const pool = drPool(), bank = drBank(), now = Date.now(), ids = new Set(), q = [];
   const add = (c) => { if (c && !ids.has(c.id) && q.length < 4) { ids.add(c.id); q.push(c); } };
   drVigil().forEach((v) => add(bank.find((c) => c.id === v.id)));
+  add(drShelle()[0]);
   pool.filter((c) => { const k = drS().cards[c.id]; return k && k.n && k.due <= now; }).sort((a, b) => drPeek(a.id).due - drPeek(b.id).due).forEach(add);
   pool.filter((c) => !drPeek(c.id).n).forEach(add);
   pool.slice().sort((a, b) => drPeek(a.id).due - drPeek(b.id).due).forEach(add);
@@ -48,6 +65,7 @@ function drFlowQueue() {
 function drFade(t) { const m = []; let p = 0; for (let i = 0; i < t.length; i++) { if (t[i] === " ") { p = 0; m.push(true); continue; } m.push(p < 2 || /[|;,(){}$]/.test(t[i])); p++; } return m; }
 function drNorm(s) { return String(s).toLowerCase().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/'/g, '"').replace(/\s+/g, " ").replace(/\s*([,|;=])\s*/g, "$1").trim(); }
 function drBlankOK(c, v) {
+  if (c.sh) return [c.cmd].concat(c.alt).some((w) => drShNorm(w) === drShNorm(v));
   if (drNorm(v) === drNorm(c.cmd)) return true;
   try {
     const setup = c.d.setup || c.m.recall.setup, ctx = GRADER.makeCtx(setup, c.d.pre), res = PS.run(v, ctx);
@@ -61,14 +79,14 @@ function drLine(target, typed, stage) {
   for (let i = 0; i < n; i++) {
     if (i === typed.length) h += '<i class="dcar"></i>';
     const t = target[i], y = typed[i];
-    if (y != null) { const ok = t != null && y.toLowerCase() === t.toLowerCase(); h += '<span class="' + (ok ? "dk" : "dx") + '">' + (y === " " && !ok ? "␣" : esc(y)) + "</span>"; }
+    if (y != null) { const ok = t != null && drSame(y, t); h += '<span class="' + (ok ? "dk" : "dx") + '">' + (y === " " && !ok ? "␣" : esc(y)) + "</span>"; }
     else if (stage === 0) h += '<span class="dg">' + esc(t) + "</span>";
     else if (stage === 1) h += mask[i] ? '<span class="dg">' + esc(t) + "</span>" : '<span class="dh">' + (t === " " ? " " : "·") + "</span>";
   }
   if (typed.length >= n) h += '<i class="dcar"></i>';
   return h;
 }
-function drSrc(c, vig) { return (vig ? '<b class="dvig">FROM VIGIL · YOU GOT THIS WRONG THERE</b>' : "") + "<span>Sequence " + c.seq + " · " + esc(SEQUENCES[c.seq].name) + " · " + esc(c.m.name) + "</span>"; }
+function drSrc(c, vig) { if (c.sh) return '<b class="dvig">FROM SHELLE · YOU MISSED THIS THERE</b><span>zsh on a Mac' + (c.from ? " · " + esc(c.from) : "") + "</span>"; return (vig ? '<b class="dvig">FROM VIGIL · YOU GOT THIS WRONG THERE</b>' : "") + "<span>Sequence " + c.seq + " · " + esc(SEQUENCES[c.seq].name) + " · " + esc(c.m.name) + "</span>"; }
 
 function openDrill() {
   closeOverlay(); if ($("drawer").classList.contains("open")) drawer(false);
@@ -110,9 +128,9 @@ function drFlowView() {
   const acc = DRL.keys ? Math.round(100 * DRL.ok / DRL.keys) : 100, wpm = DRL.ms ? Math.round(DRL.ok / 5 / (DRL.ms / DMIN)) : 0;
   $("drill").innerHTML = '<div class="dwrap dplay"><div class="dtop"><small>FLOW · COMMAND ' + (DRL.qi + 1) + " OF " + DRL.q.length + '</small><div class="dpills">' + pills + '</div><button class="go ghost" type="button" id="drQuit">QUIT</button></div>' +
     '<div class="dsrc">' + drSrc(c, DRL.vig.has(c.id)) + '</div><p class="dtask">' + esc(c.q) + "</p>" +
-    (blank ? '<form class="dblank" id="drForm"><span class="dps">PS&gt;</span><input id="drIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the command from memory" value="' + esc(DRL.typed) + '"' + (DRL.lock ? " disabled" : "") + "></form>" :
-      '<div class="dline" id="drLine"><span class="dps">PS&gt;</span><div class="dtxt">' + drLine(c.cmd, DRL.typed, st) + '</div><input id="drIn" class="dcap" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type over the ghost"></div>') +
-    '<div class="dmsg">' + (DRL.msg || (blank ? "From memory. Enter runs it in the lab engine." : st === 0 ? "Type over the ghost. It completes by itself when every character is right." : "Half the ghost is gone. Fill in the rest.")) + "</div>" +
+    (blank ? '<form class="dblank" id="drForm"><span class="dps">' + (c.sh ? "%" : "PS&gt;") + '</span><input id="drIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the command from memory" value="' + esc(DRL.typed) + '"' + (DRL.lock ? " disabled" : "") + "></form>" :
+      '<div class="dline" id="drLine"><span class="dps">' + (c.sh ? "%" : "PS&gt;") + '</span><div class="dtxt">' + drLine(c.cmd, DRL.typed, st) + '</div><input id="drIn" class="dcap" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type over the ghost"></div>') +
+    '<div class="dmsg">' + (DRL.msg || (blank ? c.sh ? "From memory. A zsh line: capitals count, and it has to match." : "From memory. Enter runs it in the lab engine." : st === 0 ? "Type over the ghost. It completes by itself when every character is right." : "Half the ghost is gone. Fill in the rest.")) + "</div>" +
     '<div class="dfoot"><span>ACCURACY <b>' + acc + '%</b></span><span>SPEED <b>' + wpm + ' WPM</b></span><span>THIS LINE <b>' + DRL.err + (DRL.err === 1 ? " slip" : " slips") + "</b></span></div></div>";
   $("drQuit").onclick = drLobby;
   const inp = $("drIn"); drBind(inp, blank);
@@ -130,13 +148,13 @@ function drTypeInput(inp) {
   const c = DRL.mode === "rush" ? DRL.rush.card : DRL.q[DRL.qi], t = c.cmd, v = inp.value, prev = DRL.typed;
   if (!DRL.t0) DRL.t0 = performance.now();
   if (v.length > prev.length) {
-    for (let i = prev.length; i < v.length; i++) { DRL.keys++; const good = t[i] != null && v[i].toLowerCase() === t[i].toLowerCase() && v.slice(0, i).toLowerCase() === t.slice(0, i).toLowerCase(); if (good) DRL.ok++; else { DRL.err++; if (DRL.mode === "rush") drRushSlip(); } }
+    for (let i = prev.length; i < v.length; i++) { DRL.keys++; const good = t[i] != null && drSame(v[i], t[i]) && drSame(v.slice(0, i), t.slice(0, i)); if (good) DRL.ok++; else { DRL.err++; if (DRL.mode === "rush") drRushSlip(); } }
   }
   DRL.typed = v;
   if (DRL.mode === "rush") return drRushType(v, t);
   $("drill").querySelector(".dtxt").innerHTML = drLine(t, v, DRL.stage);
   const slips = $("drill").querySelectorAll(".dfoot b"); if (slips[2]) slips[2].textContent = DRL.err + (DRL.err === 1 ? " slip" : " slips");
-  if (v.toLowerCase() === t.toLowerCase()) { DRL.ms += performance.now() - DRL.t0; drRepDone(DRL.err === 0); }
+  if (drSame(v, t)) { DRL.ms += performance.now() - DRL.t0; drRepDone(DRL.err === 0); }
 }
 function drRepDone(clean) {
   const R0 = DRL.res[DRL.qi]; R0.clean.push(DSTAGE[DRL.stage] + (clean ? "" : "*"));
@@ -155,19 +173,21 @@ function drBlankSubmit(v) {
   const b = document.createElement("button"); b.className = "go"; b.type = "button"; b.id = "drOn"; b.textContent = "NEXT"; b.onclick = drCardDone; $("drill").querySelector(".dmsg").after(b); b.focus();
 }
 function drCardDone() {
-  const c = DRL.q[DRL.qi], R0 = DRL.res[DRL.qi], k = drCard(c.id), now = Date.now();
+  const c = DRL.q[DRL.qi], R0 = DRL.res[DRL.qi], now = Date.now();
+  if (c.sh) { if (R0.out === "clean") drS().xDone[c.k] = c.xm; save(); DRL.qi++; return drNextCard(); }
+  const k = drCard(c.id);
   k.n++;
   if (R0.out === "clean") { k.lv = Math.max(k.lv, 2) + 1; k.due = now + DDAYS[Math.min(k.lv - 3, DDAYS.length - 1)] * 864e5; if (DRL.vig.has(c.id)) { const v = drVigil().find((x) => x.id === c.id); if (v) drS().vigDone.push(...v.ids); } }
   else if (R0.out === "second") { k.lv = 2; k.due = now; }
   else { k.lv = 1; k.due = now; k.miss++; }
-  R0.lv = k.lv; R0.due = k.due; save();
+  R0.lv = k.lv; R0.due = k.due; save(); drXOut();
   DRL.qi++; drNextCard();
 }
 function drFlowEnd() {
   const clean = DRL.res.filter((r) => r.out === "clean").length, acc = DRL.keys ? Math.round(100 * DRL.ok / DRL.keys) : 100, wpm = DRL.ms ? Math.round(DRL.ok / 5 / (DRL.ms / DMIN)) : 0;
   if (clean) earn(clean * 3, "drill round");
   drBadge();
-  const when = (r) => r.out === "clean" ? "back in " + DDAYS[Math.min(r.lv - 3, DDAYS.length - 1)] + (r.lv === 3 ? " day" : " days") : "next round";
+  const when = (r) => r.c.sh ? (r.out === "clean" ? "off the Shelle list" : "stays on the Shelle list") : r.out === "clean" ? "back in " + DDAYS[Math.min(r.lv - 3, DDAYS.length - 1)] + (r.lv === 3 ? " day" : " days") : "next round";
   $("drill").innerHTML = '<div class="dwrap dplay"><div class="dtop"><small>FLOW · ROUND DONE</small></div><h2 class="dsum">' + clean + " of " + DRL.res.length + " from memory, first try</h2>" +
     '<div class="dfoot"><span>ACCURACY <b>' + acc + '%</b></span><span>SPEED <b>' + wpm + " WPM</b></span></div>" +
     '<div class="dres">' + DRL.res.map((r) => '<div class="' + r.out + '"><code>' + esc(r.c.cmd) + "</code><span>" + (r.out === "clean" ? "from memory" : r.out === "second" ? "second try" : "missed") + " · " + when(r) + "</span></div>").join("") + "</div>" +
@@ -256,4 +276,4 @@ function drHash() { if (location.hash.replace("#", "") === "drill") openDrill();
 $("drillbtn").onclick = () => (R.view === "drill" ? (drLeave(), renderCorridor()) : openDrill());
 window.addEventListener("hashchange", drHash);
 document.addEventListener("keydown", (e) => { if (R.view === "drill" && !DRL.mode && e.key === "Enter" && document.activeElement === document.body) { e.preventDefault(); drStartFlow(); } });
-drBadge(); drHash();
+drBadge(); drXOut(); drHash();

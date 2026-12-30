@@ -33,6 +33,7 @@ GO
 - Tests: `bash mknode.sh`, then `node test2.js test3.js test4.js test5.js t_teams.js t_clock.js t_ab650.js test.js` one by one (FAIL 0), `python3 t_drill.py` and `python3 t_run.py` (ALL OK).
 - Art: `ANIMUS.paint(ctx, w, h, t, {hue, mood, glyph, dark, vx, vy, speed, shards})`, `ANIMUS.mount(el, optionsFn)` for a live canvas, `ANIMUS.url(key, options, w, h)` for a still.
 - Shelle real jobs: `JOBS` and the `job*` functions in `labs/shelle.html`. A job is a small state machine, not a list of exact lines. Unverified output is never invented: use `jobSim` to say it is not simulated.
+- Shared mistakes: each lab writes its top three missed lines to its own small list (`shelle.weak`, `syncle.weak`, plain text, rebuilt from the save). The other lab reads it: `drShelle()` in `drill.js`, `xStep()` in `labs/shelle.html`. What was cleared is kept in `S.drl.xDone` and `store.x`.
 - Daily run, ranks and corridor lights: `tools/syncle/run.js`. Shelle's daily run: `todayList()` and `todayDone()` in `labs/shelle.html`.
 
 ## Backlog (top one first, one per run)
@@ -45,7 +46,7 @@ GO
 - [x] 2026-12-28. Shelle: fragments and ranks like Syncle, shown in its header, earned by clean steps and daily runs.
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
 - [x] 2026-12-29. Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
-- [ ] Shelle mistakes show up in the Syncle drill warm up, and the other way round.
+- [x] 2026-12-30. Shelle mistakes show up in the Syncle drill warm up, and the other way round.
 - [ ] Syncle full notes: the folded notes in each brief (`what`) still hold 37 sentences over 20 words, and three trap lines. Split them the same way.
 
 ## Needs her decision
@@ -54,6 +55,16 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-30, scheduled run
+- Shared mistakes, both ways. A line she missed in Shelle now opens the Syncle warm up, and a drill line she missed in Syncle opens Shelle's Today's run. One line each way, so neither run gets longer: the warm up stays four commands, the Shelle run stays eight steps.
+- In Syncle the borrowed card is marked FROM SHELLE in red, has a `%` prompt instead of `PS>`, and goes ghost, fade, blank like the others. It is a zsh line, so capitals count and a PowerShell answer does not pass. Clean from memory takes it off the list; a miss keeps it for the next round.
+- In Shelle the borrowed step is marked "From Syncle, in pwsh" and the prompt turns into `PS /Users/user>` for that one step. PowerShell rules apply there: capitals do not matter, and a wrong line gets the column hint, never a zsh error. A clean line takes it off the list; done with a miss keeps it for the next run. Right after it the zsh prompt is back, and PowerShell typed at zsh is "command not found" as before.
+- What is shared: only steps typed as one plain line of 70 characters or less. Shortcut steps from Shelle are left out, a drill cannot check a key press.
+- Saved progress: `syncle.v1` gained `drl.xDone` (empty by default). `shelle.v1` gains `x` only once a Syncle line is cleared. Older saves load untouched. The two small lists are separate keys, not part of the saves.
+- What she will notice: after a rough Shelle session, the next Syncle run starts with that exact line, and the other way round.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 381 checks (new: 68 checks at 1440 and 390; both directions, wrong answers first, capitals, a miss that stays, a clean that clears, the prompts, no zsh error inside the pwsh step, word count, fit, save shape, a broken shared list). Looked first: both labs at 1440 and 390 from an empty save and a save with progress, corridor, drill, memory, gate, run bar, rank panel, Shelle day and night; no page errors, no sideways scroll, nothing broken found. Screenshots looked at after: the Shelle card in the warm up (ghost, wrong blank, round end) and the pwsh step in Shelle (open, wrong, done) at both sizes.
+- Still rough: it only works in the same browser on the same device, the lists live in that browser. During the pwsh step the window title still says zsh, and the colouring is zsh colouring. Shelle checks the Syncle line as text, not in a PowerShell engine, so another form PowerShell would accept does not count there. A Shelle line in the warm up pays the normal 3 fragments. Older list still stands.
 
 ### 2026-12-29, live session with her: Shelle real job "Re-image the display card"
 - She asked for a real work job in Shelle: flash a disk image onto an SD card from a Mac terminal, based on something she did at work. Her rule for it: "if it does not work in real life it should not work in the lab either".

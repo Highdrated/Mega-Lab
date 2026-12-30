@@ -560,7 +560,7 @@ function cdTo(d, arg){
 }
 function promptStr(){
   let d = S.fdir || "~";
-  if (S.list){ const st = S.list[S.idx]; d = st ? st.dir || "~" : (S.scen && S.scen.endDir) || "~"; }
+  if (S.list){ const st = S.list[S.idx]; if (st && st.ps) return "PS /Users/user> "; d = st ? st.dir || "~" : (S.scen && S.scen.endDir) || "~"; }
   const leaf = d === "~" || d === "/" ? d : d.split("/").pop();
   return "user@mbp " + leaf + " % ";
 }
@@ -1820,9 +1820,9 @@ function incomplete(s){
 function norm(s){
   return s.replace(/\s+/g, " ").trim().replace(/\s*([|;,(){}=])\s*/g, "$1").replace(/;$/, "");
 }
-function firstDiff(a, b){
+function firstDiff(a, b, ci){
   const x = a.replace(/\s+/g, " ").trim(), y = b.replace(/\s+/g, " ").trim();
-  let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++;
+  let i = 0; while (i < x.length && i < y.length && (x[i] === y[i] || (ci && x[i].toLowerCase() === y[i].toLowerCase()))) i++;
   return {i, typed: x, want: y};
 }
 
@@ -1879,7 +1879,7 @@ function run(line){
   addHist(line);
   S.hIdx = hist.length;
   if (!t) return;
-  if (!(S.job && !S.job.closed && /^\s*(sudo\s+)?dd\s/.test(t) && !/[|;&]/.test(t)) && npcHabit(t)){
+  if (!(S.job && !S.job.closed && /^\s*(sudo\s+)?dd\s/.test(t) && !/[|;&]/.test(t)) && !(curStep() && curStep().ps) && npcHabit(t)){
     jolt();
     coach('<span class="err">refused.</span> Nothing ran. On a live machine that line needs a second look.');
     if (S.job) jobSlip(S.job, "typo");
@@ -1889,11 +1889,11 @@ function run(line){
   }
   if (S.job){ jobRun(t); return; }
   if (S.case){ caseRun(t); return; }
-  if (builtin(t)) return;
+  if (!(curStep() && curStep().ps) && builtin(t)) return;
   const st = curStep();
   if (st){
     const wanted = [st.cmd].concat(st.alt || []);
-    if (wanted.some(w => norm(w) === norm(t))){
+    if (wanted.some(w => st.ps ? norm(w).toLowerCase() === norm(t).toLowerCase() : norm(w) === norm(t))){
       const missing = (st.use || []).filter(id => !S.used.has(id));
       if (missing.length){
         coach("right line — now do it with <b>" + missing.map(id => USE_LABEL[id] || id).join("</b>, <b>") + "</b>. That's the muscle you're training.");
@@ -1907,12 +1907,12 @@ function run(line){
       finishStep();
       return;
     }
-    const bad = unknownCommand(t);
+    const bad = st.ps ? null : unknownCommand(t);
     npcMiss(!!bad);
     jolt();
     if (bad) notRecognized(bad);
     else {
-      const d = firstDiff(t, st.cmd);
+      const d = firstDiff(t, st.cmd, st.ps);
       const P = promptStr(), pad = " ".repeat(P.length + d.i);
       if (store.mode === "ghost" || S.revealed){
         coach("not quite. First difference at column " + (d.i + 1) + ":");
@@ -1945,9 +1945,10 @@ function wpmNow(len){
 
 let lastLen = 0;
 function finishStep(){
-  const key = stepKey(), doneCmd = S.list[S.idx] && S.list[S.idx].cmd;
+  const key = stepKey(), doneCmd = S.list[S.idx] && S.list[S.idx].cmd, xs = S.list[S.idx];
   const r = rec(key);
   const clean = S.misses === 0 && !S.assisted && !S.pasted && !S.revealed;
+  if (xs && xs.ps && clean){ if (!store.x || typeof store.x !== "object") store.x = {}; store.x[xs.xk] = xs.xm; }
   r.done++;
   if (clean) r.clean++;
   const w = wpmNow(lastLen);
@@ -1957,6 +1958,7 @@ function finishStep(){
   if (clean){ ss.clean++; ss.streak++; } else ss.streak = 0;
   if (w > 0 && w < 300){ ss.wpmSum += w; ss.wpmN++; $("stWpm").textContent = w; }
   save(KEY_STORE, store);
+  xOut();
   const lastOfRun = S.scen.id === "today" && S.idx + 1 >= S.list.length;
   if (clean) fragAdd(FRAG_CLEAN, lastOfRun);
   if (!clean){
@@ -1992,6 +1994,7 @@ function newStep(){
   S.used = new Set(); S.misses = 0; S.assisted = false; S.pasted = false; S.revealed = false; S.t0 = 0;
   S.undo = []; S.last = "";
   const st = curStep();
+  if (st && st.ps && !st.told){ st.told = true; coach("one line from <b>Syncle</b>. The prompt is pwsh for this step, so PowerShell rules apply."); }
   if (st && st.pre) setBuf(st.pre, st.at === undefined ? st.pre.length : st.at);
   else setBuf("", 0);
   renderBrief();
@@ -2217,7 +2220,26 @@ function weakList(){
 function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function dayS(){ if (!store.day) store.day = {last: "", streak: 0, best: 0, plan: "", keys: []}; return store.day; }
 function dayStreak(){ const d = dayS(), y = new Date(); y.setDate(y.getDate() - 1); return d.last === dayKey() || d.last === dayKey(y) ? d.streak : 0; }
-function todayList(){
+function xPlain(h){ const e = document.createElement("div"); e.innerHTML = h; return e.textContent.replace(/\s+/g, " ").trim(); }
+function xOut(){
+  const out = [];
+  SCEN.forEach(sc => { if (sc.gym || sc.id === "start") return; sc.steps.forEach((st, i) => {
+    const r = store.steps[sc.id + ":" + i];
+    if (!r || !(r.miss > 0) || st.use || st.pre || st.cmd.indexOf("\n") >= 0 || st.cmd.length > 70) return;
+    out.push({k: sc.id + ":" + i, cmd: st.cmd, alt: st.alt || [], task: xPlain(st.task), from: sc.name, m: r.miss, s: r.miss / (r.clean + 1)});
+  }); });
+  out.sort((a, b) => b.s - a.s);
+  save("shelle.weak", out.slice(0, 3).map(o => ({k: o.k, cmd: o.cmd, alt: o.alt, task: o.task, from: o.from, m: o.m})));
+}
+function xStep(){
+  const w = load("syncle.weak", null);
+  if (!Array.isArray(w)) return null;
+  const o = w.find(x => x && typeof x.k === "string" && typeof x.cmd === "string" && x.cmd && x.cmd.length <= 70 && x.cmd.indexOf("\n") < 0 && typeof x.task === "string" && x.m > ((store.x && store.x[x.k]) || 0));
+  if (!o) return null;
+  return {ps: true, cmd: o.cmd, task: "<b>From Syncle, in pwsh.</b> " + esc(o.task), rk: "sy:" + o.k, xk: o.k, from: "missed in Syncle", xm: o.m};
+}
+function todayList(){ const base = todayBase(), x = xStep(); return x ? [x].concat(base.slice(0, 7)) : base; }
+function todayBase(){
   const d = dayS(), all = [];
   SCEN.forEach(sc => { if (sc.gym || sc.id === "start") return; sc.steps.forEach((st, i) => all.push({st, sc, i, k: sc.id + ":" + i})); });
   const mk = o => Object.assign({}, o.st, {rk: o.k, from: o.sc.name});
@@ -2574,6 +2596,8 @@ function npcTick(){
   if (w && Math.random() < 0.5){ w.style.opacity = "0"; setTimeout(() => { w.textContent = NPC_STATUS[Math.floor(Math.random() * NPC_STATUS.length)]; w.style.opacity = ""; }, 600); }
 }
 setInterval(npcTick, 30000);
+xOut();
+window.addEventListener("pagehide", xOut);
 document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("hid", document.hidden); if (!document.hidden) NPC.key = Date.now(); });
 ta.addEventListener("keydown", () => { NPC.key = Date.now(); });
 const LL = new Date(Date.now() - 3 * 3600e3); printText("Last login: " + LL.toDateString().slice(0, 10) + " " + LL.toTimeString().slice(0, 8) + " on ttys003");
