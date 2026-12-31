@@ -53,7 +53,7 @@ const MEMORIES = [
   setup: "read",
   brief: {
     what: [
-      "Get-MgContext shows the connection you are holding right now: which account signed in, which tenant you are in, and which scopes the token carries.",
+      "Get-MgContext shows the connection you are holding right now. It names the account that signed in, the tenant you are in, and the scopes the token carries.",
       "It is the PowerShell version of glancing at the badge on your lanyard before walking into a room. Admins who look after more than one tenant run it before every change. The scariest mistake is the right command in the wrong tenant."
     ],
     daily: ["Before any change: am I in the right tenant?", "When a command answers 403: which scopes do I actually have?", "In scripts: stop early if the context is not what you expect"],
@@ -82,7 +82,7 @@ const MEMORIES = [
   setup: "read",
   brief: {
     what: [
-      "Every PowerShell command is named <b>Verb-Noun</b>: Get-MgUser, Update-MgUser, Revoke-MgUserSignInSession. The verb says what it does (Get reads, Update changes, New creates, Remove deletes) and the noun says what it touches.",
+      "Every PowerShell command is named <b>Verb-Noun</b>: Get-MgUser, Update-MgUser, Revoke-MgUserSignInSession. The verb says what it does: Get reads, Update changes, New creates, Remove deletes. The noun says what it touches.",
       "Get-Command searches every command you have installed. With a wildcard (*) you can find a command when you only know one word of it. This is the skill that lets you work without memorising everything: you only need to remember how to look."
     ],
     daily: ["\"Is there a command for licenses?\" Get-Command *License*", "\"What can I do to users?\" Get-Command -Module Microsoft.Graph.Users", "\"How do I change something?\" Get-Command -Verb Update"],

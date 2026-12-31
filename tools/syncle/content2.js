@@ -69,7 +69,7 @@ MEMORIES.push(
   setup: "exo",
   brief: {
     what: [
-      "<b>Send As</b> lets someone send mail that looks exactly like it came from the mailbox: the recipient sees sales@, not the person. In Exchange Online it is not a mailbox permission but a <b>recipient</b> permission: Get-RecipientPermission and Add-RecipientPermission.",
+      "<b>Send As</b> lets someone send mail that looks exactly like it came from the mailbox. The recipient sees sales@, not the person. In Exchange Online it is not a mailbox permission but a <b>recipient</b> permission: Get-RecipientPermission and Add-RecipientPermission.",
       "Add-RecipientPermission stops and asks <b>are you sure?</b>. That is fine at the prompt, but a script will hang on it. Add <b>-Confirm:$false</b>."
     ],
     daily: ["\"I can read sales@ but can't send from it\"", "Team mailboxes for support desks", "Reviewing who can impersonate a shared address"],
@@ -227,7 +227,7 @@ MEMORIES.push(
     parts: [["Add-DistributionGroupMember -Identity \"All Staff\" -Member x", "add"], ["Remove-DistributionGroupMember ... -Confirm:$false", "remove without a prompt"]],
     flow: [["Check", "Get-...Member"], ["Add / Remove", "one person"], ["Already a member?", "error tells you"], ["Verify", "Get-...Member again"]],
     traps: [
-      ["Already a member", "The recipient ... is already a member of the group: the problem is somewhere else (spam filter, rule, typo in the address)."],
+      ["Already a member", "The recipient ... is already a member of the group. So the problem is somewhere else: spam filter, rule, or a typo in the address."],
       ["Not a member", "Removing someone who is not on it errors too."],
       ["Prompt", "Remove without -Confirm:$false waits for Y."]
     ]
@@ -251,7 +251,7 @@ MEMORIES.push(
   setup: "exo",
   brief: {
     what: [
-      "<b>New-DistributionGroup</b> creates a list. Give it a <b>-Name</b>, ideally a <b>-PrimarySmtpAddress</b> (otherwise one is made from the name), and optionally the first <b>-Members</b> as a comma list.",
+      "<b>New-DistributionGroup</b> creates a list. Give it a <b>-Name</b> and ideally a <b>-PrimarySmtpAddress</b>. Without one, an address is made from the name. Optionally add the first <b>-Members</b> as a comma list.",
       "Names must be unique across all recipients, not just lists."
     ],
     daily: ["A new team needs an address", "Project lists", "Replacing a list someone made in Outlook"],
@@ -383,7 +383,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>Get-MgUserLicenseDetail -UserId x</b> shows one person's licenses with readable SkuPartNumbers.",
-      "For the other direction (who holds Power BI Pro?) you filter users on <b>AssignedLicenses</b>, a list of objects with a SkuId each: <b>Where-Object { $_.AssignedLicenses.SkuId -contains $sku.SkuId }</b>."
+      "The other direction is: who holds Power BI Pro? Filter users on <b>AssignedLicenses</b>, a list of objects with a SkuId each. The filter is <b>Where-Object { $_.AssignedLicenses.SkuId -contains $sku.SkuId }</b>."
     ],
     daily: ["\"Does Petrel have Power BI?\"", "\"Who has E3 but left months ago?\"", "Before removing a license: check what else they have"],
     parts: [["Get-MgUserLicenseDetail -UserId x", "one person's licenses"], ["$sku = Get-MgSubscribedSku | Where-Object SkuPartNumber -eq 'POWER_BI_PRO'", "store one SKU"], ["$_.AssignedLicenses.SkuId -contains $sku.SkuId", "has this user got it?"]],
@@ -435,7 +435,7 @@ MEMORIES.push(
   setup: "write",
   brief: {
     what: [
-      "<b>New-MgUser</b> creates an account. Five things are required: <b>-DisplayName</b>, <b>-UserPrincipalName</b>, <b>-MailNickname</b> (the part before the @), <b>-AccountEnabled</b> (a switch) and <b>-PasswordProfile</b>, a hashtable with the first password.",
+      "<b>New-MgUser</b> creates an account. Five things are required. <b>-DisplayName</b>, <b>-UserPrincipalName</b> and <b>-MailNickname</b> (the part before the @) name the account. <b>-AccountEnabled</b> is a switch. <b>-PasswordProfile</b> is a hashtable with the first password.",
       "Set <b>ForceChangePasswordNextSignIn = $true</b>, so the person picks their own password. Add <b>-UsageLocation BE</b> now, so licensing works straight after."
     ],
     daily: ["Every new hire", "Service accounts", "Bulk onboarding from a CSV (Bulk sequence)"],

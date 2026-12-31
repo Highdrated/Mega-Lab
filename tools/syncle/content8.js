@@ -16,7 +16,7 @@ const chanOf = (ctx, n, c) => { const t = teamOf(ctx, n); return t ? t.channels.
 const namesOut = (res) => res.out.map((o) => typeof o === "string" ? o : o && o.DisplayName).filter((x) => typeof x === "string").sort();
 const deptUsers = (ctx, d, extra) => ctx.t.users.filter((u) => u.UserType === "Member" && u.Department === d && (!extra || extra(u)));
 const noEnabledOwner = (ctx, archived) => ctx.t.teams.filter((tm) => tm.Archived === archived && !tm.roster.some((r) => r.role === "owner" && ctx.t.users.some((u) => u.UserPrincipalName === r.upn && u.AccountEnabled))).map((t) => t.DisplayName).sort();
-const STORY11 = "Halvard has nine teams. Some were made in a hurry, one has nobody in charge, and the summer party ended months ago. Teams sits on top of everything you know: every team is a Microsoft 365 group, with a mailbox and a SharePoint site behind it.";
+const STORY11 = "Halvard has nine teams. Some were made in a hurry, one has nobody in charge, and the summer party ended months ago. Teams sits on top of everything you know. Every team is a Microsoft 365 group, with a mailbox and a SharePoint site behind it.";
 
 MEMORIES.push(
 {
@@ -54,7 +54,7 @@ MEMORIES.push(
   setup: "teamsW",
   brief: {
     what: [
-      "Every person in a team has a <b>role</b>: <b>owner</b> (can manage the team, add people, change settings), <b>member</b> or <b>guest</b> (someone from outside). Get-TeamUser prints the role in lower case.",
+      "Every person in a team has a <b>role</b>: <b>owner</b>, <b>member</b> or <b>guest</b>. An owner can manage the team, add people and change settings. A guest is someone from outside. Get-TeamUser prints the role in lower case.",
       "<b>Add-TeamUser</b> adds someone as a member, or with <b>-Role Owner</b> as an owner. On someone who is already a member, -Role Owner <b>promotes</b> them. <b>Remove-TeamUser</b> takes them out of the team. With <b>-Role Owner</b>, it only takes the owner role away, and they stay a member.",
       "The rule Teams enforces: the <b>last owner can't be removed</b>. Add the new owner first, then remove the old one. Two owners per team is the healthy minimum: holidays and leavers happen."
     ],
@@ -84,7 +84,7 @@ MEMORIES.push(
   setup: "teamsW",
   brief: {
     what: [
-      "<b>New-Team -DisplayName 'x'</b> builds a lot at once: a Microsoft 365 group, the team on top of it, a group mailbox and a SharePoint site for the files. Visibility is <b>Private</b> unless you say <b>-Visibility Public</b>.",
+      "<b>New-Team -DisplayName 'x'</b> builds a lot at once. You get a Microsoft 365 group with the team on top. You also get a group mailbox and a SharePoint site for the files. Visibility is <b>Private</b> unless you say <b>-Visibility Public</b>.",
       "<b>-Owner</b> sets the first owner. Leave it out and <b>you</b> become the owner. Admins who script teams without -Owner end up owning dozens of teams they never open. If that happened, add the real owner first, then remove yourself.",
       "<b>-MailNickName</b> is the group's mail alias. It must be unique in the whole tenant, so 'saleshub' or 'itops' are already taken. Leave it out and Teams makes one from the name plus a few digits."
     ],
@@ -120,7 +120,7 @@ MEMORIES.push(
     daily: ["\"Can we have a channel just for the managers?\"", "\"Why can't Hesper see the Security channel?\"", "Cleaning up channels nobody uses"],
     parts: [["Get-TeamChannel -GroupId $t.GroupId", "all channels"], ["-MembershipType Private", "only private ones"], ["New-TeamChannel -GroupId $t.GroupId -DisplayName 'x'", "standard channel"], ["New-TeamChannel ... -MembershipType Private -Owner x@y", "private channel"], ["Add-TeamChannelUser -GroupId $t.GroupId -DisplayName 'x' -User y", "into a private channel"], ["Get-TeamChannelUser -GroupId $t.GroupId -DisplayName 'x'", "who is in it"]],
     flow: [["Team", "Add-TeamUser first"], ["Channel", "New-TeamChannel -Private"], ["People", "Add-TeamChannelUser"], ["Check", "Get-TeamChannelUser"]],
-    traps: [["Not in the team", "Add-TeamChannelUser on a private channel refuses anyone who isn't a team member yet."], ["Standard has no members", "Adding someone to a standard channel fails: they get it by being in the team."], ["Forbidden characters", "~ # % & * { } + / \\ : < > ? | ' \" are not allowed in channel names."]]
+    traps: [["Not in the team", "Add-TeamChannelUser on a private channel refuses anyone who isn't a team member yet."], ["Standard has no members", "Adding someone to a standard channel fails: they get it by being in the team."], ["Forbidden characters", "Not allowed in channel names: ~ # % & * { } + / \\. The same goes for : < > ? | ' \"."]]
   },
   watch: [
     { code: TQ("IT Ops") + "; Get-TeamChannel -GroupId $t.GroupId", say: "General, Changes, On-call. All standard: everyone in IT Ops sees them." },

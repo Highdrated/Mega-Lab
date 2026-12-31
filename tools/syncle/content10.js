@@ -175,6 +175,7 @@ const ADD_AU = "New-MgDirectoryAdministrativeUnitMemberByRef -AdministrativeUnit
 const RQ = (n) => "$r = Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq '" + n + "'\"";
 const PARAMS = (just, exp) => "$params = @{ Action = 'AdminAssign'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/'; Justification = '" + just + "'; ScheduleInfo = @{ StartDateTime = Get-Date; Expiration = " + exp + " } }";
 const ELIG = "New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest -BodyParameter $params";
+const PIM_YEAR = (() => { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); })();
 const STORY13 = "The previous admin gave out roles like sweets: Hesper still has Global Administrator because finance needed it once. Elowen wants two things. The Antwerp service desk should look after Antwerp people only. And nobody should hold a powerful role all day when they only need it for an hour.";
 
 MEMORIES.push(
@@ -185,7 +186,7 @@ MEMORIES.push(
   brief: {
     what: [
       STORY13,
-      "An <b>administrative unit</b> (AU) is a fence. Put the Antwerp people inside, give the Antwerp service desk a role <b>on that unit</b>, and they can help Antwerp people only. Builds on Users and Groups: the members are the same Get-MgUser objects. Least privilege, by place instead of by power.",
+      "An <b>administrative unit</b> (AU) is a fence. Put the Antwerp people inside and give the Antwerp service desk a role <b>on that unit</b>. Now they can help Antwerp people only. Builds on Users and Groups: the members are the same Get-MgUser objects. Least privilege, by place instead of by power.",
       "<b>New-MgDirectoryAdministrativeUnit</b> creates one (scope <b>AdministrativeUnit.ReadWrite.All</b>). <b>New-MgDirectoryAdministrativeUnitMemberByRef</b> adds <b>one</b> member at a time. <b>-AdministrativeUnitId</b> is the unit's Id. The member is a full Graph URL with the user's Id: <code>https://graph.microsoft.com/v1.0/users/&lt;Id&gt;</code>."
     ],
     daily: ["\"Antwerp wants its own service desk\"", "Giving a local IT person power over their office only", "Checking who sits inside a unit"],
@@ -214,9 +215,9 @@ MEMORIES.push(
   setup: "pimR",
   brief: {
     what: [
-      "A <b>permanent</b> admin role is on all day, also when a phishing mail lands. With <b>PIM</b> the role is <b>eligible</b>: the person must <b>activate</b> it with a justification, and it switches off again by itself. Builds on Connect: your Graph session needs <b>RoleManagement.ReadWrite.Directory</b>, the scope Microsoft's PIM tutorial uses.",
+      "A <b>permanent</b> admin role is on all day, also when a phishing mail lands. With <b>PIM</b> the role is <b>eligible</b>. The person must <b>activate</b> it with a justification, and it switches off again by itself. Builds on Connect: your Graph session needs <b>RoleManagement.ReadWrite.Directory</b>, the scope Microsoft's PIM tutorial uses.",
       "Everything is an Id. <b>Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq 'Helpdesk Administrator'\"</b> gives the role, Get-MgUser gives the person. Keep both: <code>$r</code> and <code>$u</code>.",
-      "Then a <b>$params</b> hashtable: <b>Action = 'AdminAssign'</b>, PrincipalId, RoleDefinitionId, <b>DirectoryScopeId = '/'</b> (the whole tenant), a Justification, and <b>ScheduleInfo</b> with an Expiration: <code>AfterDuration</code> with <code>PT10H</code> (ten hours) or <code>AfterDateTime</code> with an EndDateTime. <b>AdminRemove</b> takes it away."
+      "Then a <b>$params</b> hashtable. It holds <b>Action = 'AdminAssign'</b>, PrincipalId, RoleDefinitionId, <b>DirectoryScopeId = '/'</b> (the whole tenant) and a Justification. Last comes <b>ScheduleInfo</b> with an Expiration. That is <code>AfterDuration</code> with <code>PT10H</code> (ten hours), or <code>AfterDateTime</code> with an EndDateTime. <b>AdminRemove</b> takes it away."
     ],
     daily: ["\"Lorcan needs Global Admin for the migration weekend\"", "Turning standing admin roles into eligible ones", "The yearly check: who is eligible for what?"],
     parts: [["Connect-MgGraph -Scopes RoleManagement.ReadWrite.Directory", "the PIM scope"], [RQ("Helpdesk Administrator"), "the role, in $r"], [UQ("x"), "the person, in $u"], ["$params = @{ Action = 'AdminAssign'; ... }", "the request"], ["Expiration = @{ Type = 'AfterDuration'; Duration = 'PT10H' }", "how long"], [ELIG, "send it"], ["Get-MgRoleManagementDirectoryRoleEligibilityScheduleInstance -Filter \"principalId eq '$($u.Id)'\"", "check it"]],
@@ -252,7 +253,7 @@ Object.assign(DRILLS, {
     { q: "What is the Id of the Privileged Role Administrator role? Only the GUID.", setup: "pimW", fn: (ctx, res) => res.out.length === 1 && res.out[0] === roleId("Privileged Role Administrator"), sol: ["(Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq 'Privileged Role Administrator'\").Id"], hint: "( ... ).Id" },
     { q: "List every eligible role assignment: PrincipalId, RoleDefinitionId and EndDateTime.", setup: "pimW", out: "Get-MgRoleManagementDirectoryRoleEligibilityScheduleInstance | Select-Object PrincipalId,RoleDefinitionId,EndDateTime", hint: "...EligibilityScheduleInstance | Select-Object ..." },
     { q: "Make Ondine Shadewell eligible for Helpdesk Administrator for 8 hours, justification 'Antwerp service desk'.", setup: "pimW", fn: (ctx) => { const e = eligOf(ctx, "ondine.shadewell", "Helpdesk Administrator"); return !!e && hoursOf(e) === 8 && e.Justification === "Antwerp service desk"; }, sol: [RQ("Helpdesk Administrator") + "; " + UQ("ondine.shadewell") + "; " + PARAMS("Antwerp service desk", "@{ Type = 'AfterDuration'; Duration = 'PT8H' }") + "; " + ELIG], hint: "Duration = 'PT8H'" },
-    { q: "Hesper Reedmire may need User Administrator during the HR system move. Make her eligible until 31 December 2026, justification 'HR system move'.", setup: "pimW", fn: (ctx) => { const e = eligOf(ctx, "hesper.reedmire", "User Administrator"); return !!e && e.EndDateTime.getFullYear() === 2026 && e.EndDateTime.getMonth() === 11 && e.EndDateTime.getDate() === 31; }, sol: [RQ("User Administrator") + "; " + UQ("hesper.reedmire") + "; " + PARAMS("HR system move", "@{ Type = 'AfterDateTime'; EndDateTime = [datetime]'2026-12-31' }") + "; " + ELIG], hint: "Type = 'AfterDateTime'; EndDateTime = [datetime]'2026-12-31'" },
+    { q: "Hesper Reedmire may need User Administrator during the HR system move. Make her eligible until 31 December " + PIM_YEAR + ", justification 'HR system move'.", setup: "pimW", fn: (ctx) => { const e = eligOf(ctx, "hesper.reedmire", "User Administrator"); return !!e && e.EndDateTime.getFullYear() === PIM_YEAR && e.EndDateTime.getMonth() === 11 && e.EndDateTime.getDate() === 31; }, sol: [RQ("User Administrator") + "; " + UQ("hesper.reedmire") + "; " + PARAMS("HR system move", "@{ Type = 'AfterDateTime'; EndDateTime = [datetime]'" + PIM_YEAR + "-12-31' }") + "; " + ELIG], hint: "Type = 'AfterDateTime'; EndDateTime = [datetime]'" + PIM_YEAR + "-12-31'" },
     { q: "The migration is done. Take away Lorcan Ivers' eligible Global Administrator role.", setup: "pimW", fn: (ctx) => !eligOf(ctx, "lorcan.ivers", "Global Administrator"), sol: [RQ("Global Administrator") + "; " + UQ("lorcan.ivers") + "; $params = @{ Action = 'AdminRemove'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/' }; " + ELIG], hint: "Action = 'AdminRemove', no ScheduleInfo needed." }
   ]
 });

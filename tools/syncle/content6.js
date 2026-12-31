@@ -116,7 +116,7 @@ MEMORIES.push(
     what: [
       "A <b>function</b> is a mini-script with a name: <code>function Get-UserCard { param($UserId) ... }</code>. Call it like any command: <code>Get-UserCard -UserId x</code>.",
       "<b>Return objects, not text.</b> Whatever a function leaves on the pipeline is its output. <code>[pscustomobject]@{ Name = ...; City = ... }</code> makes a clean object you can Sort, Where, Export-Csv. <b>Write-Host</b> only paints the screen: nothing goes down the pipeline, so Export-Csv gets nothing.",
-      "Keep useful functions in one file (a toolbox) and <b>dot-source</b> it: <code>. ./Halvard-Tools.ps1</code> loads the functions into your session without running anything else."
+      "Keep useful functions in one file (a toolbox) and <b>dot-source</b> it. <code>. ./Halvard-Tools.ps1</code> loads the functions into your session without running anything else."
     ],
     daily: ["Get-UserCard for every 'who is this?' question", "Shared toolbox file for the team", "Pieces of a bigger script"],
     parts: [["function Get-UserCard { param([string]$UserId) ... }", "define"], ["[pscustomobject]@{ Name = $u.DisplayName }", "return an object"], ["Write-Host 'x'", "screen only, not output"], [". ./Halvard-Tools.ps1", "load the toolbox"]],
@@ -171,7 +171,7 @@ MEMORIES.push(
   brief: {
     what: [
       "Put <b>[CmdletBinding(SupportsShouldProcess)]</b> right above param(). Your script now accepts <b>-WhatIf</b>, <b>-Confirm</b> and <b>-Verbose</b> like a real cmdlet.",
-      "-WhatIf <b>flows down</b>: every cmdlet inside that supports it (Update-MgUser, Set-Mailbox, Add-DistributionGroupMember...) rehearses instead of changing. For your own steps, ask first: <code>if ($PSCmdlet.ShouldProcess($target, 'what you will do')) { ... }</code> prints a What if line during a dry run and returns $false.",
+      "-WhatIf <b>flows down</b>: every cmdlet inside that supports it (Update-MgUser, Set-Mailbox, Add-DistributionGroupMember...) rehearses instead of changing. For your own steps, ask first: <code>if ($PSCmdlet.ShouldProcess($target, 'what you will do')) { ... }</code>. During a dry run it prints a What if line and returns $false.",
       "<b>Write-Verbose</b> lines stay hidden until someone runs with -Verbose. Perfect for progress messages you only want when debugging."
     ],
     daily: ["Every script that changes things", "Showing a manager what a run will do", "Debugging with -Verbose"],

@@ -63,7 +63,7 @@ MEMORIES.push(
   setup: "reports",
   brief: {
     what: [
-      "<b>Group-Object</b> puts objects in buckets by a property and counts each bucket: people per department, mailboxes per type, users per city. Its output has <b>Name</b> (the value) and <b>Count</b>.",
+      "<b>Group-Object</b> puts objects in buckets by a property and counts each bucket. Think people per department, mailboxes per type, users per city. Its output has <b>Name</b> (the value) and <b>Count</b>.",
       "<b>Measure-Object</b> counts and does maths on one property: <b>-Sum</b>, <b>-Average</b>, <b>-Maximum</b>, <b>-Minimum</b>. Total licenses consumed, average mailbox size, the biggest number."
     ],
     daily: ["Head-count per department for HR", "Total licenses in use for finance", "\"Which city has the most people?\""],
@@ -89,7 +89,7 @@ MEMORIES.push(
   brief: {
     what: [
       "A <b>calculated property</b> is a hashtable inside Select-Object. <b>n</b> is the column name. <b>e</b> is a script block that works out the value from <b>$_</b>. It turns raw data into the answer people actually asked for.",
-      "Common ones: days since last sign-in <b>((Get-Date) - $_.SignInActivity.LastSignInDateTime).Days</b>, a readable status <b>if ($_.AccountEnabled) {'Enabled'} else {'Disabled'}</b>, and free seats per license."
+      "Common ones: days since last sign-in is <b>((Get-Date) - $_.SignInActivity.LastSignInDateTime).Days</b>. A readable status is <b>if ($_.AccountEnabled) {'Enabled'} else {'Disabled'}</b>. Free seats per license is another."
     ],
     daily: ["\"How long since they last signed in?\"", "Readable status columns for HR", "Anything a manager wants in one glance"],
     parts: [["@{n='Status';e={ ... }}", "a column called Status"], ["$_", "the current object inside e"], ["(Get-Date) - $date", "a time span"], [".Days", "whole days of that span"]],
@@ -141,7 +141,7 @@ MEMORIES.push(
   brief: {
     what: [
       "Every tenant needs this report regularly: enabled accounts nobody has used in months. They cost licenses and are a security risk (nobody notices if they get compromised).",
-      "It combines every tool from this sequence: -Filter for members, -Property for SignInActivity, Where-Object for the date test, a calculated DaysAgo column, Sort-Object, and Export-Csv. Build it one pipe at a time and look at the output after each step."
+      "It combines every tool from this sequence. First -Filter for members, -Property for SignInActivity and Where-Object for the date test. Then a calculated DaysAgo column, Sort-Object, and Export-Csv. Build it one pipe at a time and look at the output after each step."
     ],
     daily: ["Monthly security hygiene", "License clean-ups", "Audits and NIS2-style evidence"],
     parts: [["$cut = (Get-Date).AddDays(-90)", "the date 90 days ago"], ["$_.SignInActivity.LastSignInDateTime -lt $cut", "signed in before that"], ["-and $_.AccountEnabled", "and still enabled"], ["Export-Csv", "hand it over"]],
@@ -200,7 +200,7 @@ MEMORIES.push(
     daily: ["Every bulk ticket", "Applying the same change to a list", "Checking each row before acting"],
     parts: [["foreach ($r in $rows) { }", "loop over the rows"], ["$r", "the current row"], ["Write-Host \"...\"", "print a line"], ["$($r.UPN)", "a property inside a string"]],
     flow: [["$rows", "6 rows"], ["foreach", "one at a time"], ["$r", "current row"], ["Write-Host", "dry run first"]],
-    traps: [["$r.UPN inside quotes", "\"$r.UPN\" prints the whole row followed by .UPN. Wrap it: \"$($r.UPN)\"."], ["ForEach-Object", "In a pipeline, ForEach-Object with $_ does the same job. foreach with a named variable is easier to read in scripts."]]
+    traps: [["$r.UPN inside quotes", "\"$r.UPN\" prints the whole row followed by .UPN. Wrap it: \"$($r.UPN)\"."], ["ForEach-Object", "In a pipeline, ForEach-Object with $_ does the same job. In scripts, foreach with a named variable is easier to read."]]
   },
   watch: [
     { code: "$rows = Import-Csv ./deptmoves.csv", say: "Rows in." },
@@ -273,7 +273,7 @@ MEMORIES.push(
   setup: "bulk",
   brief: {
     what: [
-      "<b>Splatting</b> passes parameters from a hashtable: build <b>$p = @{ UserId = 'x'; Department = 'Sales' }</b>, then call <b>Update-MgUser @p</b> with an @ instead of a $. Each key becomes a parameter.",
+      "<b>Splatting</b> passes parameters from a hashtable. Build <b>$p = @{ UserId = 'x'; Department = 'Sales' }</b>. Then call <b>Update-MgUser @p</b>, with an @ instead of a $. Each key becomes a parameter.",
       "It makes long commands like New-MgUser readable, and in a loop you build the hashtable from the row's columns. Switches go in as <b>Name = $true</b>."
     ],
     daily: ["New-MgUser with eight parameters", "Shared settings reused across calls", "Building parameters from CSV columns"],

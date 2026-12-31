@@ -14,7 +14,7 @@ MEMORIES.push(
   brief: {
     what: [
       STORY7,
-      "Every sign-in to Entra ID lands in the <b>sign-in log</b>: who, when, which app, from which IP, which country, and whether it worked. <b>Get-MgAuditLogSignIn</b> reads it. It needs the scope <b>AuditLog.Read.All</b> and an Entra ID P1 licence in the tenant. Entries stay 30 days.",
+      "Every sign-in to Entra ID lands in the <b>sign-in log</b>. It records who, when, which app, from which IP, which country, and whether it worked. <b>Get-MgAuditLogSignIn</b> reads it. It needs the scope <b>AuditLog.Read.All</b> and an Entra ID P1 licence in the tenant. Entries stay 30 days.",
       "The useful parts are nested objects. <b>Location</b> holds City and CountryOrRegion, <b>Status</b> holds ErrorCode. <b>ErrorCode 0 means the sign-in worked</b>. 50126 is a wrong password, 50053 a locked account, 50074 'MFA required'. Pull them into columns with a calculated property.",
       "Filter on the server with -Filter. Nested properties use a <b>slash</b> there: <code>status/errorCode eq 0</code>, <code>location/countryOrRegion eq 'BE'</code>. Numbers without quotes, text in single quotes."
     ],
@@ -70,7 +70,7 @@ MEMORIES.push(
   setup: "inv",
   brief: {
     what: [
-      "Once inside a mailbox, attackers create an <b>inbox rule</b>, so the real user never sees the replies. Any mail with invoice, payment or bank in it is moved to a folder nobody opens (RSS Subscriptions, Conversation History), marked read, or deleted. The rule names are often just <b>.</b> or <b>..</b>",
+      "Once inside a mailbox, attackers create an <b>inbox rule</b>, so the real user never sees the replies. Any mail with invoice, payment or bank in it is moved to a folder nobody opens, marked read, or deleted. Typical hiding places: RSS Subscriptions and Conversation History. The rule names are often just <b>.</b> or <b>..</b>",
       "<b>Get-InboxRule -Mailbox x</b> lists a mailbox's rules. The columns are true/false and folder paths; the <b>Description</b> property says the whole rule in plain English. It is an Exchange session command: Connect-ExchangeOnline first.",
       "To hunt across the tenant, loop: every mailbox, every rule, keep the suspicious ones."
     ],
@@ -267,7 +267,7 @@ MEMORIES.push(
   brief: {
     what: [
       "A compromised account is rarely the end of it. Ask three questions: <b>did the same IP get into anyone else?</b> <b>Is anyone else signing in from abroad?</b> <b>Who received mail from the attacker, and who might have clicked?</b>",
-      "Each is one command you already know. The new trick is combining them: a list of recipients from message trace, then a loop that checks each recipient's sign-ins.",
+      "Each is one command you already know. The new trick is combining them. Take a list of recipients from message trace, then loop and check each recipient's sign-ins.",
       "Also tell Finance: the Wyrmlight bank-details mail was fake. That one is a phone call, not a command."
     ],
     daily: ["After every compromise", "Phishing that reached many people", "The report to management"],
@@ -293,7 +293,7 @@ MEMORIES.push(
   setup: "resp",
   brief: {
     what: [
-      "Management, the insurer and maybe the police will ask the same things: <b>when did it start, what did they do, when was it stopped</b>. Answer with a <b>timeline</b>: one CSV, sorted by time, one row per event.",
+      "Management, the insurer and maybe the police will ask the same things. <b>When did it start, what did they do, when was it stopped?</b> Answer with a <b>timeline</b>: one CSV, sorted by time, one row per event.",
       "Build it from pieces you already have. Shape sign-ins and audit events into the <b>same columns</b> (Time, What, IP) with calculated properties. <b>+</b> joins two lists, Sort-Object Time orders them, Export-Csv writes it. Your Mac is Belgian: <b>-Delimiter ';'</b> so Excel opens it in columns.",
       "Run your containment inside <b>Start-Transcript</b> next time: the log is your proof of what you did, and when."
     ],

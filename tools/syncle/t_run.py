@@ -466,6 +466,32 @@ try:
             xp.evaluate("localStorage.setItem('syncle.weak','{\"a\":1}');localStorage.setItem('shelle.weak','oops')"); xp.reload(); xp.wait_for_timeout(600)
             ok(xp.evaluate("(()=>{localStorage.setItem('syncle.weak','[{\"k\":5},null,{\"k\":\"a\",\"cmd\":\"<b>x</b>\",\"task\":\"<img src=x onerror=1>\",\"m\":1}]');openScenario('today');return S.list[0].ps===true&&document.querySelectorAll('#brief img').length===0})()"), tag + 'a broken or odd shared list is ignored or shown as plain text')
             xc.close()
+        NOTES = """(()=>{const SP=/(?<=[.!?]['"]?(?:<\\/b>|<\\/code>)?)\\s+(?=[A-Z"'(<\\d-])/,out=[];const chk=(id,k,x)=>String(x).split(SP).forEach(y=>{const n=y.replace(/<[^>]+>/g,'').trim().split(/\\s+/).length;if(n>20)out.push(id+' '+k+' '+n+': '+y.slice(0,50))});MEMORIES.forEach(m=>{m.brief.what.forEach(x=>chk(m.id,'what',x));m.brief.daily.forEach(x=>chk(m.id,'daily',x));m.brief.traps.forEach(t=>chk(m.id,'trap',t[1]))});return out})()"""
+        for (w, h) in ((1440, 900), (390, 844)):
+            nc = b.new_context(viewport={'width': w, 'height': h}); np_ = nc.new_page(); np_.on('pageerror', lambda e: errs.append(str(e))); tag = 'notes %d: ' % w
+            np_.goto('http://localhost:8766/labs/syncle.html'); np_.wait_for_timeout(500); np_.click('#splash'); np_.wait_for_timeout(1200)
+            if w == 1440:
+                longn = np_.evaluate(NOTES)
+                ok(len(longn) == 0, tag + 'no full notes sentence or trap line is over 20 words ' + str(longn[:3]))
+                ok(np_.evaluate("MEMORIES.every(m=>m.brief.what.length>=1&&m.brief.traps.length>=1&&m.brief.traps.every(t=>t.length===2&&t[0]&&t[1]))"), tag + 'every memory still has its notes and traps')
+            bad = np_.evaluate("""(()=>{const out=[];MEMORIES.forEach(m=>{openMemory(m);const d=document.querySelector('#pbody details.more');if(!d){out.push(m.id+' no notes');return}if(d.open){out.push(m.id+' notes start open')}d.open=true;const pb=document.getElementById('pbody').getBoundingClientRect();if(document.documentElement.scrollWidth>innerWidth)out.push(m.id+' sideways');d.querySelectorAll('p,li,.trapc,h5').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<40||r.left<pb.left-1||r.right>pb.right+1||e.scrollWidth>e.clientWidth+1)out.push(m.id+' '+e.tagName+' overflows')})});return out})()""")
+            ok(len(bad) == 0, tag + 'the full notes of all memories open folded, fit their panel, no sideways scroll ' + str(bad[:3]))
+            np_.evaluate("openMemory(MEMORIES.find(m=>m.id==='teamchannel'));document.querySelector('#pbody details.more').open=true")
+            ok(np_.evaluate("""[...document.querySelectorAll('#pbody .trapc')].some(e=>e.innerText.indexOf("~ # % & * { } + / \\\\.")>0&&e.innerText.indexOf("The same goes for : < > ? | ' \\".")>0)"""), tag + 'the forbidden characters trap still shows every character')
+            np_.evaluate("openMemory(MEMORIES[0])")
+            ok(np_.evaluate("document.getElementById('pbody').innerText.split(/\\s+/).length") < 110 and np_.evaluate("!document.querySelector('#pbody details.more').open"), tag + 'the brief is still short with the notes folded')
+            nc.close()
+        PIMCHK = """(()=>{const d=DRILLS.pimeligible[3],m=MEMORIES.find(x=>x.id==='pimeligible'),setup=d.setup||m.recall.setup,chk=GRADER.drillCheck(d);const c0=GRADER.makeCtx(setup,d.pre),pre=GRADER.verdict(chk,setup,c0,PS.run('$null',c0),[],d.pre);const c=GRADER.makeCtx(setup,d.pre),hist=[];let pass=false,err='';d.sol.forEach(s=>{hist.push(s);const r=PS.run(s,c);if(r.error)err=r.error.text();if(GRADER.verdict(chk,setup,c,r,hist,d.pre))pass=true});const y=PIM_YEAR,end=new Date(y,11,31);const c2=GRADER.makeCtx(setup,d.pre);let old='';{const r=PS.run(d.sol[0].replace(String(y),String(y-2)),c2);if(r.error)old=r.error.text()}return {y:y,pass:pass&&!pre,err:err,days:(end-new Date())/864e5,q:d.q.indexOf('31 December '+y)>0,sol:d.sol[0].indexOf("'"+y+"-12-31'")>0,hint:d.hint.indexOf(y+'-12-31')>0,old:old}})()"""
+        for (iso, want) in (('', None), ('2027-06-15T10:00:00', 2027), ('2027-11-30T23:00:00', 2027), ('2027-12-01T00:30:00', 2028), ('2027-12-31T09:00:00', 2028), ('2028-01-01T00:10:00', 2028)):
+            dc = b.new_context(viewport={'width': 1440, 'height': 900}); dp = dc.new_page(); dp.on('pageerror', lambda e: errs.append(str(e)))
+            if iso: dp.add_init_script("(()=>{const D=Date,off=new D('%s').getTime()-D.now();window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off)}static now(){return D.now()+off}}})()" % iso)
+            dp.goto('http://localhost:8766/labs/syncle.html'); dp.wait_for_timeout(500)
+            r = dp.evaluate(PIMCHK); tag = 'pim date (%s): ' % (iso[:10] or 'today')
+            ok(r['pass'] and not r['err'], tag + 'the end-date drill can be solved ' + r['err'][:60])
+            ok(r['days'] > 30 and r['days'] < 400 and (want is None or r['y'] == want), tag + 'its 31 December lies 1 to 13 months ahead (%d days)' % r['days'])
+            ok(r['q'] and r['sol'] and r['hint'], tag + 'ticket, answer and hint name the same year')
+            ok('EndDateTime must be a date after the start' in r['old'], tag + 'a date in the past is still refused')
+            dc.close()
         b.close()
 finally:
     srv.terminate()

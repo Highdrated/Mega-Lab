@@ -47,7 +47,7 @@ GO
 - [ ] Shell basics in Syncle: a short Sequence for plain terminal ground rules in pwsh (where am I, list, move, pipe, history), before Connect. Ask her first: this adds curriculum.
 - [x] 2026-12-29. Art: one extra glyph per gate type and a distinct still for each capstone; splash that lands on the corridor without a cut.
 - [x] 2026-12-30. Shelle mistakes show up in the Syncle drill warm up, and the other way round.
-- [ ] Syncle full notes: the folded notes in each brief (`what`) still hold 37 sentences over 20 words, and three trap lines. Split them the same way.
+- [x] 2026-12-31. Syncle full notes: the folded notes in each brief (`what`) still hold 37 sentences over 20 words, and three trap lines. Split them the same way.
 
 ## Needs her decision
 
@@ -55,6 +55,15 @@ GO
 - Shelle keeps the harbour story (Wenna, the quay) in its text while the scenery is now geometric. Keep the story, or rename it to match?
 
 ## Run log (newest first, keep 14)
+
+### 2026-12-31, scheduled run
+- Fix first, found by the suites: the PIM drill "make Hesper eligible until 31 December 2026" could not be solved any more from today on. The lab rightly refuses an end date that is not after the start, so the ticket was a dead end. The ticket, the answer and the hint now name the next 31 December that is at least a month away (2027 right now), worked out when the page loads.
+- Syncle full notes: 27 long sentences in the folded FULL NOTES are now two or three short ones (24 in "What it is", 3 trap lines), across 24 memories. Meaning, names, commands and graders are untouched. The older count of 37 also counted a few places where one sentence simply started with a bold word.
+- Fix found while looking at them: long names in the notes (a full UPN, a Graph URL, a long cmdlet) ran out of the panel on a phone, and out of the yellow trap cards on a laptop. They wrap inside now.
+- What she will notice: open FULL NOTES on any memory and every line is one thought. On a phone nothing sticks out of the card.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 412 checks (new: 31 checks; no notes or trap sentence over 20 words, the notes of all 72 memories start folded and fit at 1440 and 390, the channel-name trap still shows every forbidden character, the brief stays under 110 words; the PIM drill solved with the clock set to today, June, 30 November, 1 and 31 December and 1 January, and a past date still refused). Looked first: both labs at 1440 and 390 from an empty save and a save with progress, corridor, drill, memory, gate, run bar, rank panel, Shelle day and night; no page errors, no sideways scroll. Screenshots looked at after: the open notes of six changed memories at both sizes.
+- Still rough: the PIM ticket picks its year when the page loads, so a tab left open across 1 December keeps the old year until a reload. The check counts words between full stops, so a long line with a colon in the middle still passes. In the notes a long name now breaks mid-word where it has to. Gate rules and cheat sheet text were not part of this pass. Older list still stands.
+- Suggested next, since only the "ask her first" item is left: (1) Shelle on a phone, stop the `diskutil list` and `ls -la` tables from wrapping (smaller type or a sideways scroll inside the terminal only). (2) Syncle on a phone, move the "+12 fragments" toast so it no longer sits on ANOTHER ROUND. (3) Shelle, a second real job in the same style as the SD card one (for example: find what fills the disk with `df` and `du`).
 
 ### 2026-12-30, scheduled run
 - Shared mistakes, both ways. A line she missed in Shelle now opens the Syncle warm up, and a drill line she missed in Syncle opens Shelle's Today's run. One line each way, so neither run gets longer: the warm up stays four commands, the Shelle run stays eight steps.

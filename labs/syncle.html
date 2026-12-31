@@ -492,7 +492,7 @@ html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!impo
 .look i{grid-row:span 2;width:22px;height:22px}.look b{font-size:13px;font-weight:500}.look span{font-size:11px;color:var(--mute)}
 .look.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.look:disabled{opacity:.5;cursor:default}
 .lead{font-size:16px;line-height:1.5;margin:0 0 4px}
-details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.more summary{cursor:pointer;font-size:11px;letter-spacing:.22em;color:var(--mute)}details.more summary:hover{color:var(--ink)}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.more summary{cursor:pointer;font-size:11px;letter-spacing:.22em;color:var(--mute)}details.more summary:hover{color:var(--ink)}details.more p,details.more li,.trapc{overflow-wrap:anywhere}
 @media (max-width:820px){.runbar{padding:8px 14px}.rb-say{display:none}.thead.timed>span:first-child{display:none}}
 </style>
 </head>
@@ -3997,7 +3997,7 @@ const MEMORIES = [
   setup: "read",
   brief: {
     what: [
-      "Get-MgContext shows the connection you are holding right now: which account signed in, which tenant you are in, and which scopes the token carries.",
+      "Get-MgContext shows the connection you are holding right now. It names the account that signed in, the tenant you are in, and the scopes the token carries.",
       "It is the PowerShell version of glancing at the badge on your lanyard before walking into a room. Admins who look after more than one tenant run it before every change. The scariest mistake is the right command in the wrong tenant."
     ],
     daily: ["Before any change: am I in the right tenant?", "When a command answers 403: which scopes do I actually have?", "In scripts: stop early if the context is not what you expect"],
@@ -4026,7 +4026,7 @@ const MEMORIES = [
   setup: "read",
   brief: {
     what: [
-      "Every PowerShell command is named <b>Verb-Noun</b>: Get-MgUser, Update-MgUser, Revoke-MgUserSignInSession. The verb says what it does (Get reads, Update changes, New creates, Remove deletes) and the noun says what it touches.",
+      "Every PowerShell command is named <b>Verb-Noun</b>: Get-MgUser, Update-MgUser, Revoke-MgUserSignInSession. The verb says what it does: Get reads, Update changes, New creates, Remove deletes. The noun says what it touches.",
       "Get-Command searches every command you have installed. With a wildcard (*) you can find a command when you only know one word of it. This is the skill that lets you work without memorising everything: you only need to remember how to look."
     ],
     daily: ["\"Is there a command for licenses?\" Get-Command *License*", "\"What can I do to users?\" Get-Command -Module Microsoft.Graph.Users", "\"How do I change something?\" Get-Command -Verb Update"],
@@ -4516,7 +4516,7 @@ MEMORIES.push(
   setup: "exo",
   brief: {
     what: [
-      "<b>Send As</b> lets someone send mail that looks exactly like it came from the mailbox: the recipient sees sales@, not the person. In Exchange Online it is not a mailbox permission but a <b>recipient</b> permission: Get-RecipientPermission and Add-RecipientPermission.",
+      "<b>Send As</b> lets someone send mail that looks exactly like it came from the mailbox. The recipient sees sales@, not the person. In Exchange Online it is not a mailbox permission but a <b>recipient</b> permission: Get-RecipientPermission and Add-RecipientPermission.",
       "Add-RecipientPermission stops and asks <b>are you sure?</b>. That is fine at the prompt, but a script will hang on it. Add <b>-Confirm:$false</b>."
     ],
     daily: ["\"I can read sales@ but can't send from it\"", "Team mailboxes for support desks", "Reviewing who can impersonate a shared address"],
@@ -4674,7 +4674,7 @@ MEMORIES.push(
     parts: [["Add-DistributionGroupMember -Identity \"All Staff\" -Member x", "add"], ["Remove-DistributionGroupMember ... -Confirm:$false", "remove without a prompt"]],
     flow: [["Check", "Get-...Member"], ["Add / Remove", "one person"], ["Already a member?", "error tells you"], ["Verify", "Get-...Member again"]],
     traps: [
-      ["Already a member", "The recipient ... is already a member of the group: the problem is somewhere else (spam filter, rule, typo in the address)."],
+      ["Already a member", "The recipient ... is already a member of the group. So the problem is somewhere else: spam filter, rule, or a typo in the address."],
       ["Not a member", "Removing someone who is not on it errors too."],
       ["Prompt", "Remove without -Confirm:$false waits for Y."]
     ]
@@ -4698,7 +4698,7 @@ MEMORIES.push(
   setup: "exo",
   brief: {
     what: [
-      "<b>New-DistributionGroup</b> creates a list. Give it a <b>-Name</b>, ideally a <b>-PrimarySmtpAddress</b> (otherwise one is made from the name), and optionally the first <b>-Members</b> as a comma list.",
+      "<b>New-DistributionGroup</b> creates a list. Give it a <b>-Name</b> and ideally a <b>-PrimarySmtpAddress</b>. Without one, an address is made from the name. Optionally add the first <b>-Members</b> as a comma list.",
       "Names must be unique across all recipients, not just lists."
     ],
     daily: ["A new team needs an address", "Project lists", "Replacing a list someone made in Outlook"],
@@ -4830,7 +4830,7 @@ MEMORIES.push(
   brief: {
     what: [
       "<b>Get-MgUserLicenseDetail -UserId x</b> shows one person's licenses with readable SkuPartNumbers.",
-      "For the other direction (who holds Power BI Pro?) you filter users on <b>AssignedLicenses</b>, a list of objects with a SkuId each: <b>Where-Object { $_.AssignedLicenses.SkuId -contains $sku.SkuId }</b>."
+      "The other direction is: who holds Power BI Pro? Filter users on <b>AssignedLicenses</b>, a list of objects with a SkuId each. The filter is <b>Where-Object { $_.AssignedLicenses.SkuId -contains $sku.SkuId }</b>."
     ],
     daily: ["\"Does Petrel have Power BI?\"", "\"Who has E3 but left months ago?\"", "Before removing a license: check what else they have"],
     parts: [["Get-MgUserLicenseDetail -UserId x", "one person's licenses"], ["$sku = Get-MgSubscribedSku | Where-Object SkuPartNumber -eq 'POWER_BI_PRO'", "store one SKU"], ["$_.AssignedLicenses.SkuId -contains $sku.SkuId", "has this user got it?"]],
@@ -4882,7 +4882,7 @@ MEMORIES.push(
   setup: "write",
   brief: {
     what: [
-      "<b>New-MgUser</b> creates an account. Five things are required: <b>-DisplayName</b>, <b>-UserPrincipalName</b>, <b>-MailNickname</b> (the part before the @), <b>-AccountEnabled</b> (a switch) and <b>-PasswordProfile</b>, a hashtable with the first password.",
+      "<b>New-MgUser</b> creates an account. Five things are required. <b>-DisplayName</b>, <b>-UserPrincipalName</b> and <b>-MailNickname</b> (the part before the @) name the account. <b>-AccountEnabled</b> is a switch. <b>-PasswordProfile</b> is a hashtable with the first password.",
       "Set <b>ForceChangePasswordNextSignIn = $true</b>, so the person picks their own password. Add <b>-UsageLocation BE</b> now, so licensing works straight after."
     ],
     daily: ["Every new hire", "Service accounts", "Bulk onboarding from a CSV (Bulk sequence)"],
@@ -5127,7 +5127,7 @@ MEMORIES.push(
   setup: "reports",
   brief: {
     what: [
-      "<b>Group-Object</b> puts objects in buckets by a property and counts each bucket: people per department, mailboxes per type, users per city. Its output has <b>Name</b> (the value) and <b>Count</b>.",
+      "<b>Group-Object</b> puts objects in buckets by a property and counts each bucket. Think people per department, mailboxes per type, users per city. Its output has <b>Name</b> (the value) and <b>Count</b>.",
       "<b>Measure-Object</b> counts and does maths on one property: <b>-Sum</b>, <b>-Average</b>, <b>-Maximum</b>, <b>-Minimum</b>. Total licenses consumed, average mailbox size, the biggest number."
     ],
     daily: ["Head-count per department for HR", "Total licenses in use for finance", "\"Which city has the most people?\""],
@@ -5153,7 +5153,7 @@ MEMORIES.push(
   brief: {
     what: [
       "A <b>calculated property</b> is a hashtable inside Select-Object. <b>n</b> is the column name. <b>e</b> is a script block that works out the value from <b>$_</b>. It turns raw data into the answer people actually asked for.",
-      "Common ones: days since last sign-in <b>((Get-Date) - $_.SignInActivity.LastSignInDateTime).Days</b>, a readable status <b>if ($_.AccountEnabled) {'Enabled'} else {'Disabled'}</b>, and free seats per license."
+      "Common ones: days since last sign-in is <b>((Get-Date) - $_.SignInActivity.LastSignInDateTime).Days</b>. A readable status is <b>if ($_.AccountEnabled) {'Enabled'} else {'Disabled'}</b>. Free seats per license is another."
     ],
     daily: ["\"How long since they last signed in?\"", "Readable status columns for HR", "Anything a manager wants in one glance"],
     parts: [["@{n='Status';e={ ... }}", "a column called Status"], ["$_", "the current object inside e"], ["(Get-Date) - $date", "a time span"], [".Days", "whole days of that span"]],
@@ -5205,7 +5205,7 @@ MEMORIES.push(
   brief: {
     what: [
       "Every tenant needs this report regularly: enabled accounts nobody has used in months. They cost licenses and are a security risk (nobody notices if they get compromised).",
-      "It combines every tool from this sequence: -Filter for members, -Property for SignInActivity, Where-Object for the date test, a calculated DaysAgo column, Sort-Object, and Export-Csv. Build it one pipe at a time and look at the output after each step."
+      "It combines every tool from this sequence. First -Filter for members, -Property for SignInActivity and Where-Object for the date test. Then a calculated DaysAgo column, Sort-Object, and Export-Csv. Build it one pipe at a time and look at the output after each step."
     ],
     daily: ["Monthly security hygiene", "License clean-ups", "Audits and NIS2-style evidence"],
     parts: [["$cut = (Get-Date).AddDays(-90)", "the date 90 days ago"], ["$_.SignInActivity.LastSignInDateTime -lt $cut", "signed in before that"], ["-and $_.AccountEnabled", "and still enabled"], ["Export-Csv", "hand it over"]],
@@ -5264,7 +5264,7 @@ MEMORIES.push(
     daily: ["Every bulk ticket", "Applying the same change to a list", "Checking each row before acting"],
     parts: [["foreach ($r in $rows) { }", "loop over the rows"], ["$r", "the current row"], ["Write-Host \"...\"", "print a line"], ["$($r.UPN)", "a property inside a string"]],
     flow: [["$rows", "6 rows"], ["foreach", "one at a time"], ["$r", "current row"], ["Write-Host", "dry run first"]],
-    traps: [["$r.UPN inside quotes", "\"$r.UPN\" prints the whole row followed by .UPN. Wrap it: \"$($r.UPN)\"."], ["ForEach-Object", "In a pipeline, ForEach-Object with $_ does the same job. foreach with a named variable is easier to read in scripts."]]
+    traps: [["$r.UPN inside quotes", "\"$r.UPN\" prints the whole row followed by .UPN. Wrap it: \"$($r.UPN)\"."], ["ForEach-Object", "In a pipeline, ForEach-Object with $_ does the same job. In scripts, foreach with a named variable is easier to read."]]
   },
   watch: [
     { code: "$rows = Import-Csv ./deptmoves.csv", say: "Rows in." },
@@ -5337,7 +5337,7 @@ MEMORIES.push(
   setup: "bulk",
   brief: {
     what: [
-      "<b>Splatting</b> passes parameters from a hashtable: build <b>$p = @{ UserId = 'x'; Department = 'Sales' }</b>, then call <b>Update-MgUser @p</b> with an @ instead of a $. Each key becomes a parameter.",
+      "<b>Splatting</b> passes parameters from a hashtable. Build <b>$p = @{ UserId = 'x'; Department = 'Sales' }</b>. Then call <b>Update-MgUser @p</b>, with an @ instead of a $. Each key becomes a parameter.",
       "It makes long commands like New-MgUser readable, and in a loop you build the hashtable from the row's columns. Switches go in as <b>Name = $true</b>."
     ],
     daily: ["New-MgUser with eight parameters", "Shared settings reused across calls", "Building parameters from CSV columns"],
@@ -5496,7 +5496,7 @@ MEMORIES.push(
   brief: {
     what: [
       STORY7,
-      "Every sign-in to Entra ID lands in the <b>sign-in log</b>: who, when, which app, from which IP, which country, and whether it worked. <b>Get-MgAuditLogSignIn</b> reads it. It needs the scope <b>AuditLog.Read.All</b> and an Entra ID P1 licence in the tenant. Entries stay 30 days.",
+      "Every sign-in to Entra ID lands in the <b>sign-in log</b>. It records who, when, which app, from which IP, which country, and whether it worked. <b>Get-MgAuditLogSignIn</b> reads it. It needs the scope <b>AuditLog.Read.All</b> and an Entra ID P1 licence in the tenant. Entries stay 30 days.",
       "The useful parts are nested objects. <b>Location</b> holds City and CountryOrRegion, <b>Status</b> holds ErrorCode. <b>ErrorCode 0 means the sign-in worked</b>. 50126 is a wrong password, 50053 a locked account, 50074 'MFA required'. Pull them into columns with a calculated property.",
       "Filter on the server with -Filter. Nested properties use a <b>slash</b> there: <code>status/errorCode eq 0</code>, <code>location/countryOrRegion eq 'BE'</code>. Numbers without quotes, text in single quotes."
     ],
@@ -5552,7 +5552,7 @@ MEMORIES.push(
   setup: "inv",
   brief: {
     what: [
-      "Once inside a mailbox, attackers create an <b>inbox rule</b>, so the real user never sees the replies. Any mail with invoice, payment or bank in it is moved to a folder nobody opens (RSS Subscriptions, Conversation History), marked read, or deleted. The rule names are often just <b>.</b> or <b>..</b>",
+      "Once inside a mailbox, attackers create an <b>inbox rule</b>, so the real user never sees the replies. Any mail with invoice, payment or bank in it is moved to a folder nobody opens, marked read, or deleted. Typical hiding places: RSS Subscriptions and Conversation History. The rule names are often just <b>.</b> or <b>..</b>",
       "<b>Get-InboxRule -Mailbox x</b> lists a mailbox's rules. The columns are true/false and folder paths; the <b>Description</b> property says the whole rule in plain English. It is an Exchange session command: Connect-ExchangeOnline first.",
       "To hunt across the tenant, loop: every mailbox, every rule, keep the suspicious ones."
     ],
@@ -5749,7 +5749,7 @@ MEMORIES.push(
   brief: {
     what: [
       "A compromised account is rarely the end of it. Ask three questions: <b>did the same IP get into anyone else?</b> <b>Is anyone else signing in from abroad?</b> <b>Who received mail from the attacker, and who might have clicked?</b>",
-      "Each is one command you already know. The new trick is combining them: a list of recipients from message trace, then a loop that checks each recipient's sign-ins.",
+      "Each is one command you already know. The new trick is combining them. Take a list of recipients from message trace, then loop and check each recipient's sign-ins.",
       "Also tell Finance: the Wyrmlight bank-details mail was fake. That one is a phone call, not a command."
     ],
     daily: ["After every compromise", "Phishing that reached many people", "The report to management"],
@@ -5775,7 +5775,7 @@ MEMORIES.push(
   setup: "resp",
   brief: {
     what: [
-      "Management, the insurer and maybe the police will ask the same things: <b>when did it start, what did they do, when was it stopped</b>. Answer with a <b>timeline</b>: one CSV, sorted by time, one row per event.",
+      "Management, the insurer and maybe the police will ask the same things. <b>When did it start, what did they do, when was it stopped?</b> Answer with a <b>timeline</b>: one CSV, sorted by time, one row per event.",
       "Build it from pieces you already have. Shape sign-ins and audit events into the <b>same columns</b> (Time, What, IP) with calculated properties. <b>+</b> joins two lists, Sort-Object Time orders them, Export-Csv writes it. Your Mac is Belgian: <b>-Delimiter ';'</b> so Excel opens it in columns.",
       "Run your containment inside <b>Start-Transcript</b> next time: the log is your proof of what you did, and when."
     ],
@@ -6133,7 +6133,7 @@ MEMORIES.push(
     what: [
       "A <b>function</b> is a mini-script with a name: <code>function Get-UserCard { param($UserId) ... }</code>. Call it like any command: <code>Get-UserCard -UserId x</code>.",
       "<b>Return objects, not text.</b> Whatever a function leaves on the pipeline is its output. <code>[pscustomobject]@{ Name = ...; City = ... }</code> makes a clean object you can Sort, Where, Export-Csv. <b>Write-Host</b> only paints the screen: nothing goes down the pipeline, so Export-Csv gets nothing.",
-      "Keep useful functions in one file (a toolbox) and <b>dot-source</b> it: <code>. ./Halvard-Tools.ps1</code> loads the functions into your session without running anything else."
+      "Keep useful functions in one file (a toolbox) and <b>dot-source</b> it. <code>. ./Halvard-Tools.ps1</code> loads the functions into your session without running anything else."
     ],
     daily: ["Get-UserCard for every 'who is this?' question", "Shared toolbox file for the team", "Pieces of a bigger script"],
     parts: [["function Get-UserCard { param([string]$UserId) ... }", "define"], ["[pscustomobject]@{ Name = $u.DisplayName }", "return an object"], ["Write-Host 'x'", "screen only, not output"], [". ./Halvard-Tools.ps1", "load the toolbox"]],
@@ -6188,7 +6188,7 @@ MEMORIES.push(
   brief: {
     what: [
       "Put <b>[CmdletBinding(SupportsShouldProcess)]</b> right above param(). Your script now accepts <b>-WhatIf</b>, <b>-Confirm</b> and <b>-Verbose</b> like a real cmdlet.",
-      "-WhatIf <b>flows down</b>: every cmdlet inside that supports it (Update-MgUser, Set-Mailbox, Add-DistributionGroupMember...) rehearses instead of changing. For your own steps, ask first: <code>if ($PSCmdlet.ShouldProcess($target, 'what you will do')) { ... }</code> prints a What if line during a dry run and returns $false.",
+      "-WhatIf <b>flows down</b>: every cmdlet inside that supports it (Update-MgUser, Set-Mailbox, Add-DistributionGroupMember...) rehearses instead of changing. For your own steps, ask first: <code>if ($PSCmdlet.ShouldProcess($target, 'what you will do')) { ... }</code>. During a dry run it prints a What if line and returns $false.",
       "<b>Write-Verbose</b> lines stay hidden until someone runs with -Verbose. Perfect for progress messages you only want when debugging."
     ],
     daily: ["Every script that changes things", "Showing a manager what a run will do", "Debugging with -Verbose"],
@@ -6338,7 +6338,7 @@ MEMORIES.push(
     what: [
       "Some filters are <b>advanced queries</b> in Graph: <b>ne</b>, <b>not</b>, <b>endsWith()</b>, <b>-Search</b> and <b>counting</b> on the server. They only work with <b>-ConsistencyLevel eventual</b>; without it Graph answers 'Unsupported or invalid query filter clause'. The error even names the property.",
       "<b>-Search '\"displayName:Mosswick\"'</b> finds words that start with Mosswick anywhere in the name, which a plain eq can't do. Mind the quotes: double quotes inside single quotes.",
-      "<b>-CountVariable n</b> stores the total in $n (no $ in the parameter). 'Eventual' means the index can be a few seconds behind: an account created a moment ago may not show up yet."
+      "<b>-CountVariable n</b> stores the total in $n (no $ in the parameter). 'Eventual' means the index can be a few seconds behind. An account created a moment ago may not show up yet."
     ],
     daily: ["\"Everyone except the contractors\"", "\"Who has an address ending in our old domain?\"", "Searching by part of a name"],
     parts: [["-Filter \"department ne 'Contractors'\" -ConsistencyLevel eventual", "not equal"], ["-Filter \"endsWith(mail,'@x.com')\" -ConsistencyLevel eventual", "ends with"], ["-Search '\"displayName:Mosswick\"' -ConsistencyLevel eventual", "word search"], ["-CountVariable n", "total in $n"]],
@@ -6366,7 +6366,7 @@ MEMORIES.push(
     what: [
       "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own. A big loop still runs into it.",
       "This lab allows <b>10 writes per 10 seconds</b> so you meet it quickly. <b>Start-Sleep</b> here moves a lab clock forward instead of making you actually wait. In real life it really waits, and that is fine. A script that takes 6 minutes and finishes beats one that takes 1 minute and skips 140 people.",
-      "The pattern: per item, <b>try</b> the write; on a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
+      "The pattern: per item, <b>try</b> the write. On a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
     ],
     daily: ["Bulk updates of hundreds of users", "Nightly sync scripts", "Licence changes for a whole department"],
     parts: [["catch { if ($_.Exception.Message -match 'Too Many Requests') { ... } }", "recognise throttling (the first line of the error)"], ["Start-Sleep -Seconds 10", "back off"], ["do { ... } until ($ok -or $tries -ge 5)", "retry the same item"], ["$tries++", "count, so it can't loop forever"]],
@@ -6484,7 +6484,7 @@ const chanOf = (ctx, n, c) => { const t = teamOf(ctx, n); return t ? t.channels.
 const namesOut = (res) => res.out.map((o) => typeof o === "string" ? o : o && o.DisplayName).filter((x) => typeof x === "string").sort();
 const deptUsers = (ctx, d, extra) => ctx.t.users.filter((u) => u.UserType === "Member" && u.Department === d && (!extra || extra(u)));
 const noEnabledOwner = (ctx, archived) => ctx.t.teams.filter((tm) => tm.Archived === archived && !tm.roster.some((r) => r.role === "owner" && ctx.t.users.some((u) => u.UserPrincipalName === r.upn && u.AccountEnabled))).map((t) => t.DisplayName).sort();
-const STORY11 = "Halvard has nine teams. Some were made in a hurry, one has nobody in charge, and the summer party ended months ago. Teams sits on top of everything you know: every team is a Microsoft 365 group, with a mailbox and a SharePoint site behind it.";
+const STORY11 = "Halvard has nine teams. Some were made in a hurry, one has nobody in charge, and the summer party ended months ago. Teams sits on top of everything you know. Every team is a Microsoft 365 group, with a mailbox and a SharePoint site behind it.";
 
 MEMORIES.push(
 {
@@ -6522,7 +6522,7 @@ MEMORIES.push(
   setup: "teamsW",
   brief: {
     what: [
-      "Every person in a team has a <b>role</b>: <b>owner</b> (can manage the team, add people, change settings), <b>member</b> or <b>guest</b> (someone from outside). Get-TeamUser prints the role in lower case.",
+      "Every person in a team has a <b>role</b>: <b>owner</b>, <b>member</b> or <b>guest</b>. An owner can manage the team, add people and change settings. A guest is someone from outside. Get-TeamUser prints the role in lower case.",
       "<b>Add-TeamUser</b> adds someone as a member, or with <b>-Role Owner</b> as an owner. On someone who is already a member, -Role Owner <b>promotes</b> them. <b>Remove-TeamUser</b> takes them out of the team. With <b>-Role Owner</b>, it only takes the owner role away, and they stay a member.",
       "The rule Teams enforces: the <b>last owner can't be removed</b>. Add the new owner first, then remove the old one. Two owners per team is the healthy minimum: holidays and leavers happen."
     ],
@@ -6552,7 +6552,7 @@ MEMORIES.push(
   setup: "teamsW",
   brief: {
     what: [
-      "<b>New-Team -DisplayName 'x'</b> builds a lot at once: a Microsoft 365 group, the team on top of it, a group mailbox and a SharePoint site for the files. Visibility is <b>Private</b> unless you say <b>-Visibility Public</b>.",
+      "<b>New-Team -DisplayName 'x'</b> builds a lot at once. You get a Microsoft 365 group with the team on top. You also get a group mailbox and a SharePoint site for the files. Visibility is <b>Private</b> unless you say <b>-Visibility Public</b>.",
       "<b>-Owner</b> sets the first owner. Leave it out and <b>you</b> become the owner. Admins who script teams without -Owner end up owning dozens of teams they never open. If that happened, add the real owner first, then remove yourself.",
       "<b>-MailNickName</b> is the group's mail alias. It must be unique in the whole tenant, so 'saleshub' or 'itops' are already taken. Leave it out and Teams makes one from the name plus a few digits."
     ],
@@ -6588,7 +6588,7 @@ MEMORIES.push(
     daily: ["\"Can we have a channel just for the managers?\"", "\"Why can't Hesper see the Security channel?\"", "Cleaning up channels nobody uses"],
     parts: [["Get-TeamChannel -GroupId $t.GroupId", "all channels"], ["-MembershipType Private", "only private ones"], ["New-TeamChannel -GroupId $t.GroupId -DisplayName 'x'", "standard channel"], ["New-TeamChannel ... -MembershipType Private -Owner x@y", "private channel"], ["Add-TeamChannelUser -GroupId $t.GroupId -DisplayName 'x' -User y", "into a private channel"], ["Get-TeamChannelUser -GroupId $t.GroupId -DisplayName 'x'", "who is in it"]],
     flow: [["Team", "Add-TeamUser first"], ["Channel", "New-TeamChannel -Private"], ["People", "Add-TeamChannelUser"], ["Check", "Get-TeamChannelUser"]],
-    traps: [["Not in the team", "Add-TeamChannelUser on a private channel refuses anyone who isn't a team member yet."], ["Standard has no members", "Adding someone to a standard channel fails: they get it by being in the team."], ["Forbidden characters", "~ # % & * { } + / \\ : < > ? | ' \" are not allowed in channel names."]]
+    traps: [["Not in the team", "Add-TeamChannelUser on a private channel refuses anyone who isn't a team member yet."], ["Standard has no members", "Adding someone to a standard channel fails: they get it by being in the team."], ["Forbidden characters", "Not allowed in channel names: ~ # % & * { } + / \\. The same goes for : < > ? | ' \"."]]
   },
   watch: [
     { code: TQ("IT Ops") + "; Get-TeamChannel -GroupId $t.GroupId", say: "General, Changes, On-call. All standard: everyone in IT Ops sees them." },
@@ -7182,6 +7182,7 @@ const ADD_AU = "New-MgDirectoryAdministrativeUnitMemberByRef -AdministrativeUnit
 const RQ = (n) => "$r = Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq '" + n + "'\"";
 const PARAMS = (just, exp) => "$params = @{ Action = 'AdminAssign'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/'; Justification = '" + just + "'; ScheduleInfo = @{ StartDateTime = Get-Date; Expiration = " + exp + " } }";
 const ELIG = "New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest -BodyParameter $params";
+const PIM_YEAR = (() => { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); })();
 const STORY13 = "The previous admin gave out roles like sweets: Hesper still has Global Administrator because finance needed it once. Elowen wants two things. The Antwerp service desk should look after Antwerp people only. And nobody should hold a powerful role all day when they only need it for an hour.";
 
 MEMORIES.push(
@@ -7192,7 +7193,7 @@ MEMORIES.push(
   brief: {
     what: [
       STORY13,
-      "An <b>administrative unit</b> (AU) is a fence. Put the Antwerp people inside, give the Antwerp service desk a role <b>on that unit</b>, and they can help Antwerp people only. Builds on Users and Groups: the members are the same Get-MgUser objects. Least privilege, by place instead of by power.",
+      "An <b>administrative unit</b> (AU) is a fence. Put the Antwerp people inside and give the Antwerp service desk a role <b>on that unit</b>. Now they can help Antwerp people only. Builds on Users and Groups: the members are the same Get-MgUser objects. Least privilege, by place instead of by power.",
       "<b>New-MgDirectoryAdministrativeUnit</b> creates one (scope <b>AdministrativeUnit.ReadWrite.All</b>). <b>New-MgDirectoryAdministrativeUnitMemberByRef</b> adds <b>one</b> member at a time. <b>-AdministrativeUnitId</b> is the unit's Id. The member is a full Graph URL with the user's Id: <code>https://graph.microsoft.com/v1.0/users/&lt;Id&gt;</code>."
     ],
     daily: ["\"Antwerp wants its own service desk\"", "Giving a local IT person power over their office only", "Checking who sits inside a unit"],
@@ -7221,9 +7222,9 @@ MEMORIES.push(
   setup: "pimR",
   brief: {
     what: [
-      "A <b>permanent</b> admin role is on all day, also when a phishing mail lands. With <b>PIM</b> the role is <b>eligible</b>: the person must <b>activate</b> it with a justification, and it switches off again by itself. Builds on Connect: your Graph session needs <b>RoleManagement.ReadWrite.Directory</b>, the scope Microsoft's PIM tutorial uses.",
+      "A <b>permanent</b> admin role is on all day, also when a phishing mail lands. With <b>PIM</b> the role is <b>eligible</b>. The person must <b>activate</b> it with a justification, and it switches off again by itself. Builds on Connect: your Graph session needs <b>RoleManagement.ReadWrite.Directory</b>, the scope Microsoft's PIM tutorial uses.",
       "Everything is an Id. <b>Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq 'Helpdesk Administrator'\"</b> gives the role, Get-MgUser gives the person. Keep both: <code>$r</code> and <code>$u</code>.",
-      "Then a <b>$params</b> hashtable: <b>Action = 'AdminAssign'</b>, PrincipalId, RoleDefinitionId, <b>DirectoryScopeId = '/'</b> (the whole tenant), a Justification, and <b>ScheduleInfo</b> with an Expiration: <code>AfterDuration</code> with <code>PT10H</code> (ten hours) or <code>AfterDateTime</code> with an EndDateTime. <b>AdminRemove</b> takes it away."
+      "Then a <b>$params</b> hashtable. It holds <b>Action = 'AdminAssign'</b>, PrincipalId, RoleDefinitionId, <b>DirectoryScopeId = '/'</b> (the whole tenant) and a Justification. Last comes <b>ScheduleInfo</b> with an Expiration. That is <code>AfterDuration</code> with <code>PT10H</code> (ten hours), or <code>AfterDateTime</code> with an EndDateTime. <b>AdminRemove</b> takes it away."
     ],
     daily: ["\"Lorcan needs Global Admin for the migration weekend\"", "Turning standing admin roles into eligible ones", "The yearly check: who is eligible for what?"],
     parts: [["Connect-MgGraph -Scopes RoleManagement.ReadWrite.Directory", "the PIM scope"], [RQ("Helpdesk Administrator"), "the role, in $r"], [UQ("x"), "the person, in $u"], ["$params = @{ Action = 'AdminAssign'; ... }", "the request"], ["Expiration = @{ Type = 'AfterDuration'; Duration = 'PT10H' }", "how long"], [ELIG, "send it"], ["Get-MgRoleManagementDirectoryRoleEligibilityScheduleInstance -Filter \"principalId eq '$($u.Id)'\"", "check it"]],
@@ -7259,7 +7260,7 @@ Object.assign(DRILLS, {
     { q: "What is the Id of the Privileged Role Administrator role? Only the GUID.", setup: "pimW", fn: (ctx, res) => res.out.length === 1 && res.out[0] === roleId("Privileged Role Administrator"), sol: ["(Get-MgRoleManagementDirectoryRoleDefinition -Filter \"displayName eq 'Privileged Role Administrator'\").Id"], hint: "( ... ).Id" },
     { q: "List every eligible role assignment: PrincipalId, RoleDefinitionId and EndDateTime.", setup: "pimW", out: "Get-MgRoleManagementDirectoryRoleEligibilityScheduleInstance | Select-Object PrincipalId,RoleDefinitionId,EndDateTime", hint: "...EligibilityScheduleInstance | Select-Object ..." },
     { q: "Make Ondine Shadewell eligible for Helpdesk Administrator for 8 hours, justification 'Antwerp service desk'.", setup: "pimW", fn: (ctx) => { const e = eligOf(ctx, "ondine.shadewell", "Helpdesk Administrator"); return !!e && hoursOf(e) === 8 && e.Justification === "Antwerp service desk"; }, sol: [RQ("Helpdesk Administrator") + "; " + UQ("ondine.shadewell") + "; " + PARAMS("Antwerp service desk", "@{ Type = 'AfterDuration'; Duration = 'PT8H' }") + "; " + ELIG], hint: "Duration = 'PT8H'" },
-    { q: "Hesper Reedmire may need User Administrator during the HR system move. Make her eligible until 31 December 2026, justification 'HR system move'.", setup: "pimW", fn: (ctx) => { const e = eligOf(ctx, "hesper.reedmire", "User Administrator"); return !!e && e.EndDateTime.getFullYear() === 2026 && e.EndDateTime.getMonth() === 11 && e.EndDateTime.getDate() === 31; }, sol: [RQ("User Administrator") + "; " + UQ("hesper.reedmire") + "; " + PARAMS("HR system move", "@{ Type = 'AfterDateTime'; EndDateTime = [datetime]'2026-12-31' }") + "; " + ELIG], hint: "Type = 'AfterDateTime'; EndDateTime = [datetime]'2026-12-31'" },
+    { q: "Hesper Reedmire may need User Administrator during the HR system move. Make her eligible until 31 December " + PIM_YEAR + ", justification 'HR system move'.", setup: "pimW", fn: (ctx) => { const e = eligOf(ctx, "hesper.reedmire", "User Administrator"); return !!e && e.EndDateTime.getFullYear() === PIM_YEAR && e.EndDateTime.getMonth() === 11 && e.EndDateTime.getDate() === 31; }, sol: [RQ("User Administrator") + "; " + UQ("hesper.reedmire") + "; " + PARAMS("HR system move", "@{ Type = 'AfterDateTime'; EndDateTime = [datetime]'" + PIM_YEAR + "-12-31' }") + "; " + ELIG], hint: "Type = 'AfterDateTime'; EndDateTime = [datetime]'" + PIM_YEAR + "-12-31'" },
     { q: "The migration is done. Take away Lorcan Ivers' eligible Global Administrator role.", setup: "pimW", fn: (ctx) => !eligOf(ctx, "lorcan.ivers", "Global Administrator"), sol: [RQ("Global Administrator") + "; " + UQ("lorcan.ivers") + "; $params = @{ Action = 'AdminRemove'; PrincipalId = $u.Id; RoleDefinitionId = $r.Id; DirectoryScopeId = '/' }; " + ELIG], hint: "Action = 'AdminRemove', no ScheduleInfo needed." }
   ]
 });

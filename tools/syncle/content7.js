@@ -54,7 +54,7 @@ MEMORIES.push(
     what: [
       "Some filters are <b>advanced queries</b> in Graph: <b>ne</b>, <b>not</b>, <b>endsWith()</b>, <b>-Search</b> and <b>counting</b> on the server. They only work with <b>-ConsistencyLevel eventual</b>; without it Graph answers 'Unsupported or invalid query filter clause'. The error even names the property.",
       "<b>-Search '\"displayName:Mosswick\"'</b> finds words that start with Mosswick anywhere in the name, which a plain eq can't do. Mind the quotes: double quotes inside single quotes.",
-      "<b>-CountVariable n</b> stores the total in $n (no $ in the parameter). 'Eventual' means the index can be a few seconds behind: an account created a moment ago may not show up yet."
+      "<b>-CountVariable n</b> stores the total in $n (no $ in the parameter). 'Eventual' means the index can be a few seconds behind. An account created a moment ago may not show up yet."
     ],
     daily: ["\"Everyone except the contractors\"", "\"Who has an address ending in our old domain?\"", "Searching by part of a name"],
     parts: [["-Filter \"department ne 'Contractors'\" -ConsistencyLevel eventual", "not equal"], ["-Filter \"endsWith(mail,'@x.com')\" -ConsistencyLevel eventual", "ends with"], ["-Search '\"displayName:Mosswick\"' -ConsistencyLevel eventual", "word search"], ["-CountVariable n", "total in $n"]],
@@ -82,7 +82,7 @@ MEMORIES.push(
     what: [
       "Graph protects itself. If one app writes too fast, it answers <b>429 Too Many Requests</b> with a <b>Retry-After</b> header: the seconds to wait. The Graph SDK quietly retries a 429 a few times on its own. A big loop still runs into it.",
       "This lab allows <b>10 writes per 10 seconds</b> so you meet it quickly. <b>Start-Sleep</b> here moves a lab clock forward instead of making you actually wait. In real life it really waits, and that is fine. A script that takes 6 minutes and finishes beats one that takes 1 minute and skips 140 people.",
-      "The pattern: per item, <b>try</b> the write; on a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
+      "The pattern: per item, <b>try</b> the write. On a 429, <b>Start-Sleep</b>, then <b>try the same item again</b>, up to a limit. Anything else (404, bad value) is a real error: record it and move on."
     ],
     daily: ["Bulk updates of hundreds of users", "Nightly sync scripts", "Licence changes for a whole department"],
     parts: [["catch { if ($_.Exception.Message -match 'Too Many Requests') { ... } }", "recognise throttling (the first line of the error)"], ["Start-Sleep -Seconds 10", "back off"], ["do { ... } until ($ok -or $tries -ge 5)", "retry the same item"], ["$tries++", "count, so it can't loop forever"]],
