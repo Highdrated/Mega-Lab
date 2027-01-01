@@ -776,7 +776,7 @@ const CASES = [
   {id:"sudo", t:"sudo ./deploy.sh gives: command not found. So it isn't about being admin."},
   {id:"owner", t:"ls -l shows you own the file (user staff)."},
   {id:"nox", t:"The permissions are -rw-r--r--: read and write, but no x anywhere. The file is not executable."},
-  {id:"git", t:"git ls-files -s shows mode 100644: the repo stores it as a plain file, so every clone gets it without x."}
+  {id:"git", t:"git ls-files -s shows mode 100644. The repo stores it as a plain file, so every clone gets it without x."}
  ],
  map:[
   {cmd:["./deploy.sh"], out:"zsh: permission denied: ./deploy.sh\n", err:true, clue:"denied", needs:"!chmod"},
@@ -790,7 +790,8 @@ const CASES = [
   {cmd:["git ls-files -s deploy.sh", "git ls-files --stage deploy.sh"], out:"100644 6f2a9c1e4b7d3f8a0c5e2b9d1f4a7c3e6b8d0f2a 0\tdeploy.sh\n", clue:"git", needs:"!gitx"},
   {cmd:["git ls-files -s deploy.sh", "git ls-files --stage deploy.sh"], out:"100755 6f2a9c1e4b7d3f8a0c5e2b9d1f4a7c3e6b8d0f2a 0\tdeploy.sh\n", needs:"gitx"},
   {cmd:["chmod +x deploy.sh", "chmod 755 deploy.sh", "chmod u+x deploy.sh"], out:"", sets:"chmod", note:"x added on this Mac. To fix it for every clone: git update-index --chmod=+x deploy.sh and commit."},
-  {cmd:["zsh deploy.sh", "sh deploy.sh", "bash deploy.sh"], out:"→ building assets\n→ syncing to 203.0.113.20\n→ done\n", note:"that works because zsh reads the file itself; it doesn't need the x bit. ./deploy.sh still won't."},
+  {cmd:["zsh deploy.sh", "sh deploy.sh", "bash deploy.sh"], out:"→ building assets\n→ syncing to 203.0.113.20\n→ done\n", needs:"!chmod", note:"that works because the shell reads the file itself; it doesn't need the x bit. ./deploy.sh still won't."},
+  {cmd:["zsh deploy.sh", "sh deploy.sh", "bash deploy.sh"], out:"→ building assets\n→ syncing to 203.0.113.20\n→ done\n", needs:"chmod", note:"that works because the shell reads the file itself; it never needed the x bit."},
   {cmd:["git update-index --chmod=+x deploy.sh"], out:"", sets:"gitx"}
  ],
  hints:[

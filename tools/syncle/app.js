@@ -61,7 +61,13 @@ function drillsDone(m) { return (DRILLS[m.id] || []).filter((_, i) => S.drills[d
 function syncPct() { const nd = Object.values(DRILLS).reduce((a, x) => a + x.length, 0); const allT = GATES.flatMap((g) => g.tickets); const total = MEMORIES.length * 3 + allT.length + nd; const n = MEMORIES.filter((m) => synced(m.id)).length * 3 + allT.filter((t) => S.gate[t.id]).length + Object.keys(S.drills).length; return Math.min(100, Math.round(n / total * 100)); }
 function dueReview(id) { const r = S.review[id]; return r && r.due <= Date.now(); }
 
-function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+function toastPlace(t) {
+  t.style.bottom = "";
+  const h = t.offsetHeight, w = t.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;
+  const rs = [...document.querySelectorAll("button,input,textarea,summary")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && r.right > x0 && r.left < x1 && r.bottom > 0 && r.top < innerHeight);
+  for (let b = 22; b + h < innerHeight * 0.75; b += 6) { const top = innerHeight - b - h; if (!rs.some((r) => r.bottom > top - 8 && r.top < top + h + 8)) { t.style.bottom = b + "px"; return; } }
+}
+function toast(m) { const t = $("toast"); t.textContent = m; toastPlace(t); t.classList.add("show"); clearTimeout(toast.p); toast.p = setTimeout(() => toastPlace(t), 90); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
 function earn(n, why) { if (n <= 0) return; S.credits += n; save(); hdr(); toast("+" + n + " fragments · " + why); }
 function hdr() {
   const p = syncPct();

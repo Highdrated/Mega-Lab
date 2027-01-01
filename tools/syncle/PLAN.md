@@ -56,6 +56,16 @@ GO
 
 ## Run log (newest first, keep 14)
 
+### 2027-01-01, scheduled run
+- The backlog only holds the "ask her first" item, so today was a readability pass plus two fixes found while looking and playing.
+- Fix first (Syncle, phone): the "+12 fragments" toast sat on top of ANOTHER ROUND and BACK after a drill round. A toast now looks where the buttons and input boxes are and takes the first free strip above them. On a laptop it stays where it was.
+- Readability pass: Syncle is clean, every sentence over 20 words that is left is code. Shelle had never been measured. All 115 task cards, case texts, job texts and Wenna's lines were checked; one clue in the deploy case was 21 words and is two sentences now. The longest Shelle task card is 39 words.
+- Fix found while playing that case (Shelle): after `chmod +x deploy.sh`, running `zsh deploy.sh` still said "./deploy.sh still won't", which is no longer true at that point. The note now depends on whether the x bit is set. It also says "the shell" instead of "zsh", because the same line answers `sh` and `bash`.
+- What she will notice: on a phone the buttons at the end of a drill round are free straight away. Little else, today was a small one.
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 444 checks (new: 32; the toast at 1440, 390 and 360 after a drill round with a miss in it, after a synced memory with a wrong answer first, after a ticket and as a plain toast, never on a button, buttons clickable, gone after a few seconds; no Shelle sentence over 20 words, no task card over 45 words; the deploy case before and after chmod). Looked first: both labs at 1440 and 390 from an empty save and a save with progress, corridor, drill, memory, gate, run bar, rank panel, Shelle day and night; no page errors, no sideways scroll. Screenshots looked at after: the toast in four places on a phone, the deploy case with all clues at both sizes.
+- Still rough: on a phone the toast now covers part of the last result line of the round for a few seconds instead of the buttons. It avoids buttons and input boxes, not text. Shelle case lessons are 70 to 90 words each; they come after the solve, so they were left alone. Older list still stands.
+- Suggested next, since only the "ask her first" item is left: (1) Shelle on a phone, stop the `diskutil list` and `ls -la` tables from wrapping (smaller type or a sideways scroll inside the terminal only). (2) Shelle, a second real job in the same style as the SD card one (for example: find what fills the disk with `df` and `du`). (3) Shelle, fold each case lesson into three short points with the commands on their own lines.
+
 ### 2026-12-31, scheduled run
 - Fix first, found by the suites: the PIM drill "make Hesper eligible until 31 December 2026" could not be solved any more from today on. The lab rightly refuses an end date that is not after the start, so the ticket was a dead end. The ticket, the answer and the hint now name the next 31 December that is at least a month away (2027 right now), worked out when the page loads.
 - Syncle full notes: 27 long sentences in the folded FULL NOTES are now two or three short ones (24 in "What it is", 3 trap lines), across 24 memories. Meaning, names, commands and graders are untouched. The older count of 37 also counted a few places where one sentence simply started with a bold word.

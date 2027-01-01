@@ -492,6 +492,54 @@ try:
             ok(r['q'] and r['sol'] and r['hint'], tag + 'ticket, answer and hint name the same year')
             ok('EndDateTime must be a date after the start' in r['old'], tag + 'a date in the past is still refused')
             dc.close()
+        THIT = """(()=>{const t=document.getElementById('toast');if(!t.classList.contains('show'))return {show:false};const a=t.getBoundingClientRect(),fin=innerHeight-parseFloat(getComputedStyle(t).bottom),top=fin-a.height;const hit=[...document.querySelectorAll('button,input,textarea,summary')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>a.left&&r.left<a.right&&r.bottom>top&&r.top<fin}).map(e=>e.id||e.textContent.slice(0,20));return {show:true,text:t.textContent,hit:hit,inside:top>=0&&fin<=innerHeight&&a.left>=0&&a.right<=innerWidth,low:top>innerHeight*0.25}})()"""
+        for (w, h) in ((1440, 900), (390, 844), (360, 640)):
+            tc = b.new_context(viewport={'width': w, 'height': h}); tp = tc.new_page(); tp.on('pageerror', lambda e: errs.append(str(e))); tag = 'toast %dx%d: ' % (w, h)
+            tp.goto('http://localhost:8766/labs/syncle.html'); tp.wait_for_timeout(500); tp.click('#splash'); tp.wait_for_timeout(1300)
+            tp.click('#runbtn'); tp.wait_for_timeout(400); missed = False
+            for _ in range(60):
+                if tp.evaluate("!!document.getElementById('drRun')"): break
+                cmd = tp.evaluate("DRL.q[DRL.qi].cmd"); blank = tp.evaluate("DRL.stage===2")
+                if blank and not missed and w != 1440:
+                    missed = True; tp.focus('#drIn'); tp.keyboard.type('Get-Nothing', delay=1); tp.keyboard.press('Enter'); tp.wait_for_timeout(1300); continue
+                tp.focus('#drIn'); tp.fill('#drIn', ''); tp.keyboard.type(cmd, delay=1)
+                if blank: tp.keyboard.press('Enter')
+                tp.wait_for_timeout(1100 if blank else 400)
+            tp.wait_for_timeout(350); r = tp.evaluate(THIT)
+            ok(r['show'] and 'fragments' in r['text'], tag + 'the round end shows the fragments toast')
+            ok(r['show'] and not r['hit'] and r['inside'] and r['low'], tag + 'the toast covers no button at the round end, CONTINUE RUN and ANOTHER ROUND stay readable ' + str(r.get('hit')))
+            ok(tp.evaluate("['drRun','drAgain','drBack'].every(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return y>innerHeight||document.elementFromPoint(x,y)===e})"), tag + 'the three round end buttons can be clicked while the toast shows')
+            tp.wait_for_timeout(3000); ok(not tp.evaluate("document.getElementById('toast').classList.contains('show')"), tag + 'the toast still leaves after a few seconds')
+            tp.click('#drRun'); tp.wait_for_timeout(400); tp.evaluate("setPhase('recall')")
+            tp.focus('#cmd'); tp.keyboard.type('Get-Nothing', delay=1); tp.keyboard.press('Enter'); tp.wait_for_timeout(400)
+            ok(tp.evaluate("!document.getElementById('syNext')"), tag + 'a wrong recall answer does not sync the memory')
+            tp.focus('#cmd'); tp.keyboard.type(tp.evaluate("R.mem.recallHints[3]"), delay=1); tp.keyboard.press('Enter'); tp.wait_for_timeout(500); r = tp.evaluate(THIT)
+            ok(r['show'] and not r['hit'] and r['inside'], tag + 'the synced toast covers no button, CONTINUE RUN and STAY HERE stay free ' + str(r.get('hit')))
+            tp.click('#syNext'); tp.wait_for_timeout(400)
+            for x in tp.evaluate("R.mix[R.pidx].d.sol||[R.mix[R.pidx].d.out]"):
+                tp.focus('#cmd'); tp.keyboard.type(x, delay=1); tp.keyboard.press('Enter'); tp.wait_for_timeout(300)
+            tp.wait_for_timeout(200); r = tp.evaluate(THIT)
+            ok(r['show'] and not r['hit'] and r['inside'], tag + 'the ticket toast covers no button ' + str(r.get('hit')))
+            tp.evaluate("toast('Copied')"); tp.wait_for_timeout(250); r = tp.evaluate(THIT)
+            ok(r['show'] and not r['hit'] and r['inside'], tag + 'a plain toast covers no button either ' + str(r.get('hit')))
+            ok(tp.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), tag + 'no sideways scroll')
+            tc.close()
+        qc = b.new_context(viewport={'width': 1440, 'height': 900}); qp = qc.new_page(); qp.on('pageerror', lambda e: errs.append(str(e)))
+        qp.goto('http://localhost:8766/labs/shelle.html'); qp.wait_for_timeout(800)
+        sl = qp.evaluate("""(()=>{const out=[],seen=new Set(),SKIP=['cmd','out','alt','id','use','sol','re','rx'];const strip=s=>s.replace(/<[^>]+>/g,'');const walk=(o,k)=>{if(typeof o==='string'){if(!SKIP.includes(k)&&/ /.test(o))strip(o).split(/(?<=[.!?]['")]?)\\s+/).forEach(x=>{if(x.trim().split(/\\s+/).length>20)out.push(k+': '+x.slice(0,60))});return}if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o))o.forEach(v=>walk(v,k));else Object.keys(o).forEach(j=>walk(o[j],j))};[SCEN,CASES,JOBS,NPC_LINES,NPC_STEP,JOB_SLIPS].forEach(x=>walk(x,''));return out})()""")
+        ok(len(sl) == 0, 'shelle: no task, case, job or Wenna sentence is over 20 words ' + str(sl[:3]))
+        ok(qp.evaluate("SCEN.every(s=>s.steps.every(t=>t.task.replace(/<[^>]+>/g,'').trim().split(/\\s+/).length<=45))"), 'shelle: every task card stays at 45 words or less')
+        ok(qp.evaluate("CASES.find(c=>c.id==='exec').clues.find(k=>k.id==='git').t") == 'git ls-files -s shows mode 100644. The repo stores it as a plain file, so every clone gets it without x.', 'shelle: the git clue in the deploy case is two short sentences')
+        qp.evaluate("openScenario('case:exec')"); qp.wait_for_timeout(300); qp.focus('#ta')
+        for c in ('zsh deploy.sh', './deploy.sh'):
+            qp.keyboard.type(c, delay=1); qp.keyboard.press('Enter'); qp.wait_for_timeout(250)
+        t1 = qp.evaluate("document.getElementById('scroll').innerText")
+        ok("./deploy.sh still won't." in t1 and 'zsh: permission denied: ./deploy.sh' in t1, 'shelle deploy case: before chmod, zsh deploy.sh runs and says ./deploy.sh still will not, and it does not')
+        for c in ('chmod +x deploy.sh', 'bash deploy.sh', './deploy.sh'):
+            qp.keyboard.type(c, delay=1); qp.keyboard.press('Enter'); qp.wait_for_timeout(250)
+        t2 = qp.evaluate("document.getElementById('scroll').innerText")[len(t1):]
+        ok('it never needed the x bit.' in t2 and "still won't" not in t2 and 'permission denied' not in t2 and 'sent 1,204 bytes' in t2, 'shelle deploy case: after chmod +x the note no longer claims ./deploy.sh fails, and it runs')
+        qc.close()
         b.close()
 finally:
     srv.terminate()
