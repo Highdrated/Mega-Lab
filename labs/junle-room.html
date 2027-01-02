@@ -338,7 +338,26 @@ svg.dia .dr { font-family: var(--read); }
 .row .m { color: var(--faint); font-size: 1.35cqw; letter-spacing: .1cqw; }
 .row .m.lit { color: var(--amber); }
 .row:hover { background: rgba(224, 168, 62, .035); }
-.home .note { margin: -1.8cqh 0 2.6cqh; color: var(--dim); font-family: var(--read); font-size: calc(1.5cqw * var(--rs)); }
+.home .note { margin: -1.8cqh 0 2.6cqh; display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; color: var(--dim); font-family: var(--read); font-size: calc(1.5cqw * var(--rs)); }
+.home .nclose { color: var(--faint); font-family: var(--sys); font-size: 1.1cqw; letter-spacing: .25cqw; text-transform: uppercase; white-space: nowrap; transition: color .2s; }
+.home .nclose:hover { color: var(--amber); }
+.row .m.lit { white-space: nowrap; }
+.tools:not(.more) .tx { display: none; }
+.veil { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(6, 7, 10, .84), rgba(6, 7, 10, .97)); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: var(--ink); opacity: 1; transition: opacity 1.6s ease; }
+.veil[hidden] { display: none; }
+.veil.out { opacity: 0; pointer-events: none; }
+.veil .vl-in { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 24px; max-width: 560px; }
+.veil .vl-day { font-family: var(--sys); font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--faint); }
+.veil .vl-line { font-family: var(--read); font-size: 26px; line-height: 1.4; color: var(--ink); }
+.veil .vl-name { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; font-family: var(--sys); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--faint); }
+.veil .vl-name[hidden] { display: none; }
+.veil .vl-name input { width: 260px; padding: 8px 4px; border: 0; border-bottom: 1px solid #3a372f; background: none; color: var(--amber); font-family: var(--read); font-size: 20px; text-align: center; outline: none; }
+.veil .vl-name input:focus { border-bottom-color: var(--amber); }
+.veil .vl-go { margin-top: 10px; padding: 10px 22px; border: 1px solid rgba(224, 168, 62, .45); border-radius: 3px; color: var(--amber); font-family: var(--sys); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; transition: background .2s; }
+.veil .vl-go:hover, .veil .vl-go:focus-visible { background: rgba(224, 168, 62, .08); border-color: var(--amber); outline: none; }
+.rplace.rp-fresh i { animation: rplamp 2.6s ease-out 1; }
+@keyframes rplamp { 0% { background: #14130f; box-shadow: 0 0 0 rgba(224, 168, 62, 0); } 45% { background: #fff1c9; box-shadow: 0 0 3.4cqw rgba(255, 214, 130, .9); } 100% { background: var(--amber); box-shadow: 0 0 1.6cqw rgba(224, 168, 62, .55); } }
+@media (prefers-reduced-motion: reduce) { .veil { transition: none; } .rplace.rp-fresh i { animation: none; } }
 .yard { display: flex; flex-direction: column; }
 .yard[hidden] { display: none; }
 .list.yard-on > .row:not(#h-yardrow) { display: none; }
@@ -690,7 +709,7 @@ body.v-focus .pbody { opacity: .22; }
       <div class="home" id="home">
         <div class="hh"><span>JUNLE <b>DESKTOP</b></span><span id="h-clock"></span></div>
         <div class="greet" id="h-greet"></div>
-        <div class="note" id="h-note"></div>
+        <div class="note"><span id="h-note"></span><button class="nclose" id="h-close">Close the ledger</button></div>
         <div class="list">
           <button class="row con" data-app="console" id="h-conrow"><span class="n">Console</span><span class="d" id="h-con">acc-sw-01 in rack R1</span><span class="m" id="h-conm">no cable</span></button>
           <button class="row" data-app="contracts"><span class="n">Contracts</span><span class="d">your rank, the daily contract, pick your next job</span><span class="m" id="h-car"></span></button>
@@ -751,15 +770,17 @@ body.v-focus .pbody { opacity: .22; }
 <button class="toolsh" id="toolsh" title="Show controls" aria-label="Show controls"><i></i><i></i><i></i></button>
 <div class="tools" id="tools">
   <button class="fs" id="t-learn" title="Learning mode: Briefing (learn first) or Guided (hints while you work)">Brief</button>
-  <button class="fs" id="t-font" title="Fonts">Aa</button>
+  <button class="fs tx" id="t-font" title="Fonts">Aa</button>
   <button class="fs" id="t-fsdn" title="Smaller text on the main screen">A-</button>
   <button class="fs" id="t-fsup" title="Larger text on the main screen">A+</button>
-  <button id="t-fly" title="Creatures outside the window"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 9c2-3 4.5-3.5 6.5-1 2-2.5 4.5-2 6.5 1"/><path d="M8 8v3"/></svg></button>
-  <button id="t-wx" title="Weather"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 10.5h7a2.5 2.5 0 0 0 .3-5 3.5 3.5 0 0 0-6.8.8A2.1 2.1 0 0 0 4.5 10.5z"/><path d="M6 12.5l-.6 1.5M9 12.5l-.6 1.5"/></svg></button>
+  <button class="tx" id="t-fly" title="Creatures outside the window"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 9c2-3 4.5-3.5 6.5-1 2-2.5 4.5-2 6.5 1"/><path d="M8 8v3"/></svg></button>
+  <button class="tx" id="t-wx" title="Weather"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 10.5h7a2.5 2.5 0 0 0 .3-5 3.5 3.5 0 0 0-6.8.8A2.1 2.1 0 0 0 4.5 10.5z"/><path d="M6 12.5l-.6 1.5M9 12.5l-.6 1.5"/></svg></button>
   <button id="t-snd" title="Sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="snd-w" d="M11.5 5.5a3.5 3.5 0 0 1 0 5"/></svg></button>
-  <button id="t-reset" title="Reset the switch to factory default"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 8a5 5 0 1 0 1.5-3.5"/><path d="M3 2.5V5h2.5"/></svg></button>
-  <a href="junle.html?classic=1" title="Classic Junle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="9" rx="1"/><path d="M5 7l1.5 1.5L5 10M8 10h3"/></svg></a>
+  <button id="t-more" title="More controls" aria-label="More controls"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg></button>
+  <button class="tx" id="t-reset" title="Reset the switch to factory default"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 8a5 5 0 1 0 1.5-3.5"/><path d="M3 2.5V5h2.5"/></svg></button>
+  <a class="tx" href="junle.html?classic=1" title="Classic Junle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="9" rx="1"/><path d="M5 7l1.5 1.5L5 10M8 10h3"/></svg></a>
 </div>
+<div class="veil" id="veil" hidden><div class="vl-in"><div class="vl-day" id="vl-day"></div><div class="vl-line" id="vl-line"></div><label class="vl-name" id="vl-name" hidden><span>Name your castle</span><input id="vl-input" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false"></label><button class="vl-go" id="vl-go"></button></div></div>
 <div class="toast" id="toast"></div>
 <div class="fontpick sndpick" id="sndpick"><div class="h">Sound</div>
   <label class="sl"><span>Effects</span><input type="range" min="0" max="100" id="v-fx"><b id="v-fxn"></b></label>
@@ -3859,13 +3880,74 @@ function setMain(m) {
 }
 const CASTLE = SAVE + "-castle";
 let castle = (() => { try { return JSON.parse(localStorage.getItem(CASTLE) || "null") || {}; } catch (e) { return {}; } })();
+const saveCastle = () => { try { localStorage.setItem(CASTLE, JSON.stringify(castle)); } catch (e) {} };
+const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 (function castleDay() {
-  const d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  if (castle.last === today) return;
+  if (castle.last === dayKey()) return;
   castle.day = (castle.day || 0) + 1;
-  castle.last = today;
-  try { localStorage.setItem(CASTLE, JSON.stringify(castle)); } catch (e) {}
+  castle.last = dayKey();
+  saveCastle();
 })();
+SFX.latch = () => { beep(190, .06, "square", .05); setTimeout(() => beep(120, .09, "square", .045), 70); setTimeout(() => beep(70, .4, "sine", .05), 150); };
+SFX.lamp = () => { beep(523.25, .5, "sine", .03); setTimeout(() => beep(783.99, .9, "sine", .026), 160); };
+const NUMW = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const placeName = (p) => p.id === "castle" ? (castle.name || p.name) : p.name;
+let veilMode = "";
+function showVeil(mode) {
+  veilMode = mode;
+  const v = $("#veil"), first = mode === "arrive" && !castle.named;
+  $("#vl-day").textContent = "Day " + (castle.day || 1) + (castle.name ? "  ·  " + castle.name : "");
+  if (mode === "arrive") {
+    $("#vl-line").textContent = first ? "The study is ready. Veylin is waiting." : "The fire is lit.";
+    $("#vl-go").textContent = "Open the door";
+  } else {
+    const n = castle.closed && castle.closed.d === dayKey() ? castle.closed.n : 0;
+    if (n) $("#vl-day").textContent += "  ·  " + (NUMW[n] || n) + (n === 1 ? " job closed" : " jobs closed");
+    $("#vl-line").textContent = "The ledger is closed. Sleep well, Keeper.";
+    $("#vl-go").textContent = "Back to the study";
+  }
+  $("#vl-name").hidden = !first;
+  v.classList.remove("out");
+  v.hidden = false;
+  setTimeout(() => (first ? $("#vl-input") : $("#vl-go")).focus(), 60);
+}
+function hideVeil() {
+  const v = $("#veil");
+  if (v.hidden || v.classList.contains("out")) return;
+  if (veilMode === "arrive") {
+    if (!castle.named) { const n = $("#vl-input").value.trim().replace(/\s+/g, " "); if (n) castle.name = n; castle.named = true; }
+    castle.seen = dayKey();
+    saveCastle();
+    SFX.latch();
+    setTimeout(() => { lastKey = 0; }, 0);
+  }
+  v.classList.add("out");
+  setTimeout(() => { v.hidden = true; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1700);
+  if (mainMode === "home") paintHome();
+}
+function closeLedger() { showVeil("close"); }
+function arriveIn() {
+  const v = $("#veil");
+  if (!v.hidden && !v.classList.contains("out")) { nextVisit = setTimeout(arriveIn, 500); return; }
+  nextVisit = setTimeout(arrive, v.hidden ? 0 : 1600);
+}
+$("#vl-go").addEventListener("click", hideVeil);
+$("#t-more").addEventListener("click", (e) => { e.stopPropagation(); $("#tools").classList.toggle("more"); showTools(6000); });
+addEventListener("keydown", (e) => {
+  const v = $("#veil");
+  if (v.hidden || v.classList.contains("out")) return;
+  e.stopPropagation();
+  if (e.key === "Enter" || (e.key === "Escape" && veilMode === "close")) { e.preventDefault(); hideVeil(); }
+}, true);
+function castleTicketDone(T) {
+  castle.closed = castle.closed && castle.closed.d === dayKey() ? { d: dayKey(), n: castle.closed.n + 1 } : { d: dayKey(), n: 1 };
+  const i = TICKETS.indexOf(T);
+  if (i >= 0 && i < STORY_N) {
+    const p = placeOfTicket(T), s = placeState(p);
+    if (s.done === s.total) { castle.fresh = p.id; setTimeout(() => { SFX.lamp(); toast("The lamps are lit at " + placeName(p) + "."); }, 2600); }
+  }
+  saveCastle();
+}
 const PLACES = [
   { id: "castle", name: "The castle", x: 50, y: 78, devs: ["home"], below: true },
   { id: "hlm", name: "Hollowmere toll bridge", x: 23, y: 44, devs: ["hlm1", "hlm2"] },
@@ -3882,13 +3964,13 @@ function placeState(p) {
   const cls = done === idx.length ? "rp-lit" : ((now ? "rp-now " : "") + (done ? "rp-part" : "")).trim() || "rp-dark";
   return { idx, done, total: idx.length, now, cls };
 }
-let realmSel = "castle";
+let realmSel = "castle", realmFresh = "";
 function paintRealm() {
   const tk = Math.min(st.tk || 0, STORY_N);
   const S = PLACES.map((p) => [p, placeState(p)]);
   const c = PLACES[0];
   const lines = S.slice(1).map(([p, s]) => `<line class="${s.done || s.now ? "rp-open" : ""}" x1="${c.x}" y1="${c.y}" x2="${p.x}" y2="${p.y}"/>`).join("");
-  const dots = S.map(([p, s]) => `<button class="rplace ${s.cls}${p.below ? " rp-below" : ""}${p.id === realmSel ? " rp-sel" : ""}" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%"><i></i><span>${esc(p.name)}</span></button>`).join("");
+  const dots = S.map(([p, s]) => `<button class="rplace ${s.cls}${p.below ? " rp-below" : ""}${p.id === realmSel ? " rp-sel" : ""}${p.id === realmFresh ? " rp-fresh" : ""}" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%"><i></i><span>${esc(placeName(p))}</span></button>`).join("");
   const [p, s] = S.find(([q]) => q.id === realmSel) || S[0];
   const home = p === c;
   const devLine = (d) => { const D = DEVS[d], extra = D.where.includes(",") ? D.where.split(",").slice(1).join(",").trim() : ""; return esc(D.host + "  ·  " + D.ip + (extra ? "  ·  " + extra : "")); };
@@ -3899,10 +3981,12 @@ function paintRealm() {
   const job = s.done === s.total ? "" : s.now ? `<dt>Now</dt><dd><b>${esc(TICKETS[tk].id + " " + TICKETS[tk].title)}</b>, for ${esc(who(TICKETS[tk]))}.</dd>` : `<dt>Later</dt><dd>${tline(TICKETS[next])}</dd>`;
   const fr = firstRemote();
   const reach = home ? "At your desk. Plug the console cable into the rack." : tk >= fr ? "From the laptop on your desk, over SSH." : `Out of reach for now. The road opens after ${esc(TICKETS[fr - 1].id + " " + TICKETS[fr - 1].title)}.`;
-  $("#realm").innerHTML = `<div class="rh0">THE <b>REALM</b></div><div class="rmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${dots}</div><div class="rcard"><h3>${esc(p.name)}</h3><div class="rw">${where}</div><dl><dt>Jobs</dt><dd>${s.done} of ${s.total} done${s.done === s.total ? ". The lamps are lit." : ""}</dd>${job}<dt>Reach</dt><dd>${reach}</dd></dl></div>`;
+  $("#realm").innerHTML = `<div class="rh0">THE <b>REALM</b></div><div class="rmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${dots}</div><div class="rcard"><h3>${esc(placeName(p))}</h3><div class="rw">${where}</div><dl><dt>Jobs</dt><dd>${s.done} of ${s.total} done${s.done === s.total ? ". The lamps are lit." : ""}</dd>${job}<dt>Reach</dt><dd>${reach}</dd></dl></div>`;
 }
 function openRealm() {
   if ((st.tk || 0) < STORY_N) realmSel = placeOfTicket(curTicket()).id;
+  realmFresh = castle.fresh || "";
+  if (realmFresh) { realmSel = realmFresh; delete castle.fresh; saveCastle(); setTimeout(SFX.lamp, 350); setTimeout(() => { realmFresh = ""; }, 2800); }
   setMain("realm");
   if (view === "stand") setView("sit");
 }
@@ -3950,11 +4034,14 @@ function sizeApp() {
 }
 function paintHome() {
   const hr = new Date().getHours();
-  $("#h-greet").textContent = "Day " + (castle.day || 1) + ". " + (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "." + (st.crowns ? "  ·  " + rankOf(st.crowns) : "");
+  $("#h-greet").textContent = "Day " + (castle.day || 1) + (castle.name ? " at " + castle.name : "") + ". " + (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "." + (st.crowns ? "  ·  " + rankOf(st.crowns) : "");
   $("#h-clock").textContent = (wxOn && wx.w !== "clear" ? wx.w.toUpperCase() + " · " : "") + new Date().toTimeString().slice(0, 5);
   const on = !!(st.plugged && isConsole(st.plugged));
   const T = curTicket();
-  $("#h-note").textContent = (st.tk || 0) < STORY_N ? `On the ledger: ${T.title}, for ${(CAST[T.giver] || {}).name || "the guild"}.` : (st.pile || []).length ? `The story work is done. ${(st.pile || []).length} on the pile.` : "All quiet. Someone will knock soon.";
+  const stepsDone = (st.tk || 0) < STORY_N ? TASKS.filter((x) => taskDone(x.id)).length : 0;
+  $("#h-note").textContent = (st.tk || 0) < STORY_N ? `On the ledger: ${T.title}, for ${(CAST[T.giver] || {}).name || "the guild"}.` + (stepsDone ? ` Step ${Math.min(stepsDone + 1, TASKS.length)} of ${TASKS.length}.` : "") : (st.pile || []).length ? `The story work is done. ${(st.pile || []).length} on the pile.` : "All quiet. Someone will knock soon.";
+  $("#h-realm").textContent = castle.fresh ? "a lamp was lit" : "";
+  $("#h-realm").classList.toggle("lit", !!castle.fresh);
   $("#h-con").textContent = `${hostOf(st.active) || "amnesiac"} in rack R1` + (st.tk < TICKETS.length ? ` · ticket ${T.id} ${T.title.toLowerCase()}` : (st.pile || []).length ? ` · ${(st.pile || []).length} on the pile` : " · pile clear");
   $("#h-conm").textContent = on ? "connected" : "no cable";
   $("#h-conrow").classList.toggle("live", on);
@@ -4166,6 +4253,7 @@ $("#cmd").addEventListener("keydown", (e) => {
 
 $("#main").addEventListener("click", (e) => {
   if (mainMode === "brief") { if (e.target.closest(".bb-next")) briefNext(); else if (e.target.closest(".bb-back")) briefBack(); return; }
+  if (e.target.closest("#h-close")) { closeLedger(); return; }
   if (mainMode === "realm") { const pl = e.target.closest(".rplace"); if (pl) { realmSel = pl.dataset.p; paintRealm(); return; } }
   const ap = e.target.closest(".row");
   if (ap) { openApp(ap.dataset.app); return; }
@@ -4493,6 +4581,7 @@ $("#vbtn").addEventListener("click", () => {
     jobClosed(T);
     payOut(T);
     st.tk = (st.tk || 0) + 1;
+    castleTicketDone(T);
     roomFx("ticket");
     revealed = {};
     lastDone = -1;
@@ -5330,7 +5419,8 @@ function routeHash(hh) {
 }
 addEventListener("hashchange", () => routeHash(location.hash.slice(1)));
 if (!startHash && learn === "brief" && st.tk < TICKETS.length && st.met && st.met["intro" + curTicket().id] && !(st.briefed && st.briefed[curTicket().id]) && curStep() && briefFor(curTicket())) setTimeout(() => openBrief(curTicket()), 1200);
-if (!routeHash(startHash) && st.tk < TICKETS.length && !(st.met && st.met["intro" + curTicket().id])) nextVisit = setTimeout(arrive, 1400);
+if (!routeHash(startHash) && st.tk < TICKETS.length && !(st.met && st.met["intro" + curTicket().id])) nextVisit = setTimeout(arriveIn, 1400);
+if (castle.seen !== dayKey()) showVeil("arrive");
 </script>
 </body>
 </html>
