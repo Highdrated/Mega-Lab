@@ -56,6 +56,17 @@ GO
 
 ## Run log (newest first, keep 14)
 
+### 2027-01-02, scheduled run
+- The backlog still only holds the "ask her first" item, so today was a readability pass plus what looking and playing turned up. All of it is Syncle on a phone.
+- Readability pass: nothing left to split. This time the text that lives in the code was measured too (Junie's lines, team chat, panel help, drill and run text, the cheat sheet, gate rules). No sentence over 20 words except real PowerShell output, which stays as PowerShell prints it.
+- Fix, toast: yesterday's toast found a free strip, but it appeared at the bottom first and then slid up across CONTINUE RUN for a third of a second. It now jumps to its place while it is still fading in.
+- Fix, toast: it picked its place once. Pressing CONTINUE RUN within two seconds opened the brief under it, and it sat on NO HINTS NEEDED until it faded. While it shows it now checks its place five times a second and steps aside. It stops checking when it is gone.
+- Fix, flow band: the last step at the top of a memory broke short words in two ("Discon / nect", at 390 and 360 wide). The step was squeezed against the right edge. Every step now gets the same width, so a word of ten letters or less stays whole.
+- What she will notice: on a phone the drill end is calm, nothing slides over the button she is about to press, and the flow band reads "Disconnect".
+- Verified: every suite FAIL 0, t_drill ALL OK, t_run.py ALL OK with 471 checks (new: 27 at 390, 360 and 1440; one-word labels of all 72 memories and the gates on one line and on screen, the older overlap check again, the toast has no sliding, clear of buttons right after the round end with a slip in the round, clear of the brief buttons after CONTINUE RUN, those buttons clickable, gone on time, no movement after it is gone). Looked first: both labs at 1440 and 390 from an empty save and a save with progress, a whole daily run in each with a wrong answer first, corridor, drill, memory, gate, run bar, rank panel, Shelle day and night; no page errors, no sideways scroll. Screenshots looked at after: the round end, the brief under a live toast and the flow band on a phone, the same screens on a laptop.
+- Still rough: the toast still covers part of the last result line of a round on a phone; it avoids buttons and input boxes, not text. If the screen under it changes, it jumps instead of gliding. A long name in the flow band ("Connect-ExchangeOnline") still breaks mid-word on a phone. In Shelle on a phone `ls -la` lines still wrap. Older list still stands.
+- Suggested next, since only the "ask her first" item is left: (1) Shelle on a phone, stop the `diskutil list` and `ls -la` tables from wrapping (smaller type or a sideways scroll inside the terminal only; note that a real narrow terminal wraps too, so this is a comfort choice). (2) Shelle, a second real job in the same style as the SD card one (for example: find what fills the disk with `df` and `du`). (3) Shelle, fold each case lesson into three short points with the commands on their own lines.
+
 ### 2027-01-01, scheduled run
 - The backlog only holds the "ask her first" item, so today was a readability pass plus two fixes found while looking and playing.
 - Fix first (Syncle, phone): the "+12 fragments" toast sat on top of ANOTHER ROUND and BACK after a drill round. A toast now looks where the buttons and input boxes are and takes the first free strip above them. On a laptop it stays where it was.

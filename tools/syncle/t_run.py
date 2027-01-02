@@ -540,6 +540,36 @@ try:
         t2 = qp.evaluate("document.getElementById('scroll').innerText")[len(t1):]
         ok('it never needed the x bit.' in t2 and "still won't" not in t2 and 'permission denied' not in t2 and 'sent 1,204 bytes' in t2, 'shelle deploy case: after chmod +x the note no longer claims ./deploy.sh fails, and it runs')
         qc.close()
+        ONE = """(()=>{const bad=[],fb=document.getElementById('flowband');let n=0;MEMORIES.map(m=>[m.name,m.brief.flow]).concat(GATES.concat(BREAKS).filter(g=>g.flow).map(g=>[g.name,g.flow])).forEach(([nm,fl])=>{flowband(fl,'X');[...fb.querySelectorAll('.fnode')].forEach(k=>{const e=k.querySelector('b'),r=k.getBoundingClientRect();if(r.left<-.5||r.right>innerWidth+.5)bad.push(nm+' node off screen');if(/^[A-Za-z]{1,10}$/.test(e.textContent)){n++;if(e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).fontSize)*1.3+3)bad.push(nm+' '+e.textContent)}})});return {bad:bad,n:n}})()"""
+        for (w, h) in ((390, 844), (360, 640), (1440, 900)):
+            nc = b.new_context(viewport={'width': w, 'height': h}); nq = nc.new_page(); nq.on('pageerror', lambda e: errs.append(str(e))); tag = 'day 0102 %d: ' % w
+            nq.goto('http://localhost:8766/labs/syncle.html'); nq.wait_for_timeout(500); nq.click('#splash'); nq.wait_for_timeout(1300)
+            nq.evaluate("openMemory(MEMORIES[5])"); nq.wait_for_timeout(300); r = nq.evaluate(ONE)
+            ok(r['n'] > 50 and not r['bad'], tag + 'a flow band label of one short word is never broken in two, and every step stays on screen ' + str(r['bad'][:3]))
+            ok(len(nq.evaluate(FB)) == 0, tag + 'flow band labels still do not overlap or get cut')
+            nq.reload()
+            nq.wait_for_timeout(400)
+            if nq.evaluate("!!document.getElementById('splash')&&document.getElementById('splash').offsetParent!==null"): nq.click('#splash'); nq.wait_for_timeout(1300)
+            ok(not any(x in nq.evaluate("getComputedStyle(document.getElementById('toast')).transitionProperty") for x in ('all', 'bottom')), tag + 'the toast does not slide across the buttons to reach its place')
+            nq.click('#runbtn'); nq.wait_for_timeout(400)
+            nq.focus('#drIn'); nq.keyboard.type('Get-Nothing', delay=1); nq.wait_for_timeout(200); nq.fill('#drIn', '')
+            for _ in range(60):
+                if nq.evaluate("!!document.getElementById('drRun')"): break
+                cmd = nq.evaluate("DRL.q[DRL.qi].cmd"); blank = nq.evaluate("DRL.stage===2")
+                nq.focus('#drIn'); nq.fill('#drIn', ''); nq.keyboard.type(cmd, delay=1)
+                if blank: nq.keyboard.press('Enter')
+                nq.wait_for_function("!!document.getElementById('drRun')||document.getElementById('drIn')&&document.getElementById('drIn').value===''", timeout=4000) if blank else nq.wait_for_timeout(400)
+            nq.wait_for_timeout(250); r = nq.evaluate(THIT)
+            ok(r['show'] and not r['hit'] and r['inside'], tag + 'at the round end the toast is already clear of the buttons a moment after it appears ' + str(r.get('hit')))
+            nq.click('#drRun'); nq.wait_for_timeout(600); r = nq.evaluate(THIT)
+            ok(nq.evaluate("R.view==='memory'") and r['show'] and not r['hit'] and r['inside'], tag + 'the toast steps aside when the next screen opens under it, no button of the brief is covered ' + str(r.get('hit')))
+            ok(nq.evaluate("(()=>{const e=[...document.querySelectorAll('.junie button,#pbody button,#sidecard button')].filter(x=>x.offsetParent);return e.length>0&&e.every(x=>{const r=x.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;return cy>innerHeight||cy<0||document.elementFromPoint(cx,cy)===x||x.contains(document.elementFromPoint(cx,cy))})})()"), tag + 'the buttons of the brief can be clicked while the toast still shows')
+            nq.wait_for_timeout(2400); b0 = nq.evaluate("document.getElementById('toast').style.bottom")
+            ok(not nq.evaluate("document.getElementById('toast').classList.contains('show')"), tag + 'the toast still leaves on time')
+            nq.evaluate("setPhase('recall')"); nq.wait_for_timeout(500)
+            ok(nq.evaluate("document.getElementById('toast').style.bottom") == b0, tag + 'a toast that is gone no longer moves')
+            ok(nq.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), tag + 'no sideways scroll')
+            nc.close()
         b.close()
 finally:
     srv.terminate()
