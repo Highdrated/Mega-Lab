@@ -338,6 +338,34 @@ svg.dia .dr { font-family: var(--read); }
 .row .m { color: var(--faint); font-size: 1.35cqw; letter-spacing: .1cqw; }
 .row .m.lit { color: var(--amber); }
 .row:hover { background: rgba(224, 168, 62, .035); }
+.home .note { margin: -1.8cqh 0 2.6cqh; color: var(--dim); font-family: var(--read); font-size: calc(1.5cqw * var(--rs)); }
+.yard { display: flex; flex-direction: column; }
+.yard[hidden] { display: none; }
+.list.yard-on > .row:not(#h-yardrow) { display: none; }
+.realm { position: absolute; inset: 0; padding: 6.5cqh 5.4cqw 5cqh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: 58fr 42fr; column-gap: 3cqw; color: var(--ink); font-size: 1.5cqw; }
+.realm[hidden] { display: none; }
+.realm .rh0 { grid-column: 1 / 3; color: var(--faint); font-size: 1.35cqw; letter-spacing: .45cqw; padding-bottom: 2.4cqh; }
+.realm .rh0 b { color: var(--dim); font-weight: 400; }
+.realm .rmap { position: relative; border: 1px solid #1c1b18; min-height: 0; }
+.realm .rmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.realm .rmap line { stroke: #2a2822; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.realm .rmap line.rp-open { stroke: #5a4a26; }
+.rplace { position: absolute; display: flex; flex-direction: column-reverse; align-items: center; gap: 1cqh; padding: 1cqh 1cqw; text-align: center; transform: translate(-50%, calc(-100% + 1cqh + .65cqw)); }
+.rplace.rp-below { flex-direction: column; transform: translate(-50%, calc(-1cqh - .65cqw)); }
+.rplace i { flex: none; box-sizing: border-box; width: 1.3cqw; height: 1.3cqw; border-radius: 50%; border: 1px solid #4a473f; background: #14130f; transition: background .4s, box-shadow .4s, border-color .4s; }
+.rplace span { font-size: 1.25cqw; letter-spacing: .18cqw; color: var(--faint); text-transform: uppercase; white-space: nowrap; transition: color .3s; }
+.rplace.rp-part i { border-color: #8a6a2c; background: #3a2c12; }
+.rplace.rp-now i { border-color: var(--amber); }
+.rplace.rp-lit i { border-color: var(--amber); background: var(--amber); box-shadow: 0 0 1.6cqw rgba(224, 168, 62, .55); }
+.rplace.rp-lit span, .rplace.rp-part span, .rplace.rp-now span { color: var(--ink); }
+.rplace.rp-sel span, .rplace:hover span { color: var(--amber); }
+.realm .rcard { min-height: 0; display: flex; flex-direction: column; font-family: var(--read); }
+.realm .rcard h3 { font-weight: 400; font-size: calc(2.1cqw * var(--rs)); color: var(--amber); margin-bottom: 1cqh; }
+.realm .rcard .rw { color: var(--dim); font-family: var(--mono); font-size: 1.2cqw; line-height: 1.6; margin-bottom: 2.6cqh; }
+.realm .rcard dl { display: grid; grid-template-columns: auto 1fr; gap: 1.4cqh 1.6cqw; font-size: calc(1.4cqw * var(--rs)); line-height: 1.45; }
+.realm .rcard dt { color: var(--faint); font-family: var(--sys); font-size: 1.1cqw; letter-spacing: .25cqw; text-transform: uppercase; padding-top: .3cqh; }
+.realm .rcard dd { color: var(--ink); }
+.realm .rcard dd b { color: var(--amber); font-weight: 400; }
 .row:hover .n { color: var(--amber); }
 .row.con { margin-bottom: 2.2cqh; border: 1px solid rgba(134, 199, 155, .22); border-radius: 2px; padding: 1.9cqh 1.6cqw; }
 .row.con .n { color: var(--ok); }
@@ -662,22 +690,28 @@ body.v-focus .pbody { opacity: .22; }
       <div class="home" id="home">
         <div class="hh"><span>JUNLE <b>DESKTOP</b></span><span id="h-clock"></span></div>
         <div class="greet" id="h-greet"></div>
+        <div class="note" id="h-note"></div>
         <div class="list">
           <button class="row con" data-app="console" id="h-conrow"><span class="n">Console</span><span class="d" id="h-con">acc-sw-01 in rack R1</span><span class="m" id="h-conm">no cable</span></button>
           <button class="row" data-app="contracts"><span class="n">Contracts</span><span class="d">your rank, the daily contract, pick your next job</span><span class="m" id="h-car"></span></button>
-          <button class="row" data-app="terminal"><span class="n">Terminal</span><span class="d">command drills, day zero to rescue</span><span class="m" id="h-rev"></span></button>
-          <button class="row" data-app="rehearse"><span class="n">Rehearse</span><span class="d">your mistakes and hints, redone</span><span class="m" id="h-reh"></span></button>
-          <button class="row" data-app="track"><span class="n">Track</span><span class="d">your guided path</span><span class="m"></span></button>
-          <button class="row" data-app="mix"><span class="n">Daily mix</span><span class="d">ten minutes, keep the streak</span><span class="m" id="h-mix"></span></button>
-          <button class="row" data-app="scenarios"><span class="n">Scenarios</span><span class="d">something is broken, fix it</span><span class="m"></span></button>
+          <button class="row" data-app="realm"><span class="n">Map</span><span class="d">the castle and the places it reaches</span><span class="m" id="h-realm"></span></button>
           <button class="row" data-app="manual"><span class="n">Manual</span><span class="d">the command book</span><span class="m"></span></button>
-          <button class="row" data-app="tourney"><span class="n">Tourney</span><span class="d">ten timed rounds</span><span class="m"></span></button>
+          <button class="row" data-app="yard" id="h-yardrow"><span class="n" id="h-yardn">Practice yard</span><span class="d" id="h-yardd">drills, daily mix, scenarios, tourney</span><span class="m"></span></button>
+          <div class="yard" id="yard" hidden>
+            <button class="row" data-app="terminal"><span class="n">Terminal</span><span class="d">command drills, day zero to rescue</span><span class="m" id="h-rev"></span></button>
+            <button class="row" data-app="rehearse"><span class="n">Rehearse</span><span class="d">your mistakes and hints, redone</span><span class="m" id="h-reh"></span></button>
+            <button class="row" data-app="track"><span class="n">Track</span><span class="d">your guided path</span><span class="m"></span></button>
+            <button class="row" data-app="mix"><span class="n">Daily mix</span><span class="d">ten minutes, keep the streak</span><span class="m" id="h-mix"></span></button>
+            <button class="row" data-app="scenarios"><span class="n">Scenarios</span><span class="d">something is broken, fix it</span><span class="m"></span></button>
+            <button class="row" data-app="tourney"><span class="n">Tourney</span><span class="d">ten timed rounds</span><span class="m"></span></button>
+          </div>
         </div>
       </div>
       <div class="nosig" id="nosig" hidden>NO CONSOLE<b>click the rack and plug in a console cable</b></div>
       <div class="appwrap" id="appwrap" hidden></div>
       <div class="brief" id="brief" hidden></div>
       <div class="rh" id="rh" hidden></div>
+      <div class="realm" id="realm" hidden></div>
       <button class="scrbar" id="scrbar" hidden title="Back to the desktop">DESKTOP</button>
       <div class="term" id="term" hidden>
         <div class="ttabs" id="ttabs" hidden><button data-t="con">CONSOLE<span id="tt-con"></span></button><button data-t="lap">LAPTOP<span id="tt-lap"></span></button><span class="hops" id="thops"></span></div>
@@ -3823,7 +3857,64 @@ function setMain(m) {
     setTimeout(() => { if (mainMode === "console" && !document.hidden) junieQuip(jWasHere ? "back" : "hello"); }, 3500);
   }
 }
+const CASTLE = SAVE + "-castle";
+let castle = (() => { try { return JSON.parse(localStorage.getItem(CASTLE) || "null") || {}; } catch (e) { return {}; } })();
+(function castleDay() {
+  const d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  if (castle.last === today) return;
+  castle.day = (castle.day || 0) + 1;
+  castle.last = today;
+  try { localStorage.setItem(CASTLE, JSON.stringify(castle)); } catch (e) {}
+})();
+const PLACES = [
+  { id: "castle", name: "The castle", x: 50, y: 78, devs: ["home"], below: true },
+  { id: "hlm", name: "Hollowmere toll bridge", x: 23, y: 44, devs: ["hlm1", "hlm2"] },
+  { id: "ggr", name: "Gilded Gryphon inn", x: 50, y: 24, devs: ["ggr"] },
+  { id: "bwa", name: "Brightwater Apothecary", x: 77, y: 44, devs: ["bwa"] }
+];
+const placeOfTicket = (T) => PLACES.find((p) => p.devs.includes(T.dev || "home")) || PLACES[0];
+const firstRemote = () => { const i = TICKETS.slice(0, STORY_N).findIndex((T) => placeOfTicket(T) !== PLACES[0]); return i < 0 ? STORY_N : i; };
+function placeState(p) {
+  const tk = Math.min(st.tk || 0, STORY_N);
+  const idx = TICKETS.slice(0, STORY_N).map((T, i) => placeOfTicket(T) === p ? i : -1).filter((i) => i >= 0);
+  const done = idx.filter((i) => i < tk).length;
+  const now = tk < STORY_N && idx.includes(tk);
+  const cls = done === idx.length ? "rp-lit" : ((now ? "rp-now " : "") + (done ? "rp-part" : "")).trim() || "rp-dark";
+  return { idx, done, total: idx.length, now, cls };
+}
+let realmSel = "castle";
+function paintRealm() {
+  const tk = Math.min(st.tk || 0, STORY_N);
+  const S = PLACES.map((p) => [p, placeState(p)]);
+  const c = PLACES[0];
+  const lines = S.slice(1).map(([p, s]) => `<line class="${s.done || s.now ? "rp-open" : ""}" x1="${c.x}" y1="${c.y}" x2="${p.x}" y2="${p.y}"/>`).join("");
+  const dots = S.map(([p, s]) => `<button class="rplace ${s.cls}${p.below ? " rp-below" : ""}${p.id === realmSel ? " rp-sel" : ""}" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%"><i></i><span>${esc(p.name)}</span></button>`).join("");
+  const [p, s] = S.find(([q]) => q.id === realmSel) || S[0];
+  const home = p === c;
+  const devLine = (d) => { const D = DEVS[d], extra = D.where.includes(",") ? D.where.split(",").slice(1).join(",").trim() : ""; return esc(D.host + "  ·  " + D.ip + (extra ? "  ·  " + extra : "")); };
+  const where = home ? esc((withDev("home", () => hostOf(st.active)) || "unnamed switch") + "  ·  rack R1 in your study") : p.devs.map(devLine).join("<br>");
+  const who = (T) => (CAST[T.giver] || {}).name || "the guild";
+  const tline = (T) => `${esc(T.id + " " + T.title)}, for ${esc(who(T))}.`;
+  const next = s.idx.find((i) => i >= tk);
+  const job = s.done === s.total ? "" : s.now ? `<dt>Now</dt><dd><b>${esc(TICKETS[tk].id + " " + TICKETS[tk].title)}</b>, for ${esc(who(TICKETS[tk]))}.</dd>` : `<dt>Later</dt><dd>${tline(TICKETS[next])}</dd>`;
+  const fr = firstRemote();
+  const reach = home ? "At your desk. Plug the console cable into the rack." : tk >= fr ? "From the laptop on your desk, over SSH." : `Out of reach for now. The road opens after ${esc(TICKETS[fr - 1].id + " " + TICKETS[fr - 1].title)}.`;
+  $("#realm").innerHTML = `<div class="rh0">THE <b>REALM</b></div><div class="rmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${dots}</div><div class="rcard"><h3>${esc(p.name)}</h3><div class="rw">${where}</div><dl><dt>Jobs</dt><dd>${s.done} of ${s.total} done${s.done === s.total ? ". The lamps are lit." : ""}</dd>${job}<dt>Reach</dt><dd>${reach}</dd></dl></div>`;
+}
+function openRealm() {
+  if ((st.tk || 0) < STORY_N) realmSel = placeOfTicket(curTicket()).id;
+  setMain("realm");
+  if (view === "stand") setView("sit");
+}
+function toggleYard() {
+  const on = $("#home .list").classList.toggle("yard-on");
+  $("#yard").hidden = !on;
+  $("#h-yardn").textContent = on ? "Back" : "Practice yard";
+  $("#h-yardd").textContent = on ? "to the desk" : "drills, daily mix, scenarios, tourney";
+}
 function openApp(a) {
+  if (a === "yard") { toggleYard(); return; }
+  if (a === "realm") { openRealm(); return; }
   if (a === "contracts") { openBoard(); return; }
   if (a === "rehearse" && (rhDue().length || !drillReh())) { openRehearse(); return; }
   openAppFrame(a);
@@ -3859,10 +3950,11 @@ function sizeApp() {
 }
 function paintHome() {
   const hr = new Date().getHours();
-  $("#h-greet").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "." + (st.crowns ? "  ·  " + rankOf(st.crowns) : "");
+  $("#h-greet").textContent = "Day " + (castle.day || 1) + ". " + (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + "." + (st.crowns ? "  ·  " + rankOf(st.crowns) : "");
   $("#h-clock").textContent = (wxOn && wx.w !== "clear" ? wx.w.toUpperCase() + " · " : "") + new Date().toTimeString().slice(0, 5);
   const on = !!(st.plugged && isConsole(st.plugged));
   const T = curTicket();
+  $("#h-note").textContent = (st.tk || 0) < STORY_N ? `On the ledger: ${T.title}, for ${(CAST[T.giver] || {}).name || "the guild"}.` : (st.pile || []).length ? `The story work is done. ${(st.pile || []).length} on the pile.` : "All quiet. Someone will knock soon.";
   $("#h-con").textContent = `${hostOf(st.active) || "amnesiac"} in rack R1` + (st.tk < TICKETS.length ? ` · ticket ${T.id} ${T.title.toLowerCase()}` : (st.pile || []).length ? ` · ${(st.pile || []).length} on the pile` : " · pile clear");
   $("#h-conm").textContent = on ? "connected" : "no cable";
   $("#h-conrow").classList.toggle("live", on);
@@ -3893,6 +3985,8 @@ function renderTerm() {
   $("#appwrap").hidden = mainMode !== "app";
   $("#brief").hidden = mainMode !== "brief";
   $("#rh").hidden = mainMode !== "rh";
+  $("#realm").hidden = mainMode !== "realm";
+  if (mainMode === "realm") paintRealm();
   $("#scrbar").hidden = mainMode === "home" || mainMode === "brief";
   $("#nosig").hidden = !(mainMode === "console" && !on);
   $("#term").hidden = !(mainMode === "console" && on);
@@ -4072,6 +4166,7 @@ $("#cmd").addEventListener("keydown", (e) => {
 
 $("#main").addEventListener("click", (e) => {
   if (mainMode === "brief") { if (e.target.closest(".bb-next")) briefNext(); else if (e.target.closest(".bb-back")) briefBack(); return; }
+  if (mainMode === "realm") { const pl = e.target.closest(".rplace"); if (pl) { realmSel = pl.dataset.p; paintRealm(); return; } }
   const ap = e.target.closest(".row");
   if (ap) { openApp(ap.dataset.app); return; }
   if (e.target.closest("#scrbar")) { setMain("home"); if (view === "focus") setView("sit"); return; }
